@@ -1,28 +1,26 @@
 /**
- * 图内小地图「未探索区域预烘焙图集直绘图标标记」补丁（方案 C · 预烘焙 `minimap/*.mtp` + 共用 BC3 图标图集）。
+ * 图内小地图「未探索区域预烘焙图集原位直绘图标」补丁（方案 C · 改写 `_.index.high.bin` 预烘焙 BC3 图集）。
  *
- * 原理（经 ROG `Bundles2` 全部 1,887 份 `.mtp` 与 `HighQ` 预烘焙 BC3 图集实证闭环）：
- *   1. PoE2 1.0 小地图不实时光栅化 3D `.tgm`，而是直接依据 `minimap/*.mtp` 的矩形索引表，
- *      从预烘焙 2D BC3 sRGB (DXGI=78, single mip) 图集采样绘制到 `tilemap_sampler → geometry_sampler`；
- *   2. 本模块生成 1 张全游戏共用的 1024×1024 BC3 sRGB 单 mip 图标图集 `minimap/pot_mmo_icons.dds`
- *      （4 个 512×512 象限，Oodle 压缩后仅 ~15 KB，零新建目录），绘制 4 类 2×2 抗锯齿纯饱和哨兵徽标：
+ * 原理（经 ROG `Bundles2` 全部 1,887 份 `.mtp` + `HighQ` `bramblethinwall.dds` 实证闭环）：
+ *   1. PoE2 1.0 运行时直接按 `minimap/*.mtp` 的 `(x0, y0, x1, y1)` 像素框从 `_.index.high.bin`
+ *      （或低画质 `_.index.low.bin`）内的预烘焙 BC3 sRGB (`DXGI=78`, single mip) `.dds` 图集绘制小地图；
+ *   2. 本模块只读解析目标 `.mtp`，收集每块目标 `.tdt` 全部 4 个旋转方向的像素框，
+ *      从 `_.index.high.bin` 提取对应原版 `.dds` 图集，仅在每个目标瓦片中心原位叠画 4 类纯饱和哨兵徽标：
  *        - exit（出口）：       纯绿 `(0,255,0)` 粗空心方门框+中心菱形 → BlendMinimap 翡翠绿 #10E65C
  *        - reward（永久奖励）：  纯黄 `(255,255,0)` 锐利四角星芒       → BlendMinimap 锻金   #FAB814
  *        - boss（首领竞技场）：  纯品红 `(255,0,255)` 靶心准星环+十字  → BlendMinimap 绯红   #F22433
  *        - waypoint（传送点）：  纯青 `(0,255,255)` 经典空心菱形       → BlendMinimap 天青   #14D6FF
- *      徽标外均为 GGG 原生全透明空块（alpha = 0），下方可行走底图与墙体轮廓 100% 保留；
- *   3. 仅改写含目标 `.tdt` 的少量 `.mtp` 文件（追加第 2 张图集 `Minimap/pot_mmo_icons.dds`，将目标 `.tdt` 4 个旋转
- *      方向重定向到对应象限居中裁切框，非目标瓦片保持 `atlasIdx = 0` 原图集零改动）。
- *
- * 零改动 `.tgm`/`.tgt`/`.mat`/`.fxgraph`/`.ffx`、3D 画面零影响、应用耗时从数十秒降至毫秒级。
+ *      其余全部地形像素块逐字节原样保留，零改动 `.tgm`/`.tgt`/`.mtp`/`.mat`/`.fxgraph`/`.ffx`；
+ *   3. 写回 `_.index.high.bin`（1.8 MB 副索引 + `PotHighQ/0.bundle.bin`，随主索引自动备份与还原）。
  *
  * author: wangjie
  */
-import type { Replacement } from '../gamefiles/types'
+import type { AuxIndexPatch, Replacement } from '../gamefiles/types'
 import type { QolPlanIO } from './plan'
 import {
-  buildMinimapIconAtlasDds,
-  patchMtpForTargets,
+  parseMtp,
+  stampIconsIntoBc3Atlas,
+  type AtlasIconStamp,
   type MinimapAtlasRole
 } from './mtp-atlas'
 
@@ -38,13 +36,15 @@ export interface MinimapTileTarget {
   label: string
 }
 
-/** 全游戏共用 BC3 图标图集落入既有 `minimap/` 目录（零新建目录，无需 `.dds.header`）。 */
-export const MINIMAP_ICON_ATLAS_PATH = 'minimap/pot_mmo_icons.dds'
-export const MINIMAP_ICON_ATLAS_REF = 'Minimap/pot_mmo_icons.dds'
+/** 需要原位叠画预烘焙小地图图集的副索引（Steam HighQ 必有；若存在 LowQ 则一并适配）。 */
+const MINIMAP_AUX_INDEX_SPECS: ReadonlyArray<{ indexName: string; bundleName: string }> = [
+  { indexName: '_.index.high.bin', bundleName: 'PotHighQ' },
+  { indexName: '_.index.low.bin', bundleName: 'PotLowQ' }
+]
 
 /**
  * 先行验证目标表：第 1 章「皆伐（G1_2）」「猎场（G1_11）」全部 21 块独占目标瓦片 + 泥泞巢穴传送点
- * （全部已在 ROG 实时 `Bundles2` 的 5 份 `.mtp` 中 100% 核验命中）。
+ * （全部已在 ROG 实时 `Bundles2` 的 5 份 `.mtp` + `HighQ` `.dds` 中 100% 核验命中）。
  */
 export const POC_MINIMAP_TILE_TARGETS: readonly MinimapTileTarget[] = [
   // ---- G1_2 皆伐（Clearfell）----
@@ -213,18 +213,19 @@ function normPath(p: string): string {
 export interface UnexploredTilesBuildResult {
   replacements: Replacement[]
   additions: Replacement[]
+  auxIndexes: AuxIndexPatch[]
   stats: {
     targetsMatched: number
     targetsTotal: number
-    mtpPatched: number
+    atlasesPatched: number
   }
 }
 
 /**
- * 构建未探索区小地图预烘焙图集图标补丁（方案 C）：
- *   1. 按 `.mtp` 路径分组提取目标 `.mtp`；
- *   2. 向每份命中 `.mtp` 追加 `Minimap/pot_mmo_icons.dds` 并将目标 `.tdt` 重定向到对应角色象限中心；
- *   3. 附带 1 份全游戏共用的 1024×1024 BC3 sRGB 图标图集 `minimap/pot_mmo_icons.dds`。
+ * 构建未探索区小地图预烘焙图集原位徽标补丁（方案 C）：
+ *   1. 只读提取目标 `.mtp`，收集每张 `Minimap/*.dds` 图集对应的全部目标像素框（含 4 旋转）；
+ *   2. 通过 `io.extractAux` 从 `_.index.high.bin`（及存在的 `_.index.low.bin`）提取原版 BC3 图集；
+ *   3. 在原版 BC3 图集上原位叠画 4 类纯哨兵徽标并输出为 `auxIndexes`（零改动主索引 `.mtp`/`.tgm`/`.tgt`）。
  */
 export async function buildUnexploredTileHighlights(
   io: QolPlanIO,
@@ -233,9 +234,10 @@ export async function buildUnexploredTileHighlights(
   const empty: UnexploredTilesBuildResult = {
     replacements: [],
     additions: [],
-    stats: { targetsMatched: 0, targetsTotal: targets.length, mtpPatched: 0 }
+    auxIndexes: [],
+    stats: { targetsMatched: 0, targetsTotal: targets.length, atlasesPatched: 0 }
   }
-  if (targets.length === 0) return empty
+  if (targets.length === 0 || !io.extractAux) return empty
 
   const byMtp = new Map<string, Map<string, MinimapTileRole>>()
   for (const t of targets) {
@@ -249,46 +251,80 @@ export async function buildUnexploredTileHighlights(
     roles.set(tdtLower, t.role)
   }
 
+  // 1. 从主 index 只读提取 .mtp，解析出 (atlasDdsPath -> stamps[])
   const mtpPaths = [...byMtp.keys()]
-  const extracted = await io.extract(mtpPaths)
-  const replacements: Replacement[] = []
-  let targetsMatched = 0
-  let mtpPatched = 0
+  const extractedMtps = await io.extract(mtpPaths)
+  const stampsByAtlas = new Map<string, AtlasIconStamp[]>()
+  const matchedTdts = new Set<string>()
 
-  for (let i = 0; i < mtpPaths.length; i++) {
-    const mtpLower = mtpPaths[i]
-    const diskPath = extracted[mtpLower]
-    if (!diskPath) continue
+  for (const mtpLower of mtpPaths) {
+    const disk = extractedMtps[mtpLower]
+    if (!disk) continue
+    const parsed = parseMtp(io.readFile(disk))
     const roles = byMtp.get(mtpLower)!
-    const res = patchMtpForTargets(io.readFile(diskPath), MINIMAP_ICON_ATLAS_REF, roles)
-    if (res.matchedRecords === 0) continue
-
-    const stem = (mtpLower.split('/').pop() ?? `pack_${i}.mtp`).slice(0, -4)
-    replacements.push({
-      path: mtpLower,
-      srcFile: io.writeTemp(`mm_mtp_${i}_${stem}.mtp`, res.mtpBytes)
-    })
-    targetsMatched += res.matchedTdts.length
-    mtpPatched++
+    for (const r of parsed.records) {
+      const tdtLower = normPath(r.tdtPath)
+      const role = roles.get(tdtLower)
+      if (!role) continue
+      const atlasRaw = parsed.atlases[r.atlasIdx] ?? parsed.atlases[0]
+      if (!atlasRaw) continue
+      const atlasLower = normPath(atlasRaw)
+      let list = stampsByAtlas.get(atlasLower)
+      if (!list) {
+        list = []
+        stampsByAtlas.set(atlasLower, list)
+      }
+      list.push({ x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, role })
+      matchedTdts.add(tdtLower)
+    }
   }
 
-  if (mtpPatched === 0) return empty
+  const atlasPaths = [...stampsByAtlas.keys()]
+  if (atlasPaths.length === 0) return empty
 
-  const atlasDds = buildMinimapIconAtlasDds()
-  const additions: Replacement[] = [
-    {
-      path: MINIMAP_ICON_ATLAS_PATH,
-      srcFile: io.writeTemp('mm_pot_mmo_icons.dds', atlasDds)
+  // 2. 逐个副索引（HighQ / LowQ）提取原版 BC3 图集并原位叠画徽标
+  const auxIndexes: AuxIndexPatch[] = []
+  let atlasesPatched = 0
+
+  for (const spec of MINIMAP_AUX_INDEX_SPECS) {
+    let extractedDds: Record<string, string>
+    try {
+      extractedDds = await io.extractAux(spec.indexName, atlasPaths)
+    } catch {
+      // 某画质副索引对应的物理 bundle 未下载（如 Steam 默认不含 LowQ），静默跳过
+      continue
     }
-  ]
+    const auxReps: Replacement[] = []
+    for (let i = 0; i < atlasPaths.length; i++) {
+      const atlasLower = atlasPaths[i]
+      const disk = extractedDds[atlasLower]
+      if (!disk) continue
+      const stamps = stampsByAtlas.get(atlasLower)!
+      const patched = stampIconsIntoBc3Atlas(io.readFile(disk), stamps)
+      const stem = (atlasLower.split('/').pop() ?? `atlas_${i}.dds`).slice(0, -4)
+      auxReps.push({
+        path: atlasLower,
+        srcFile: io.writeTemp(`mm_${spec.bundleName}_${i}_${stem}.dds`, patched)
+      })
+    }
+    if (auxReps.length > 0) {
+      auxIndexes.push({
+        indexName: spec.indexName,
+        bundleName: spec.bundleName,
+        replacements: auxReps
+      })
+      atlasesPatched += auxReps.length
+    }
+  }
 
   return {
-    replacements,
-    additions,
+    replacements: [],
+    additions: [],
+    auxIndexes,
     stats: {
-      targetsMatched,
+      targetsMatched: matchedTdts.size,
       targetsTotal: targets.length,
-      mtpPatched
+      atlasesPatched
     }
   }
 }

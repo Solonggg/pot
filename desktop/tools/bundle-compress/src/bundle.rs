@@ -90,6 +90,14 @@ impl BundleStore {
         }
     }
 
+    /// 以指定 index 文件（如 `_.index.high.bin` / `_.index.low.bin`）构造存取器。
+    pub fn with_index(bundles2_dir: impl Into<PathBuf>, index_path: impl Into<PathBuf>) -> Self {
+        Self {
+            bundles_dir: bundles2_dir.into(),
+            index_path: index_path.into(),
+        }
+    }
+
     /// 解析 index：读盘 → 解压 → parse。
     pub fn open_index(&self) -> Result<BundleIndex> {
         let bytes = fs::read(&self.index_path)
@@ -168,23 +176,31 @@ impl BundleIndex {
             );
         }
 
-        let directory_count = cursor.read_u32::<LittleEndian>()? as usize;
-        let mut directories = Vec::with_capacity(directory_count);
-        for _ in 0..directory_count {
-            directories.push(DirectoryRecord {
-                path_hash: cursor.read_u64::<LittleEndian>()?,
-                offset: cursor.read_u32::<LittleEndian>()?,
-                size: cursor.read_u32::<LittleEndian>()?,
-                _recursive_size: cursor.read_u32::<LittleEndian>()?,
-            });
-        }
-        let directory_bytes_compressed = raw_decompressed[cursor.position() as usize..].to_vec();
-        let hash_mode = match directories.first().map(|dir| dir.path_hash) {
-            Some(0xF42A94E69CFF42FE) => HashMode::Murmur64A,
-            Some(0x07E47507B4A92E53) => HashMode::Fnv1A,
-            Some(value) => bail!("不支持的 index name-hash 标志 {value:#x}"),
-            None => bail!("index 无目录记录"),
-        };
+        let (directories, directory_bytes_compressed, hash_mode) =
+            if (cursor.position() as usize) >= raw_decompressed.len() {
+                // `_.index.high.bin` / `_.index.low.bin` 不含目录段，固定走 Murmur64A 路径哈希。
+                (Vec::new(), Vec::new(), HashMode::Murmur64A)
+            } else {
+                let directory_count = cursor.read_u32::<LittleEndian>()? as usize;
+                let mut directories = Vec::with_capacity(directory_count);
+                for _ in 0..directory_count {
+                    directories.push(DirectoryRecord {
+                        path_hash: cursor.read_u64::<LittleEndian>()?,
+                        offset: cursor.read_u32::<LittleEndian>()?,
+                        size: cursor.read_u32::<LittleEndian>()?,
+                        _recursive_size: cursor.read_u32::<LittleEndian>()?,
+                    });
+                }
+                let directory_bytes_compressed =
+                    raw_decompressed[cursor.position() as usize..].to_vec();
+                let hash_mode = match directories.first().map(|dir| dir.path_hash) {
+                    Some(0xF42A94E69CFF42FE) => HashMode::Murmur64A,
+                    Some(0x07E47507B4A92E53) => HashMode::Fnv1A,
+                    Some(value) => bail!("不支持的 index name-hash 标志 {value:#x}"),
+                    None => bail!("index 无目录记录"),
+                };
+                (directories, directory_bytes_compressed, hash_mode)
+            };
 
         Ok(Self {
             raw_decompressed,

@@ -106,7 +106,7 @@ export interface ApplyDeps {
   workDir?: string
 }
 
-/** 合并两个 plan 的替换与新增文件（同路径后者覆盖；新增与替换同路径视为新增）。 */
+/** 合并两个 plan 的替换、新增与副索引补丁（同路径后者覆盖；新增与替换同路径视为新增）。 */
 export function mergePlans(a: PatchPlan, b: PatchPlan, bundleName = 'Pot'): PatchPlan {
   const byPath = new Map<string, Replacement>()
   for (const r of a.replacements) byPath.set(r.path, r)
@@ -115,11 +115,43 @@ export function mergePlans(a: PatchPlan, b: PatchPlan, bundleName = 'Pot'): Patc
   for (const r of a.additions ?? []) additions.set(r.path, r)
   for (const r of b.additions ?? []) additions.set(r.path, r)
   for (const path of additions.keys()) byPath.delete(path)
-  return { replacements: [...byPath.values()], additions: [...additions.values()], bundleName }
+
+  const auxByIndex = new Map<string, { bundleName: string; rep: Map<string, Replacement>; add: Map<string, Replacement> }>()
+  for (const src of [a.auxIndexes, b.auxIndexes]) {
+    for (const aux of src ?? []) {
+      let bucket = auxByIndex.get(aux.indexName)
+      if (!bucket) {
+        bucket = { bundleName: aux.bundleName, rep: new Map(), add: new Map() }
+        auxByIndex.set(aux.indexName, bucket)
+      }
+      for (const r of aux.replacements) bucket.rep.set(r.path, r)
+      for (const r of aux.additions ?? []) bucket.add.set(r.path, r)
+    }
+  }
+  const auxIndexes =
+    auxByIndex.size > 0
+      ? [...auxByIndex.entries()].map(([indexName, bucket]) => {
+          for (const p of bucket.add.keys()) bucket.rep.delete(p)
+          return {
+            indexName,
+            bundleName: bucket.bundleName,
+            replacements: [...bucket.rep.values()],
+            additions: bucket.add.size > 0 ? [...bucket.add.values()] : undefined
+          }
+        })
+      : undefined
+
+  return {
+    replacements: [...byPath.values()],
+    additions: [...additions.values()],
+    bundleName,
+    ...(auxIndexes ? { auxIndexes } : {})
+  }
 }
 
 function planEntries(plan: PatchPlan): Replacement[] {
-  return [...plan.replacements, ...(plan.additions ?? [])]
+  const auxEntries = (plan.auxIndexes ?? []).flatMap((a) => [...a.replacements, ...(a.additions ?? [])])
+  return [...plan.replacements, ...(plan.additions ?? []), ...auxEntries]
 }
 
 /** 物价注入是否启用（不含 qol 补丁）。 */

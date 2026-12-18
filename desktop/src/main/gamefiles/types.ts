@@ -12,6 +12,16 @@ export interface Replacement {
   srcFile: string
 }
 
+/** 副索引（如 `_.index.high.bin` / `_.index.low.bin`）独立补丁段。 */
+export interface AuxIndexPatch {
+  /** 位于 Bundles2/ 下的副索引文件名（如 `_.index.high.bin`）。 */
+  indexName: string
+  /** 副索引自建 bundle 前缀（如 `PotHighQ`）。 */
+  bundleName: string
+  replacements: Replacement[]
+  additions?: Replacement[]
+}
+
 /** 应用补丁计划：一次写回把这批文件打进单一自建 bundle。 */
 export interface PatchPlan {
   replacements: Replacement[]
@@ -19,6 +29,8 @@ export interface PatchPlan {
   additions?: Replacement[]
   /** 自建 bundle 名（不含 .bundle.bin），默认 "Pot"。 */
   bundleName?: string
+  /** 需同步写回的副索引补丁（如 HighQ 预烘焙小地图图集），仅 loose 布局生效。 */
+  auxIndexes?: AuxIndexPatch[]
 }
 
 /** sidecar list 单条结果。 */

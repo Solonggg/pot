@@ -1,27 +1,49 @@
 /**
- * 方案 C 未探索区小地图预烘焙图集（`minimap/*.mtp` + 共用 BC3 图标图集）单测：
+ * 方案 C 未探索区小地图预烘焙图集原位叠画（`_.index.high.bin` BC3 图集）单测：
  *   - `.mtp` 解析/序列化往返字节级精确对齐 EOF；
- *   - `patchMtpForTargets` 追加 `atlasIdx = 1` 且仅改目标 `.tdt`，保持原 `width` 与 `heightCells` 约束，非目标瓦片零改动；
- *   - `buildMinimapIconAtlasDds` 1024×1024 DX10 BC3 sRGB (dxgi=78, mips=1) 头部与 4 象限纯哨兵色块校验；
- *   - `buildUnexploredTileHighlights` 端到端产出校验。
+ *   - `stampIconsIntoBc3Atlas` 在原版 DX10 BC3 sRGB (`dxgi=78`) 图集上原位叠画 4 类哨兵徽标，
+ *     仅改目标像素框中心 4×4 块、非目标区域逐字节原样保留且文件长度不变；
+ *   - `buildUnexploredTileHighlights` 端到端产出 `auxIndexes`（`_.index.high.bin` / `PotHighQ`）。
  * author: wangjie
  */
 import { describe, it, expect } from 'vitest'
 import {
   buildUnexploredTileHighlights,
-  MINIMAP_ICON_ATLAS_PATH,
-  MINIMAP_ICON_ATLAS_REF,
   POC_MINIMAP_TILE_TARGETS
 } from '../../../src/main/qol/minimap-tiles'
 import {
-  buildMinimapIconAtlasDds,
-  MINIMAP_ATLAS_QUADRANTS,
-  MINIMAP_ICON_ATLAS_SIZE,
+  decodeBc3Block,
+  MINIMAP_ROLE_SENTINEL_RGB,
   parseMtp,
-  patchMtpForTargets,
-  serializeMtp
+  serializeMtp,
+  stampIconsIntoBc3Atlas
 } from '../../../src/main/qol/mtp-atlas'
 import type { QolPlanIO } from '../../../src/main/qol/plan'
+
+/** 构造最小合法 DX10 BC3 sRGB (`dxgi=78`, single mip) 预烘焙小地图图集用于单元测试。 */
+function buildSyntheticBc3Atlas(width: number, height: number): Buffer {
+  const hdr = Buffer.alloc(148)
+  hdr.write('DDS ', 0, 4, 'ascii')
+  hdr.writeUInt32LE(124, 4)
+  hdr.writeUInt32LE(0xa1007, 8)
+  hdr.writeUInt32LE(height, 12)
+  hdr.writeUInt32LE(width, 16)
+  hdr.writeUInt32LE(width * height, 20)
+  hdr.writeUInt32LE(1, 24)
+  hdr.writeUInt32LE(1, 28)
+  hdr.writeUInt32LE(32, 76)
+  hdr.writeUInt32LE(4, 80)
+  hdr.write('DX10', 84, 4, 'ascii')
+  hdr.writeUInt32LE(0x1000, 108)
+  hdr.writeUInt32LE(78, 128) // DXGI_FORMAT_BC3_UNORM_SRGB
+  hdr.writeUInt32LE(3, 132)
+  hdr.writeUInt32LE(1, 140)
+  const payload = Buffer.alloc((width / 4) * (height / 4) * 16)
+  // 填充 GGG 原生透明空块
+  const empty = Buffer.from('ff004992244992240000000000000000', 'hex')
+  for (let o = 0; o < payload.length; o += 16) empty.copy(payload, o)
+  return Buffer.concat([hdr, payload])
+}
 
 function buildSampleMtp(): Buffer {
   return serializeMtp({
@@ -31,23 +53,12 @@ function buildSampleMtp(): Buffer {
       {
         tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/CairnBrecon.tdt',
         rot: 0,
-        width: 117,
+        width: 120,
         heightCells: 3,
-        x0: 1858,
-        y0: 463,
-        y1: 583,
-        x1: 1975,
-        atlasIdx: 0
-      },
-      {
-        tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/CairnBrecon.tdt',
-        rot: 1,
-        width: 117,
-        heightCells: 3,
-        x0: 1454,
-        y0: 673,
-        y1: 793,
-        x1: 1571,
+        x0: 8,
+        y0: 8,
+        y1: 128,
+        x1: 128,
         atlasIdx: 0
       },
       {
@@ -55,89 +66,56 @@ function buildSampleMtp(): Buffer {
         rot: 0,
         width: 100,
         heightCells: 3,
-        x0: 1811,
-        y0: 673,
-        y1: 793,
-        x1: 1911,
+        x0: 140,
+        y0: 8,
+        y1: 128,
+        x1: 240,
         atlasIdx: 0
       }
     ]
   })
 }
 
-describe('qol/mtp-atlas · .mtp 编解码与多页图集补丁', () => {
+describe('qol/mtp-atlas · .mtp 解析与 BC3 原位徽标叠画', () => {
   it('parseMtp / serializeMtp 往返字节完全一致并精确对齐 EOF', () => {
     const raw = buildSampleMtp()
     const parsed = parseMtp(raw)
     expect(parsed.version).toBe(1)
     expect(parsed.atlases).toEqual(['Minimap/Metadata_Terrain_Woods_Features_Cairns.dds'])
-    expect(parsed.records).toHaveLength(3)
+    expect(parsed.records).toHaveLength(2)
     expect(serializeMtp(parsed).equals(raw)).toBe(true)
   })
 
-  it('patchMtpForTargets 仅重定向目标 .tdt 到 atlasIdx=1，保持 x1-x0===width 且非目标瓦片零改动', () => {
-    const raw = buildSampleMtp()
-    const roles = new Map([['metadata/terrain/woods/features_cairns/cairnbrecon.tdt', 'reward' as const]])
-    const res = patchMtpForTargets(raw, MINIMAP_ICON_ATLAS_REF, roles)
-    expect(res.matchedRecords).toBe(2)
-    expect(res.matchedTdts).toEqual(['metadata/terrain/woods/features_cairns/cairnbrecon.tdt'])
+  it('stampIconsIntoBc3Atlas 保持图集长度与外部像素块零改动，并在 4 类角色中心写入精确纯哨兵色', () => {
+    const base = buildSyntheticBc3Atlas(512, 256)
+    const roles = ['exit', 'reward', 'boss', 'waypoint'] as const
+    const stamps = roles.map((role, i) => ({
+      x0: i * 128 + 4,
+      y0: 4,
+      x1: (i + 1) * 128 - 4,
+      y1: 124,
+      role
+    }))
+    const out = stampIconsIntoBc3Atlas(base, stamps)
+    expect(out.length).toBe(base.length)
+    // 下半区 (y=128..255) 完全无徽标，须与原图逐字节一致
+    const halfOff = 148 + (512 / 4) * (128 / 4) * 16
+    expect(out.subarray(halfOff).equals(base.subarray(halfOff))).toBe(true)
 
-    const out = parseMtp(res.mtpBytes)
-    expect(out.atlases).toEqual([
-      'Minimap/Metadata_Terrain_Woods_Features_Cairns.dds',
-      MINIMAP_ICON_ATLAS_REF
-    ])
-    // 2 条 CairnBrecon 重定向到 reward 象限 [512..1024, 0..512]
-    for (const r of out.records.slice(0, 2)) {
-      expect(r.atlasIdx).toBe(1)
-      expect(r.x1 - r.x0).toBe(r.width)
-      expect(r.y1 - r.y0).toBe(r.heightCells * 40)
-      expect(r.x0).toBeGreaterThanOrEqual(512)
-      expect(r.x1).toBeLessThanOrEqual(1024)
-      expect(r.y0).toBeGreaterThanOrEqual(0)
-      expect(r.y1).toBeLessThanOrEqual(512)
-    }
-    // GrassHole_01 保持原样
-    const untouched = out.records[2]
-    expect(untouched.atlasIdx).toBe(0)
-    expect([untouched.x0, untouched.y0, untouched.x1, untouched.y1]).toEqual([1811, 673, 1911, 793])
-  })
-
-  it('buildMinimapIconAtlasDds 生成 1024×1024 DX10 BC3 sRGB(dxgi=78, mips=1) 且 4 象限中心含精确哨兵色', () => {
-    const dds = buildMinimapIconAtlasDds()
-    expect(dds.length).toBe(148 + MINIMAP_ICON_ATLAS_SIZE * MINIMAP_ICON_ATLAS_SIZE)
-    expect(dds.toString('ascii', 0, 4)).toBe('DDS ')
-    expect(dds.readUInt32LE(8)).toBe(0xa1007)
-    expect(dds.readUInt32LE(12)).toBe(1024)
-    expect(dds.readUInt32LE(16)).toBe(1024)
-    expect(dds.readUInt32LE(28)).toBe(1) // single mip
-    expect(dds.toString('ascii', 84, 88)).toBe('DX10')
-    expect(dds.readUInt32LE(108)).toBe(0x1000)
-    expect(dds.readUInt32LE(128)).toBe(78) // DXGI_FORMAT_BC3_UNORM_SRGB
-
-    // 左上角空块须与 GGG 原生全透明块完全一致
-    expect(dds.subarray(148, 164).toString('hex')).toBe('ff004992244992240000000000000000')
-
-    // 4 个象限中心块须包含精确纯饱和哨兵 RGB565
-    const expected565 = {
-      exit: 0x07e0,
-      reward: 0xffe0,
-      boss: 0xf81f,
-      waypoint: 0x07ff
-    } as const
-    const blocksPerRow = MINIMAP_ICON_ATLAS_SIZE / 4
-    for (const role of ['exit', 'reward', 'boss', 'waypoint'] as const) {
-      const { qx, qy } = MINIMAP_ATLAS_QUADRANTS[role]
-      const bx = (qx + 256) / 4
-      const by = (qy + 256) / 4
-      const off = 148 + (by * blocksPerRow + bx) * 16
-      expect(dds.readUInt16LE(off + 8)).toBe(expected565[role])
-      expect(dds[off]).toBe(255) // a0=255
-    }
+    // 校验 4 个角色中心块解码出的 RGBA 精确等于纯哨兵色 + 不透明 alpha=255
+    const blocksX = 512 / 4
+    roles.forEach((role, i) => {
+      const cx = i * 128 + 64
+      const cy = 64
+      const off = 148 + (Math.floor(cy / 4) * blocksX + Math.floor(cx / 4)) * 16
+      const px = decodeBc3Block(out, off)
+      const [sr, sg, sb] = MINIMAP_ROLE_SENTINEL_RGB[role]
+      expect([px[0], px[1], px[2], px[3]]).toEqual([sr, sg, sb, 255])
+    })
   })
 })
 
-describe('qol/minimap-tiles · 目标表与端到端产出', () => {
+describe('qol/minimap-tiles · 目标表与端到端 HighQ 副索引产出', () => {
   it('先行验证目标表覆盖皆伐/猎场/泥泞巢穴共 22 条不重复 .tdt，涵盖 4 类角色', () => {
     expect(POC_MINIMAP_TILE_TARGETS).toHaveLength(22)
     expect(new Set(POC_MINIMAP_TILE_TARGETS.map((t) => t.tdtPath.toLowerCase())).size).toBe(22)
@@ -146,9 +124,11 @@ describe('qol/minimap-tiles · 目标表与端到端产出', () => {
     )
   })
 
-  it('buildUnexploredTileHighlights 产出 .mtp replacements 与 1 张共用 BC3 图标图集 addition', async () => {
-    const sample = buildSampleMtp()
+  it('buildUnexploredTileHighlights 零改动主索引，产出 _.index.high.bin 副索引 BC3 图集替换', async () => {
+    const sampleMtp = buildSampleMtp()
+    const sampleDds = buildSyntheticBc3Atlas(256, 256)
     const mtpPath = 'minimap/metadata_terrain_woods_features_cairns.mtp'
+    const ddsPath = 'minimap/metadata_terrain_woods_features_cairns.dds'
     const written = new Map<string, Buffer>()
     const io: QolPlanIO = {
       async list() {
@@ -159,7 +139,17 @@ describe('qol/minimap-tiles · 目标表与端到端产出', () => {
         for (const p of paths) if (p === mtpPath) res[p] = `vfs:${p}`
         return res
       },
-      readFile: (f) => (f === `vfs:${mtpPath}` ? sample : written.get(f)!),
+      async extractAux(indexName, paths) {
+        if (indexName !== '_.index.high.bin') return {}
+        const res: Record<string, string> = {}
+        for (const p of paths) if (p === ddsPath) res[p] = `aux:${p}`
+        return res
+      },
+      readFile: (f) => {
+        if (f === `vfs:${mtpPath}`) return sampleMtp
+        if (f === `aux:${ddsPath}`) return sampleDds
+        return written.get(f)!
+      },
       writeTemp: (name, data) => {
         written.set(`tmp:${name}`, data)
         return `tmp:${name}`
@@ -175,8 +165,12 @@ describe('qol/minimap-tiles · 目标表与端到端产出', () => {
         label: '鸦铃石冢'
       }
     ])
-    expect(res.stats).toEqual({ targetsMatched: 1, targetsTotal: 1, mtpPatched: 1 })
-    expect(res.replacements.map((r) => r.path)).toEqual([mtpPath])
-    expect(res.additions.map((a) => a.path)).toEqual([MINIMAP_ICON_ATLAS_PATH])
+    expect(res.replacements).toHaveLength(0)
+    expect(res.additions).toHaveLength(0)
+    expect(res.auxIndexes).toHaveLength(1)
+    expect(res.auxIndexes[0].indexName).toBe('_.index.high.bin')
+    expect(res.auxIndexes[0].bundleName).toBe('PotHighQ')
+    expect(res.auxIndexes[0].replacements.map((r) => r.path)).toEqual([ddsPath])
+    expect(res.stats).toEqual({ targetsMatched: 1, targetsTotal: 1, atlasesPatched: 1 })
   })
 })

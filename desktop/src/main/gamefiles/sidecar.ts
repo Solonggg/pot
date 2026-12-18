@@ -197,7 +197,7 @@ function toGgpkMeta(raw: RawApplyResult['ggpk_meta']): GgpkMeta | undefined {
  * 临时文件用后即删。root 为 loose Bundles2 目录或 ggpk Content.ggpk 路径；
  * ggpk 模式返回 ggpkMeta（还原元数据）。
  */
-export async function apply(root: string, plan: PatchPlan): Promise<ApplyResult> {
+export async function apply(root: string, plan: PatchPlan, indexFile?: string): Promise<ApplyResult> {
   const dir = mkdtempSync(join(tmpdir(), 'pot-plan-'))
   const planFile = join(dir, 'plan.json')
   try {
@@ -208,7 +208,9 @@ export async function apply(root: string, plan: PatchPlan): Promise<ApplyResult>
       additions: (plan.additions ?? []).map((r) => ({ path: r.path, src_file: r.srcFile }))
     }
     writeFileSync(planFile, JSON.stringify(payload), 'utf8')
-    const raw = parseJson<RawApplyResult>(await exec(['apply', root, planFile]))
+    const args = ['apply', root, planFile]
+    if (indexFile) args.push('--index', indexFile)
+    const raw = parseJson<RawApplyResult>(await exec(args))
     return {
       ok: raw.ok,
       replaced: raw.replaced,

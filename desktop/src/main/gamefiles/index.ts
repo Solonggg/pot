@@ -7,7 +7,7 @@
 import { app, ipcMain, type WebContents } from 'electron'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
-import { join } from 'path'
+import { dirname, join } from 'path'
 import { IPC } from '@shared/ipc'
 import type {
   ApplyRequest,
@@ -351,7 +351,8 @@ async function syncFxDims(): Promise<FxDimsSyncResult> {
   if (!gamePath) return { ok: false, updated: false, dirs: 0, error: 'no-game-path' }
   try {
     const userDataDir = app.getPath('userData')
-    const root = resolveStorage(gamePath).root
+    const storage = resolveStorage(gamePath)
+  const root = storage.root
     const currentSha = await currentIndexSha(gamePath)
     const active = findActiveBackup(userDataDir, gamePath)
     const state = deriveState(active?.meta ?? null, currentSha)
@@ -403,7 +404,8 @@ async function buildStatus(): Promise<GamePatchStatus> {
  * indexFile：构建期基线 index（已 patched 态传活跃备份 index，从其提原始字节；null 表示现行 index 即基线）。
  */
 function makeL10nIo(gamePath: string, workDir: string, indexFile: string | null): PlanIO {
-  const root = resolveStorage(gamePath).root
+  const storage = resolveStorage(gamePath)
+  const root = storage.root
   return {
     // 一次提取 + 按输入下标映射（见 sidecar.extractMapped）：正确区分 en/tw 同 basename 的路径；
     // indexFile 透传 --index，已 patched 态从备份基线提原始内容，避免二次变换。
@@ -430,7 +432,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
   const settings = loadSettings()
   const gamePath = settings.gamePath || ''
   const userDataDir = app.getPath('userData')
-  const root = resolveStorage(gamePath).root
+  const storage = resolveStorage(gamePath)
+  const root = storage.root
   // 每次应用共用一个临时工作目录（提取源 + 转换产物）。
   const workDir = mkdtempSync(join(tmpdir(), 'pot-apply-'))
   // ggpk 模式：writePlan 拿到的还原元数据，供 stampPatched 写进 meta.json（loose 模式恒为 undefined）。
@@ -536,6 +539,16 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         list: async (filters) =>
           (await cachedList(root, filters, indexSha, userDataDir)).map((f) => f.path),
         extract: (paths) => extractMapped(root, join(workDir, 'qol-raw'), paths, indexFile ?? undefined),
+        extractAux: async (indexName, paths) => {
+          if (storage.kind !== 'loose' || paths.length === 0) return {}
+          // 优先从活跃基线备份目录读取干净副索引，避免把已补丁的 HighQ 图集二次叠画
+          const backupAux = indexFile ? join(dirname(indexFile), indexName) : null
+          const liveAux = join(root, indexName)
+          const srcIdx = backupAux && existsSync(backupAux) ? backupAux : existsSync(liveAux) ? liveAux : null
+          if (!srcIdx) return {}
+          const safeTag = indexName.replace(/[^a-z0-9]/gi, '_')
+          return extractMapped(root, join(workDir, `qol-aux-${safeTag}`), paths, srcIdx)
+        },
         readFile: (f) => readFileSync(f),
         writeTemp: (name, data) => {
           const file = join(workDir, `qol_${name.replace(/[\\/:*?"<>|]/g, '_')}`)
@@ -562,11 +575,36 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       )
     },
     async writePlan(plan: PatchPlan): Promise<number> {
-      const res = await sidecarApply(root, plan)
-      if (!res.ok) throw new Error(`写回失败：${res.failures.map((f) => f.error).join('; ')}`)
-      // ggpk 模式回传还原元数据，暂存供 stampPatched 归档（loose 模式为 undefined）。
-      lastGgpkMeta = res.ggpkMeta
-      return res.replaced
+      let totalReplaced = 0
+      const hasMain = plan.replacements.length > 0 || (plan.additions?.length ?? 0) > 0
+      if (hasMain) {
+        const res = await sidecarApply(root, plan)
+        if (!res.ok) throw new Error(`写回失败：${res.failures.map((f) => f.error).join('; ')}`)
+        // ggpk 模式回传还原元数据，暂存供 stampPatched 归档（loose 模式为 undefined）。
+        lastGgpkMeta = res.ggpkMeta
+        totalReplaced += res.replaced
+      }
+      if (storage.kind === 'loose') {
+        for (const aux of plan.auxIndexes ?? []) {
+          if (aux.replacements.length === 0 && (aux.additions?.length ?? 0) === 0) continue
+          const auxIdxPath = join(root, aux.indexName)
+          if (!existsSync(auxIdxPath)) continue
+          const auxRes = await sidecarApply(
+            root,
+            {
+              replacements: aux.replacements,
+              additions: aux.additions,
+              bundleName: aux.bundleName
+            },
+            auxIdxPath
+          )
+          if (!auxRes.ok) {
+            throw new Error(`副索引 ${aux.indexName} 写回失败：${auxRes.failures.map((f) => f.error).join('; ')}`)
+          }
+          totalReplaced += auxRes.replaced
+        }
+      }
+      return totalReplaced
     },
     async createBackup(paths, bundleName) {
       const { dir } = await fsCreateBackup(userDataDir, gamePath, paths, bundleName)

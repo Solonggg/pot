@@ -11,7 +11,7 @@
  *
  * author: wangjie
  */
-import type { PatchPlan, Replacement } from '../gamefiles/types'
+import type { AuxIndexPatch, PatchPlan, Replacement } from '../gamefiles/types'
 import type { FontReplaceConfig, ViewDistance } from '@shared/gamefiles'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import {
@@ -73,6 +73,8 @@ function progressStep(total: number): number {
 export interface QolPlanIO {
   list(filters: string[]): Promise<string[]>
   extract(paths: string[]): Promise<Record<string, string>>
+  /** 可选：从副索引（如 `_.index.high.bin` / `_.index.low.bin`）提取预烘焙资产（仅 loose 布局提供）。 */
+  extractAux?(indexName: string, paths: string[]): Promise<Record<string, string>>
   readFile(file: string): Buffer
   writeTemp(name: string, data: Buffer): string
 }
@@ -113,6 +115,7 @@ export interface QolPlanInput {
 export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<PatchPlan> {
   const reps: Replacement[] = []
   const additions: Replacement[] = []
+  const auxIndexes: AuxIndexPatch[] = []
 
   // overlay 中已改写的 .ot/.otc 路径 → 磁盘 srcFile，供 qol 相机改动复合叠加。
   const overlayOt = new Map<string, string>()
@@ -272,11 +275,17 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
       if (atlasAfter) reps.push({ path: MINIMAP_ATLAS_PATH, srcFile: io.writeTemp('minimap_player.dds', atlasAfter) })
     }
 
-    // 方案 B：在目标 .tgm/.tgt 注入 minimaponly:true 图标平面，并在 blending 着色器穿透迷雾与地形透明度
+    // 方案 C：直接把 4 色哨兵徽标原位叠画到 HighQ 预烘焙小地图 BC3 图集（_.index.high.bin），
+    // 并在 minimap_blending_pixel.hlsl 穿透迷雾与地形透明度（零改动 .tgm/.tgt/.mtp）
     const tileMarks = await buildUnexploredTileHighlights(io)
-    if (tileMarks.replacements.length > 0) {
+    const hasTileMarks =
+      tileMarks.replacements.length > 0 ||
+      tileMarks.additions.length > 0 ||
+      tileMarks.auxIndexes.length > 0
+    if (hasTileMarks) {
       reps.push(...tileMarks.replacements)
       additions.push(...tileMarks.additions)
+      auxIndexes.push(...tileMarks.auxIndexes)
       let blendBefore = minimapBlendBuf
       if (!blendBefore) {
         const bEx = await io.extract([QOL_PATHS.minimapBlend])
@@ -362,6 +371,7 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
   return {
     replacements: reps,
     ...(additions.length ? { additions } : {}),
+    ...(auxIndexes.length ? { auxIndexes } : {}),
     bundleName: input.bundleName ?? 'Pot'
   }
 }

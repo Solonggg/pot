@@ -527,10 +527,28 @@ fn collect_additions(
     (out, failures)
 }
 
-/// apply <root> <planJson>：loose 现行为不动；ggpk 内存构建补丁后向容器尾部追加。
+/// apply <root> <planJson> [--index <path>]：loose 支持改写主 index 或副 index（如 _.index.high.bin）；
+/// ggpk 内存构建补丁后向容器尾部追加。
 fn cmd_apply(args: &[String]) -> Result<()> {
-    let dir = args.first().context("缺少 root")?;
-    let plan_file = args.get(1).context("缺少 planJson 路径")?;
+    let mut dir: Option<&str> = None;
+    let mut plan_file: Option<&str> = None;
+    let mut index_file: Option<&str> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--index" => {
+                i += 1;
+                let v = args.get(i).context("--index 缺少文件路径")?;
+                index_file = Some(v.as_str());
+            }
+            v if dir.is_none() => dir = Some(v),
+            v if plan_file.is_none() => plan_file = Some(v),
+            v => bail!("多余参数：{v}"),
+        }
+        i += 1;
+    }
+    let dir = dir.context("缺少 root")?;
+    let plan_file = plan_file.context("缺少 planJson 路径")?;
     let plan_text = fs::read_to_string(plan_file)
         .with_context(|| format!("读取 plan JSON 失败：{plan_file}"))?;
     let plan: PatchPlan = serde_json::from_str(&plan_text).context("plan JSON 解析失败")?;
@@ -538,15 +556,18 @@ fn cmd_apply(args: &[String]) -> Result<()> {
     if is_ggpk_root(dir) {
         cmd_apply_ggpk(dir, &plan)
     } else {
-        cmd_apply_loose(dir, &plan)
+        cmd_apply_loose(dir, &plan, index_file)
     }
 }
 
-/// loose 写回：新内容进单一自建 bundle（`{bundle_name}/0` 子目录形），原子替换 index。
-fn cmd_apply_loose(dir: &str, plan: &PatchPlan) -> Result<()> {
+/// loose 写回：新内容进单一自建 bundle（`{bundle_name}/0` 子目录形），原子替换目标 index。
+fn cmd_apply_loose(dir: &str, plan: &PatchPlan, index_file: Option<&str>) -> Result<()> {
     let timing = std::env::var("POT_TIMING").is_ok();
     let t0 = std::time::Instant::now();
-    let store = BundleStore::new(dir);
+    let store = match index_file {
+        Some(idx) => BundleStore::with_index(dir, idx),
+        None => BundleStore::new(dir),
+    };
     let mut index = store.open_index()?;
     if timing {
         crate::timing_log!("[timing] open_index {:?}", t0.elapsed());

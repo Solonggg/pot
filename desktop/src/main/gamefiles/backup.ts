@@ -142,6 +142,24 @@ export async function currentIndexSha(gamePath: string): Promise<string> {
   return existsSync(idx) ? await sha256FileAsync(idx) : ''
 }
 
+/** 副索引文件与对应的自建 bundle 名（随主索引一同备份与还原）。 */
+export const AUX_INDEX_SPECS: ReadonlyArray<{ indexName: string; bundleName: string }> = [
+  { indexName: '_.index.high.bin', bundleName: 'PotHighQ' },
+  { indexName: '_.index.low.bin', bundleName: 'PotLowQ' }
+]
+
+/** 确保 loose 布局下的副索引基线（如 _.index.high.bin）已备份进备份目录（幂等，不覆盖既有干净基线）。 */
+function ensureAuxIndexBackups(backupDir: string, gamePath: string): void {
+  const b2 = bundles2Dir(gamePath)
+  for (const { indexName } of AUX_INDEX_SPECS) {
+    const src = join(b2, indexName)
+    const dst = join(backupDir, indexName)
+    if (existsSync(src) && !existsSync(dst)) {
+      copyFileSync(src, dst)
+    }
+  }
+}
+
 /**
  * 应用前备份：把当前基线 index 落到备份目录并写 meta.json。
  * 返回备份目录路径。若同 hash 备份已存在则复用（不覆盖，保持首个干净基线）。
@@ -184,13 +202,17 @@ export async function createBackup(
   const sha = await sha256FileAsync(idx)
   // 已有「同 sha 且同 gamePath」基线备份则复用（不覆盖首个干净基线）；同 sha 异路径不复用。
   const reusable = findReusableBackup(userDataDir, sha, gamePath)
-  if (reusable) return reusable
+  if (reusable) {
+    ensureAuxIndexBackups(reusable.dir, gamePath)
+    return reusable
+  }
   const dir = backupDirFor(userDataDir, sha, gamePath)
   const metaFile = join(dir, 'meta.json')
   const indexBak = join(dir, '_.index.bin')
 
   mkdirSync(dir, { recursive: true })
   copyFileSync(idx, indexBak)
+  ensureAuxIndexBackups(dir, gamePath)
   const meta: BackupMeta = {
     createdAt: new Date().toISOString(),
     gamePath,
@@ -281,6 +303,14 @@ export async function restoreBackup(backupDir: string): Promise<void> {
   // 先删自建 bundle，再写回 index：即便中途失败，写回 index 也能让游戏回到无补丁指向。
   removeCustomBundle(b2, meta.bundleName)
   copyFileSync(indexBak, indexPath(meta.gamePath))
+  // 同步还原副索引（_.index.high.bin / _.index.low.bin）并清理对应自建 bundle
+  for (const { indexName, bundleName } of AUX_INDEX_SPECS) {
+    removeCustomBundle(b2, bundleName)
+    const auxBak = join(backupDir, indexName)
+    if (existsSync(auxBak)) {
+      copyFileSync(auxBak, join(b2, indexName))
+    }
+  }
 }
 
 /** 删除自建 bundle：`<name>/` 子目录（loose sidecar 默认布局）。ggpk 模式无 loose 目录时即 no-op。 */
