@@ -135,45 +135,51 @@ const UNDERGROUND_ARM_DEDUPE_RULES: readonly UndergroundArmDedupeRule[] = [
 
 /** 匹配全部含 25 项战役永久奖励（地表 19 项 + 地下 6 项地表入口/地下去重）的世界地图 `.arm` 路径。 */
 const CAMPAIGN_REWARD_WORLDMAP_ARM_RE =
-  /\/act[1-6]\/rooms\/(?:unique\/(?:location_canopy_|location_huntinggrounds_|region_clearfell_|region_graveyard_|region_village_|region_underground_|act6_)|2_keth_|2_spires_|2_titanvalley|carverbog_|jungle_|lake_|wetlands_|underground_|4_isleofkin|4_izarosprison|4_tropicalisland|oriath_island_|underground\/oriath_underground_)[^/]*\.arm$/i
+  /\/act[1-6]\/rooms\/(?:unique\/(?:location_canopy_|location_huntinggrounds_|region_clearfell_|region_graveyard_|region_village_|region_underground_|act6_)|2_keth_|2_spires_|2_titanvalley|carverbog_|jungle_|lake_|wetlands_|underground_|4_isleofkin|4_izarosprison|4_tropicalisland|(?:1_)?4_sinkhole|oriath_island_|underground\/oriath_underground_)[^/]*\.arm$/i
 
 /** 判断给定世界地图 `.arm` 路径是否需要参与战役永久奖励锚点注入/去重/贴近传送点排布。 */
 export function isCampaignRewardWorldMapArm(armPath: string): boolean {
   return CAMPAIGN_REWARD_WORLDMAP_ARM_RE.test(armPath.replace(/\\/g, '/'))
 }
 
-/** 16 项距离父传送点偏远的地表永久奖励：沿原方向向量向父传送点收拢至紧贴蓝圈边缘（44–49px 中心距，零遮挡、零混淆）。 */
+/** 全部 19 项地表永久奖励：直接贴附至所属传送点图标边缘（~29–33px 中心距，角标压靠外圈金属边、中心蓝门完全可点、零跨图混淆）。 */
 interface SurfaceArmSnuggleRule {
   childObject: string
   parentObject?: string
   tileTag?: string
-  /** 收拢后的目标网格半径（结合各章等距视角缩放比标定，落在传送点蓝圈外缘 1–5px 处）。 */
-  targetRadius: number
+  /** 沿原方向向量收拢后的目标网格半径（结合各章实测等距缩放比标定至 ~29–31px）。 */
+  targetRadius?: number
+  /** 相对于真实父传送点的精确网格偏移（用于原版坐标偏错或同岛双奖励如 Act 4 `4_sinkhole.arm`）。 */
+  fixedDx?: number
+  fixedDy?: number
 }
 
 const SURFACE_ARM_SNUGGLE_RULES: readonly SurfaceArmSnuggleRule[] = [
   // Act 1
-  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCarrionCrone', parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinClearfell', targetRadius: 17 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCrowbell', parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinHuntingGrounds', targetRadius: 15 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinKingInTheMists', tileTag: 'Canopy', targetRadius: 16 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinUnaLute', parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinVillageRoad', targetRadius: 18 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCarrionCrone', parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinClearfell', targetRadius: 10 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCrowbell', parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinHuntingGrounds', targetRadius: 11 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinKingInTheMists', tileTag: 'Canopy', targetRadius: 11 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinUnaLute', parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinVillageRoad', targetRadius: 11 },
   // Act 2
-  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinKabala', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinKeth', targetRadius: 19 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinMedallion', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinTitanValley', targetRadius: 15 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinFinalLetter', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinTowers', targetRadius: 14 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinLightningShrine', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinUpperSpires', targetRadius: 17 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinKabala', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinKeth', targetRadius: 11 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinMedallion', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinTitanValley', targetRadius: 9 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinFinalLetter', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinTowers', targetRadius: 9 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinLightningShrine', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinUpperSpires', targetRadius: 9 },
   // Act 3
-  { childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinSilverback', parentObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinJungleDepths', targetRadius: 19 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinIgnagduk', tileTag: 'carver_bog', targetRadius: 17 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBloodSacrifice', parentObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinAggorat', targetRadius: 16 },
-  // Act 4（4_sinkhole.arm 内的 Navali/Yama/Tattoos 实测已在 45–53px 最佳贴合距离，保持原位不挤压）
-  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinBlindBeast', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinIsleOfKin', targetRadius: 15 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinGreatWhiteOne', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinTropicalIsland', targetRadius: 15 },
-  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinGoddessOfJustice', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinIzarosPrison', targetRadius: 20 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinSilverback', parentObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinJungleDepths', targetRadius: 9 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinIgnagduk', tileTag: 'carver_bog', targetRadius: 12 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBloodSacrifice', parentObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinAggorat', targetRadius: 10 },
+  // Act 4（含 4_sinkhole.arm 3 项：将 Navali 贴至辛妮蔻拉之眼右侧，将 Yama 与原版偏位的 Tattoos 分贴亡者大厅左上/左下）
+  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinBlindBeast', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinIsleOfKin', targetRadius: 12 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinGreatWhiteOne', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinTropicalIsland', targetRadius: 11 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinGoddessOfJustice', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinIzarosPrison', targetRadius: 13 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinNavaliReward', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinHinekorasPassage', fixedDx: 7, fixedDy: -7 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinYama', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinHallsOfTheDead', fixedDx: 3, fixedDy: 12 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinTattoos', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinHallsOfTheDead', fixedDx: -12, fixedDy: 0 },
   // Act 5
-  { childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinArenaBoss', parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinArena', targetRadius: 23 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinArenaBoss', parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinArena', targetRadius: 12 },
   // Act 6
-  { childObject: 'Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDreamBoss', parentObject: 'Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDream', targetRadius: 17 }
+  { childObject: 'Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDreamBoss', parentObject: 'Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDream', targetRadius: 12 }
 ]
 
 interface UndergroundArmPinRule {
@@ -181,6 +187,9 @@ interface UndergroundArmPinRule {
   /** 优先匹配已有父入口对象路径；若为空则按 tileTag（如 snake_pit）从瓦片网格反算坐标。 */
   parentObject?: string
   tileTag?: string
+  /** 可选：以指定 2×2 建筑瓦片中心向父入口的外法线方向偏移，避免落入建筑碰撞区（如 Act 3 机械迷城）。 */
+  outwardFromTileTag?: string
+  outwardRadius?: number
   childObject: string
   markerAo: string
   dx: number
@@ -193,49 +202,52 @@ const UNDERGROUND_ARM_PIN_RULES: readonly UndergroundArmPinRule[] = [
     parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinManor',
     childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCandlemass',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Monster_01.ao',
-    dx: 14,
-    dy: 14
+    // 贴附于奥格姆宅第地下入口右侧边缘（~30px，远离左下奥格姆庭院且避免顶部尖角遮挡）
+    dx: -9,
+    dy: 5
   },
   {
     armPattern: /jungle_0[1-6]\.arm$/i,
     tileTag: 'snake_pit',
     childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinDenOfSnakes',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao',
-    dx: 11,
-    dy: -8
+    dx: 6,
+    dy: -5
   },
   {
     armPattern: /wetlands_0[1-4]\.arm$/i,
     parentObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinMachinarium',
+    outwardFromTileTag: 'machinarium',
+    outwardRadius: 14,
     childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBlackjaw',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao',
-    // 机械迷城为大型地下入口 2×2 建筑瓦片，需保持 (18, -14) 以避开建筑实体/碰撞裁剪并紧贴入口右侧（~12px 外缘间距）
-    dx: 18,
-    dy: -14
+    // 沿 machinarium 2×2 建筑中心→入口外法线偏移 14 格（~34px 贴附入口左下方，避开建筑碰撞且远离上方圣域）
+    dx: -13,
+    dy: -3
   },
   {
     armPattern: /oriath_island_0[1-8]\.arm$/i,
     parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCistern',
     childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCisternWaterwheel',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao',
-    dx: 20,
-    dy: 9
+    dx: 14,
+    dy: 6
   },
   {
     armPattern: /oriath_island_0[1-8]\.arm$/i,
     parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasure',
     childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasureBoss',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao',
-    dx: 19,
-    dy: 9
+    dx: 14,
+    dy: 6
   },
   {
     armPattern: /oriath_island_0[1-8]\.arm$/i,
     parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCrypt',
     childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCryptBoss',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao',
-    dx: 19,
-    dy: 9
+    dx: 15,
+    dy: 6
   }
 ]
 
@@ -761,16 +773,32 @@ export function patchWorldMapArmForUndergroundRewards(armPath: string, buf: Buff
     if (text.includes(`"${rule.childObject}"`)) continue
     if (rule.parentObject) {
       const needle = `"${rule.parentObject}"`
+      const outwardCenter =
+        rule.outwardFromTileTag && rule.outwardRadius ? findArmTileTagCenter(lines, rule.outwardFromTileTag) : null
       for (let oi = 0; oi < existingCount; oi++) {
         const ln = lines[objStart + oi]
         if (!ln.includes(needle)) continue
+        let dx = rule.dx
+        let dy = rule.dy
+        if (outwardCenter && rule.outwardRadius) {
+          const pPos = parseArmObjectXY(ln)
+          if (pPos) {
+            const vx = pPos.x - outwardCenter.x
+            const vy = pPos.y - outwardCenter.y
+            const d = Math.hypot(vx, vy)
+            if (d > 0.5) {
+              dx = Math.round((vx / d) * rule.outwardRadius)
+              dy = Math.round((vy / d) * rule.outwardRadius)
+            }
+          }
+        }
         const cloned = cloneShiftedArmObjectLine(
           ln,
           rule.parentObject,
           rule.childObject,
           rule.markerAo,
-          rule.dx,
-          rule.dy
+          dx,
+          dy
         )
         if (!cloned) continue
         const newIdx = existingCount + newObjLines.length
@@ -835,11 +863,20 @@ export function patchWorldMapArmForUndergroundRewards(armPath: string, buf: Buff
         }
         if (!pPos) continue
 
-        const dist = Math.hypot(cPos.x - pPos.x, cPos.y - pPos.y)
-        if (dist <= rule.targetRadius + 1.5) continue
-        const scale = rule.targetRadius / dist
-        const nx = Math.max(1, Math.round(pPos.x + (cPos.x - pPos.x) * scale))
-        const ny = Math.max(1, Math.round(pPos.y + (cPos.y - pPos.y) * scale))
+        let nx: number
+        let ny: number
+        if (rule.fixedDx !== undefined && rule.fixedDy !== undefined) {
+          nx = Math.max(1, pPos.x + rule.fixedDx)
+          ny = Math.max(1, pPos.y + rule.fixedDy)
+        } else if (rule.targetRadius !== undefined) {
+          const dist = Math.hypot(cPos.x - pPos.x, cPos.y - pPos.y)
+          if (dist <= rule.targetRadius + 1.5) continue
+          const scale = rule.targetRadius / dist
+          nx = Math.max(1, Math.round(pPos.x + (cPos.x - pPos.x) * scale))
+          ny = Math.max(1, Math.round(pPos.y + (cPos.y - pPos.y) * scale))
+        } else {
+          continue
+        }
         const moved = moveArmObjectLine(ln, nx, ny)
         if (moved) {
           lines[objStart + oi] = moved

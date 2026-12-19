@@ -197,7 +197,7 @@ describe('qol/campaign-rewards · 108×108 BC7 贴图与 header 资产', () => {
     const arm5Txt = arm5Out!.subarray(2).toString('utf16le')
     expect(arm5Txt).toContain('"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCisternWaterwheel"')
     expect(arm5Txt).toContain('"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasureBoss"')
-    expect(arm5Txt).toContain('444 235 1 4828.32 2558.76')
+    expect(arm5Txt).toContain('438 232 1 4763.10 2526.15')
     expect(arm5Txt).toContain('1 2 "next"')
     expect(arm5Txt).toContain('0 3 "next"')
     expect(
@@ -226,14 +226,23 @@ describe('qol/campaign-rewards · 108×108 BC7 贴图与 header 资产', () => {
     )
     expect(arm3Out).not.toBeNull()
     const arm3Txt = arm3Out!.subarray(2).toString('utf16le')
-    expect(arm3Txt).toContain('45 26 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinDenOfSnakes" 0')
+    expect(arm3Txt).toContain('40 29 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinDenOfSnakes" 0')
     expect(
       patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act3/rooms/jungle_01.arm', arm3Out!)
     ).toBeNull()
 
-    // wetlands_01 机械迷城：保持 (18, -14) 避开 2×2 建筑裁剪并贴近入口右侧
+    // wetlands_01 机械迷城：沿 machinarium 2×2 中心 (138,69)→入口 (115,64) 外法线偏移 14 格至 (101,61) 贴附入口外缘
+    const kMach = 'k 2 2 0 0 0 0 6 6 6 6 6 6 6 6 1 1 1 1 0 0 0 0 2 0'
     const wetSrc = [
       'version 36',
+      '2',
+      '"Ground_Jungle.gt"',
+      '"machinarium"',
+      'k 7 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0',
+      `${kPlain} ${kPlain} ${kPlain} ${kPlain} ${kPlain} ${kPlain} ${kPlain}`,
+      `${kPlain} ${kPlain} ${kPlain} ${kPlain} ${kPlain} ${kPlain} ${kPlain}`,
+      `${kPlain} ${kPlain} ${kPlain} ${kPlain} ${kPlain} ${kMach} n`,
+      `${kPlain} ${kPlain} ${kPlain} ${kPlain} ${kPlain} n n`,
       '115 64 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Location_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinMachinarium" 0',
       '-1',
       '-1'
@@ -244,12 +253,14 @@ describe('qol/campaign-rewards · 108×108 BC7 贴图与 header 资产', () => {
     )
     expect(wetOut).not.toBeNull()
     const wetTxt = wetOut!.subarray(2).toString('utf16le')
-    expect(wetTxt).toContain('133 50 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBlackjaw" 0')
+    expect(wetTxt).toContain('101 61 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBlackjaw" 0')
     expect(wetTxt).toContain('0 1 "next"')
     expect(patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act3/rooms/wetlands_01.arm', wetOut!)).toBeNull()
 
-    // 4. 偏远地表永久奖励向所属传送点收拢（含 Act 6 长距收拢与 2×2 tileTag 收拢）且幂等
+    // 4. 全部地表永久奖励紧贴所属传送点图标（Act 6 长距收拢、2×2 tileTag 收拢与 Act 4 4_sinkhole 真父节点重贴）且幂等
     expect(isCampaignRewardWorldMapArm('metadata/terrain/worldmaps/act6/rooms/unique/act6_01.arm')).toBe(true)
+    expect(isCampaignRewardWorldMapArm('metadata/terrain/worldmaps/act4/rooms/4_sinkhole.arm')).toBe(true)
+    expect(isCampaignRewardWorldMapArm('metadata/terrain/worldmaps/act4/rooms/1_4_sinkhole.arm')).toBe(true)
     expect(isCampaignRewardWorldMapArm('metadata/terrain/worldmaps/act1/rooms/fills/forest_fill_01.arm')).toBe(false)
     const arm6Src = [
       'version 36',
@@ -262,8 +273,33 @@ describe('qol/campaign-rewards · 108×108 BC7 贴图与 header 资产', () => {
     const arm6Out = patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act6/rooms/unique/act6_01.arm', arm6Buf)
     expect(arm6Out).not.toBeNull()
     const arm6Txt = arm6Out!.subarray(2).toString('utf16le')
-    expect(arm6Txt).toContain('256 284 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDreamBoss" 0')
+    expect(arm6Txt).toContain('257 289 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDreamBoss" 0')
     expect(patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act6/rooms/unique/act6_01.arm', arm6Out!)).toBeNull()
+
+    // Act 4 4_sinkhole.arm：Navali 贴辛妮蔻拉之眼右侧，Yama 与 Tattoos 贴亡者大厅左上/左下
+    const sinkSrc = [
+      'version 36',
+      '18 18 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Location_01.ao" "Metadata/Terrain/WorldMaps/Act4/Objects/MapPinHinekorasPassage" 0',
+      '19 49 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Location_01.ao" "Metadata/Terrain/WorldMaps/Act4/Objects/MapPinHallsOfTheDead" 0',
+      '36 61 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act4/Objects/MapPinYama" 0',
+      '9 31 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Goal_01.ao" "Metadata/Terrain/WorldMaps/Act4/Objects/MapPinNavaliReward" 0',
+      '59 39 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao" "Metadata/Terrain/WorldMaps/Act4/Objects/MapPinTattoos" 0',
+      '-1',
+      '1 2 "next"',
+      '1 3 "next"',
+      '1 4 "next"',
+      '-1'
+    ].join('\r\n')
+    const sinkOut = patchWorldMapArmForUndergroundRewards(
+      'metadata/terrain/worldmaps/act4/rooms/4_sinkhole.arm',
+      Buffer.concat([bom, Buffer.from(sinkSrc, 'utf16le')])
+    )
+    expect(sinkOut).not.toBeNull()
+    const sinkTxt = sinkOut!.subarray(2).toString('utf16le')
+    expect(sinkTxt).toContain('25 11 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Goal_01.ao" "Metadata/Terrain/WorldMaps/Act4/Objects/MapPinNavaliReward" 0')
+    expect(sinkTxt).toContain('22 61 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act4/Objects/MapPinYama" 0')
+    expect(sinkTxt).toContain('7 49 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao" "Metadata/Terrain/WorldMaps/Act4/Objects/MapPinTattoos" 0')
+    expect(patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act4/rooms/4_sinkhole.arm', sinkOut!)).toBeNull()
 
     // 2×2 tileTag（carver_bog 中心 (46,46)）收拢
     const kBog = 'k 2 2 0 0 0 0 6 6 6 6 6 6 6 6 1 1 1 1 0 0 0 0 2 0'
@@ -284,7 +320,7 @@ describe('qol/campaign-rewards · 108×108 BC7 贴图与 header 资产', () => {
     const bogOut = patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act3/rooms/carverbog_01.arm', bogBuf)
     expect(bogOut).not.toBeNull()
     const bogTxt = bogOut!.subarray(2).toString('utf16le')
-    expect(bogTxt).toContain('63 49 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinIgnagduk" 0')
+    expect(bogTxt).toContain('58 48 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinIgnagduk" 0')
     expect(patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act3/rooms/carverbog_01.arm', bogOut!)).toBeNull()
 
     // 3. 地下世界地图 .arm 去重（保行号与边索引不变，幂等）
