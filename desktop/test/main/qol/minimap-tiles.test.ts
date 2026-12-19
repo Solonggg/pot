@@ -258,17 +258,21 @@ describe('qol/minimap-tiles · 目标表与端到端 HighQ 副索引产出', () 
     expect(resolveMinimapStampKey(tattooTarget)).toBe('tattoos')
 
     const spr = decodePngRgba(readFileSync(join(root!, 'tw', 'passive2.png')))
+    const sprSm = decodePngRgba(readFileSync(join(root!, 'tw', 'passive2_sm.png')))
     expect(spr.width % 4).toBe(0)
     expect(spr.height % 4).toBe(0)
+    expect(spr.width).toBeGreaterThan(sprSm.width)
+    expect(spr.width).toBeLessThanOrEqual(208)
     const atlas = buildSyntheticBc3Atlas(256, 256)
-    const out = stampIconsIntoBc3Atlas(atlas, [{ x0: 16, y0: 16, x1: 240, y1: 240, role: 'reward', sprite: spr }])
+    const out = stampIconsIntoBc3Atlas(atlas, [{ x0: 16, y0: 16, x1: 240, y1: 240, role: 'reward', sprites: [spr, sprSm] }])
     expect(out.length).toBe(atlas.length)
 
-    // 扫描输出 BC3 块，确认同时存在黑曜石底(255,0,0)、锻金框/星(255,255,0)与纯白文字(0,0,255)，
-    // 且精灵内部全不透明 4×4 块的 Alpha 通道精确无损编码水平偏移斜坡 192 + (sx - W/2)
+    // 扫描输出 BC3 块，确认同时存在黑曜石底(255,0,0)、锻金框/星(255,255,0)、纯白文字(0,0,255)与 4 级抗锯齿过渡色，
+    // 且精灵内部全不透明 4×4 块的 Alpha 通道精确无损编码 212px 宽幅水平偏移斜坡 146 + (sx - W/2)
     let hasBg = false
     let hasGold = false
     let hasWhite = false
+    let hasAaText = false
     let rampChecked = 0
     const dstX = Math.round(Math.round((16 + 240 - spr.width) / 2) / 4) * 4
     const dstY = Math.round(Math.round((16 + 240 - spr.height) / 2) / 4) * 4
@@ -282,15 +286,16 @@ describe('qol/minimap-tiles · 目标表与端到端 HighQ 副索引产出', () 
         for (let py = 0; py < 4; py++) {
           for (let pxCol = 0; pxCol < 4; pxCol++) {
             const i = (py * 4 + pxCol) * 4
-            if (px[i + 3] < 130) continue
+            if (px[i + 3] < 40) continue
             if (px[i] === br && px[i + 1] === bg && px[i + 2] === bb) hasBg = true
             if (px[i] === wr && px[i + 1] === wg && px[i + 2] === wb) hasWhite = true
             if (px[i] === gr && px[i + 1] === gg && px[i + 2] === gb) hasGold = true
+            if (px[i + 1] === 0 && px[i] > 40 && px[i] < 220 && px[i + 2] > 40 && px[i + 2] < 220) hasAaText = true
             const sx = bx * 4 + pxCol - dstX
             const sy = by * 4 + py - dstY
             // 精灵内部居中水平带（避开圆角透明外缘）应精确命中 0 误差线性斜坡
-            if (sx >= 8 && sx < spr.width - 8 && sy >= spr.height - 20 && sy < spr.height - 8) {
-              expect(px[i + 3]).toBe(192 + (sx - halfW))
+            if (sx >= 8 && sx < spr.width - 8 && sy >= spr.height - 24 && sy < spr.height - 10) {
+              expect(px[i + 3]).toBe(146 + (sx - halfW))
               rampChecked++
             }
           }
@@ -300,6 +305,13 @@ describe('qol/minimap-tiles · 目标表与端到端 HighQ 副索引产出', () 
     expect(hasBg).toBe(true)
     expect(hasGold).toBe(true)
     expect(hasWhite).toBe(true)
-    expect(rampChecked).toBeGreaterThan(200)
+    expect(hasAaText).toBe(true)
+    expect(rampChecked).toBeGreaterThan(300)
+
+    // 小瓦片框（容不下高清主图）自动回退紧凑 _sm 图
+    const smallOut = stampIconsIntoBc3Atlas(atlas, [
+      { x0: 16, y0: 16, x1: 16 + sprSm.width + 4, y1: 16 + sprSm.height + 4, role: 'reward', sprites: [spr, sprSm] }
+    ])
+    expect(smallOut.equals(atlas)).toBe(false)
   })
 })

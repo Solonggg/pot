@@ -159,8 +159,10 @@ export interface AtlasIconStamp {
   x1: number
   y1: number
   role: MinimapAtlasRole
-  /** 可选预渲染 6 哨兵色图文徽标（RGBA8，4×4 块内最多 2 色，瓦片尺寸足够时优先原位无损叠画）。 */
+  /** 可选单个预渲染 6 哨兵色图文徽标（向后兼容）。 */
   sprite?: RgbaImage
+  /** 可选多尺寸预渲染 6 哨兵色图文徽标列表（按从大到小排列，自动择优适配瓦片框，高清 4 级 BC3 抗锯齿）。 */
+  sprites?: readonly RgbaImage[]
 }
 
 function rgbTo565(r: number, g: number, b: number): number {
@@ -414,24 +416,91 @@ function encodeBc3Alpha8(buf: Buffer, off: number, outA: Uint8Array, minA: numbe
   for (let k = 0; k < 6; k++) buf[off + 2 + k] = Number((abits >> BigInt(k * 8)) & 0xffn)
 }
 
+/** 预计算单个 BC3 4 色调色板（c0 >= c1 时为标准 4 级线性插值），并把 16 像素拟合到最近索引，返回总平方误差与 32 位索引位。 */
+function fitBlockTo2Endpoints(
+  sprRgba16: Uint8Array,
+  c0: number,
+  c1: number,
+  onlyOpaque: boolean
+): { err: number; cbits: number } {
+  const [r0, g0, b0] = rgb565To888(c0)
+  const [r1, g1, b1] = rgb565To888(c1)
+  const pal: ReadonlyArray<readonly [number, number, number]> =
+    c0 === c1
+      ? [[r0, g0, b0]]
+      : [
+          [r0, g0, b0],
+          [r1, g1, b1],
+          [Math.floor((2 * r0 + r1) / 3), Math.floor((2 * g0 + g1) / 3), Math.floor((2 * b0 + b1) / 3)],
+          [Math.floor((r0 + 2 * r1) / 3), Math.floor((g0 + 2 * g1) / 3), Math.floor((b0 + 2 * b1) / 3)]
+        ]
+  let totalErr = 0
+  let cbits = 0
+  for (let i = 0; i < 16; i++) {
+    if (onlyOpaque && sprRgba16[i * 4 + 3] < 128) continue
+    const pr = sprRgba16[i * 4]
+    const pg = sprRgba16[i * 4 + 1]
+    const pb = sprRgba16[i * 4 + 2]
+    let bestIdx = 0
+    let bestD = 1e12
+    for (let k = 0; k < pal.length; k++) {
+      const dr = pr - pal[k][0]
+      const dg = pg - pal[k][1]
+      const db = pb - pal[k][2]
+      const d = dr * dr + dg * dg + db * db
+      if (d < bestD) {
+        bestD = d
+        bestIdx = k
+      }
+    }
+    totalErr += bestD
+    cbits |= bestIdx << (i * 2)
+  }
+  return { err: totalErr, cbits: cbits >>> 0 }
+}
+
+/** 从候选纯哨兵集合中选出对当前 4×4 块平方误差最小的一对 BC3 端点（支持单色与 4 级抗锯齿双色渐变）。 */
+function pickBestSentinelPair(
+  sprRgba16: Uint8Array,
+  roleRgb: readonly [number, number, number]
+): { c0: number; c1: number; cbits: number } {
+  const red565 = rgbTo565(MINIMAP_SENTINEL_BG_RGB[0], MINIMAP_SENTINEL_BG_RGB[1], MINIMAP_SENTINEL_BG_RGB[2])
+  const blue565 = rgbTo565(MINIMAP_SENTINEL_WHITE_RGB[0], MINIMAP_SENTINEL_WHITE_RGB[1], MINIMAP_SENTINEL_WHITE_RGB[2])
+  const role565 = rgbTo565(roleRgb[0], roleRgb[1], roleRgb[2])
+  const singles = [red565, role565, blue565]
+  const pairs: Array<readonly [number, number]> = [
+    [red565, red565],
+    [role565, role565],
+    [blue565, blue565],
+    [Math.max(red565, blue565), Math.min(red565, blue565)],
+    [Math.max(red565, role565), Math.min(red565, role565)],
+    [Math.max(role565, blue565), Math.min(role565, blue565)]
+  ]
+  let best = { c0: singles[0], c1: singles[0], cbits: 0, err: 1e18 }
+  for (const [c0, c1] of pairs) {
+    const fit = fitBlockTo2Endpoints(sprRgba16, c0, c1, true)
+    // 误差相同时优先单色端点，避免无意义的 4 色插值
+    if (fit.err < best.err - 1) {
+      best = { c0, c1, cbits: fit.cbits, err: fit.err }
+    }
+  }
+  return { c0: best.c0, c1: best.c1, cbits: best.cbits }
+}
+
 function compositeSpriteIntoBc3Block(
   buf: Buffer,
   off: number,
   sprRgba16: Uint8Array,
-  sprAlpha16: Uint8Array
+  sprAlpha16: Uint8Array,
+  roleRgb: readonly [number, number, number]
 ): void {
-  const uniq: number[] = []
   let opaqueCount = 0
   for (let i = 0; i < 16; i++) {
-    const a = sprRgba16[i * 4 + 3]
-    if (a < 128) continue
-    opaqueCount++
-    const c565 = rgbTo565(sprRgba16[i * 4], sprRgba16[i * 4 + 1], sprRgba16[i * 4 + 2])
-    if (!uniq.includes(c565)) uniq.push(c565)
+    if (sprRgba16[i * 4 + 3] >= 128) opaqueCount++
   }
   if (opaqueCount === 0) return
 
-  // 1. 全不透明快路径（徽标与文字胶囊主体，RGB 与水平偏移斜坡 Alpha 均 0-bit 失真）
+  // 1. 全不透明快路径（徽标与文字胶囊主体，4 级 BC3 抗锯齿 RGB 与水平偏移斜坡 Alpha 均无损精准匹配）
   if (opaqueCount === 16) {
     let minA = 255
     let maxA = 0
@@ -441,28 +510,14 @@ function compositeSpriteIntoBc3Block(
       if (a > maxA) maxA = a
     }
     encodeBc3Alpha8(buf, off, sprAlpha16, minA, maxA)
-    if (uniq.length === 1) {
-      buf.writeUInt16LE(uniq[0], off + 8)
-      buf.writeUInt16LE(uniq[0], off + 10)
-      buf.writeUInt32LE(0, off + 12)
-      return
-    }
-    // 2 色（或极少见的 3 色退化取前两主色）精确锁死 4 色模式两端点 c0 > c1
-    const c0 = uniq[0] > uniq[1] ? uniq[0] : uniq[1]
-    const c1 = uniq[0] > uniq[1] ? uniq[1] : uniq[0]
-    buf.writeUInt16LE(c0, off + 8)
-    buf.writeUInt16LE(c1, off + 10)
-    let cbits = 0
-    for (let i = 0; i < 16; i++) {
-      const c565 = rgbTo565(sprRgba16[i * 4], sprRgba16[i * 4 + 1], sprRgba16[i * 4 + 2])
-      const ci = c565 === c0 ? 0 : 1
-      cbits |= ci << (i * 2)
-    }
-    buf.writeUInt32LE(cbits >>> 0, off + 12)
+    const best = pickBestSentinelPair(sprRgba16, roleRgb)
+    buf.writeUInt16LE(best.c0, off + 8)
+    buf.writeUInt16LE(best.c1, off + 10)
+    buf.writeUInt32LE(best.cbits, off + 12)
     return
   }
 
-  // 2. 边缘混合块：保留原地形未覆盖像素，确保徽标边界像素 100% 精准命中哨兵色
+  // 2. 边缘混合块：保留原地形未覆盖像素，确保徽标圆角与内描边平滑过渡且不污染外侧地形
   const orig = decodeBc3Block(buf, off)
   const outA = new Uint8Array(16)
   let bgR = 0
@@ -488,32 +543,40 @@ function compositeSpriteIntoBc3Block(
 
   encodeBc3Alpha8(buf, off, outA, minA, maxA)
 
-  // 若精灵在边缘块占 2 个哨兵色（如圆角彩框 + 黑曜石内底），优先无损保留两者；占 1 色时另一端点保留原地形均色
-  let epA = uniq[0]
-  let epB: number
-  if (uniq.length >= 2) {
-    epB = uniq[1]
-  } else {
-    const br = bgCnt > 0 ? Math.round(bgR / bgCnt) : 0
-    const bg = bgCnt > 0 ? Math.round(bgG / bgCnt) : 0
-    const bb = bgCnt > 0 ? Math.round(bgB / bgCnt) : 0
-    epB = rgbTo565(br, bg, bb)
-    if (epB === epA) epB = 0x0000
+  const best = pickBestSentinelPair(sprRgba16, roleRgb)
+  if (best.c0 !== best.c1 && bgCnt === 0) {
+    // 块外围纯透明且块内含两个哨兵色（如外彩框 + 黑曜石内底），保留 4 级抗锯齿端点，透明像素保持 alpha=0
+    buf.writeUInt16LE(best.c0, off + 8)
+    buf.writeUInt16LE(best.c1, off + 10)
+    const red565 = rgbTo565(MINIMAP_SENTINEL_BG_RGB[0], MINIMAP_SENTINEL_BG_RGB[1], MINIMAP_SENTINEL_BG_RGB[2])
+    const fallbackIdx = best.c0 === red565 ? 0 : 1
+    let cbits = best.cbits
+    for (let i = 0; i < 16; i++) {
+      if (sprRgba16[i * 4 + 3] < 128) {
+        cbits = (cbits & ~(3 << (i * 2))) | (fallbackIdx << (i * 2))
+      }
+    }
+    buf.writeUInt32LE(cbits >>> 0, off + 12)
+    return
   }
+
+  // 块外围存在不透明原地形（或块内仅单哨兵色）：以角色外框哨兵与原地形均色作两端点，零污染外侧地形
+  const role565 = rgbTo565(roleRgb[0], roleRgb[1], roleRgb[2])
+  const epA = best.c0 !== best.c1 ? role565 : best.c0
+  const br = bgCnt > 0 ? Math.round(bgR / bgCnt) : 0
+  const bg = bgCnt > 0 ? Math.round(bgG / bgCnt) : 0
+  const bb = bgCnt > 0 ? Math.round(bgB / bgCnt) : 0
+  let epB = rgbTo565(br, bg, bb)
+  if (epB === epA) epB = 0x0000
   const c0 = epA > epB ? epA : epB
   const c1 = epA > epB ? epB : epA
   buf.writeUInt16LE(c0, off + 8)
   buf.writeUInt16LE(c1, off + 10)
+  const sprIdx = epA === c0 ? 0 : 1
+  const bgIdx = epB === c0 ? 0 : 1
   let cbits = 0
   for (let i = 0; i < 16; i++) {
-    const isSpr = sprRgba16[i * 4 + 3] >= 128
-    let ci: number
-    if (isSpr) {
-      const c565 = rgbTo565(sprRgba16[i * 4], sprRgba16[i * 4 + 1], sprRgba16[i * 4 + 2])
-      ci = c565 === c0 ? 0 : 1
-    } else {
-      ci = uniq.length >= 2 ? (c0 === 0xf800 ? 0 : 1) : epB === c0 ? 0 : 1
-    }
+    const ci = sprRgba16[i * 4 + 3] >= 128 ? sprIdx : bgIdx
     cbits |= ci << (i * 2)
   }
   buf.writeUInt32LE(cbits >>> 0, off + 12)
@@ -558,9 +621,11 @@ export function stampIconsIntoBc3Atlas(ddsBytes: Buffer, stamps: readonly AtlasI
     const h = y1 - y0
     if (w < 16 || h < 16) continue
 
-    // 优先使用预渲染 6 哨兵图文徽标（对齐 4px BC3 块网格，保 0 失真，并写入水平中心偏移斜坡 Alpha）
-    if (s.sprite && w >= s.sprite.width && h >= s.sprite.height) {
-      const spr = s.sprite
+    // 优先使用预渲染 6 哨兵高清抗锯齿图文徽标（从大到小择优适配，对齐 4px BC3 块网格，写入 212px 宽幅水平反镜像斜坡 Alpha）
+    const candidates = s.sprites && s.sprites.length > 0 ? s.sprites : s.sprite ? [s.sprite] : []
+    const spr = candidates.find((cand) => w >= cand.width && h >= cand.height)
+    if (spr) {
+      const roleRgb = MINIMAP_ROLE_SENTINEL_RGB[s.role]
       const halfW = spr.width >> 1
       const rawX = Math.round((x0 + x1 - spr.width) / 2)
       const rawY = Math.round((y0 + y1 - spr.height) / 2)
@@ -589,7 +654,7 @@ export function stampIconsIntoBc3Atlas(ddsBytes: Buffer, stamps: readonly AtlasI
                 sprBlk[dstOff++] = spr.data[so + 1]
                 sprBlk[dstOff++] = spr.data[so + 2]
                 sprBlk[dstOff++] = spr.data[so + 3]
-                sprAlphaBlk[aIdx++] = Math.max(132, Math.min(251, 192 + (sx - halfW)))
+                sprAlphaBlk[aIdx++] = Math.max(40, Math.min(251, 146 + (sx - halfW)))
               } else {
                 sprBlk[dstOff++] = 0
                 sprBlk[dstOff++] = 0
@@ -600,7 +665,7 @@ export function stampIconsIntoBc3Atlas(ddsBytes: Buffer, stamps: readonly AtlasI
             }
           }
           const blkOff = 148 + (by * blocksX + bx) * 16
-          compositeSpriteIntoBc3Block(out, blkOff, sprBlk, sprAlphaBlk)
+          compositeSpriteIntoBc3Block(out, blkOff, sprBlk, sprAlphaBlk, roleRgb)
         }
       }
       continue

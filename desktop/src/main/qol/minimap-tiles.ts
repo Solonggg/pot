@@ -80,18 +80,20 @@ export function resolveMinimapStampRoot(): string | null {
   return null
 }
 
-const stampSpriteCache = new Map<string, RgbaImage>()
+const stampSpritesCache = new Map<string, RgbaImage[]>()
 
-function loadMinimapStampSprite(root: string | null, lang: RewardLangKey, key: MinimapStampKey): RgbaImage | undefined {
-  if (!root) return undefined
+function loadMinimapStampSprites(root: string | null, lang: RewardLangKey, key: MinimapStampKey): RgbaImage[] {
+  if (!root) return []
   const cacheKey = `${root}|${lang}|${key}`
-  const hit = stampSpriteCache.get(cacheKey)
+  const hit = stampSpritesCache.get(cacheKey)
   if (hit) return hit
-  const file = join(root, lang, `${key}.png`)
-  if (!existsSync(file)) return undefined
-  const img = decodePngRgba(readFileSync(file))
-  stampSpriteCache.set(cacheKey, img)
-  return img
+  const out: RgbaImage[] = []
+  for (const suffix of ['', '_sm']) {
+    const file = join(root, lang, `${key}${suffix}.png`)
+    if (existsSync(file)) out.push(decodePngRgba(readFileSync(file)))
+  }
+  stampSpritesCache.set(cacheKey, out)
+  return out
 }
 
 function normPath(p: string): string {
@@ -131,7 +133,7 @@ export async function buildUnexploredTileHighlights(
   const stampRoot = resolveMinimapStampRoot()
   const lang = rewardLangForClient(clientLang)
 
-  const byMtp = new Map<string, Map<string, { role: MinimapTileRole; sprite?: RgbaImage }>>()
+  const byMtp = new Map<string, Map<string, { role: MinimapTileRole; sprites: RgbaImage[] }>>()
   for (const t of targets) {
     const mtpLower = normPath(t.mtpPath)
     const tdtLower = normPath(t.tdtPath)
@@ -141,8 +143,8 @@ export async function buildUnexploredTileHighlights(
       byMtp.set(mtpLower, entries)
     }
     const stampKey = resolveMinimapStampKey(t)
-    const sprite = loadMinimapStampSprite(stampRoot, lang, stampKey)
-    entries.set(tdtLower, { role: t.role, sprite })
+    const sprites = loadMinimapStampSprites(stampRoot, lang, stampKey)
+    entries.set(tdtLower, { role: t.role, sprites })
   }
 
   // 1. 从主 index 只读提取 .mtp，解析出 (atlasDdsPath -> stamps[])
@@ -168,7 +170,7 @@ export async function buildUnexploredTileHighlights(
         list = []
         stampsByAtlas.set(atlasLower, list)
       }
-      list.push({ x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, role: entry.role, sprite: entry.sprite })
+      list.push({ x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, role: entry.role, sprites: entry.sprites })
       matchedTdts.add(tdtLower)
     }
   }
