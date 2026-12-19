@@ -937,6 +937,8 @@ const en: Record<string, string> = {
   'builds.slot.rareCraft': 'Craftable Rare',
   'builds.slot.weapon1': 'Main Hand',
   'builds.slot.offhand': 'Offhand',
+  'builds.slot.weapon2': 'Weapon Set II',
+  'builds.slot.offhand2': 'Set II Offhand',
   'builds.slot.helm': 'Helmet',
   'builds.slot.body': 'Body',
   'builds.slot.gloves': 'Gloves',

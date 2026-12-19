@@ -940,6 +940,8 @@ const cn: Record<string, string> = {
   'builds.slot.rareCraft': '黄装可打造',
   'builds.slot.weapon1': '主手武器',
   'builds.slot.offhand': '副手武器',
+  'builds.slot.weapon2': '武器组 II',
+  'builds.slot.offhand2': '武器组 II 副手',
   'builds.slot.helm': '头盔',
   'builds.slot.body': '胸甲',
   'builds.slot.gloves': '手套',

@@ -83,8 +83,8 @@ describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
 
     // 全部阶段均包含完整技能栏、真实官方天赋节点与升华节点，且不含非法 mastery 节点；装备按规范栏位顺序排布且覆盖主要槽位
     const SLOT_RANK: Record<string, number> = {
-      weapon1: 0, offhand: 1, helm: 2, body: 3, gloves: 4, boots: 5,
-      amulet: 6, ring1: 7, ring2: 8, belt: 9, flask: 10, jewel: 11
+      weapon1: 0, offhand: 1, weapon2: 2, offhand2: 3, helm: 4, body: 5, gloves: 6, boots: 7,
+      amulet: 8, ring1: 9, ring2: 10, belt: 11, flask: 12, jewel: 13
     }
     for (const entry of entries) {
       for (const st of entry.stages) {
@@ -96,6 +96,10 @@ describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
           const prev = SLOT_RANK[st.slots[i - 1].slot] ?? 99
           const curr = SLOT_RANK[st.slots[i].slot] ?? 99
           expect(curr, `${entry.id}/${st.stageKey} slot order ${st.slots[i - 1].slot} -> ${st.slots[i].slot}`).toBeGreaterThanOrEqual(prev)
+        }
+        // 带 Sigil of Power（能量法印）的阶段必须配武器组 II 鸣谐长杖
+        if (st.skillGroups.some((g) => g.activeNameEn === 'Sigil of Power')) {
+          expect(st.slots.some((sl) => sl.slot === 'weapon2' && sl.baseCode === 'Staff'), `${entry.id}/${st.stageKey} missing weapon2 Chiming Staff`).toBe(true)
         }
         expect(st.passiveNodes.length, `${entry.id}/${st.stageKey} passiveNodes`).toBeGreaterThan(5)
         expect(st.ascendancyNodes.length, `${entry.id}/${st.stageKey} ascendancyNodes`).toBeGreaterThan(2)
@@ -130,6 +134,14 @@ describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
     expect(transitions.has('direct')).toBe(true)
     expect(transitions.has('pivot')).toBe(true)
     expect(transitions.has('endgame_only')).toBe(true)
+
+    // 新增火弓冰射（Fubgun 1.0）双武器组完整入库：武器组 I 黄弓 + 箭袋、武器组 II 希望之火
+    const fireIce = season.find((e) => e.archetypeId === 'deadeye-fire-ice-shot')
+    expect(fireIce).toBeDefined()
+    const fireIceBis = fireIce!.stages.find((s) => s.stageKey === 'endgame_bis')!
+    expect(fireIceBis.slots.some((sl) => sl.slot === 'weapon1' && sl.baseCode === 'Bow')).toBe(true)
+    expect(fireIceBis.slots.some((sl) => sl.slot === 'offhand' && sl.baseCode === 'Quiver')).toBe(true)
+    expect(fireIceBis.slots.some((sl) => sl.slot === 'weapon2' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'The Flame of Hope')).toBe(true)
 
     // 全部流派的职业与升华官方立绘均存在于 shared/assets/class-icons/
     for (const arch of archetypes) {

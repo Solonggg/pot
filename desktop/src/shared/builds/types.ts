@@ -12,6 +12,8 @@ export type BuildStageKey = 'leveling' | 'starter' | 'endgame_budget' | 'endgame
 export type BuildSlotKey =
   | 'weapon1'
   | 'offhand'
+  | 'weapon2'
+  | 'offhand2'
   | 'helm'
   | 'body'
   | 'gloves'

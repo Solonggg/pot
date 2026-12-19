@@ -97,10 +97,10 @@ describe('BuildsView', () => {
     expect(screen.queryByText(/毕业六连/)).toBeNull()
     expect(screen.getAllByText('关键').length).toBeGreaterThan(0)
 
-    // 装备栏按主手武器 → 副手武器 → 头盔 → 胸甲 → 手套 → 鞋子 → 项链 → 戒指 1 → 戒指 2 → 腰带顺序展示
+    // 装备栏按主手武器 → 武器组 II → 头盔 → 胸甲顺序展示（剔骨瞬闪含双武器组绿牙）
     const gearSlots = Array.from(document.querySelectorAll('.bd-slot-pos')).map((el) => (el.textContent || '').trim())
     expect(gearSlots.length).toBeGreaterThanOrEqual(8)
-    expect(gearSlots.slice(0, 4)).toEqual(['主手武器', '副手武器', '头盔', '胸甲'])
+    expect(gearSlots.slice(0, 4)).toEqual(['主手武器', '武器组 II', '头盔', '胸甲'])
 
     // 页面排版顺序校验：技能 → 装备 → 天赋
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent || '')

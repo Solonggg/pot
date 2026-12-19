@@ -68,16 +68,18 @@ const CLASS_LABELS: Record<string, BuildTriText> = {
 const SLOT_ORDER: Record<string, number> = {
   weapon1: 0,
   offhand: 1,
-  helm: 2,
-  body: 3,
-  gloves: 4,
-  boots: 5,
-  amulet: 6,
-  ring1: 7,
-  ring2: 8,
-  belt: 9,
-  flask: 10,
-  jewel: 11
+  weapon2: 2,
+  offhand2: 3,
+  helm: 4,
+  body: 5,
+  gloves: 6,
+  boots: 7,
+  amulet: 8,
+  ring1: 9,
+  ring2: 10,
+  belt: 11,
+  flask: 12,
+  jewel: 13
 }
 
 const sortBuildSlots = (slots: BuildSlotItem[]): BuildSlotItem[] =>
@@ -1085,7 +1087,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                       return (
                         <div key={sl.id} className="bd-slot-card bd-slot-card--unique">
                           <div className="bd-slot-head">
-                            <span className="bd-slot-pos">{tr(`builds.slot.${sl.slot}`)}</span>
+                            <span className={`bd-slot-pos${sl.slot === 'weapon2' || sl.slot === 'offhand2' ? ' bd-slot-pos--ws2' : ''}`}>{tr(`builds.slot.${sl.slot}`)}</span>
                             <button
                               type="button"
                               className="bd-unique-trigger"
@@ -1118,7 +1120,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                     return (
                       <div key={sl.id} className="bd-slot-card bd-slot-card--rare">
                         <div className="bd-slot-head">
-                          <span className="bd-slot-pos">{tr(`builds.slot.${sl.slot}`)}</span>
+                          <span className={`bd-slot-pos${sl.slot === 'weapon2' || sl.slot === 'offhand2' ? ' bd-slot-pos--ws2' : ''}`}>{tr(`builds.slot.${sl.slot}`)}</span>
                           <div className="bd-rare-title">
                             <strong>{baseLabel}</strong>
                             {varShort && <span className="bd-micro-tag">{varShort}</span>}

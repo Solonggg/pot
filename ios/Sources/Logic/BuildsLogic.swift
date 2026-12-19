@@ -43,20 +43,22 @@ func buildLeagueAbbrev(_ leagueId: String?) -> String {
     return out.isEmpty ? "STD" : out
 }
 
-/// 标准装备部位展示顺序：主手 → 副手 → 头盔 → 胸甲 → 手套 → 鞋子 → 项链 → 戒指 1 → 戒指 2 → 腰带 → 药剂 → 珠宝
+/// 标准装备部位展示顺序：主手 → 副手 → 武器组 II → 武器组 II 副手 → 头盔 → 胸甲 → 手套 → 鞋子 → 项链 → 戒指 1 → 戒指 2 → 腰带 → 药剂 → 珠宝
 private let buildSlotOrderRank: [String: Int] = [
     "weapon1": 0,
     "offhand": 1,
-    "helm": 2,
-    "body": 3,
-    "gloves": 4,
-    "boots": 5,
-    "amulet": 6,
-    "ring1": 7,
-    "ring2": 8,
-    "belt": 9,
-    "flask": 10,
-    "jewel": 11
+    "weapon2": 2,
+    "offhand2": 3,
+    "helm": 4,
+    "body": 5,
+    "gloves": 6,
+    "boots": 7,
+    "amulet": 8,
+    "ring1": 9,
+    "ring2": 10,
+    "belt": 11,
+    "flask": 12,
+    "jewel": 13
 ]
 
 func orderedBuildSlots(_ slots: [BuildSlotItem]) -> [BuildSlotItem] {

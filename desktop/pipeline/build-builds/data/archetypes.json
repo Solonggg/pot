@@ -3816,6 +3816,103 @@
           "Ingenuity"
         ]
       }
+    },
+    {
+      "id": "deadeye-fire-ice-shot",
+      "slug": "deadeye-fire-ice-shot",
+      "nameEn": "Deadeye Fire-Bow Ice Shot (Fubgun)",
+      "nameCn": "锐眼火弓冰射",
+      "nameTw": "銳眼火弓冰射",
+      "classCode": "Ranger",
+      "ascendancyEn": "Deadeye",
+      "ascendancyCn": "锐眼",
+      "ascendancyTw": "銳眼",
+      "mainSkill": "Ice Shot",
+      "playstyleTags": [
+        "attack",
+        "bow",
+        "cold",
+        "fire",
+        "projectile",
+        "speed"
+      ],
+      "damageTypes": [
+        "cold",
+        "fire",
+        "physical"
+      ],
+      "defenceLayers": [
+        "evasion",
+        "deflection",
+        "es"
+      ],
+      "summaryEn": "Fubgun 1.0 dual-weapon-set Ice Shot Deadeye: clears screens with Set I Rare Bow Ice Shot + Herald of Ice + Mirage, while Weapon Set II equips The Flame of Hope (Lv 12 Blazing Vortex + Freezing Mark + Frost Bomb) so Barrage + Snipe fires through the vortex to one-shot pinnacle bosses.",
+      "summaryCn": "Fubgun 1.0 双武器组「火弓冰射」：武器组 I 持高伤黄弓用冰霜射击 + 冰霜之捷 + 蜃影极速清屏，武器组 II 绑定暗金火弓「希望之火」施放炽焰漩涡 + 冰冻印记 + 冰霜爆弹，主弓弹幕 + 狙击穿涡倍增投射物一击秒杀巅峰首领。",
+      "summaryTw": "Fubgun 1.0 雙武器組「火弓冰射」：武器組 I 持高傷黃弓用冰霜射擊 + 冰霜之捷 + 蜃影極速清屏，武器組 II 綁定暗金火弓「希望之火」施放燃焰漩渦 + 冰凍印記 + 冰霜爆彈，主弓彈幕 + 狙擊穿渦倍增投射物一擊秒殺巔峰首領。",
+      "mechanics": [
+        {
+          "en": "Dual Weapon Set: Set I holds high-DPS Rare Bow + Volant Quiver for Ice Shot / Barrage / Snipe; Set II holds The Flame of Hope (Fire Bow) for Blazing Vortex, Freezing Mark & Frost Bomb",
+          "cn": "双武器组核心联动：武器组 I 装高伤黄弓 + 飞矢箭袋主输出冰霜射击/弹幕/狙击，武器组 II 装「希望之火」专门铺炽焰漩涡、冰冻印记与冰霜爆弹",
+          "tw": "雙武器組核心連動：武器組 I 裝高傷黃弓 + 速射箭袋主輸出冰霜射擊/彈幕/狙擊，武器組 II 裝「希望之火」專門鋪燃焰漩渦、冰凍印記與冰霜爆彈"
+        },
+        {
+          "en": "Boss one-shot rotation: drop Blazing Vortex + Freezing Mark (+ Frost Bomb) on Set II → freeze with Ice Shot on Set I → Barrage into Snipe through the vortex",
+          "cn": "首领秒杀循环：武器组 II 先铺炽焰漩涡 + 冰冻印记（巅峰加冰霜爆弹曝露）→ 切武器组 I 冰霜射击冻住目标 → 弹幕接狙击穿过漩涡一发融化",
+          "tw": "首領秒殺循環：武器組 II 先鋪燃焰漩渦 + 冰凍印記（巔峰加冰霜爆彈曝露）→ 切武器組 I 冰霜射擊凍住目標 → 彈幕接狙擊穿過漩渦一發融化"
+        },
+        {
+          "en": "Hybrid EV/ES endgame layer: pure ES Ancestral Tiara + Subterfuge Mask + 20% quality Ghost Dance, scaling into 6-Charm Pragmatism + Sekhema Sandals (Spectral Ward)",
+          "cn": "中期起转闪避/护盾混防：高护盾先祖冠冕吃诡计面具 + 20 品质幽魂舞步，毕业升级 6 咒符「独断专行」+ 丝克玛便鞋（幽灵结界）兼顾移速与生存",
+          "tw": "中期起轉閃避/護盾混防：高護盾先祖頭冠吃詭計面具 + 20 品質幽魂舞步，畢業升級 6 護符「獨斷專行」+ 絲克瑪便鞋（幽靈結界）兼顧移速與生存"
+        }
+      ],
+      "avoidMapMods": [
+        {
+          "en": "Monsters have +#% Elemental Ailment Threshold",
+          "cn": "怪物元素异常状态阈值提高（影响冻结与冰霜之捷连锁）",
+          "tw": "怪物元素異常狀態閾值提高（影響凍結與冰霜之捷連鎖）",
+          "regexEn": "ailment threshold",
+          "regexTw": "異常狀態閾值"
+        },
+        {
+          "en": "Monster Damage Penetrates Elemental Resistances",
+          "cn": "怪物伤害穿透元素抗性",
+          "tw": "怪物傷害穿透元素抗性",
+          "regexEn": "penetrates",
+          "regexTw": "穿透"
+        },
+        {
+          "en": "-#% maximum Player Resistances",
+          "cn": "玩家最大元素抗性降低",
+          "tw": "玩家最大元素抗性降低",
+          "regexEn": "maximum player",
+          "regexTw": "最大抗性"
+        }
+      ],
+      "filterHints": {
+        "baseClasses": [
+          "Bows",
+          "Quivers",
+          "Helmets",
+          "Body Armours",
+          "Boots",
+          "Amulets"
+        ],
+        "armourDefences": [
+          "evasion",
+          "es",
+          "evasion_es"
+        ],
+        "uniqueNames": [
+          "The Flame of Hope",
+          "Pragmatism",
+          "Headhunter",
+          "Lavianga's Spirits",
+          "Heart of the Well"
+        ]
+      },
+      "introducedVersion": "1.0.0",
+      "sort": 40
     }
   ],
   "standardEntries": [
@@ -7289,6 +7386,48 @@
               "noteEn": "Tecrod keystone synergy for massive life regen",
               "noteCn": "不朽之恨：高血耗转海量回血核心珠宝",
               "noteTw": "不朽之恨：高血耗轉海量回血核心珠寶"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Staff",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_124131830",
+                  "statId": "explicit.stat_124131830",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Spell Skills",
+                  "labelCn": "所有法术技能等级 #",
+                  "labelTw": "#全部法術技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_2891184298",
+                  "statId": "explicit.stat_2891184298",
+                  "family": "IncreasedCastSpeed",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Cast Speed",
+                  "labelCn": "施法速度提高 #%",
+                  "labelTw": "增加#%施法速度"
+                },
+                {
+                  "modKey": "explicit.stat_789117908",
+                  "statId": "explicit.stat_789117908",
+                  "family": "ManaRegeneration",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Mana Regeneration Rate",
+                  "labelCn": "魔力再生率提高 #%",
+                  "labelTw": "增加#%魔力回復率"
+                }
+              ],
+              "noteEn": "Base: Chiming Staff (Weapon Set II) · Required to cast Sigil of Power (CoC Comet boss burst + Frost Bomb swap); bind Sigil/Curse/Exposure skills to Weapon Set II with duration/curse weapon-set passives",
+              "noteCn": "基底：鸣谐长杖（武器组 II）· 专属自带「能量法印」（CoC Comet boss burst + Frost Bomb swap），将法印/诅咒/曝露绑定至武器组 II 并配合双武器组天赋放大持续时间与增伤",
+              "noteTw": "基底：鳴響長杖（武器組 II）· 專屬自帶「能量法印」（CoC Comet boss burst + Frost Bomb swap），將法印/詛咒/曝露綁定至武器組 II 並配合雙武器組天賦放大持續時間與增傷"
             }
           ]
         }
@@ -8507,6 +8646,48 @@
               "noteEn": "+3 Essence Drain or Dark Effigy jewel",
               "noteCn": "信念的棱镜：+3 精华吸取/黑暗塑像",
               "noteTw": "信念的稜鏡：+3 精華吸取/黑暗塑像"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Staff",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_124131830",
+                  "statId": "explicit.stat_124131830",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Spell Skills",
+                  "labelCn": "所有法术技能等级 #",
+                  "labelTw": "#全部法術技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_2891184298",
+                  "statId": "explicit.stat_2891184298",
+                  "family": "IncreasedCastSpeed",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Cast Speed",
+                  "labelCn": "施法速度提高 #%",
+                  "labelTw": "增加#%施法速度"
+                },
+                {
+                  "modKey": "explicit.stat_789117908",
+                  "statId": "explicit.stat_789117908",
+                  "family": "ManaRegeneration",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Mana Regeneration Rate",
+                  "labelCn": "魔力再生率提高 #%",
+                  "labelTw": "增加#%魔力回復率"
+                }
+              ],
+              "noteEn": "Base: Chiming Staff (Weapon Set II) · Required to cast Sigil of Power (boss DoT burst + curse weapon-set swap); bind Sigil/Curse/Exposure skills to Weapon Set II with duration/curse weapon-set passives",
+              "noteCn": "基底：鸣谐长杖（武器组 II）· 专属自带「能量法印」（boss DoT burst + curse weapon-set swap），将法印/诅咒/曝露绑定至武器组 II 并配合双武器组天赋放大持续时间与增伤",
+              "noteTw": "基底：鳴響長杖（武器組 II）· 專屬自帶「能量法印」（boss DoT burst + curse weapon-set swap），將法印/詛咒/曝露綁定至武器組 II 並配合雙武器組天賦放大持續時間與增傷"
             }
           ]
         }
@@ -10787,6 +10968,48 @@
               "noteEn": "Instant full mana emergency recovery",
               "noteCn": "消融漩涡：满血满蓝救急神药",
               "noteTw": "消融漩渦：滿血滿藍救急神藥"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Staff",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_124131830",
+                  "statId": "explicit.stat_124131830",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Spell Skills",
+                  "labelCn": "所有法术技能等级 #",
+                  "labelTw": "#全部法術技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_2891184298",
+                  "statId": "explicit.stat_2891184298",
+                  "family": "IncreasedCastSpeed",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Cast Speed",
+                  "labelCn": "施法速度提高 #%",
+                  "labelTw": "增加#%施法速度"
+                },
+                {
+                  "modKey": "explicit.stat_789117908",
+                  "statId": "explicit.stat_789117908",
+                  "family": "ManaRegeneration",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Mana Regeneration Rate",
+                  "labelCn": "魔力再生率提高 #%",
+                  "labelTw": "增加#%魔力回復率"
+                }
+              ],
+              "noteEn": "Base: Chiming Staff (Weapon Set II) · Required to cast Sigil of Power (Archmage Spark pinnacle burst + curse swap); bind Sigil/Curse/Exposure skills to Weapon Set II with duration/curse weapon-set passives",
+              "noteCn": "基底：鸣谐长杖（武器组 II）· 专属自带「能量法印」（Archmage Spark pinnacle burst + curse swap），将法印/诅咒/曝露绑定至武器组 II 并配合双武器组天赋放大持续时间与增伤",
+              "noteTw": "基底：鳴響長杖（武器組 II）· 專屬自帶「能量法印」（Archmage Spark pinnacle burst + curse swap），將法印/詛咒/曝露綁定至武器組 II 並配合雙武器組天賦放大持續時間與增傷"
             }
           ]
         }
@@ -23556,13 +23779,13 @@
               "noteTw": "基底：平衡長劍 / 暴君重劍 · T2+ 物理百分比與點傷雙手劍"
             },
             {
-              "slot": "offhand",
+              "slot": "weapon2",
               "itemKind": "unique",
               "uniqueName": "Greentusk",
               "isRequired": true,
-              "noteEn": "Weapon Set II Frenzy battery",
-              "noteCn": "副手武器组核心：一键满狂怒球",
-              "noteTw": "副手武器組核心：一鍵滿狂怒球"
+              "noteEn": "Weapon Set II Frenzy generator (seamless weapon swap between packs & bosses)",
+              "noteCn": "武器组 II 专属产球武器「绿牙」（主手双手剑，武器组 II 切绿牙极速叠满狂怒球）",
+              "noteTw": "武器組 II 專屬產球武器「綠牙」（主手雙手劍，武器組 II 切綠牙極速疊滿狂怒球）"
             },
             {
               "slot": "helm",
@@ -23957,13 +24180,13 @@
               "noteTw": "基底：平衡長劍 / 暴君重劍 · 畢業高物傷雙手劍"
             },
             {
-              "slot": "offhand",
+              "slot": "weapon2",
               "itemKind": "unique",
               "uniqueName": "Greentusk",
               "isRequired": true,
-              "noteEn": "Weapon Set II Frenzy generator",
-              "noteCn": "副手绿牙产球",
-              "noteTw": "副手綠牙產球"
+              "noteEn": "Weapon Set II Frenzy generator (seamless weapon swap between packs & bosses)",
+              "noteCn": "武器组 II 专属产球武器「绿牙」（主手双手剑，武器组 II 切绿牙极速叠满狂怒球）",
+              "noteTw": "武器組 II 專屬產球武器「綠牙」（主手雙手劍，武器組 II 切綠牙極速疊滿狂怒球）"
             },
             {
               "slot": "helm",
@@ -28745,28 +28968,53 @@
               "slot": "offhand",
               "itemKind": "rare_craft",
               "isRequired": true,
-              "baseCode": "Buckler",
-              "itemLevel": 68,
+              "baseCode": "Dagger",
+              "itemLevel": 72,
               "craftTargets": [
                 {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
                   "gen": "prefix",
-                  "statId": "explicit.stat_124859000",
-                  "tier": 3
+                  "tier": 3,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
                 },
                 {
+                  "modKey": "explicit.stat_1940865751",
+                  "statId": "explicit.stat_1940865751",
+                  "family": "PhysicalDamage",
                   "gen": "prefix",
-                  "statId": "explicit.stat_2481353198",
-                  "tier": 3
+                  "tier": 3,
+                  "labelEn": "Adds # to # Physical Damage",
+                  "labelCn": "附加 # - # 物理伤害",
+                  "labelTw": "附加#至#物理傷害"
                 },
                 {
+                  "modKey": "explicit.stat_210067635",
+                  "statId": "explicit.stat_210067635",
+                  "family": "IncreasedAttackSpeed",
                   "gen": "suffix",
-                  "statId": "explicit.stat_3033371881",
-                  "tier": 3
+                  "tier": 3,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
+                },
+                {
+                  "modKey": "explicit.stat_2375316951",
+                  "statId": "explicit.stat_2375316951",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
                 }
               ],
-              "noteCn": "基底：沙漠轻盾 / 远古轻盾 · 优先高闪避、格挡几率与偏转值/抗性",
-              "noteTw": "基底：沙漠輕盾 / 遠古輕盾 · 優先高閃避、格擋機率與偏轉值/抗性",
-              "noteEn": "Base: Desert / Ancient Buckler · Prioritize Evasion, Block Chance & Deflection / Res"
+              "noteEn": "Base: Crescent / Ritual Dagger (Offhand Dual-Wield) · High Physical Damage, Attack Speed & Crit Chance for dual-dagger Poison scaling",
+              "noteCn": "基底：新月匕首 / 仪式匕首（双持副手）· 优先高物理伤害、攻击速度与暴击率，双持放大剧毒蝮蛇叠毒频率",
+              "noteTw": "基底：新月匕首 / 儀式匕首（雙持副手）· 優先高物理傷害、攻擊速度與暴擊率，雙持放大劇毒蝮蛇疊毒頻率"
             },
             {
               "slot": "helm",
@@ -29509,28 +29757,53 @@
               "slot": "offhand",
               "itemKind": "rare_craft",
               "isRequired": true,
-              "baseCode": "Buckler",
+              "baseCode": "Dagger",
               "itemLevel": 82,
               "craftTargets": [
                 {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
                   "gen": "prefix",
-                  "statId": "explicit.stat_124859000",
-                  "tier": 1
+                  "tier": 1,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
                 },
                 {
+                  "modKey": "explicit.stat_1940865751",
+                  "statId": "explicit.stat_1940865751",
+                  "family": "PhysicalDamage",
                   "gen": "prefix",
-                  "statId": "explicit.stat_2481353198",
-                  "tier": 1
+                  "tier": 1,
+                  "labelEn": "Adds # to # Physical Damage",
+                  "labelCn": "附加 # - # 物理伤害",
+                  "labelTw": "附加#至#物理傷害"
                 },
                 {
+                  "modKey": "explicit.stat_210067635",
+                  "statId": "explicit.stat_210067635",
+                  "family": "IncreasedAttackSpeed",
                   "gen": "suffix",
-                  "statId": "explicit.stat_3033371881",
-                  "tier": 1
+                  "tier": 1,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
+                },
+                {
+                  "modKey": "explicit.stat_2375316951",
+                  "statId": "explicit.stat_2375316951",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
                 }
               ],
-              "noteCn": "基底：沙漠轻盾 / 远古轻盾 · 优先高闪避、格挡几率与偏转值/抗性",
-              "noteTw": "基底：沙漠輕盾 / 遠古輕盾 · 優先高閃避、格擋機率與偏轉值/抗性",
-              "noteEn": "Base: Desert / Ancient Buckler · Prioritize Evasion, Block Chance & Deflection / Res"
+              "noteEn": "Base: Crescent / Ritual Dagger (Offhand Dual-Wield) · High Physical Damage, Attack Speed & Crit Chance for dual-dagger Poison scaling",
+              "noteCn": "基底：新月匕首 / 仪式匕首（双持副手）· 优先高物理伤害、攻击速度与暴击率，双持放大剧毒蝮蛇叠毒频率",
+              "noteTw": "基底：新月匕首 / 儀式匕首（雙持副手）· 優先高物理傷害、攻擊速度與暴擊率，雙持放大劇毒蝮蛇疊毒頻率"
             },
             {
               "slot": "helm",
@@ -30258,28 +30531,53 @@
               "slot": "offhand",
               "itemKind": "rare_craft",
               "isRequired": true,
-              "baseCode": "Buckler",
-              "itemLevel": 80,
+              "baseCode": "Dagger",
+              "itemLevel": 78,
               "craftTargets": [
                 {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
                   "gen": "prefix",
-                  "statId": "explicit.stat_124859000",
-                  "tier": 2
+                  "tier": 2,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
                 },
                 {
-                  "gen": "prefix",
-                  "statId": "explicit.stat_2481353198",
-                  "tier": 2
-                },
-                {
+                  "modKey": "explicit.stat_2375316951",
+                  "statId": "explicit.stat_2375316951",
+                  "family": "CriticalStrikeChanceIncrease",
                   "gen": "suffix",
-                  "statId": "explicit.stat_3033371881",
-                  "tier": 2
+                  "tier": 2,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_2694482655",
+                  "statId": "explicit.stat_2694482655",
+                  "family": "CriticalStrikeMultiplier",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Critical Damage Bonus",
+                  "labelCn": "+#% 暴击伤害加成",
+                  "labelTw": "+#%的暴擊傷害加成"
+                },
+                {
+                  "modKey": "explicit.stat_210067635",
+                  "statId": "explicit.stat_210067635",
+                  "family": "IncreasedAttackSpeed",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
                 }
               ],
-              "noteCn": "基底：沙漠轻盾 / 远古轻盾 · 优先高闪避、格挡几率与偏转值/抗性",
-              "noteTw": "基底：沙漠輕盾 / 遠古輕盾 · 優先高閃避、格擋機率與偏轉值/抗性",
-              "noteEn": "Base: Desert / Ancient Buckler · Prioritize Evasion, Block Chance & Deflection / Res"
+              "noteEn": "Base: Crescent / Ritual Dagger (Offhand Dual-Wield) · High Crit Chance, Crit Bonus, Attack Speed & +Shade Limit",
+              "noteCn": "基底：新月匕首 / 仪式匕首（双持副手）· 优先高暴击率、暴击伤害加成、攻速与暗影上限词缀",
+              "noteTw": "基底：新月匕首 / 儀式匕首（雙持副手）· 優先高暴擊率、暴擊傷害加成、攻速與暗影上限詞綴"
             },
             {
               "slot": "helm",
@@ -30656,28 +30954,53 @@
               "slot": "offhand",
               "itemKind": "rare_craft",
               "isRequired": true,
-              "baseCode": "Buckler",
+              "baseCode": "Dagger",
               "itemLevel": 82,
               "craftTargets": [
                 {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
                   "gen": "prefix",
-                  "statId": "explicit.stat_124859000",
-                  "tier": 1
+                  "tier": 1,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
                 },
                 {
-                  "gen": "prefix",
-                  "statId": "explicit.stat_2481353198",
-                  "tier": 1
-                },
-                {
+                  "modKey": "explicit.stat_2375316951",
+                  "statId": "explicit.stat_2375316951",
+                  "family": "CriticalStrikeChanceIncrease",
                   "gen": "suffix",
-                  "statId": "explicit.stat_3033371881",
-                  "tier": 1
+                  "tier": 1,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_2694482655",
+                  "statId": "explicit.stat_2694482655",
+                  "family": "CriticalStrikeMultiplier",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+#% to Critical Damage Bonus",
+                  "labelCn": "+#% 暴击伤害加成",
+                  "labelTw": "+#%的暴擊傷害加成"
+                },
+                {
+                  "modKey": "explicit.stat_210067635",
+                  "statId": "explicit.stat_210067635",
+                  "family": "IncreasedAttackSpeed",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
                 }
               ],
-              "noteCn": "基底：沙漠轻盾 / 远古轻盾 · 优先高闪避、格挡几率与偏转值/抗性",
-              "noteTw": "基底：沙漠輕盾 / 遠古輕盾 · 優先高閃避、格擋機率與偏轉值/抗性",
-              "noteEn": "Base: Desert / Ancient Buckler · Prioritize Evasion, Block Chance & Deflection / Res"
+              "noteEn": "Base: Crescent / Ritual Dagger (Offhand Dual-Wield) · High Crit Chance, Crit Bonus, Attack Speed & +Shade Limit",
+              "noteCn": "基底：新月匕首 / 仪式匕首（双持副手）· 优先高暴击率、暴击伤害加成、攻速与暗影上限词缀",
+              "noteTw": "基底：新月匕首 / 儀式匕首（雙持副手）· 優先高暴擊率、暴擊傷害加成、攻速與暗影上限詞綴"
             },
             {
               "slot": "helm",
@@ -38072,6 +38395,48 @@
               "noteEn": "Signature 1.0 Blood Mage flask",
               "noteCn": "1.0 血法标志性续航药剂",
               "noteTw": "1.0 血法標誌性續航藥劑"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Staff",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_124131830",
+                  "statId": "explicit.stat_124131830",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "# to Level of all Spell Skills",
+                  "labelCn": "所有法术技能等级 #",
+                  "labelTw": "#全部法術技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_2891184298",
+                  "statId": "explicit.stat_2891184298",
+                  "family": "IncreasedCastSpeed",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "#% increased Cast Speed",
+                  "labelCn": "施法速度提高 #%",
+                  "labelTw": "增加#%施法速度"
+                },
+                {
+                  "modKey": "explicit.stat_789117908",
+                  "statId": "explicit.stat_789117908",
+                  "family": "ManaRegeneration",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "#% increased Mana Regeneration Rate",
+                  "labelCn": "魔力再生率提高 #%",
+                  "labelTw": "增加#%魔力回復率"
+                }
+              ],
+              "noteEn": "Base: Chiming Staff (Weapon Set II) · Required to cast Sigil of Power (Exsanguinate pinnacle burst amplifier); bind Sigil/Curse/Exposure skills to Weapon Set II with duration/curse weapon-set passives",
+              "noteCn": "基底：鸣谐长杖（武器组 II）· 专属自带「能量法印」（Exsanguinate pinnacle burst amplifier），将法印/诅咒/曝露绑定至武器组 II 并配合双武器组天赋放大持续时间与增伤",
+              "noteTw": "基底：鳴響長杖（武器組 II）· 專屬自帶「能量法印」（Exsanguinate pinnacle burst amplifier），將法印/詛咒/曝露綁定至武器組 II 並配合雙武器組天賦放大持續時間與增傷"
             }
           ]
         },
@@ -38425,6 +38790,48 @@
               "noteEn": "Blood Mage sustain flask",
               "noteCn": "血之摇篮",
               "noteTw": "血之搖籃"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Staff",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_124131830",
+                  "statId": "explicit.stat_124131830",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Spell Skills",
+                  "labelCn": "所有法术技能等级 #",
+                  "labelTw": "#全部法術技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_2891184298",
+                  "statId": "explicit.stat_2891184298",
+                  "family": "IncreasedCastSpeed",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Cast Speed",
+                  "labelCn": "施法速度提高 #%",
+                  "labelTw": "增加#%施法速度"
+                },
+                {
+                  "modKey": "explicit.stat_789117908",
+                  "statId": "explicit.stat_789117908",
+                  "family": "ManaRegeneration",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Mana Regeneration Rate",
+                  "labelCn": "魔力再生率提高 #%",
+                  "labelTw": "增加#%魔力回復率"
+                }
+              ],
+              "noteEn": "Base: Chiming Staff (Weapon Set II) · Required to cast Sigil of Power (Exsanguinate pinnacle burst amplifier); bind Sigil/Curse/Exposure skills to Weapon Set II with duration/curse weapon-set passives",
+              "noteCn": "基底：鸣谐长杖（武器组 II）· 专属自带「能量法印」（Exsanguinate pinnacle burst amplifier），将法印/诅咒/曝露绑定至武器组 II 并配合双武器组天赋放大持续时间与增伤",
+              "noteTw": "基底：鳴響長杖（武器組 II）· 專屬自帶「能量法印」（Exsanguinate pinnacle burst amplifier），將法印/詛咒/曝露綁定至武器組 II 並配合雙武器組天賦放大持續時間與增傷"
             }
           ]
         }
@@ -47429,6 +47836,48 @@
               "noteEn": "Amplifies rings",
               "noteCn": "独创腰带",
               "noteTw": "獨創腰帶"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Staff",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_124131830",
+                  "statId": "explicit.stat_124131830",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Spell Skills",
+                  "labelCn": "所有法术技能等级 #",
+                  "labelTw": "#全部法術技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_2891184298",
+                  "statId": "explicit.stat_2891184298",
+                  "family": "IncreasedCastSpeed",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Cast Speed",
+                  "labelCn": "施法速度提高 #%",
+                  "labelTw": "增加#%施法速度"
+                },
+                {
+                  "modKey": "explicit.stat_789117908",
+                  "statId": "explicit.stat_789117908",
+                  "family": "ManaRegeneration",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Mana Regeneration Rate",
+                  "labelCn": "魔力再生率提高 #%",
+                  "labelTw": "增加#%魔力回復率"
+                }
+              ],
+              "noteEn": "Base: Chiming Staff (Weapon Set II) · Required to cast Sigil of Power (Time Freeze + Comet burst window amplifier); bind Sigil/Curse/Exposure skills to Weapon Set II with duration/curse weapon-set passives",
+              "noteCn": "基底：鸣谐长杖（武器组 II）· 专属自带「能量法印」（Time Freeze + Comet burst window amplifier），将法印/诅咒/曝露绑定至武器组 II 并配合双武器组天赋放大持续时间与增伤",
+              "noteTw": "基底：鳴響長杖（武器組 II）· 專屬自帶「能量法印」（Time Freeze + Comet burst window amplifier），將法印/詛咒/曝露綁定至武器組 II 並配合雙武器組天賦放大持續時間與增傷"
             }
           ]
         }
@@ -48577,6 +49026,48 @@
               "noteEn": "Amplifies rings",
               "noteCn": "独创腰带",
               "noteTw": "獨創腰帶"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Staff",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_124131830",
+                  "statId": "explicit.stat_124131830",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Spell Skills",
+                  "labelCn": "所有法术技能等级 #",
+                  "labelTw": "#全部法術技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_2891184298",
+                  "statId": "explicit.stat_2891184298",
+                  "family": "IncreasedCastSpeed",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Cast Speed",
+                  "labelCn": "施法速度提高 #%",
+                  "labelTw": "增加#%施法速度"
+                },
+                {
+                  "modKey": "explicit.stat_789117908",
+                  "statId": "explicit.stat_789117908",
+                  "family": "ManaRegeneration",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Mana Regeneration Rate",
+                  "labelCn": "魔力再生率提高 #%",
+                  "labelTw": "增加#%魔力回復率"
+                }
+              ],
+              "noteEn": "Base: Chiming Staff (Weapon Set II) · Required to cast Sigil of Power (Thunderstorm + Vines boss burst amplifier); bind Sigil/Curse/Exposure skills to Weapon Set II with duration/curse weapon-set passives",
+              "noteCn": "基底：鸣谐长杖（武器组 II）· 专属自带「能量法印」（Thunderstorm + Vines boss burst amplifier），将法印/诅咒/曝露绑定至武器组 II 并配合双武器组天赋放大持续时间与增伤",
+              "noteTw": "基底：鳴響長杖（武器組 II）· 專屬自帶「能量法印」（Thunderstorm + Vines boss burst amplifier），將法印/詛咒/曝露綁定至武器組 II 並配合雙武器組天賦放大持續時間與增傷"
             }
           ]
         }
@@ -49678,6 +50169,1894 @@
         }
       ],
       "sort": 13
+    },
+    {
+      "id": "std-deadeye-fire-ice-shot",
+      "archetypeId": "deadeye-fire-ice-shot",
+      "status": "active",
+      "stageScope": "both",
+      "transitionType": "direct",
+      "ratings": {
+        "starter": 5,
+        "clear": 5,
+        "boss": 5,
+        "tank": 4
+      },
+      "transitionNoteEn": "Pure Life/Evasion Ice Shot + Tornado Shot into maps → equip The Flame of Hope on Weapon Set II + ES Helmet Hybrid swap → 6-Charm Pragmatism Uber Endgame.",
+      "transitionNoteCn": "开荒纯血闪冰射 + 龙卷风平滑入图 → 中期武器组 II 拿「希望之火」转火弓冰射并切先祖冠冕闪盾混防 → 巅峰升独断专行 6 咒符。",
+      "transitionNoteTw": "開荒純血閃冰射 + 龍捲風平滑入圖 → 中期武器組 II 拿「希望之火」轉火弓冰射並切先祖頭冠閃盾混防 → 巔峰升獨斷專行 6 護符。",
+      "stages": [
+        {
+          "stageKey": "starter",
+          "titleEn": "Early Maps (Pre-Fire Bow)",
+          "titleCn": "异界初期（火弓前过渡）",
+          "titleTw": "異界初期（火弓前過渡）",
+          "levelRange": "Lv 65–82",
+          "ascendancyOrder": [
+            "Projectile Proximity Specialisation",
+            "Endless Munitions"
+          ],
+          "keystones": [],
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Ice Shot (Set I Clear)",
+              "labelCn": "冰霜射击（武器组 I 主清图）",
+              "labelTw": "冰霜射擊（武器組 I 主清圖）",
+              "active": "Ice Shot",
+              "supports": [
+                "Elemental Armament II",
+                "Ice Bite II",
+                "Heavy Projectiles II",
+                "Fork"
+              ]
+            },
+            {
+              "role": "single_target",
+              "labelEn": "Snipe (Set I Boss)",
+              "labelCn": "狙击（武器组 I 单体秒首领）",
+              "labelTw": "狙擊（武器組 I 單體秒首領）",
+              "active": "Snipe",
+              "supports": [
+                "Elemental Armament II",
+                "Concentrated Area",
+                "Elemental Focus",
+                "Window of Opportunity II",
+                "Heavy Projectiles II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Tornado Shot (Pre-Flame of Hope)",
+              "labelCn": "龙卷风射击（火弓前过渡）",
+              "labelTw": "龍捲風射擊（火弓前過渡）",
+              "active": "Tornado Shot",
+              "supports": [
+                "Prolonged Duration II",
+                "Overabundance II",
+                "Durability I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Ice-Tipped Arrows (Burst)",
+              "labelCn": "冰尖箭矢（爆发增益）",
+              "labelTw": "冰尖箭矢（爆發增益）",
+              "active": "Ice-Tipped Arrows",
+              "supports": [
+                "Magnified Area II",
+                "Elemental Armament II",
+                "Short Fuse I",
+                "Longshot II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freezing Mark (Set II)",
+              "labelCn": "冰冻印记（武器组 II 常驻增益）",
+              "labelTw": "冰凍印記（武器組 II 常駐增益）",
+              "active": "Freezing Mark",
+              "supports": [
+                "Innervate",
+                "Charged Mark",
+                "Eternal Mark",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Barrage (Set I Boss Burst)",
+              "labelCn": "弹幕（配合狙击首领爆发）",
+              "labelTw": "彈幕（配合狙擊首領爆發）",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Perpetual Charge",
+                "Rapid Casting II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ice (30 Spirit)",
+              "labelCn": "冰霜之捷（30 精魂）",
+              "labelTw": "冰霜之捷（30 精魂）",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Elemental Armament II",
+                "Longshot II",
+                "Cold Attunement"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Combat Frenzy (30 Spirit)",
+              "labelCn": "战斗狂怒（30 精魂产狂怒球）",
+              "labelTw": "戰鬥狂怒（30 精魂產狂怒球）",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Charge Profusion II",
+                "Lunar Bombardment"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Projected Mirage (60 Spirit)",
+              "labelCn": "蜃影射手（60 精魂；精魂不足可换疾风之舞）",
+              "labelTw": "蜃影射手（60 精魂；精魂不足可換疾風之舞）",
+              "active": "Projected Mirage",
+              "supports": [
+                "Ice Shot",
+                "Elemental Armament II",
+                "Deliberation",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mirage Deadeye (Ascendancy)",
+              "labelCn": "蜃影神射（升华自带技能）",
+              "labelTw": "蜃影神射（昇華自帶技能）",
+              "active": "Mirage Deadeye",
+              "supports": [
+                "Ice Shot",
+                "Elemental Armament II",
+                "Deliberation",
+                "Rapid Attacks II"
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Bow",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1940865751",
+                  "statId": "explicit.stat_1940865751",
+                  "family": "PhysicalDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Physical Damage",
+                  "labelCn": "附加 # - # 物理伤害",
+                  "labelTw": "附加#至#物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1037193709",
+                  "statId": "explicit.stat_1037193709",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Cold Damage",
+                  "labelCn": "附加 # - # 冰霜伤害",
+                  "labelTw": "附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 #",
+                  "labelTw": "#全部投射物技能等級"
+                }
+              ],
+              "noteEn": "Base: Warbow / Obliterator Bow (Weapon Set I) · High %Phys + Flat Phys/Cold + +2 Projectile Skills (Greater Iron Runes)",
+              "noteCn": "基底：战弓 / 毁灭者之弓（武器组 I）· 优先高物理%、物理/冰霜点伤与 +2 投射物技能等级，插高级钢铁符文",
+              "noteTw": "基底：戰弓 / 毀滅者之弓（武器組 I）· 優先高物理%、物理/冰霜點傷與 +2 投射物技能等級，插高級鋼鐵符文"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Quiver",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3759663284",
+                  "statId": "explicit.stat_3759663284",
+                  "family": "ProjectileSpeed",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Projectile Speed",
+                  "labelCn": "投射物速度提高 #%",
+                  "labelTw": "增加#%投射物速度"
+                },
+                {
+                  "modKey": "explicit.stat_1241625305",
+                  "statId": "explicit.stat_1241625305",
+                  "family": "DamageWithWeaponTypeSkill",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Damage with Bow Skills",
+                  "labelCn": "弓类技能伤害提高 #%",
+                  "labelTw": "增加#%弓技能的傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 #",
+                  "labelTw": "#全部投射物技能等級"
+                }
+              ],
+              "noteEn": "Base: Volant Quiver · Flat Cold to Attacks, Projectile Speed (scales Feathered Fletching), Bow Damage, +Projectile & Attack Speed",
+              "noteCn": "基底：飞矢箭袋（自带 20–30% 箭矢速度）· 核心找冰霜点伤、投射物速度（联动羽箭）、弓技能伤害、+投射物等级与攻速",
+              "noteTw": "基底：速射箭袋（自帶 20–30% 箭矢速度）· 核心找冰霜點傷、投射物速度（連動羽箭）、弓技能傷害、+投射物等級與攻速"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": false,
+              "noteEn": "Weapon Set II Fire Bow (Optional early; core once obtained) — grants Lv 12 Blazing Vortex to multiply Ice Shot / Snipe projectiles; use Tornado Shot before acquiring",
+              "noteCn": "武器组 II 核心火弓「希望之火」（开荒可选，入手即转双武器组火弓冰射）· 自带 12 级炽焰漩涡复制箭矢，未拿到前先用龙卷风射击过渡",
+              "noteTw": "武器組 II 核心火弓「希望之火」（開荒可選，入手即轉雙武器組火弓冰射）· 自帶 12 級燃焰漩渦複製箭矢，未拿到前先用龍捲風射擊過渡"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_124859000",
+                  "statId": "explicit.stat_124859000",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Evasion Rating",
+                  "labelCn": "闪避值提高 #%",
+                  "labelTw": "增加#%閃避值"
+                },
+                {
+                  "modKey": "explicit.stat_3372524247",
+                  "statId": "explicit.stat_3372524247",
+                  "family": "FireResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Fire Resistance",
+                  "labelCn": "火焰抗性 +#%",
+                  "labelTw": "+#%火焰抗性"
+                }
+              ],
+              "noteEn": "Base: Desert Cap (Evasion) · Maximum Life, Evasion Rating, Resistances & Rarity",
+              "noteCn": "基底：沙漠帽（闪避）· 前期纯生命闪避路线，优先生命上限、闪避、补齐元素抗性与稀有度",
+              "noteTw": "基底：沙漠便帽（閃避）· 前期純生命閃避路線，優先生命上限、閃避、補齊元素抗性與稀有度",
+              "armourCat": "dex"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_53045048",
+                  "statId": "explicit.stat_53045048",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to Evasion Rating",
+                  "labelCn": "+# 点闪避值",
+                  "labelTw": "+#閃避值"
+                },
+                {
+                  "modKey": "explicit.stat_124859000",
+                  "statId": "explicit.stat_124859000",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Evasion Rating",
+                  "labelCn": "闪避值提高 #%",
+                  "labelTw": "增加#%閃避值"
+                },
+                {
+                  "modKey": "explicit.stat_3033371881",
+                  "statId": "explicit.stat_3033371881",
+                  "family": "EvasionAppliesToDeflection",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "Gain Deflection Rating equal to #% of Evasion Rating",
+                  "labelCn": "获得相当于闪避值 #% 的偏转值",
+                  "labelTw": "獲得等同#%閃避值的偏斜值"
+                }
+              ],
+              "noteEn": "Base: Corsair Coat (5% MS implicit, Evasion) · High flat/% Evasion (scales Beastial Skin) + Deflection Rating equal to % Evasion",
+              "noteCn": "基底：海盗外套（自带 5% 移速，纯闪避）· 堆高闪避吃满兽皮天赋，后缀优先「闪避转偏转值」与抗性",
+              "noteTw": "基底：海盜外套（自帶 5% 移速，純閃避）· 堆高閃避吃滿獸皮天賦，後綴優先「閃避轉偏轉值」與抗性",
+              "armourCat": "dex"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_681332047",
+                  "statId": "explicit.stat_681332047",
+                  "family": "IncreasedAttackSpeed",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
+                }
+              ],
+              "noteEn": "Base: Grand Bracers · Maximum Life, flat Physical/Cold Damage to Attacks, Attack Speed & Fire Resistance",
+              "noteCn": "基底：宏伟护腕 · 优先生命上限、物理/冰霜攻击点伤、攻击速度与缺口抗性",
+              "noteTw": "基底：宏偉護腕 · 優先生命上限、物理/冰霜攻擊點傷、攻擊速度與缺口抗性",
+              "armourCat": "dex"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_2250533757",
+                  "statId": "explicit.stat_2250533757",
+                  "family": "MovementVelocity",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Movement Speed",
+                  "labelCn": "移动速度提高 #%",
+                  "labelTw": "#% 增加移動速度"
+                },
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_3033371881",
+                  "statId": "explicit.stat_3033371881",
+                  "family": "EvasionAppliesToDeflection",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "Gain Deflection Rating equal to #% of Evasion Rating",
+                  "labelCn": "获得相当于闪避值 #% 的偏转值",
+                  "labelTw": "獲得等同#%閃避值的偏斜值"
+                }
+              ],
+              "noteEn": "Base: Cavalry Boots (Evasion) · 30–35% Movement Speed, Life, Deflection Rating & Resistances",
+              "noteCn": "基底：骑兵长靴（闪避）· 必选 30–35% 移动速度，搭配生命、偏转值与抗性",
+              "noteTw": "基底：騎兵長靴（閃避）· 必選 30–35% 移動速度，搭配生命、偏轉值與抗性",
+              "armourCat": "dex"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3981240776",
+                  "statId": "explicit.stat_3981240776",
+                  "family": "BaseSpirit",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to Spirit",
+                  "labelCn": "+# 精魂",
+                  "labelTw": "+#精魂"
+                },
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 #",
+                  "labelTw": "#全部投射物技能等級"
+                }
+              ],
+              "noteEn": "Base: Stellar Amulet (Anoint: Honed Blade) · +Projectile Skills, 30+ Spirit (for 120 Spirit budget), Life & Attributes",
+              "noteCn": "基底：星辉项链（涂油：磨砺之刃 Honed Blade）· 核心找 +投射物技能等级、30+ 精魂（凑 120 总精魂）与生命/智慧",
+              "noteTw": "基底：恆星項鍊（塗油：磨礪之刃 Honed Blade）· 核心找 +投射物技能等級、30+ 精魂（湊 120 總精魂）與生命/智慧"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3032590688",
+                  "statId": "explicit.stat_3032590688",
+                  "family": "PhysicalDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Physical Damage to Attacks",
+                  "labelCn": "攻击附加 # - # 物理伤害",
+                  "labelTw": "攻擊附加#至#物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                }
+              ],
+              "noteEn": "Base: Prismatic Ring · Flat Physical + Cold Damage to Attacks, Life & Elemental/Chaos Resistances",
+              "noteCn": "基底：三相戒指 · 优先物理 + 冰霜攻击点伤、生命上限，后缀补齐三抗与混沌抗",
+              "noteTw": "基底：三相戒指 · 優先物理 + 冰霜攻擊點傷、生命上限，後綴補齊三抗與混沌抗"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_4220027924",
+                  "statId": "explicit.stat_4220027924",
+                  "family": "ColdResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Cold Resistance",
+                  "labelCn": "冰霜抗性 +#%",
+                  "labelTw": "+#%冰冷抗性"
+                }
+              ],
+              "noteEn": "Base: Prismatic Ring · Flat Attack Damage, Life, Intelligence & Resistances",
+              "noteCn": "基底：三相戒指 · 补足冰霜/物理点伤、生命、智慧与抗性缺口",
+              "noteTw": "基底：三相戒指 · 補足冰霜/物理點傷、生命、智慧與抗性缺口"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_4080418644",
+                  "statId": "explicit.stat_4080418644",
+                  "family": "Strength",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+# to Strength",
+                  "labelCn": "+# 力量",
+                  "labelTw": "+#點力量"
+                },
+                {
+                  "modKey": "explicit.stat_1671376347",
+                  "statId": "explicit.stat_1671376347",
+                  "family": "LightningResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Lightning Resistance",
+                  "labelCn": "闪电抗性 +#%",
+                  "labelTw": "+#%閃電抗性"
+                }
+              ],
+              "noteEn": "Base: Rawhide Belt · Maximum Life, Strength (solves gem Str reqs), Elemental & Chaos Resistances",
+              "noteCn": "基底：生皮腰带 · 解决力量需求，优先高生命、力量与元素/混沌抗性",
+              "noteTw": "基底：生皮腰帶 · 解決力量需求，優先高生命、力量與元素/混沌抗性"
+            }
+          ],
+          "regexPreset": {
+            "scene": "vendor",
+            "rawTerms": [
+              "Physical Damage",
+              "Cold Damage",
+              "Projectile Skills",
+              "Movement Speed",
+              "Attack Speed"
+            ]
+          },
+          "notesEn": "Pure Life/Evasion non-crit setup for entering maps on SSF or minimal trade. Clear with Ice Shot + Herald of Ice + Mirage; use Tornado Shot + Freezing Mark (Set II) + Barrage + Snipe on bosses until obtaining The Flame of Hope. Never use Elemental Armament III (use II only).",
+          "notesCn": "低造价纯生命闪避非暴击开荒入图形态：冰霜射击 + 冰霜之捷 + 蜃影清图，首领战先铺龙卷风射击与武器组 II 冰冻印记，冻住后接弹幕 + 狙击爆发；切记元素武装只用 II 阶、不要升 III 阶。",
+          "notesTw": "低造價純生命閃避非暴擊開荒入圖形態：冰霜射擊 + 冰霜之捷 + 蜃影清圖，首領戰先鋪龍捲風射擊與武器組 II 冰凍印記，凍住後接彈幕 + 狙擊爆發；切記元素武裝只用 II 階、不要升 III 階。"
+        },
+        {
+          "stageKey": "endgame_budget",
+          "titleEn": "Midgame & Hybrid EV/ES Swap",
+          "titleCn": "中期火弓双武器 + 闪盾混防",
+          "titleTw": "中期火弓雙武器 + 閃盾混防",
+          "levelRange": "Lv 82–92",
+          "ascendancyOrder": [
+            "Projectile Proximity Specialisation",
+            "Endless Munitions",
+            "Gathering Winds"
+          ],
+          "keystones": [],
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Ice Shot (Set I Clear)",
+              "labelCn": "冰霜射击（武器组 I 主清图）",
+              "labelTw": "冰霜射擊（武器組 I 主清圖）",
+              "active": "Ice Shot",
+              "supports": [
+                "Elemental Armament II",
+                "Ice Bite II",
+                "Rapid Attacks II",
+                "Fork",
+                "Heavy Projectiles II"
+              ]
+            },
+            {
+              "role": "single_target",
+              "labelEn": "Snipe (Set I Boss)",
+              "labelCn": "狙击（武器组 I 弹幕秒首领）",
+              "labelTw": "狙擊（武器組 I 彈幕秒首領）",
+              "active": "Snipe",
+              "supports": [
+                "Elemental Armament II",
+                "Concentrated Area",
+                "Elemental Focus",
+                "Window of Opportunity II",
+                "Heavy Projectiles II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Blazing Vortex (Set II Flame of Hope)",
+              "labelCn": "炽焰漩涡（武器组 II 希望之火自带，替代龙卷风）",
+              "labelTw": "燃焰漩渦（武器組 II 希望之火自帶，替代龍捲風）",
+              "active": "Blazing Vortex",
+              "supports": [
+                "Multishot II",
+                "Cooldown Recovery II",
+                "Durability II",
+                "Concentrated Area"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Ice-Tipped Arrows (Set I)",
+              "labelCn": "冰尖箭矢（武器组 I 爆发）",
+              "labelTw": "冰尖箭矢（武器組 I 爆發）",
+              "active": "Ice-Tipped Arrows",
+              "supports": [
+                "Magnified Area II",
+                "Elemental Armament II",
+                "Short Fuse I",
+                "Longshot II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freezing Mark (Set II)",
+              "labelCn": "冰冻印记（武器组 II）",
+              "labelTw": "冰凍印記（武器組 II）",
+              "active": "Freezing Mark",
+              "supports": [
+                "Innervate",
+                "Charged Mark",
+                "Eternal Mark",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Barrage (Set I)",
+              "labelCn": "弹幕（武器组 I）",
+              "labelTw": "彈幕（武器組 I）",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Perpetual Charge",
+                "Rapid Casting II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ice (30 Spirit)",
+              "labelCn": "冰霜之捷（30 精魂）",
+              "labelTw": "冰霜之捷（30 精魂）",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Elemental Armament II",
+                "Longshot II",
+                "Cold Attunement",
+                "Elemental Focus"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Ghost Dance (30 Spirit, 20% Qual)",
+              "labelCn": "幽魂舞步（30 精魂，需 20% 品质，转闪避护盾混防后替代战斗狂怒）",
+              "labelTw": "幽魂舞步（30 精魂，需 20% 品質，轉閃避護盾混防後替代戰鬥狂怒）",
+              "active": "Ghost Dance",
+              "supports": [
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Projected Mirage (60 Spirit)",
+              "labelCn": "蜃影射手（60 精魂）",
+              "labelTw": "蜃影射手（60 精魂）",
+              "active": "Projected Mirage",
+              "supports": [
+                "Ice Shot",
+                "Elemental Armament II",
+                "Deliberation",
+                "Heavy Projectiles II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mirage Deadeye (Ascendancy)",
+              "labelCn": "蜃影神射（升华技能）",
+              "labelTw": "蜃影神射（昇華技能）",
+              "active": "Mirage Deadeye",
+              "supports": [
+                "Ice Shot",
+                "Elemental Armament II",
+                "Heavy Projectiles II",
+                "Deliberation",
+                "Cooldown Recovery II"
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Bow",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1940865751",
+                  "statId": "explicit.stat_1940865751",
+                  "family": "PhysicalDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Physical Damage",
+                  "labelCn": "附加 # - # 物理伤害",
+                  "labelTw": "附加#至#物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1037193709",
+                  "statId": "explicit.stat_1037193709",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Cold Damage",
+                  "labelCn": "附加 # - # 冰霜伤害",
+                  "labelTw": "附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 #",
+                  "labelTw": "#全部投射物技能等級"
+                }
+              ],
+              "noteEn": "Base: Warbow / Obliterator Bow / Warmonger Bow (Weapon Set I) · High %Phys + Flat Phys/Cold + +2 Projectile Skills (Greater Iron Runes)",
+              "noteCn": "基底：战弓 / 毁灭者之弓 / 寻战之弓（武器组 I）· 双高物理/冰点伤 + 物理% + +2 投射物技能等级，双高级钢铁符文",
+              "noteTw": "基底：戰弓 / 毀滅者之弓 / 狂戰者之弓（武器組 I）· 雙高物理/冰點傷 + 物理% + +2 投射物技能等級，雙高級鋼鐵符文"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Quiver",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3759663284",
+                  "statId": "explicit.stat_3759663284",
+                  "family": "ProjectileSpeed",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Projectile Speed",
+                  "labelCn": "投射物速度提高 #%",
+                  "labelTw": "增加#%投射物速度"
+                },
+                {
+                  "modKey": "explicit.stat_1241625305",
+                  "statId": "explicit.stat_1241625305",
+                  "family": "DamageWithWeaponTypeSkill",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Damage with Bow Skills",
+                  "labelCn": "弓类技能伤害提高 #%",
+                  "labelTw": "增加#%弓技能的傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 #",
+                  "labelTw": "#全部投射物技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_681332047",
+                  "statId": "explicit.stat_681332047",
+                  "family": "IncreasedAttackSpeed",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
+                }
+              ],
+              "noteEn": "Base: Volant Quiver · Flat Cold to Attacks, Projectile Speed, Bow Damage, +Projectile Skills & Attack Speed",
+              "noteCn": "基底：飞矢箭袋 · 核心冰霜点伤、投射物速度、弓技能伤害、+投射物技能与攻击速度（配制箭大师/羽箭）",
+              "noteTw": "基底：速射箭袋 · 核心冰霜點傷、投射物速度、弓技能傷害、+投射物技能與攻擊速度（配製箭大師/羽箭）"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Core Fire Bow — binds Lv 12 Blazing Vortex & Freezing Mark to Weapon Set II; shoot Ice Shot / Barrage+Snipe through Blazing Vortex to multiply projectiles",
+              "noteCn": "武器组 II 必带火弓「希望之火」· 武器组 II 绑定炽焰漩涡 + 冰冻印记，先手铺漩涡再无缝切回武器组 I 用冰霜射击/弹幕狙击穿涡倍增伤害",
+              "noteTw": "武器組 II 必帶火弓「希望之火」· 武器組 II 綁定燃焰漩渦 + 冰凍印記，先手鋪漩渦再無縫切回武器組 I 用冰霜射擊/彈幕狙擊穿渦倍增傷害"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_328541901",
+                  "statId": "explicit.stat_328541901",
+                  "family": "Intelligence",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+# to Intelligence",
+                  "labelCn": "+# 智慧",
+                  "labelTw": "+#點智慧"
+                }
+              ],
+              "noteEn": "Base: Ancestral Tiara (Pure ES — Hybrid Swap) · Target 450–500+ ES to convert into massive Evasion via Subterfuge Mask + Ghost Dance",
+              "noteCn": "基底：先祖冠冕（纯护盾，转混防核心）· 目标 450–500+ 护盾，联动诡计面具（1 护盾转 1 闪避）与 20 品质幽魂舞步，后缀补智慧/稀有度",
+              "noteTw": "基底：先祖頭冠（純護盾，轉混防核心）· 目標 450–500+ 護盾，連動詭計面具（1 護盾轉 1 閃避）與 20 品質幽魂舞步，後綴補智慧/稀有度",
+              "armourCat": "int"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_53045048",
+                  "statId": "explicit.stat_53045048",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to Evasion Rating",
+                  "labelCn": "+# 点闪避值",
+                  "labelTw": "+#閃避值"
+                },
+                {
+                  "modKey": "explicit.stat_124859000",
+                  "statId": "explicit.stat_124859000",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Evasion Rating",
+                  "labelCn": "闪避值提高 #%",
+                  "labelTw": "增加#%閃避值"
+                },
+                {
+                  "modKey": "explicit.stat_3033371881",
+                  "statId": "explicit.stat_3033371881",
+                  "family": "EvasionAppliesToDeflection",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "Gain Deflection Rating equal to #% of Evasion Rating",
+                  "labelCn": "获得相当于闪避值 #% 的偏转值",
+                  "labelTw": "獲得等同#%閃避值的偏斜值"
+                }
+              ],
+              "noteEn": "Base: Corsair Coat (5% MS implicit, Pure Evasion) · 2,000+ Evasion (Beastial Skin) + 21–23% Evasion as Deflection Rating + 2x Greater Iron Rune",
+              "noteCn": "基底：海盗外套（5% 移速，纯闪避）· 2,000+ 高闪避（吃兽皮翻倍）+ 偏转值，插双高级钢铁符文",
+              "noteTw": "基底：海盜外套（5% 移速，純閃避）· 2,000+ 高閃避（吃獸皮翻倍）+ 偏轉值，插雙高級鋼鐵符文",
+              "armourCat": "dex"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_3032590688",
+                  "statId": "explicit.stat_3032590688",
+                  "family": "PhysicalDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Physical Damage to Attacks",
+                  "labelCn": "攻击附加 # - # 物理伤害",
+                  "labelTw": "攻擊附加#至#物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_681332047",
+                  "statId": "explicit.stat_681332047",
+                  "family": "IncreasedAttackSpeed",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
+                }
+              ],
+              "noteEn": "Base: Grand Bracers · Life, flat Physical + Cold Damage to Attacks, Attack Speed & Rarity/Res",
+              "noteCn": "基底：宏伟护腕 · 生命上限、物理 + 冰霜攻击点伤、攻击速度，后缀补稀有度与抗性",
+              "noteTw": "基底：宏偉護腕 · 生命上限、物理 + 冰霜攻擊點傷、攻擊速度，後綴補稀有度與抗性",
+              "armourCat": "dex"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_2250533757",
+                  "statId": "explicit.stat_2250533757",
+                  "family": "MovementVelocity",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Movement Speed",
+                  "labelCn": "移动速度提高 #%",
+                  "labelTw": "#% 增加移動速度"
+                },
+                {
+                  "modKey": "explicit.stat_1999113824",
+                  "statId": "explicit.stat_1999113824",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Evasion and Energy Shield",
+                  "labelCn": "闪避与能量护盾提高 #%",
+                  "labelTw": "增加#%閃避和能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_3033371881",
+                  "statId": "explicit.stat_3033371881",
+                  "family": "EvasionAppliesToDeflection",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "Gain Deflection Rating equal to #% of Evasion Rating",
+                  "labelCn": "获得相当于闪避值 #% 的偏转值",
+                  "labelTw": "獲得等同#%閃避值的偏斜值"
+                }
+              ],
+              "noteEn": "Base: Bladed Shoes (EV/ES Hybrid) · 35% Movement Speed, Evasion/ES, Deflection Rating & Resistances",
+              "noteCn": "基底：嵌刃便鞋（闪避/护盾）· 必选 35% 移动速度、闪避与能量护盾、偏转值与元素抗性",
+              "noteTw": "基底：片狀輕鞋（閃避/護盾）· 必選 35% 移動速度、閃避與能量護盾、偏轉值與元素抗性",
+              "armourCat": "dex_int"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3981240776",
+                  "statId": "explicit.stat_3981240776",
+                  "family": "BaseSpirit",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to Spirit",
+                  "labelCn": "+# 精魂",
+                  "labelTw": "+#精魂"
+                },
+                {
+                  "modKey": "explicit.stat_2482852589",
+                  "statId": "explicit.stat_2482852589",
+                  "family": "EnergyShieldPercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased maximum Energy Shield",
+                  "labelCn": "能量护盾上限提高 #%",
+                  "labelTw": "增加#%最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 #",
+                  "labelTw": "#全部投射物技能等級"
+                }
+              ],
+              "noteEn": "Base: Stellar Amulet (Anoint: Honed Blade) · +3 Projectile Skills, 30+ Spirit, %ES & Attributes/Res",
+              "noteCn": "基底：星辉项链（涂油：磨砺之刃 Honed Blade）· 核心 +3 投射物技能等级、30+ 精魂与能量护盾%",
+              "noteTw": "基底：恆星項鍊（塗油：磨礪之刃 Honed Blade）· 核心 +3 投射物技能等級、30+ 精魂與能量護盾%"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3032590688",
+                  "statId": "explicit.stat_3032590688",
+                  "family": "PhysicalDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Physical Damage to Attacks",
+                  "labelCn": "攻击附加 # - # 物理伤害",
+                  "labelTw": "攻擊附加#至#物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                }
+              ],
+              "noteEn": "Base: Prismatic Ring · Flat Physical + Cold Damage to Attacks, Life & Resistances",
+              "noteCn": "基底：三相戒指 · 物理 + 冰霜攻击点伤、生命上限与元素/混沌抗性",
+              "noteTw": "基底：三相戒指 · 物理 + 冰霜攻擊點傷、生命上限與元素/混沌抗性"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1754445556",
+                  "statId": "explicit.stat_1754445556",
+                  "family": "LightningDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Lightning damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础闪电伤害",
+                  "labelTw": "攻擊附加#至#閃電傷害"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                }
+              ],
+              "noteEn": "Base: Prismatic Ring · Flat Cold/Lightning Damage to Attacks, Chaos & Elemental Resistances",
+              "noteCn": "基底：三相戒指 · 冰霜/闪电攻击点伤，后缀补混沌抗（目标 30–50%）与元素抗性",
+              "noteTw": "基底：三相戒指 · 冰霜/閃電攻擊點傷，後綴補混沌抗（目標 30–50%）與元素抗性"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_4080418644",
+                  "statId": "explicit.stat_4080418644",
+                  "family": "Strength",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+# to Strength",
+                  "labelCn": "+# 力量",
+                  "labelTw": "+#點力量"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                }
+              ],
+              "noteEn": "Base: Rawhide Belt (2–3 Charm slots: Nascent Hope + The Fall of the Axe + Dousing Charm) · High Life, Strength & Chaos/Ele Res",
+              "noteCn": "基底：生皮腰带（咒符配新生希望 + 落刃时刻 + 浸润咒符）· 优先高生命、力量与混沌/元素抗",
+              "noteTw": "基底：生皮腰帶（護符配新生希望 + 落刃時刻 + 滅火護符）· 優先高生命、力量與混沌/元素抗"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Lavianga's Spirits",
+              "isRequired": false,
+              "noteEn": "Mana Flask upgrade for effortless mana sustain alongside one 2% Mana on Kill jewel",
+              "noteCn": "拉维安加之灵魔力药剂，配合 1 颗「击杀恢复 2% 魔力」珠宝彻底解放回蓝压力",
+              "noteTw": "拉維安加之靈魔力藥劑，配合 1 顆「擊殺恢復 2% 魔力」珠寶徹底解放回藍壓力"
+            }
+          ],
+          "notesEn": "Core dual-weapon-set transition: equip The Flame of Hope on Weapon Set II (binds Blazing Vortex + Freezing Mark) to replace Tornado Shot, and swap to pure ES Ancestral Tiara + Subterfuge Mask + 20% quality Ghost Dance + Bladed Shoes. Pre-cast Blazing Vortex + Freezing Mark on Set II, freeze with Ice Shot on Set I, then Barrage + Snipe through the vortex to melt quest pinnacle bosses.",
+          "notesCn": "核心质变阶段：武器组 II 装备「希望之火」绑定炽焰漩涡与冰冻印记，替代龙卷风射击；防具切纯护盾先祖冠冕 + 诡计面具 + 20 品质幽魂舞步进入闪盾混防。首领战先用武器组 II 放炽焰漩涡与冰冻印记，切主弓冰射冻住后弹幕 + 狙击穿涡秒杀。",
+          "notesTw": "核心質變階段：武器組 II 裝備「希望之火」綁定燃焰漩渦與冰凍印記，替代龍捲風射擊；防具切純護盾先祖頭冠 + 詭計面具 + 20 品質幽魂舞步進入閃盾混防。首領戰先用武器組 II 放燃焰漩渦與冰凍印記，切主弓冰射凍住後彈幕 + 狙擊穿渦秒殺。"
+        },
+        {
+          "stageKey": "endgame_bis",
+          "titleEn": "Uber Endgame (Pragmatism + Dual Bow)",
+          "titleCn": "巅峰毕业（独断专行 + 火弓冰射）",
+          "titleTw": "巔峰畢業（獨斷專行 + 火弓冰射）",
+          "levelRange": "Lv 92–100",
+          "ascendancyOrder": [
+            "Projectile Proximity Specialisation",
+            "Endless Munitions",
+            "Gathering Winds",
+            "Mirage Deadeye"
+          ],
+          "keystones": [],
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Ice Shot (Set I Clear)",
+              "labelCn": "冰霜射击（武器组 I；高配可选西里之引替换多重投射）",
+              "labelTw": "冰霜射擊（武器組 I；高配可選西里之引替換多重投射）",
+              "active": "Ice Shot",
+              "supports": [
+                "Elemental Armament II",
+                "Ice Bite II",
+                "Rapid Attacks II",
+                "Fork",
+                "Heavy Projectiles II"
+              ]
+            },
+            {
+              "role": "single_target",
+              "labelEn": "Snipe (Set I Boss)",
+              "labelCn": "狙击（武器组 I 秒杀巅峰首领）",
+              "labelTw": "狙擊（武器組 I 秒殺巔峰首領）",
+              "active": "Snipe",
+              "supports": [
+                "Elemental Armament II",
+                "Concentrated Area",
+                "Elemental Focus",
+                "Window of Opportunity II",
+                "Heavy Projectiles II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Blazing Vortex (Set II Flame of Hope)",
+              "labelCn": "炽焰漩涡（武器组 II 希望之火自带，复制穿心箭矢）",
+              "labelTw": "燃焰漩渦（武器組 II 希望之火自帶，複製穿心箭矢）",
+              "active": "Blazing Vortex",
+              "supports": [
+                "Multishot II",
+                "Cooldown Recovery II",
+                "Durability II",
+                "Concentrated Area",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Barrage (Set I)",
+              "labelCn": "弹幕（武器组 I 首领爆发）",
+              "labelTw": "彈幕（武器組 I 首領爆發）",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Perpetual Charge",
+                "Rapid Casting II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freezing Mark (Set II)",
+              "labelCn": "冰冻印记（武器组 II）",
+              "labelTw": "冰凍印記（武器組 II）",
+              "active": "Freezing Mark",
+              "supports": [
+                "Innervate",
+                "Charged Mark",
+                "Eternal Mark",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Frost Bomb (Set II Exposure)",
+              "labelCn": "冰霜爆弹（武器组 II 施加高额冰霜曝露降抗）",
+              "labelTw": "冰霜爆彈（武器組 II 施加高額冰霜曝露降抗）",
+              "active": "Frost Bomb",
+              "supports": [
+                "Potent Exposure",
+                "Prolonged Duration II",
+                "Magnified Area II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ice (30 Spirit)",
+              "labelCn": "冰霜之捷（30 精魂）",
+              "labelTw": "冰霜之捷（30 精魂）",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Elemental Armament II",
+                "Longshot II",
+                "Cold Attunement",
+                "Elemental Focus"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer (30 Spirit, 145+ Spirit)",
+              "labelCn": "疾风之舞（30 精魂，项链补足 145+ 精魂时开启）",
+              "labelTw": "疾風之舞（30 精魂，項鍊補足 145+ 精魂時開啟）",
+              "active": "Wind Dancer",
+              "supports": [
+                "Knockback"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Ghost Dance (30 Spirit, 20% Qual)",
+              "labelCn": "幽魂舞步（30 精魂，需 20% 品质，可连迪阿拉的渴望减保留）",
+              "labelTw": "幽魂舞步（30 精魂，需 20% 品質，可連迪阿拉的渴望減保留）",
+              "active": "Ghost Dance",
+              "supports": [
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Projected Mirage (60 Spirit)",
+              "labelCn": "蜃影射手（60 精魂）",
+              "labelTw": "蜃影射手（60 精魂）",
+              "active": "Projected Mirage",
+              "supports": [
+                "Ice Shot",
+                "Elemental Armament II",
+                "Deliberation",
+                "Rapid Attacks II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mirage Deadeye (Ascendancy)",
+              "labelCn": "蜃影神射（升华技能）",
+              "labelTw": "蜃影神射（昇華技能）",
+              "active": "Mirage Deadeye",
+              "supports": [
+                "Ice Shot",
+                "Elemental Armament II",
+                "Rapid Attacks II",
+                "Deliberation",
+                "Cooldown Recovery II"
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Bow",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1940865751",
+                  "statId": "explicit.stat_1940865751",
+                  "family": "PhysicalDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Physical Damage",
+                  "labelCn": "附加 # - # 物理伤害",
+                  "labelTw": "附加#至#物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1037193709",
+                  "statId": "explicit.stat_1037193709",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Cold Damage",
+                  "labelCn": "附加 # - # 冰霜伤害",
+                  "labelTw": "附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_2463230181",
+                  "statId": "explicit.stat_2463230181",
+                  "family": "AdditionalArrows",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "Bow Attacks have +#% Surpassing chance to fire an additional Projectile",
+                  "labelCn": "弓类攻击有 +#% 的溢出几率发射一个额外投射物",
+                  "labelTw": "弓攻擊擁有+#%滿溢機率發射一個額外投射物"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 #",
+                  "labelTw": "#全部投射物技能等級"
+                }
+              ],
+              "noteEn": "Base: Warbow / Warmonger Bow (Weapon Set I) · T1 %Phys + Flat Phys/Cold + Surpassing Additional Projectile + +Projectile Skills (Countess Seske Rune + Greater Iron Rune)",
+              "noteCn": "基底：战弓 / 寻战之弓（武器组 I）· 毕业高物理%、物理/冰霜点伤、溢出额外投射物与 +投射物技能等级（插射箭符文 +1 箭矢 + 高级钢铁符文）",
+              "noteTw": "基底：戰弓 / 狂戰者之弓（武器組 I）· 畢業高物理%、物理/冰霜點傷、溢出額外投射物與 +投射物技能等級（插射箭符文 +1 箭矢 + 高級鋼鐵符文）"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Quiver",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3759663284",
+                  "statId": "explicit.stat_3759663284",
+                  "family": "ProjectileSpeed",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Projectile Speed",
+                  "labelCn": "投射物速度提高 #%",
+                  "labelTw": "增加#%投射物速度"
+                },
+                {
+                  "modKey": "explicit.stat_1241625305",
+                  "statId": "explicit.stat_1241625305",
+                  "family": "DamageWithWeaponTypeSkill",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Damage with Bow Skills",
+                  "labelCn": "弓类技能伤害提高 #%",
+                  "labelTw": "增加#%弓技能的傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 #",
+                  "labelTw": "#全部投射物技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_681332047",
+                  "statId": "explicit.stat_681332047",
+                  "family": "IncreasedAttackSpeed",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
+                }
+              ],
+              "noteEn": "Base: Volant Quiver (or budget Cadiro's Gambit) · T1 Cold Flat, Projectile Speed, Bow Damage, +Projectile & Attack Speed",
+              "noteCn": "基底：飞矢箭袋（高性价比过渡可选暗金「卡迪罗的赌局」）· 满阶冰点伤、投射物速度、弓技能伤害、+投射物等级与攻速",
+              "noteTw": "基底：速射箭袋（高性價比過渡可選暗金「卡迪羅的賭局」）· 滿階冰點傷、投射物速度、弓技能傷害、+投射物等級與攻速"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Core Fire Bow — casts Blazing Vortex + Freezing Mark + Frost Bomb on Set II before switching back to Set I Bow for one-shot boss kills",
+              "noteCn": "武器组 II 必带火弓「希望之火」· 武器组 II 绑定炽焰漩涡 + 冰冻印记 + 冰霜爆弹，先手铺漩涡降抗后瞬间切回主弓一发狙击/冰射秒杀巅峰首领",
+              "noteTw": "武器組 II 必帶火弓「希望之火」· 武器組 II 綁定燃焰漩渦 + 冰凍印記 + 冰霜爆彈，先手鋪漩渦降抗後瞬間切回主弓一發狙擊/冰射秒殺巔峰首領"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                }
+              ],
+              "noteEn": "Base: Ancestral Tiara (Pure ES, Exposure Effect enchant) · Triple T1 ES prefixes for Subterfuge Mask + Life/Rarity/Int",
+              "noteCn": "基底：先祖冠冕（纯护盾，优先 25% 曝露效果附魔）· 三前 T1 能量护盾拉满诡计面具闪避转化，后缀补生命/稀有度/智慧",
+              "noteTw": "基底：先祖頭冠（純護盾，優先 25% 曝露效果附魔）· 三前 T1 能量護盾拉滿詭計面具閃避轉化，後綴補生命/稀有度/智慧",
+              "armourCat": "int"
+            },
+            {
+              "slot": "body",
+              "itemKind": "unique",
+              "uniqueName": "Pragmatism",
+              "isRequired": true,
+              "noteEn": "Uber Endgame 6-Charm Body Armour (2x Greater Iron Runes) — grants massive Armour/Evasion, All Res, Chaos Res & Wildwood Empowerment from 6 Charms (Nascent Hope, Fall of the Axe, Rite of Passage, etc.); verify Str/Dex on BOTH weapon sets",
+              "noteCn": "毕业核心胸甲「独断专行」（插双高级钢铁符文）· 最多 6 咒符栏位（配新生希望 + 落刃时刻 + 仪式通道等），注意双武器组均需满足力敏需求",
+              "noteTw": "畢業核心胸甲「獨斷專行」（插雙高級鋼鐵符文）· 最多 6 護符欄位（配新生希望 + 落刃時刻 + 儀式通道等），注意雙武器組均需滿足力敏需求"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1754445556",
+                  "statId": "explicit.stat_1754445556",
+                  "family": "LightningDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Lightning damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础闪电伤害",
+                  "labelTw": "攻擊附加#至#閃電傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_681332047",
+                  "statId": "explicit.stat_681332047",
+                  "family": "IncreasedAttackSpeed",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
+                }
+              ],
+              "noteEn": "Base: Grand Bracers · T1 Cold + Lightning/Phys flat damage to Attacks, Attack Speed, Life & Rarity (+2 Projectile late option)",
+              "noteCn": "基底：宏伟护腕 · 满阶冰霜 + 闪电/物理攻击点伤、攻击速度、生命与稀有度（后期可追 +2 投射物等级）",
+              "noteTw": "基底：宏偉護腕 · 滿階冰霜 + 閃電/物理攻擊點傷、攻擊速度、生命與稀有度（後期可追 +2 投射物等級）",
+              "armourCat": "dex"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_2250533757",
+                  "statId": "explicit.stat_2250533757",
+                  "family": "MovementVelocity",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Movement Speed",
+                  "labelCn": "移动速度提高 #%",
+                  "labelTw": "#% 增加移動速度"
+                },
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4220027924",
+                  "statId": "explicit.stat_4220027924",
+                  "family": "ColdResistance",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+#% to Cold Resistance",
+                  "labelCn": "冰霜抗性 +#%",
+                  "labelTw": "+#%冰冷抗性"
+                }
+              ],
+              "noteEn": "Base: Sekhema Sandals (Pure ES, 5% MS rune) · 35% Movement Speed, high ES (synergizes with Spectral Ward), Resistances & Rarity",
+              "noteCn": "基底：丝克玛便鞋（纯护盾 + 5% 移速符文）· 必选 35% 移动速度与高能量护盾（配合幽灵结界），后缀补抗性与稀有度",
+              "noteTw": "基底：絲克瑪便鞋（純護盾 + 5% 移速符文）· 必選 35% 移動速度與高能量護盾（配合幽靈結界），後綴補抗性與稀有度",
+              "armourCat": "int"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3981240776",
+                  "statId": "explicit.stat_3981240776",
+                  "family": "BaseSpirit",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "+# to Spirit",
+                  "labelCn": "+# 精魂",
+                  "labelTw": "+#精魂"
+                },
+                {
+                  "modKey": "explicit.stat_2482852589",
+                  "statId": "explicit.stat_2482852589",
+                  "family": "EnergyShieldPercent",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased maximum Energy Shield",
+                  "labelCn": "能量护盾上限提高 #%",
+                  "labelTw": "增加#%最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 #",
+                  "labelTw": "#全部投射物技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_1379411836",
+                  "statId": "explicit.stat_1379411836",
+                  "family": "AllAttributes",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+# to all Attributes",
+                  "labelCn": "+# 全属性",
+                  "labelTw": "+#點全部能力值"
+                }
+              ],
+              "noteEn": "Base: Stellar Amulet (Uber Anoint: Zarokh's Gift; budget: Honed Blade) · +3 Projectile Skills, 45+ Spirit (enables Wind Dancer at 150 Spirit), %ES & All Attributes",
+              "noteCn": "基底：星辉项链（巅峰涂油：Zarokh's Gift；常规：磨砺之刃）· +3 投射物技能、45+ 精魂（凑 150 精魂开疾风之舞）、护盾%与全属性",
+              "noteTw": "基底：恆星項鍊（巔峰塗油：Zarokh's Gift；常規：磨礪之刃）· +3 投射物技能、45+ 精魂（湊 150 精魂開疾風之舞）、護盾%與全屬性"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3032590688",
+                  "statId": "explicit.stat_3032590688",
+                  "family": "PhysicalDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Physical Damage to Attacks",
+                  "labelCn": "攻击附加 # - # 物理伤害",
+                  "labelTw": "攻擊附加#至#物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1754445556",
+                  "statId": "explicit.stat_1754445556",
+                  "family": "LightningDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Lightning damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础闪电伤害",
+                  "labelTw": "攻擊附加#至#閃電傷害"
+                }
+              ],
+              "noteEn": "Base: Prismatic Ring · Triple T1 flat Physical + Cold + Lightning Damage to Attacks + Rarity & Resistances",
+              "noteCn": "基底：三相戒指 · 前缀满三 T1 物理 + 冰霜 + 闪电攻击点伤，后缀补物品稀有度（凑 100%+）与抗性",
+              "noteTw": "基底：三相戒指 · 前綴滿三 T1 物理 + 冰霜 + 閃電攻擊點傷，後綴補物品稀有度（湊 100%+）與抗性"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3032590688",
+                  "statId": "explicit.stat_3032590688",
+                  "family": "PhysicalDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Physical Damage to Attacks",
+                  "labelCn": "攻击附加 # - # 物理伤害",
+                  "labelTw": "攻擊附加#至#物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                }
+              ],
+              "noteEn": "Base: Prismatic Ring · Flat Physical + Cold Damage to Attacks, Chaos/Elemental Resistances & Rarity",
+              "noteCn": "基底：三相戒指 · 物理 + 冰霜点伤，补齐混沌抗、元素抗性与物品稀有度",
+              "noteTw": "基底：三相戒指 · 物理 + 冰霜點傷，補齊混沌抗、元素抗性與物品稀有度"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "unique",
+              "uniqueName": "Headhunter",
+              "isRequired": false,
+              "noteEn": "High-investment mapping BiS; rare Rawhide Belt with Life + Strength + Resistances works cleanly before Headhunter",
+              "noteCn": "高投入速刷毕业腰带；未入手前用高血量力量抗性黄腰带即可通刷巅峰",
+              "noteTw": "高投入速刷畢業腰帶；未入手前用高血量力量抗性黃腰帶即可通刷巔峰"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Lavianga's Spirits",
+              "isRequired": false,
+              "noteEn": "Mana sustain flask (pair with 6-Charm setup on Pragmatism: Nascent Hope + The Fall of the Axe + Rite of Passage + Dousing/Thawing/Silver)",
+              "noteCn": "拉维安加之灵回蓝药（咒符推荐：新生希望 + 落刃时刻 + 仪式通道 + 浸润/融冰/真银咒符凑满 6 咒符）",
+              "noteTw": "拉維安加之靈回藍藥（護符推薦：新生希望 + 落刃時刻 + 儀式通道 + 滅火/解凍/白銀護符湊滿 6 護符）"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Heart of the Well",
+              "isRequired": false,
+              "noteEn": "Double \"Gain % as Extra Cold / Lightning Damage\" + optional 2% Mana on Kill",
+              "noteCn": "泉井之心：双「额外冰霜/闪电伤害」词缀，可选带击杀回 2% 魔力",
+              "noteTw": "泉井之心：雙「額外冰霜/閃電傷害」詞綴，可選帶擊殺回 2% 魔力"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Pale Sovereign's Demand",
+              "isRequired": false,
+              "noteEn": "Moderate Berserk affinity (grants 33 Rage) alongside 1x Sapphire/Ruby/Emerald with Blind/Exposure/Debilitate on Hit",
+              "noteCn": "苍白王谕（选狂暴亲和提供 33 怒火），搭配蓝/红/绿珠宝补致盲/曝露/衰弱与击杀回蓝",
+              "noteTw": "蒼白王諭（選狂暴親和提供 33 怒火），搭配藍/紅/綠珠寶補致盲/曝露/衰弱與擊殺回藍"
+            }
+          ],
+          "notesEn": "Fubgun Uber Endgame setup: Weapon Set I Warbow (+1 Arrow rune & Surpassing extra arrow) + Weapon Set II The Flame of Hope (Blazing Vortex + Freezing Mark + Frost Bomb Exposure). Transitions into 6-Charm Pragmatism + Sekhema Sandals (Spectral Ward) + Zarokh's Gift anoint + Heart of the Well + Pale Sovereign's Demand. Swap Fork for Freeze on pinnacle bosses; at peak gear even Snipe becomes optional for 1-button clear & bossing.",
+          "notesCn": "Fubgun 1.0 巅峰完全体：武器组 I 毕业战弓（额外箭矢符文 + 溢出投射物）配武器组 II「希望之火」（炽焰漩涡 + 冰冻印记 + 冰霜爆弹高额曝露）；换装 6 咒符「独断专行」+ 丝克玛便鞋（幽灵结界）+ 泉井之心 + 苍白王谕 + 猎首。攻坚巅峰首领时把冰霜射击的分岔换成冰冻辅助。",
+          "notesTw": "Fubgun 1.0 巔峰完全體：武器組 I 畢業戰弓（額外箭矢符文 + 溢出投射物）配武器組 II「希望之火」（燃焰漩渦 + 冰凍印記 + 冰霜爆彈高額曝露）；換裝 6 護符「獨斷專行」+ 絲克瑪便鞋（幽靈結界）+ 泉井之心 + 蒼白王諭 + 獵首。攻堅巔峰首領時把冰霜射擊的分岔換成冰凍輔助。"
+        }
+      ],
+      "updatedAt": "2026-12-19",
+      "sort": 40
     }
   ]
 }

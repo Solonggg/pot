@@ -73,13 +73,20 @@ struct BuildsTests {
             #expect(orderedBuildStagesForDisplay(la.stages).map(\.stageKey) == ["endgame_bis", "endgame_budget", "starter"])
         }
 
-        // 所有阶段均有完整甄选装备且按主手武器 → 副手 → 防具 → 饰品顺序排列
+        // 所有阶段均有完整甄选装备且按主手武器 → 副手 → 武器组 II → 防具 → 饰品顺序排列
         for entry in season {
             for stage in entry.stages {
                 #expect(stage.slots.count >= 8, "\(entry.id)/\(stage.stageKey) 装备槽不足")
                 #expect(orderedBuildSlots(stage.slots).map(\.id) == stage.slots.map(\.id), "\(entry.id)/\(stage.stageKey) 装备顺序未规范化")
             }
         }
+
+        // 火弓冰射（Fubgun 1.0）双武器组校验：主手黄弓 + 副手箭袋 + 武器组 II 希望之火
+        let fireIce = try #require(season.first { $0.archetypeId == "deadeye-fire-ice-shot" })
+        let fireIceBis = try #require(fireIce.stages.first { $0.stageKey == "endgame_bis" })
+        #expect(fireIceBis.slots.contains { $0.slot == "weapon1" && $0.baseCode == "Bow" })
+        #expect(fireIceBis.slots.contains { $0.slot == "offhand" && $0.baseCode == "Quiver" })
+        #expect(fireIceBis.slots.contains { $0.slot == "weapon2" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "The Flame of Hope" })
     }
 
     @Test("赛季与标准区简写、阶段排序与装备槽规范排序")

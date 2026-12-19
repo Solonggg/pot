@@ -965,7 +965,7 @@ private struct BuildDetailView: View {
                             .frame(width: 38, height: 38)
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 5) {
-                                TagLabel(text: store.t("builds.slot.\(sl.slot)"), color: Palette.muted)
+                                TagLabel(text: store.t("builds.slot.\(sl.slot)"), color: (sl.slot == "weapon2" || sl.slot == "offhand2") ? Palette.gold : Palette.muted)
                                 Text(u.displayName(store.lang))
                                     .font(.system(size: 14.5, weight: .semibold))
                                     .foregroundStyle(Palette.unique)
@@ -1031,7 +1031,7 @@ private struct BuildDetailView: View {
                     .frame(width: 38, height: 38)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 5) {
-                        TagLabel(text: slotLabel, color: Palette.muted)
+                        TagLabel(text: slotLabel, color: (sl.slot == "weapon2" || sl.slot == "offhand2") ? Palette.gold : Palette.muted)
                         Text(baseTitle)
                             .font(.system(size: 14.5, weight: .semibold))
                             .foregroundStyle(Palette.rare)

@@ -48,16 +48,18 @@ function modTemplate(s) {
 const SLOT_ORDER_RANK = {
   weapon1: 0,
   offhand: 1,
-  helm: 2,
-  body: 3,
-  gloves: 4,
-  boots: 5,
-  amulet: 6,
-  ring1: 7,
-  ring2: 8,
-  belt: 9,
-  flask: 10,
-  jewel: 11
+  weapon2: 2,
+  offhand2: 3,
+  helm: 4,
+  body: 5,
+  gloves: 6,
+  boots: 7,
+  amulet: 8,
+  ring1: 9,
+  ring2: 10,
+  belt: 11,
+  flask: 12,
+  jewel: 13
 }
 
 function sideCapFor(groupCode, code) {

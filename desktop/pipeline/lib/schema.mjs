@@ -349,7 +349,7 @@ CREATE TABLE build_slot_item (
   id TEXT PRIMARY KEY,
   stage_id TEXT NOT NULL REFERENCES build_stage(id) ON DELETE CASCADE,
   sort INTEGER NOT NULL DEFAULT 0,
-  slot TEXT NOT NULL CHECK (slot IN ('weapon1','offhand','helm','body','gloves','boots','amulet','ring1','ring2','belt','jewel','flask')),
+  slot TEXT NOT NULL CHECK (slot IN ('weapon1','offhand','weapon2','offhand2','helm','body','gloves','boots','amulet','ring1','ring2','belt','jewel','flask')),
   item_kind TEXT NOT NULL CHECK (item_kind IN ('unique', 'rare_craft')),
   item_id INTEGER REFERENCES item(id),
   is_required INTEGER NOT NULL DEFAULT 1 CHECK (is_required IN (0, 1)),

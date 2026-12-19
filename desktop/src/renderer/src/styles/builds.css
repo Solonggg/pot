@@ -778,6 +778,9 @@
   font-weight: 600;
   color: var(--muted);
 }
+.bd-slot-pos--ws2 {
+  color: var(--gold);
+}
 .bd-unique-trigger {
   display: inline-flex;
   align-items: center;

@@ -1945,5 +1945,68 @@
         ]
       }
     }
+  },
+  "deadeye-fire-ice-shot": {
+    "ascendancy": [
+      "Projectile Proximity Specialisation",
+      "Endless Munitions",
+      "Gathering Winds",
+      "Mirage Deadeye"
+    ],
+    "anoint": "Honed Blade",
+    "weaponSet1": [
+      "Feathered Fletching"
+    ],
+    "weaponSet2": [
+      "Marked for Sickness",
+      "Overexposure"
+    ],
+    "jewelNotes": [
+      {
+        "en": "1x Jewel with 2% Mana on Kill (mandatory sustain); Emerald/Ruby/Sapphire with Attack Speed, Quiver Bonus, Cold/Ele Damage, Blind/Exposure/Debilitate on Hit",
+        "cn": "必带 1 颗「击杀恢复 2% 魔力」珠宝；翡翠/红玉/蓝玉优先攻速、箭袋加成、冰/元素伤与击中致盲/曝露/衰弱",
+        "tw": "必帶 1 顆「擊殺恢復 2% 魔力」珠寶；翡翠/紅玉/藍玉優先攻速、箭袋加成、冰/元素傷與擊中致盲/曝露/衰弱"
+      },
+      {
+        "en": "Uber Endgame: Heart of the Well (double Gain as Extra Cold/Lightning) + Pale Sovereign's Demand (Moderate Berserk affinity for 33 Rage); Amulet Anoint upgrades from Honed Blade to Zarokh's Gift",
+        "cn": "巅峰毕业：泉井之心（双额外冰/电伤害）+ 苍白王谕（狂暴亲和 33 怒火）；项链涂油由磨砺之刃升级为 Zarokh's Gift",
+        "tw": "巔峰畢業：泉井之心（雙額外冰/電傷害）+ 蒼白王諭（狂暴親和 33 怒火）；項鍊塗油由磨礪之刃升級為 Zarokh's Gift"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Honed Instincts",
+          "Clean Shot",
+          "Essence of the Mountain",
+          "Beastial Skin",
+          "Deep Freeze",
+          "Piercing Ice",
+          "Coming Calamity",
+          "Quick Fingers"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Master Fletching",
+          "Subterfuge Mask",
+          "Shimmering",
+          "Immaterial",
+          "Primal Sundering",
+          "The Wild Cat",
+          "Conservative Casting"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Spectral Ward",
+          "Sniper",
+          "Crashing Wave",
+          "Stripped Defences",
+          "Killer Instinct",
+          "Kite Runner"
+        ]
+      }
+    }
   }
 }
