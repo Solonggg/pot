@@ -13,7 +13,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { writeCraftDb } from './write-db.mjs'
 import { statStreamSql } from '../lib/schema.mjs'
-import { BASES, CLS_OVERRIDE, aggregateCraftClasses, normKey } from '../lib/craft-scrape.mjs'
+import { BASES, CLS_OVERRIDE, aggregateCraftClasses, createCraftStatResolver } from '../lib/craft-scrape.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const CACHE_DIR = resolve(ROOT, 'pipeline/build-craft/cache')
@@ -154,13 +154,10 @@ if (!existsSync(GAME_DB_PATH)) {
   console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-modifier`)
   process.exit(1)
 }
-const enToStat = new Map()
+let statId
 {
   const dbo = new DatabaseSync(GAME_DB_PATH, { readOnly: true })
-  for (const r of dbo.prepare(statStreamSql()).all()) {
-    const k = normKey(r.text_en)
-    if (k && !enToStat.has(k)) enToStat.set(k, r.id)
-  }
+  statId = createCraftStatResolver(dbo.prepare(statStreamSql()).all())
   dbo.close()
 }
 
@@ -170,8 +167,7 @@ const report = { version, builtAt: new Date().toISOString(), classes: {}, unmapp
 
 // ---- 1-2. 抓取 + 按 ItemClassesCode × 池类型聚合 + tier 推导 + 三语 stat 关联 ----
 // 抓取/解析/聚合逻辑在 ../lib/craft-scrape.mjs（与 datasync craft 运行时域共用）；本入口注入
-// 磁盘缓存 fetchPage 与打包库 stat 流 statId，行为与拆分前逐字等价（emit/tier 排序全保留）。
-const statId = (textEn) => enToStat.get(normKey(textEn)) ?? null
+// 磁盘缓存 fetchPage 与打包库 stat 流 statId，按物品类别区分本地/全局/圣物/珠宝词缀。
 const agg = await aggregateCraftClasses({
   targets,
   fetchPage,

@@ -153,6 +153,115 @@ export function normKey(s) {
   return s.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
+/** 攻击武器类：攻击速度、暴击率、命中值在交易站均为武器本地 stat（Global 查不到任何武器） */
+const ATTACK_WEAPON_CLASSES = new Set([
+  'Bow', 'Crossbow', 'Warstaff', 'One Hand Mace', 'Two Hand Mace', 'Spear', 'Dagger', 'Claw',
+  'One Hand Sword', 'Two Hand Sword', 'One Hand Axe', 'Two Hand Axe', 'Talisman', 'Flail', 'TrapTool'
+])
+
+/** 防具与副手防御类：护甲/闪避/能量护盾基础值与百分比在交易站均为 (Local) stat */
+const ARMOUR_DEFENCE_CLASSES = new Set([
+  'Body Armour', 'Helmet', 'Gloves', 'Boots', 'TowerShield', 'Targe', 'CrestShield', 'Buckler', 'Focus'
+])
+
+/** 盾牌类：格挡率提升在交易站为 (Local) stat */
+const SHIELD_CLASSES = new Set(['TowerShield', 'Targe', 'CrestShield', 'Buckler'])
+
+/** 法系武器与法器类：#% more Spell Damage 对应 stat_586295982（stat_2886964002 在交易站查不到） */
+const CASTER_WEAPON_CLASSES = new Set(['Wand', 'Staff', 'Focus'])
+
+/** 珠宝类：击杀回蓝对应 (Jewel) stat */
+const JEWEL_CLASSES = new Set([
+  'Ruby', 'Emerald', 'Sapphire', 'Diamond',
+  'Time-Lost Ruby', 'Time-Lost Emerald', 'Time-Lost Sapphire', 'Time-Lost Diamond', 'Jewel'
+])
+
+/** 护符与药剂类：持续时间带 (Charm)/(Flask) 括号区分 */
+const CHARM_CLASSES = new Set(['UtilityFlask', 'Charm'])
+const FLASK_CLASSES = new Set(['LifeFlask', 'ManaFlask'])
+
+/**
+ * 按物品类别把全局/错域 stat id 规范化为交易站真实生效的 stat id（本地/珠宝/圣物/法系等）。
+ * 纯函数，供构建管线、运行时同步与存量数据修正共用。
+ */
+export function canonicalCraftStatId(id, classCode) {
+  if (!id || !classCode) return id
+  if (classCode.endsWith('Relic')) {
+    switch (id) {
+      case 'explicit.stat_3523867985': return 'sanctum.stat_1016362888'
+      case 'explicit.stat_3855016469': return 'sanctum.stat_2948404493'
+      case 'explicit.stat_983749596': return 'sanctum.stat_1200789871'
+      case 'pseudo.pseudo_increased_movement_speed':
+      case 'explicit.stat_2250533757': return 'sanctum.stat_1416455556'
+      default: return id
+    }
+  }
+  if (id === 'pseudo.pseudo_increased_movement_speed') return 'explicit.stat_2250533757'
+  if (ATTACK_WEAPON_CLASSES.has(classCode)) {
+    switch (id) {
+      case 'explicit.stat_681332047': return 'explicit.stat_210067635'   // #% increased Attack Speed (Local)
+      case 'explicit.stat_803737631': return 'explicit.stat_691932474'   // # to Accuracy Rating (Local)
+      case 'explicit.stat_587431675': return 'explicit.stat_2375316951'  // #% increased Critical Hit Chance (Weapon Local)
+      default: break
+    }
+  }
+  if (ARMOUR_DEFENCE_CLASSES.has(classCode)) {
+    switch (id) {
+      case 'explicit.stat_809229260': return 'explicit.stat_3484657501'  // # to Armour (Local)
+      case 'explicit.stat_2866361420': return 'explicit.stat_1062208444' // #% increased Armour (Local)
+      case 'explicit.stat_2144192055': return 'explicit.stat_53045048'   // # to Evasion Rating (Local)
+      case 'explicit.stat_2106365538': return 'explicit.stat_124859000'  // #% increased Evasion Rating (Local)
+      case 'explicit.stat_3489782002': return 'explicit.stat_4052037485' // # to maximum Energy Shield (Local)
+      default: break
+    }
+  }
+  if (SHIELD_CLASSES.has(classCode) && id === 'explicit.stat_4147897060') {
+    return 'explicit.stat_2481353198' // #% increased Block chance (Local)
+  }
+  if (CASTER_WEAPON_CLASSES.has(classCode) && id === 'explicit.stat_2886964002') {
+    return 'explicit.stat_586295982' // #% more Spell Damage (Wand/Staff/Focus)
+  }
+  if (JEWEL_CLASSES.has(classCode) && id === 'explicit.stat_1030153674') {
+    return 'explicit.stat_1604736568' // Recover #% of maximum Mana on Kill (Jewel)
+  }
+  return id
+}
+
+/**
+ * 由 statStreamSql() 行流构建按物品类别感知的英文模板 → stat id 解析器：
+ *   1. 圣物类优先命中 sanctum.*；普通装备优先命中 explicit.*（避免 pseudo.* 抢占 explicit 移速）；
+ *   2. 补齐护符/药剂 (Charm)/(Flask) 括号词缀；
+ *   3. 按物品类别应用 canonicalCraftStatId 区分武器/防具/盾牌/法器/珠宝本地词缀。
+ */
+export function createCraftStatResolver(statRows) {
+  const explicitByNorm = new Map()
+  const sanctumByNorm = new Map()
+  const fallbackByNorm = new Map()
+  for (const r of statRows) {
+    const id = String(r.id ?? '')
+    const k = normKey(String(r.text_en ?? ''))
+    if (!k || !id) continue
+    if (id.startsWith('explicit.')) {
+      if (!explicitByNorm.has(k)) explicitByNorm.set(k, id)
+    } else if (id.startsWith('sanctum.')) {
+      if (!sanctumByNorm.has(k)) sanctumByNorm.set(k, id)
+    }
+    if (!fallbackByNorm.has(k)) fallbackByNorm.set(k, id)
+  }
+  return (textEn, classCode) => {
+    const k = normKey(textEn)
+    if (!k) return null
+    if (k === 'increased duration') {
+      if (CHARM_CLASSES.has(classCode)) return 'explicit.stat_2541588185'
+      if (FLASK_CLASSES.has(classCode)) return 'explicit.stat_1256719186'
+    }
+    let raw = null
+    if (classCode?.endsWith('Relic')) raw = sanctumByNorm.get(k) ?? null
+    if (!raw) raw = explicitByNorm.get(k) ?? fallbackByNorm.get(k) ?? null
+    return canonicalCraftStatId(raw, classCode)
+  }
+}
+
 /**
  * 抓取 targets 各类别页 → 按 ItemClassesCode × 池类型聚合 → tier 推导 + 三语 stat 关联 →
  * 产出 classes 对象（craft.json 同形状）与统计。纯聚合逻辑，网络/缓存/stat 源由调用方注入。
@@ -197,13 +306,13 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
   //   下火/冰/雷/混沌各行 tag 不同，必须按行积累，不能用 family 并集摊宽）。
   const famTags = new Map()
   const statTags = new Map()
-  const addTags = (fam, m, textEn) => {
+  const addTags = (cls, fam, m, textEn) => {
     const list = m.fossil_no
     if (!Array.isArray(list) || !list.length) return
     let set = famTags.get(fam)
     if (!set) { set = new Set(); famTags.set(fam, set) }
     for (const t of list) if (typeof t === 'string' && t) set.add(t)
-    const id = statId(textEn)
+    const id = statId(textEn, cls)
     if (typeof id !== 'string' || !id.startsWith('explicit.stat_')) return
     const hash = id.slice('explicit.stat_'.length)
     let ss = statTags.get(hash)
@@ -245,7 +354,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
           const textEn = cleanStr(m.str || '')
           if (!textEn) continue // 过滤空文本内部 mod（如换界石 MapWildwoodWisp*）
           const fam = (m.ModFamilyList || []).join('+') || cleanStr(m.Name || '')
-          addTags(fam, m, textEn)
+          addTags(cls, fam, m, textEn)
           if (key === 'normal') addWeightRow(wBase, m)
           const ilvl = Number(m.Level) || 1
           const weight = Number(m.DropChance) || 0
@@ -263,7 +372,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
           const weight = Number(m.DropChance) || 0
           const textEn = cleanStr(m.str || '')
           if (!textEn) continue
-          addTags(fam, m, textEn)
+          addTags(cls, fam, m, textEn)
           const dk = `${fam}|${m.Name}|${ilvl}`
           const prev = map.get(dk)
           if (prev) { if (weight > prev.weight) prev.weight = weight; continue }
@@ -350,7 +459,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
   const countLink = (id) => { statTotal++; if (id) statLinked++ }
 
   /** tier 池（normal/desecrated/corrupted）→ {prefix,suffix}，行 [family,name,tier,ilvl,weight,textEn,statId] */
-  const emitTierPool = (map) => {
+  const emitTierPool = (cls, map) => {
     const rowsArr = [...map.values()]
     const fams = new Map()
     for (const r of rowsArr) {
@@ -364,7 +473,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
     }
     const prefix = [], suffix = []
     for (const r of rowsArr) {
-      const id = statId(r.textEn)
+      const id = statId(r.textEn, cls)
       countLink(id)
       ;(r.gen === '1' ? prefix : suffix).push([r.fam, r.name, r.tier, r.ilvl, r.weight, r.textEn, id])
     }
@@ -374,7 +483,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
   }
 
   /** 其余池 → {prefix,suffix,implicit}，按侧 × 词缀族推 tier，行同 emitTierPool */
-  const emitExtraPool = (map) => {
+  const emitExtraPool = (cls, map) => {
     const fams = new Map()
     for (const r of map.values()) {
       const k = `${r.gen}|${r.fam}`
@@ -387,7 +496,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
     }
     const out = { prefix: [], suffix: [], implicit: [] }
     for (const r of map.values()) {
-      const id = statId(r.textEn)
+      const id = statId(r.textEn, cls)
       countLink(id)
       out[r.gen === '1' ? 'prefix' : r.gen === '2' ? 'suffix' : 'implicit'].push([r.fam, r.name, r.tier, r.ilvl, r.weight, r.textEn, id])
     }
@@ -397,7 +506,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
   }
 
   /** 不分前后缀的 tier 池（corrupted implicit）→ flat 行 [family,name,tier,ilvl,weight,textEn,statId] */
-  const emitFlatPool = (map) => {
+  const emitFlatPool = (cls, map) => {
     const rowsArr = [...map.values()]
     const fams = new Map()
     for (const r of rowsArr) {
@@ -408,7 +517,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
       lst.sort((a, b) => b.ilvl - a.ilvl || b.weight - a.weight)
       lst.forEach((r, i) => (r.tier = i + 1))
     }
-    return rowsArr.map((r) => { const id = statId(r.textEn); countLink(id); return [r.fam, r.name, r.tier, r.ilvl, r.weight, r.textEn, id] })
+    return rowsArr.map((r) => { const id = statId(r.textEn, cls); countLink(id); return [r.fam, r.name, r.tier, r.ilvl, r.weight, r.textEn, id] })
       .sort((a, b) => a[0].localeCompare(b[0]) || a[2] - b[2])
   }
 
@@ -447,14 +556,14 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
   const classCounts = {}
   const unmappedClasses = []
   for (const [cls, bag] of byClass) {
-    const normal = emitTierPool(bag.normal)
-    const desecrated = emitTierPool(bag.desecrated)
-    const corrupted = emitFlatPool(bag.corrupted)
+    const normal = emitTierPool(cls, bag.normal)
+    const desecrated = emitTierPool(cls, bag.desecrated)
+    const corrupted = emitFlatPool(cls, bag.corrupted)
     // 精华：[gen(p/s), essenceName, textEn, statId, isPerfect, removes]
-    const essence = [...bag.essence.values()].map((e) => { const id = statId(e.textEn); countLink(id); return [e.gen === '1' ? 'p' : 's', e.essenceName, e.textEn, id, e.isPerfect, e.removes] })
+    const essence = [...bag.essence.values()].map((e) => { const id = statId(e.textEn, cls); countLink(id); return [e.gen === '1' ? 'p' : 's', e.essenceName, e.textEn, id, e.isPerfect, e.removes] })
     // 镶嵌：[name, textEn, statId]
-    const socketable = [...bag.socketable.values()].map((s) => { const id = statId(s.textEn); countLink(id); return [s.name, s.textEn, id] })
-    const extra = Object.fromEntries([...bag.extra].map(([pool, map]) => [pool, emitExtraPool(map)]))
+    const socketable = [...bag.socketable.values()].map((s) => { const id = statId(s.textEn, cls); countLink(id); return [s.name, s.textEn, id] })
+    const extra = Object.fromEntries([...bag.extra].map(([pool, map]) => [pool, emitExtraPool(cls, map)]))
 
     const label = CLASS_LABELS[cls]
     if (!label) unmappedClasses.push(cls)

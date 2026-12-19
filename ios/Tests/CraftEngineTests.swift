@@ -444,7 +444,7 @@ struct CraftEngineStressTests {
             model.load(api) { cont.resume() }
         }
         let bootPools = try #require(model.pools)
-        let msMods = bootPools.normal.filter { $0.statId == "pseudo.pseudo_increased_movement_speed" }.sorted { $0.tier < $1.tier }
+        let msMods = bootPools.normal.filter { $0.statId == "explicit.stat_2250533757" }.sorted { $0.tier < $1.tier }
         let msT1 = try #require(msMods.first)
         let msT2 = try #require(msMods.dropFirst().first)
 
@@ -461,9 +461,9 @@ struct CraftEngineStressTests {
         #expect(model.item.prefixes[0].mod.tier == msT2.tier)
         #expect(model.item.prefixes[0].fractured == true)
 
-        // 做装页转市集查价保留鞋子移速（pseudo. 域）
+        // 做装页转市集查价保留鞋子移速（explicit.stat_2250533757）
         let linked = MarketFromCraftSheet.conds(model.item, api: api)
-        #expect(linked.contains { $0.cond.statId == "pseudo.pseudo_increased_movement_speed" })
+        #expect(linked.contains { $0.cond.statId == "explicit.stat_2250533757" })
 
         // 取消分裂、移除与撤销
         #expect(model.manualToggleFracture(affixId: affixId, title: "Unfracture"))

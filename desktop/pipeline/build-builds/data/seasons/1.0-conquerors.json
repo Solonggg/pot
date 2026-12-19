@@ -1086,7 +1086,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -3601,12 +3601,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 3
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 3
                 },
                 {
@@ -4001,12 +4001,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 2
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 2
                 },
                 {
@@ -4118,7 +4118,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -4384,12 +4384,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 1
                 },
                 {
@@ -4501,7 +4501,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -4809,7 +4809,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 3
                 },
                 {
@@ -5197,7 +5197,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 2
                 },
                 {
@@ -5578,7 +5578,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
@@ -5643,7 +5643,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -5928,12 +5928,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 3
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 3
                 },
                 {
@@ -6045,7 +6045,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -6314,12 +6314,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 2
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 2
                 },
                 {
@@ -6431,7 +6431,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -6693,12 +6693,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 1
                 },
                 {
@@ -6810,7 +6810,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -7556,7 +7556,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -7896,7 +7896,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -8179,12 +8179,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 3
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 3
                 },
                 {
@@ -8678,7 +8678,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -8943,12 +8943,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 1
                 },
                 {
@@ -9060,7 +9060,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -10001,7 +10001,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -11208,7 +11208,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -11543,7 +11543,7 @@
               "itemLevel": 75,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -11643,7 +11643,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -11938,7 +11938,7 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -12344,7 +12344,7 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -12411,7 +12411,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -12735,7 +12735,7 @@
                   "gen": "prefix",
                   "family": "DefencesPercent",
                   "tier": 4,
-                  "statId": "explicit.stat_2866361420"
+                  "statId": "explicit.stat_1062208444"
                 },
                 {
                   "gen": "prefix",
@@ -12767,7 +12767,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 3
                 },
                 {
@@ -12851,7 +12851,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -13120,7 +13120,7 @@
                 },
                 {
                   "gen": "suffix",
-                  "statId": "explicit.stat_681332047",
+                  "statId": "explicit.stat_210067635",
                   "tier": 2
                 }
               ],
@@ -13139,7 +13139,7 @@
                   "gen": "prefix",
                   "family": "DefencesPercent",
                   "tier": 2,
-                  "statId": "explicit.stat_2866361420"
+                  "statId": "explicit.stat_1062208444"
                 },
                 {
                   "gen": "prefix",
@@ -13171,7 +13171,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 2
                 },
                 {
@@ -13537,7 +13537,7 @@
                 },
                 {
                   "gen": "suffix",
-                  "statId": "explicit.stat_681332047",
+                  "statId": "explicit.stat_210067635",
                   "tier": 1
                 }
               ],
@@ -13556,7 +13556,7 @@
                   "gen": "prefix",
                   "family": "DefencesPercent",
                   "tier": 2,
-                  "statId": "explicit.stat_2866361420"
+                  "statId": "explicit.stat_1062208444"
                 },
                 {
                   "gen": "prefix",
@@ -13597,7 +13597,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 1
                 },
                 {
@@ -13681,7 +13681,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -14059,7 +14059,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -14407,7 +14407,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -14775,7 +14775,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -15195,7 +15195,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -15514,7 +15514,7 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -15581,7 +15581,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -15933,7 +15933,7 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -16003,7 +16003,7 @@
                   "tier": 1
                 },
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -16437,7 +16437,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -16809,7 +16809,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -17192,7 +17192,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -19032,12 +19032,12 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_2144192055",
+                  "statId": "explicit.stat_53045048",
                   "gen": "prefix",
                   "tier": 2
                 },
                 {
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -19099,7 +19099,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -19477,7 +19477,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -20157,7 +20157,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -20448,7 +20448,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "tier": 3
                 },
                 {
@@ -20504,7 +20504,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "tier": 3
                 },
                 {
@@ -20537,7 +20537,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -20850,7 +20850,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "tier": 2
                 },
                 {
@@ -20906,7 +20906,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "tier": 2
                 },
                 {
@@ -20939,7 +20939,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -21250,7 +21250,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "tier": 1
                 },
                 {
@@ -21278,7 +21278,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "tier": 1
                 },
                 {
@@ -21311,7 +21311,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "tier": 1
                 },
                 {
@@ -21344,7 +21344,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -22121,7 +22121,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -22436,7 +22436,7 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -22503,7 +22503,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -22820,7 +22820,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 3
                 },
                 {
@@ -22841,12 +22841,12 @@
               "itemLevel": 75,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_809229260",
+                  "statId": "explicit.stat_3484657501",
                   "gen": "prefix",
                   "tier": 2
                 },
                 {
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -22908,7 +22908,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -23224,7 +23224,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 2
                 },
                 {
@@ -23245,12 +23245,12 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_809229260",
+                  "statId": "explicit.stat_3484657501",
                   "gen": "prefix",
                   "tier": 2
                 },
                 {
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -23644,7 +23644,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 1
                 },
                 {
@@ -23672,7 +23672,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 1
                 },
                 {
@@ -23727,7 +23727,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -24891,7 +24891,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -25593,12 +25593,12 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_809229260",
+                  "statId": "explicit.stat_3484657501",
                   "gen": "prefix",
                   "tier": 2
                 },
                 {
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -25659,7 +25659,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -25959,12 +25959,12 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_809229260",
+                  "statId": "explicit.stat_3484657501",
                   "gen": "prefix",
                   "tier": 2
                 },
                 {
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -26026,7 +26026,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -26404,7 +26404,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -27125,7 +27125,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -27518,7 +27518,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -27878,7 +27878,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -28231,7 +28231,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -28570,7 +28570,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 3
                 },
                 {
@@ -28598,7 +28598,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 3
                 },
                 {
@@ -28973,7 +28973,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 2
                 },
                 {
@@ -29001,7 +29001,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 2
                 },
                 {
@@ -29056,7 +29056,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -29373,7 +29373,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 1
                 },
                 {
@@ -29401,7 +29401,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 1
                 },
                 {
@@ -29771,12 +29771,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 3
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 3
                 },
                 {
@@ -30168,12 +30168,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 2
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 2
                 },
                 {
@@ -30566,12 +30566,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 1
                 },
                 {
@@ -30683,7 +30683,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -30972,7 +30972,7 @@
                   "gen": "prefix",
                   "family": "DefencesPercent",
                   "tier": 4,
-                  "statId": "explicit.stat_2106365538"
+                  "statId": "explicit.stat_124859000"
                 },
                 {
                   "gen": "prefix",
@@ -31088,7 +31088,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -31344,12 +31344,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 2
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 2
                 },
                 {
@@ -31461,7 +31461,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -31735,12 +31735,12 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_4147897060",
+                  "statId": "explicit.stat_2481353198",
                   "tier": 1
                 },
                 {
@@ -31852,7 +31852,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -32292,7 +32292,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -32617,7 +32617,7 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -32684,7 +32684,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -33074,7 +33074,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -33760,12 +33760,12 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_2144192055",
+                  "statId": "explicit.stat_53045048",
                   "gen": "prefix",
                   "tier": 2
                 },
                 {
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -33827,7 +33827,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -34223,7 +34223,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -34636,7 +34636,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -34945,7 +34945,7 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -35012,7 +35012,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -35379,7 +35379,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -35619,7 +35619,7 @@
                 },
                 {
                   "gen": "suffix",
-                  "statId": "explicit.stat_681332047",
+                  "statId": "explicit.stat_210067635",
                   "tier": 3
                 }
               ],
@@ -35638,7 +35638,7 @@
                   "gen": "prefix",
                   "family": "DefencesPercent",
                   "tier": 4,
-                  "statId": "explicit.stat_2866361420"
+                  "statId": "explicit.stat_1062208444"
                 },
                 {
                   "gen": "prefix",
@@ -35670,7 +35670,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 3
                 },
                 {
@@ -35754,7 +35754,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -36012,7 +36012,7 @@
                 },
                 {
                   "gen": "suffix",
-                  "statId": "explicit.stat_681332047",
+                  "statId": "explicit.stat_210067635",
                   "tier": 2
                 }
               ],
@@ -36031,7 +36031,7 @@
                   "gen": "prefix",
                   "family": "DefencesPercent",
                   "tier": 2,
-                  "statId": "explicit.stat_2866361420"
+                  "statId": "explicit.stat_1062208444"
                 },
                 {
                   "gen": "prefix",
@@ -36063,7 +36063,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 2
                 },
                 {
@@ -36147,7 +36147,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -36406,7 +36406,7 @@
                 },
                 {
                   "gen": "suffix",
-                  "statId": "explicit.stat_681332047",
+                  "statId": "explicit.stat_210067635",
                   "tier": 1
                 }
               ],
@@ -36425,7 +36425,7 @@
                   "gen": "prefix",
                   "family": "DefencesPercent",
                   "tier": 2,
-                  "statId": "explicit.stat_2866361420"
+                  "statId": "explicit.stat_1062208444"
                 },
                 {
                   "gen": "prefix",
@@ -36457,7 +36457,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 1
                 },
                 {
@@ -36541,7 +36541,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -36934,7 +36934,7 @@
                   "tier": 1
                 },
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -37228,7 +37228,7 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -37294,7 +37294,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -37686,7 +37686,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -38103,7 +38103,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -38488,7 +38488,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -38867,7 +38867,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -39154,7 +39154,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 3
                 },
                 {
@@ -39175,12 +39175,12 @@
               "itemLevel": 75,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_809229260",
+                  "statId": "explicit.stat_3484657501",
                   "gen": "prefix",
                   "tier": 2
                 },
                 {
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -39214,7 +39214,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 3
                 },
                 {
@@ -39540,7 +39540,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 2
                 },
                 {
@@ -39568,7 +39568,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 2
                 },
                 {
@@ -39623,7 +39623,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -39926,7 +39926,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 1
                 },
                 {
@@ -39954,7 +39954,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 1
                 },
                 {
@@ -39982,7 +39982,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2866361420",
+                  "statId": "explicit.stat_1062208444",
                   "tier": 1
                 },
                 {
@@ -40010,7 +40010,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -40436,7 +40436,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -40817,7 +40817,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -41215,7 +41215,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -41520,7 +41520,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 3
                 },
                 {
@@ -41548,7 +41548,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 3
                 },
                 {
@@ -41898,7 +41898,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 2
                 },
                 {
@@ -41919,12 +41919,12 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_2144192055",
+                  "statId": "explicit.stat_53045048",
                   "gen": "prefix",
                   "tier": 2
                 },
                 {
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -41986,7 +41986,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -42284,7 +42284,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
@@ -42312,7 +42312,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
@@ -42367,7 +42367,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -42774,7 +42774,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -43144,7 +43144,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -43493,7 +43493,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -43937,7 +43937,7 @@
                   "tier": 1
                 },
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -44252,7 +44252,7 @@
               "itemLevel": 82,
               "craftTargets": [
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -44319,7 +44319,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -44695,7 +44695,7 @@
                   "tier": 1
                 },
                 {
-                  "statId": "explicit.stat_3489782002",
+                  "statId": "explicit.stat_4052037485",
                   "gen": "prefix",
                   "tier": 2
                 },
@@ -45091,7 +45091,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -45476,7 +45476,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -45851,7 +45851,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {
@@ -46162,7 +46162,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 3
                 },
                 {
@@ -46218,7 +46218,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 4
                 },
                 {
@@ -46531,7 +46531,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 2
                 },
                 {
@@ -46587,7 +46587,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 2
                 },
                 {
@@ -46894,7 +46894,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
@@ -46922,7 +46922,7 @@
                 },
                 {
                   "gen": "prefix",
-                  "statId": "explicit.stat_2106365538",
+                  "statId": "explicit.stat_124859000",
                   "tier": 1
                 },
                 {
@@ -46978,7 +46978,7 @@
               "craftTargets": [
                 {
                   "gen": "prefix",
-                  "statId": "pseudo.pseudo_increased_movement_speed",
+                  "statId": "explicit.stat_2250533757",
                   "tier": 1
                 },
                 {

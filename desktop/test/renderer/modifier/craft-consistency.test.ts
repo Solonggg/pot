@@ -132,13 +132,13 @@ describe('familyTitle / groupByMod（纯查表）', () => {
     const ba = craftClassByCode.get('Body Armour')!
     const mods = [...ba.prefix, ...ba.suffix]
     const groups = groupByMod(mods)
-    // 五条独立词缀的稳定 statId（modKey 即 statId）
+    // 五条独立词缀的稳定 statId（modKey 即 statId；护甲本地防御词缀用 (Local) 交易站 ID）
     const five = [
       'explicit.stat_3321629045', // 增加#%护甲值和能量护盾
-      'explicit.stat_3489782002', // +#最大能量护盾
+      'explicit.stat_4052037485', // +#最大能量护盾 (Local)
       'explicit.stat_1999113824', // 增加#%闪避和能量护盾
-      'explicit.stat_2144192055', // +#闪避值
-      'explicit.stat_2106365538' // 增加#%闪避值
+      'explicit.stat_53045048', // +#闪避值 (Local)
+      'explicit.stat_124859000' // 增加#%闪避值 (Local)
     ]
     // 5 例互不相同
     expect(new Set(five).size).toBe(5)
@@ -149,6 +149,40 @@ describe('familyTitle / groupByMod（纯查表）', () => {
       expect(g!.statId).toBe(sid)
       expect(g!.mods.every((m) => m.statId === sid)).toBe(true)
     }
+  })
+
+  it('武器/防具/盾牌/法器/鞋子词缀全部使用交易站真实本地或显性 statId（防搜不到结果）', () => {
+    const idsOf = (code: string) => {
+      const c = craftClassByCode.get(code)!
+      return new Set([...c.prefix, ...c.suffix].map((m) => m.statId).filter(Boolean))
+    }
+    // 弓：攻速、暴击率、命中必须为武器本地 stat
+    const bow = idsOf('Bow')
+    expect(bow.has('explicit.stat_210067635')).toBe(true)
+    expect(bow.has('explicit.stat_681332047')).toBe(false)
+    expect(bow.has('explicit.stat_2375316951')).toBe(true)
+    expect(bow.has('explicit.stat_587431675')).toBe(false)
+    expect(bow.has('explicit.stat_691932474')).toBe(true)
+    expect(bow.has('explicit.stat_803737631')).toBe(false)
+
+    // 法杖：% more Spell Damage 必须为 stat_586295982
+    const wand = idsOf('Wand')
+    expect(wand.has('explicit.stat_586295982')).toBe(true)
+    expect(wand.has('explicit.stat_2886964002')).toBe(false)
+
+    // 盾牌：格挡率必须为本地 stat
+    const shield = idsOf('TowerShield')
+    expect(shield.has('explicit.stat_2481353198')).toBe(true)
+    expect(shield.has('explicit.stat_4147897060')).toBe(false)
+
+    // 鞋子：移速必须为 explicit.stat_2250533757
+    const boots = idsOf('Boots')
+    expect(boots.has('explicit.stat_2250533757')).toBe(true)
+    expect(boots.has('pseudo.pseudo_increased_movement_speed')).toBe(false)
+
+    // 手套/腰带：全局攻速与全局护甲保持全局 stat
+    expect(idsOf('Gloves').has('explicit.stat_681332047')).toBe(true)
+    expect(idsOf('Belt').has('explicit.stat_809229260')).toBe(true)
   })
 })
 

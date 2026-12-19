@@ -232,6 +232,62 @@ private struct StatBox { let stat: MarketStat? }
 /// 市集类别选择器里隐藏的未实装/已拆粗类（仍留在 marketCategoryMap，确保传奇珠宝等物品可搜）
 private let hiddenMarketClasses: Set<String> = ["Claw", "Jewel"]
 
+private let marketAttackWeaponClasses: Set<String> = [
+    "Bow", "Crossbow", "Warstaff", "One Hand Mace", "Two Hand Mace", "Spear", "Dagger", "Claw",
+    "One Hand Sword", "Two Hand Sword", "One Hand Axe", "Two Hand Axe", "Talisman", "Flail", "TrapTool"
+]
+private let marketArmourDefenceClasses: Set<String> = [
+    "Body Armour", "Helmet", "Gloves", "Boots", "TowerShield", "Targe", "CrestShield", "Buckler", "Focus"
+]
+private let marketShieldClasses: Set<String> = ["TowerShield", "Targe", "CrestShield", "Buckler"]
+private let marketCasterWeaponClasses: Set<String> = ["Wand", "Staff", "Focus"]
+private let marketJewelClasses: Set<String> = [
+    "Ruby", "Emerald", "Sapphire", "Diamond",
+    "Time-Lost Ruby", "Time-Lost Emerald", "Time-Lost Sapphire", "Time-Lost Diamond", "Jewel"
+]
+
+/// 按物品类别将全局/旧版 statId 规范化为国际服交易站真实生效的 statId（兼容历史保存/最近搜索里的旧条件）
+func canonicalMarketStatId(_ statId: String, classCode: String?) -> String {
+    guard let code = classCode else { return statId }
+    if code.hasSuffix("Relic") {
+        switch statId {
+        case "explicit.stat_3523867985": return "sanctum.stat_1016362888"
+        case "explicit.stat_3855016469": return "sanctum.stat_2948404493"
+        case "explicit.stat_983749596": return "sanctum.stat_1200789871"
+        case "pseudo.pseudo_increased_movement_speed", "explicit.stat_2250533757": return "sanctum.stat_1416455556"
+        default: return statId
+        }
+    }
+    if marketAttackWeaponClasses.contains(code) {
+        switch statId {
+        case "explicit.stat_681332047": return "explicit.stat_210067635"   // #% increased Attack Speed (Local)
+        case "explicit.stat_803737631": return "explicit.stat_691932474"   // # to Accuracy Rating (Local)
+        case "explicit.stat_587431675": return "explicit.stat_2375316951"  // #% increased Critical Hit Chance (Local)
+        default: break
+        }
+    }
+    if marketArmourDefenceClasses.contains(code) {
+        switch statId {
+        case "explicit.stat_809229260": return "explicit.stat_3484657501"  // # to Armour (Local)
+        case "explicit.stat_2866361420": return "explicit.stat_1062208444" // #% increased Armour (Local)
+        case "explicit.stat_2144192055": return "explicit.stat_53045048"   // # to Evasion Rating (Local)
+        case "explicit.stat_2106365538": return "explicit.stat_124859000"  // #% increased Evasion Rating (Local)
+        case "explicit.stat_3489782002": return "explicit.stat_4052037485" // # to maximum Energy Shield (Local)
+        default: break
+        }
+    }
+    if marketShieldClasses.contains(code), statId == "explicit.stat_4147897060" {
+        return "explicit.stat_2481353198" // #% increased Block chance (Local)
+    }
+    if marketCasterWeaponClasses.contains(code), statId == "explicit.stat_2886964002" {
+        return "explicit.stat_586295982" // #% more Spell Damage (Wand/Staff/Focus)
+    }
+    if marketJewelClasses.contains(code), statId == "explicit.stat_1030153674" {
+        return "explicit.stat_1604736568" // Recover #% of maximum Mana on Kill (Jewel)
+    }
+    return statId
+}
+
 extension GameDataApi {
     /// 动态读取本地类别对应的交易站类别（走 game.db 的 item_class.trade_category，兜底静态表）
     func marketCategory(for classCode: String) -> String? {
@@ -364,7 +420,7 @@ extension GameDataApi {
         }
     }
 
-    /// 仅返回指定物品类别会出现的合计属性（避免弓类出现移速、护盾等不可能出现的词缀）
+    /// 仅返回指定物品类别会出现的合计属性（避免弓类出现移速、护盾、全部属性等不可能出现的词缀）
     func marketPseudoStats(for classCode: String?) throws -> [MarketStat] {
         let all = try marketPseudoStats()
         guard let code = classCode else { return all }
@@ -372,7 +428,7 @@ extension GameDataApi {
         let ownIds = Set(own.map(\.statId))
         let ownHashes = Set(own.compactMap { $0.statId.split(separator: ".").last.map(String.init) })
         let eleResHashes: Set<String> = ["stat_3372524247", "stat_4220027924", "stat_1671376347"]
-        let attrHashes: Set<String> = ["stat_4080418644", "stat_3261801346", "stat_328541901", "stat_1379411836"]
+        let esHashes: Set<String> = ["stat_3489782002", "stat_4052037485"]
         let supportsRareSlots = !own.isEmpty && CraftCatalog.rareCap(code) != nil
         let hashByPseudoId = Dictionary(uniqueKeysWithValues: pseudoDefs.map { ("pseudo." + $0.id, $0.hash) })
         return all.filter { stat in
@@ -380,8 +436,8 @@ extension GameDataApi {
             switch stat.statId {
             case "pseudo.pseudo_total_elemental_resistance", "pseudo.pseudo_total_resistance":
                 return !ownHashes.isDisjoint(with: eleResHashes)
-            case "pseudo.pseudo_total_all_attributes":
-                return !ownHashes.isDisjoint(with: attrHashes)
+            case "pseudo.pseudo_total_energy_shield":
+                return !ownHashes.isDisjoint(with: esHashes)
             case "pseudo.pseudo_number_of_empty_prefix_mods", "pseudo.pseudo_number_of_empty_suffix_mods":
                 return supportsRareSlots
             default:
@@ -399,13 +455,14 @@ extension GameDataApi {
 
     /// 条件里的 statId → 词缀（本类别词缀、合计属性，都没有时查交易站目录并按 statId 缓存）
     func marketStat(_ statId: String, classCode: String?) -> MarketStat? {
-        if let code = classCode, let hit = (try? marketStats(classCode: code))?.first(where: { $0.statId == statId }) { return hit }
-        if let hit = (try? marketPseudoStats())?.first(where: { $0.statId == statId }) { return hit }
-        let box = try? cached("marketStatFallback|" + statId) { () -> StatBox in
-            let hash = statId.split(separator: ".").last.map(String.init) ?? statId
+        let canonical = canonicalMarketStatId(statId, classCode: classCode)
+        if let code = classCode, let hit = (try? marketStats(classCode: code))?.first(where: { $0.statId == canonical }) { return hit }
+        if let hit = (try? marketPseudoStats())?.first(where: { $0.statId == canonical }) { return hit }
+        let box = try? cached("marketStatFallback|" + canonical) { () -> StatBox in
+            let hash = canonical.split(separator: ".").last.map(String.init) ?? canonical
             guard let r = try db.rows("SELECT text_en, text_cn, text_tw, search_key FROM modifier_stat WHERE hash = ? ORDER BY translated DESC LIMIT 1", [hash]).first,
                   let en = r[0] else { return StatBox(stat: nil) }
-            return StatBox(stat: MarketStat(statId: statId, side: statId.hasPrefix("pseudo.") ? "pseudo" : "", textEn: en, textCn: r[1], textTw: r[2],
+            return StatBox(stat: MarketStat(statId: canonical, side: canonical.hasPrefix("pseudo.") ? "pseudo" : "", textEn: en, textCn: r[1], textTw: r[2],
                                             tiers: [], searchKey: r[3] ?? ""))
         }
         return box?.stat

@@ -9,7 +9,7 @@
  * 任一类别页网络失败即整域中止（withWritableDb 未触发，磁盘副本不变）；404 属正常缺页跳过。
  * author: wangjie
  */
-import { aggregateCraftClasses, BASES, normKey } from '../../../pipeline/lib/craft-scrape.mjs'
+import { aggregateCraftClasses, BASES, createCraftStatResolver } from '../../../pipeline/lib/craft-scrape.mjs'
 import { writeCraftDb, type CraftAux } from '../../../pipeline/build-craft/write-db.mjs'
 import { statStreamSql } from '../../../pipeline/lib/schema.mjs'
 import { fetchWithTimeout } from '../lib/http'
@@ -73,8 +73,8 @@ async function fetchCraftPage(page: string, lang = 'us'): Promise<string | null>
  * @param push 进度回调（datasync 注册表注入，广播到全部窗口）
  */
 export async function runCraftSync(push: (ev: DataSyncProgress) => void): Promise<void> {
-  // 1. 读当前生效库：英文模板→stat id 索引 + 互斥组快照（本地机制知识，写回前先导出，绝不丢）
-  const enToStat = new Map<string, string>()
+  // 1. 读当前生效库：英文模板→stat id 索引（按物品类别区分本地/全局/圣物/珠宝）+ 互斥组快照（本地机制知识，写回前先导出，绝不丢）
+  const statRows: Array<{ id: string; text_en: string }> = []
   const exclusions = await withGameDb((rdb) => {
     const res = rdb.exec(statStreamSql())
     if (res.length) {
@@ -82,16 +82,14 @@ export async function runCraftSync(push: (ev: DataSyncProgress) => void): Promis
       const iId = columns.indexOf('id')
       const iEn = columns.indexOf('text_en')
       for (const row of values) {
-        const k = normKey(String(row[iEn] ?? ''))
-        const id = String(row[iId] ?? '')
-        if (k && !enToStat.has(k)) enToStat.set(k, id)
+        statRows.push({ id: String(row[iId] ?? ''), text_en: String(row[iEn] ?? '') })
       }
     }
     return exportCraftExclusions(rdb)
   })
 
   // 2. 抓取 poe2db 各类别页 + 聚合（任一网络失败抛错整域中止）；tags/weights 随聚合直出（v5 换源）
-  const statId = (textEn: string): string | null => enToStat.get(normKey(textEn)) ?? null
+  const statId = createCraftStatResolver(statRows)
   const { classes, tags, weights, textCn, pools } = await aggregateCraftClasses({
     targets: BASES,
     fetchPage: (page) => fetchCraftPage(page),

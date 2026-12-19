@@ -74,11 +74,13 @@ struct MarketQuery: Codable, Hashable {
         if let type { q["type"] = type }
         if let name { q["name"] = name }
         if !conds.isEmpty {
+            let resolvedClass = classCode ?? category.flatMap { canonicalMarketClassCode(for: $0) }
             q["stats"] = [["type": "and", "filters": conds.map { c -> [String: Any] in
+                let statId = canonicalMarketStatId(c.statId, classCode: resolvedClass)
                 var value: [String: Any] = [:]
                 if let v = c.min { value["min"] = v }
                 if let v = c.max { value["max"] = v }
-                return value.isEmpty ? ["id": c.statId] : ["id": c.statId, "value": value]
+                return value.isEmpty ? ["id": statId] : ["id": statId, "value": value]
             }]]
         }
         var typeFilters: [String: Any] = [:]

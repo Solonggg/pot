@@ -47,7 +47,7 @@
      {
       "gen": "suffix",
       "family": "CriticalStrikeChanceIncrease",
-      "statId": "explicit.stat_587431675",
+      "statId": "explicit.stat_2375316951",
       "tier": {
        "mode": "exact",
        "tier": 1
@@ -10311,7 +10311,7 @@
      {
       "gen": "prefix",
       "family": "BaseLocalDefences",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "tier": {
        "mode": "minimum",
        "tier": 2

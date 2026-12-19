@@ -248,6 +248,15 @@
       }
      },
      {
+      "code": "CrestShield",
+      "group": "offhand",
+      "label": {
+       "en": "CrestShield",
+       "cn": "纹章盾",
+       "tw": "紋章盾"
+      }
+     },
+     {
       "code": "Buckler",
       "group": "offhand",
       "label": {
@@ -599,6 +608,7 @@
       "Quiver",
       "TowerShield",
       "Targe",
+      "CrestShield",
       "Buckler",
       "Focus"
      ]
@@ -904,6 +914,15 @@
        "en": "Targe",
        "cn": "圆盾",
        "tw": "圓盾"
+      }
+     },
+     {
+      "code": "CrestShield",
+      "group": "offhand",
+      "label": {
+       "en": "CrestShield",
+       "cn": "纹章盾",
+       "tw": "紋章盾"
       }
      },
      {
@@ -1324,6 +1343,11 @@
      "en": "Targe"
     },
     {
+     "cn": "纹章盾",
+     "tw": "紋章盾",
+     "en": "Crest Shield"
+    },
+    {
      "cn": "轻盾",
      "tw": "輕盾",
      "en": "Buckler"
@@ -1579,6 +1603,7 @@
       "Quiver",
       "TowerShield",
       "Targe",
+      "CrestShield",
       "Buckler",
       "Focus"
      ],
@@ -1759,6 +1784,7 @@
      "Quiver",
      "TowerShield",
      "Targe",
+     "CrestShield",
      "Buckler",
      "Focus",
      "Ruby",
@@ -2536,6 +2562,22 @@
      ]
     },
     {
+     "code": "CrestShield",
+     "isArmourVariantClass": false,
+     "variants": [
+      {
+       "code": "CrestShield",
+       "category": null,
+       "short": null,
+       "shortLabel": {
+        "cn": "",
+        "tw": "",
+        "en": ""
+       }
+      }
+     ]
+    },
+    {
      "code": "Buckler",
      "isArmourVariantClass": false,
      "variants": [
@@ -3263,6 +3305,7 @@
        "Quiver",
        "TowerShield",
        "Targe",
+       "CrestShield",
        "Buckler",
        "Focus"
       ]
@@ -3350,6 +3393,7 @@
      "Quiver",
      "TowerShield",
      "Targe",
+     "CrestShield",
      "Buckler",
      "Focus",
      "Ruby",
@@ -4041,51 +4085,51 @@
      },
      {
       "statId": null,
-      "textEn": "+(0.3—0.4) metres to Dodge Roll distance"
+      "textEn": "Bosses deal (6—7)% reduced Damage"
      },
      {
       "statId": null,
-      "textEn": "Rare Monsters deal 5% reduced Damage"
+      "textEn": "1 additional Rooms are revealed on the Trial Map"
      },
      {
       "statId": null,
-      "textEn": "Monsters deal (9—12)% reduced Damage"
+      "textEn": "Map contains 1 additional Azmeri Spirits"
      },
      {
       "statId": null,
-      "textEn": "Map contains 1 additional Summoning Circles"
+      "textEn": "Unique Monsters have 1 additional Rare Modifiers"
      },
      {
       "statId": null,
-      "textEn": "(15—25)% increased Expedition Monster Rarity in Map\nexpedition elite pack size +% [20]"
+      "textEn": "Ritual Altars in Map allow rerolling Favours (1—3) additional times"
      },
      {
       "statId": null,
-      "textEn": "Map contains (1—2) additional Shrines"
+      "textEn": "Monsters deal (5—9)% of Damage as Extra Cold\n14% more Rarity of Items found in this Area\n15% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "(10—14)% more Monster Life\n23% more Magic and Rare Monsters\nRare Monsters have 23% more chance of Monster Modifiers\n15% more Waystones found in Area"
+      "textEn": "Monster Damage Penetrates (6—8)% Elemental Resistances\n16% more Rarity of Items found in this Area\n20% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "Monster have (60—79)% increased Elemental Ailment Application\n11% more Rarity of Items found in this Area\n15% more Waystones found in Area"
+      "textEn": "Monsters gain (12—25)% of maximum Life as Extra maximum Energy Shield\n13% more Rarity of Items found in this Area\n15% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "Players are periodically Cursed with Elemental Weakness\n13% more Rarity of Items found in this Area\n20% more Waystones found in Area"
+      "textEn": "Players are periodically Cursed with Temporal Chains\n8% more Pack size\n20% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "Area has patches of Shocked Ground\n7% more Pack size\n15% more Waystones found in Area\nground lightning art variation [1011]\nmap ground effect patches per 100 tiles [5]\nmap ground effect radius [17]"
+      "textEn": "(10—14)% increased Monster Damage\n25% more Magic and Rare Monsters\nRare Monsters have 25% more chance of Monster Modifiers\n20% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "Monsters have (20—30)% increased Accuracy Rating\n7% more Pack size\n10% more Waystones found in Area"
+      "textEn": "Monster have (80—99)% increased Elemental Ailment Application\n11% more Rarity of Items found in this Area\n15% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "Monsters have (50—59)% increased Ailment Threshold\nMonsters have (40—49)% increased Stun Threshold\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area"
+      "textEn": "Area has patches of Ignited Ground\nMonsters have 15% more Effectiveness\n15% more Waystones found in Area\nground fire art variation [1033]\nmap ground effect patches per 100 tiles [5]\nmap ground effect radius [20]"
      },
      {
       "statId": "explicit.stat_3299347043",
@@ -4134,18 +4178,18 @@
     "t:upgrades radius to large reduced effect of small passive skills in radius local jewel effect base radius",
     "t:reduced charges per use",
     "t:increased mana recovered removes of mana recovered from life when used",
-    "t:metres to dodge roll distance",
-    "t:rare monsters deal reduced damage",
-    "t:monsters deal reduced damage",
-    "t:map contains additional summoning circles",
-    "t:increased expedition monster rarity in map expedition elite pack size",
-    "t:map contains additional shrines",
-    "t:more monster life more magic and rare monsters rare monsters have more chance of monster modifiers more waystones found in area",
+    "t:bosses deal reduced damage",
+    "t:additional rooms are revealed on the trial map",
+    "t:map contains additional azmeri spirits",
+    "t:unique monsters have additional rare modifiers",
+    "t:ritual altars in map allow rerolling favours additional times",
+    "t:monsters deal of damage as extra cold more rarity of items found in this area more waystones found in area",
+    "t:monster damage penetrates elemental resistances more rarity of items found in this area more waystones found in area",
+    "t:monsters gain of maximum life as extra maximum energy shield more rarity of items found in this area more waystones found in area",
+    "t:players are periodically cursed with temporal chains more pack size more waystones found in area",
+    "t:increased monster damage more magic and rare monsters rare monsters have more chance of monster modifiers more waystones found in area",
     "t:monster have increased elemental ailment application more rarity of items found in this area more waystones found in area",
-    "t:players are periodically cursed with elemental weakness more rarity of items found in this area more waystones found in area",
-    "t:area has patches of shocked ground more pack size more waystones found in area ground lightning art variation map ground effect patches per tiles map ground effect radius",
-    "t:monsters have increased accuracy rating more pack size more waystones found in area",
-    "t:monsters have increased ailment threshold monsters have increased stun threshold monsters have more effectiveness more waystones found in area",
+    "t:area has patches of ignited ground monsters have more effectiveness more waystones found in area ground fire art variation map ground effect patches per tiles map ground effect radius",
     "explicit.stat_3299347043",
     "t:",
     "t:fire damage x a b",
@@ -4256,6 +4300,10 @@
      "+(76—95)護甲值\n增加(39—42)%護甲值",
      "+(42—52)護甲值\n+(40—50)閃避值\n增加(39—42)%護甲值和閃避",
      "+3%最大混沌抗性",
+     "+(180—199) to maximum Life",
+     "(101—151) to (152—220) Physical Thorns damage",
+     "+(17—18)% to all Elemental Resistances",
+     "+3% to Maximum Chaos Resistance",
      "如果你在過去8秒內以投射物攻擊擊中，增加(12—18)%近戰傷害",
      "減少6%你身上的減益效果緩速程度",
      "範圍內核心天賦也會賦予 增加(2—3)%範圍效果",
@@ -4285,30 +4333,30 @@
      "(-4—玩家-3)%最大抗性\n10% more Pack size\n此區域找到25%更多換界石",
      "稀有怪物有1個額外詞綴s\n10% increased Waystones found in Area\n25% increased Rare Monsters",
      "區域中有多個點燃地面\nMonsters have 15% more Effectiveness\n此區域找到15%更多換界石\nground fire art variation [1033]\nmap ground effect patches per 100 tiles [4]\nmap ground effect radius [20]",
-     "增加(17—26)%暴擊率",
-     "增加(41—50)%暈眩累積",
-     "增加(19—25)%詛咒幅度",
-     "處於你存在範圍中的友方造成(21—24)至(32—37)額外攻擊冰冷傷害",
-     "處於你存在範圍中的友方增加(17—20)%施法速度",
-     "(77—87)%更多法術傷害",
-     "全部近戰技能的等級+5",
-     "增加(27—32)%法術傷害",
-     "+(41—45)%閃電抗性",
-     "攻擊附加(5—7)至(9—13)物理傷害",
-     "暈眩門檻+(125—163)",
-     "增加(92—100)%閃避值",
-     "增加(27—32)%護甲值和能量護盾\n暈眩門檻+(41—63)",
-     "+(30—39)閃避值\n+(11—12)最大能量護盾\n增加(33—38)%閃避和能量護盾",
-     "增加(21—26)%護甲值\n+(17—20)最大魔力",
-     "變形期間增加(5—15)%傷害",
-     "增加(6—9)%藥劑充能獲取",
-     "範圍內小型天賦也會賦予 增加(1—2)%元素傷害",
-     "範圍內小型天賦也會賦予 增加(2—3)%元素異常狀態門檻",
-     "得到(51—56)%召喚物生命恢復",
-     "使用後恢復(55—75)魔力",
-     "稀有怪物減少(6—7)%傷害",
-     "增加(20—50)%地圖內的不穩定裂痕含有烈許的統領．弗倫的機率",
-     "怪物造成等同於傷害(5—9)%的額外火焰傷害\nMonsters have 16% more Effectiveness\n此區域找到15%更多換界石",
+     "+(20—22)%的暴擊傷害加成",
+     "獲得等同於傷害(19—21)%的額外冰冷傷害",
+     "增加(41—50)%冰凍累積",
+     "處於你存在範圍中的友方造成(14—16)至(21—26)額外攻擊火焰傷害",
+     "召喚物增加(41—45)%最大生命",
+     "增加(19—23)%施法速度",
+     "+(38—42)精魂",
+     "+(4—7)%混沌抗性",
+     "增加(8—12)%冰冷傷害",
+     "藥劑每秒獲得(0.3—0.35)充能",
+     "+(18—24)最大能量護盾",
+     "增加(15—26)%閃避值",
+     "減少(36—40)%你身上的冰緩持續時間",
+     "獲得等同(24—26)%閃避值的偏斜值",
+     "增加(25—29)%攻擊傷害的暴擊傷害加成",
+     "+(21—25)% to Lightning Resistance",
+     "近戰擊中時，獲得1層盛怒",
+     "觸發法術增加(12—16)%造成的法術傷害",
+     "範圍內核心天賦也會賦予 增加(6—9)%暈眩累積",
+     "範圍內核心天賦也會賦予 增加(16—24)%來自已裝備法器的能量護盾",
+     "擊殺一名敵人時有(26—30)%機率獲得一個充能",
+     "增加(16—20)%怪物掉落的鑰匙數量",
+     "拾起一把鑰匙時，恢復(25—35)榮譽",
+     "地圖內含有額外1道深淵",
      "Adds (72—81) to (110—123) Cold Damage",
      "+(451—550) to Accuracy Rating",
      "(87—100)% increased Elemental Damage with Attacks",
@@ -4332,11 +4380,9 @@
      "(1—2) Life Regeneration per second",
      "Adds (1—2) to 3 Fire damage to Attacks",
      "Flasks gain (0.57—0.62) charges per Second",
-     "(101—151) to (152—220) Physical Thorns damage",
      "+(72—85) to Armour\n+(65—78) to Evasion Rating",
      "+(76—95) to Armour\n(39—42)% increased Armour",
      "+(42—52) to Armour\n+(40—50) to Evasion Rating\n(39—42)% increased Armour and Evasion",
-     "+3% to Maximum Chaos Resistance",
      "You can apply +(1—2) Maximum Impales on targets",
      "Upgrades Radius to Medium\nlocal jewel effect base radius [150]",
      "Upgrades Radius to Large\n25% reduced Effect of Small Passive Skills in Radius\nlocal jewel effect base radius [300]",
@@ -4499,6 +4545,10 @@
     "+#護甲值 增加#%護甲值",
     "+#護甲值 +#閃避值 增加#%護甲值和閃避",
     "#%最大混沌抗性",
+    "+# to maximum Life",
+    "# to # Physical Thorns damage",
+    "+#% to all Elemental Resistances",
+    "#% to Maximum Chaos Resistance",
     "如果你在過去#秒內以投射物攻擊擊中，增加#%近戰傷害",
     "減少#%你身上的減益效果緩速程度",
     "範圍內核心天賦也會賦予 增加#%範圍效果",
@@ -4528,30 +4578,30 @@
     "(#—玩家#)%最大抗性 #% more Pack size 此區域找到#%更多換界石",
     "稀有怪物有#個額外詞綴s #% increased Waystones found in Area #% increased Rare Monsters",
     "區域中有多個點燃地面 Monsters have #% more Effectiveness 此區域找到#%更多換界石 ground fire art variation [#] map ground effect patches per # tiles [#] map ground effect radius [#]",
-    "增加#%暴擊率",
-    "增加#%暈眩累積",
-    "增加#%詛咒幅度",
-    "處於你存在範圍中的友方造成#至#額外攻擊冰冷傷害",
-    "處於你存在範圍中的友方增加#%施法速度",
-    "#%更多法術傷害",
-    "全部近戰技能的等級#",
-    "增加#%法術傷害",
-    "+#%閃電抗性",
-    "攻擊附加#至#物理傷害",
-    "暈眩門檻+#",
+    "+#%的暴擊傷害加成",
+    "獲得等同於傷害#%的額外冰冷傷害",
+    "增加#%冰凍累積",
+    "處於你存在範圍中的友方造成#至#額外攻擊火焰傷害",
+    "召喚物增加#%最大生命",
+    "增加#%施法速度",
+    "+#精魂",
+    "+#%混沌抗性",
+    "增加#%冰冷傷害",
+    "藥劑每秒獲得#充能",
+    "+#最大能量護盾",
     "增加#%閃避值",
-    "增加#%護甲值和能量護盾 暈眩門檻+#",
-    "+#閃避值 +#最大能量護盾 增加#%閃避和能量護盾",
-    "增加#%護甲值 +#最大魔力",
-    "變形期間增加#%傷害",
-    "增加#%藥劑充能獲取",
-    "範圍內小型天賦也會賦予 增加#%元素傷害",
-    "範圍內小型天賦也會賦予 增加#%元素異常狀態門檻",
-    "得到#%召喚物生命恢復",
-    "使用後恢復#魔力",
-    "稀有怪物減少#%傷害",
-    "增加#%地圖內的不穩定裂痕含有烈許的統領．弗倫的機率",
-    "怪物造成等同於傷害#%的額外火焰傷害 Monsters have #% more Effectiveness 此區域找到#%更多換界石",
+    "減少#%你身上的冰緩持續時間",
+    "獲得等同#%閃避值的偏斜值",
+    "增加#%攻擊傷害的暴擊傷害加成",
+    "+#% to Lightning Resistance",
+    "近戰擊中時，獲得#層盛怒",
+    "觸發法術增加#%造成的法術傷害",
+    "範圍內核心天賦也會賦予 增加#%暈眩累積",
+    "範圍內核心天賦也會賦予 增加#%來自已裝備法器的能量護盾",
+    "擊殺一名敵人時有#%機率獲得一個充能",
+    "增加#%怪物掉落的鑰匙數量",
+    "拾起一把鑰匙時，恢復#榮譽",
+    "地圖內含有額外#道深淵",
     "Adds # to # Cold Damage",
     "+# to Accuracy Rating",
     "#% increased Elemental Damage with Attacks",
@@ -4575,11 +4625,9 @@
     "# Life Regeneration per second",
     "Adds # to # Fire damage to Attacks",
     "Flasks gain # charges per Second",
-    "# to # Physical Thorns damage",
     "+# to Armour +# to Evasion Rating",
     "+# to Armour #% increased Armour",
     "+# to Armour +# to Evasion Rating #% increased Armour and Evasion",
-    "#% to Maximum Chaos Resistance",
     "You can apply +# Maximum Impales on targets",
     "Upgrades Radius to Medium local jewel effect base radius [#]",
     "Upgrades Radius to Large #% reduced Effect of Small Passive Skills in Radius local jewel effect base radius [#]",
@@ -7448,7 +7496,7 @@
       "textEn": "+(278—310) to Armour",
       "textCn": "+(278—310) 护甲",
       "textTw": "+(278—310)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -7460,7 +7508,7 @@
       "textEn": "+(262—300) to Evasion Rating",
       "textCn": "+(262—300) 点闪避值",
       "textTw": "+(262—300)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -7472,7 +7520,7 @@
       "textEn": "+(91—96) to maximum Energy Shield",
       "textCn": "+(91—96) 能量护盾上限",
       "textTw": "+(91—96)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -7484,7 +7532,7 @@
       "textEn": "+(249—277) to Armour",
       "textCn": "+(249—277) 护甲",
       "textTw": "+(249—277)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -7496,7 +7544,7 @@
       "textEn": "+(235—261) to Evasion Rating",
       "textCn": "+(235—261) 点闪避值",
       "textTw": "+(235—261)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -7544,7 +7592,7 @@
       "textEn": "+(81—90) to maximum Energy Shield",
       "textCn": "+(81—90) 能量护盾上限",
       "textTw": "+(81—90)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -7556,7 +7604,7 @@
       "textEn": "+(222—248) to Armour",
       "textCn": "+(222—248) 护甲",
       "textTw": "+(222—248)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -7568,7 +7616,7 @@
       "textEn": "+(208—234) to Evasion Rating",
       "textCn": "+(208—234) 点闪避值",
       "textTw": "+(208—234)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -7580,7 +7628,7 @@
       "textEn": "+(74—80) to maximum Energy Shield",
       "textCn": "+(74—80) 能量护盾上限",
       "textTw": "+(74—80)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -7628,7 +7676,7 @@
       "textEn": "+(191—221) to Armour",
       "textCn": "+(191—221) 护甲",
       "textTw": "+(191—221)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -7640,7 +7688,7 @@
       "textEn": "+(177—207) to Evasion Rating",
       "textCn": "+(177—207) 点闪避值",
       "textTw": "+(177—207)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -7652,7 +7700,7 @@
       "textEn": "+(61—73) to maximum Energy Shield",
       "textCn": "+(61—73) 能量护盾上限",
       "textTw": "+(61—73)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -7700,7 +7748,7 @@
       "textEn": "+(160—190) to Armour",
       "textCn": "+(160—190) 护甲",
       "textTw": "+(160—190)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -7712,7 +7760,7 @@
       "textEn": "+(147—176) to Evasion Rating",
       "textCn": "+(147—176) 点闪避值",
       "textTw": "+(147—176)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -7724,7 +7772,7 @@
       "textEn": "+(48—60) to maximum Energy Shield",
       "textCn": "+(48—60) 能量护盾上限",
       "textTw": "+(48—60)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -7772,7 +7820,7 @@
       "textEn": "+(128—159) to Armour",
       "textCn": "+(128—159) 护甲",
       "textTw": "+(128—159)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -7784,7 +7832,7 @@
       "textEn": "+(117—146) to Evasion Rating",
       "textCn": "+(117—146) 点闪避值",
       "textTw": "+(117—146)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -7796,7 +7844,7 @@
       "textEn": "+(42—47) to maximum Energy Shield",
       "textCn": "+(42—47) 能量护盾上限",
       "textTw": "+(42—47)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -7844,7 +7892,7 @@
       "textEn": "+(99—127) to Armour",
       "textCn": "+(99—127) 护甲",
       "textTw": "+(99—127)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -7856,7 +7904,7 @@
       "textEn": "+(88—116) to Evasion Rating",
       "textCn": "+(88—116) 点闪避值",
       "textTw": "+(88—116)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -7868,7 +7916,7 @@
       "textEn": "+(36—41) to maximum Energy Shield",
       "textCn": "+(36—41) 能量护盾上限",
       "textTw": "+(36—41)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -7916,7 +7964,7 @@
       "textEn": "+(78—98) to Armour",
       "textCn": "+(78—98) 护甲",
       "textTw": "+(78—98)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -7928,7 +7976,7 @@
       "textEn": "+(67—87) to Evasion Rating",
       "textCn": "+(67—87) 点闪避值",
       "textTw": "+(67—87)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -7940,7 +7988,7 @@
       "textEn": "+(31—35) to maximum Energy Shield",
       "textCn": "+(31—35) 能量护盾上限",
       "textTw": "+(31—35)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -7952,7 +8000,7 @@
       "textEn": "+(57—77) to Armour",
       "textCn": "+(57—77) 护甲",
       "textTw": "+(57—77)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -7964,7 +8012,7 @@
       "textEn": "+(47—66) to Evasion Rating",
       "textCn": "+(47—66) 点闪避值",
       "textTw": "+(47—66)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -7976,7 +8024,7 @@
       "textEn": "+(25—30) to maximum Energy Shield",
       "textCn": "+(25—30) 能量护盾上限",
       "textTw": "+(25—30)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -8024,7 +8072,7 @@
       "textEn": "+(28—56) to Armour",
       "textCn": "+(28—56) 护甲",
       "textTw": "+(28—56)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -8036,7 +8084,7 @@
       "textEn": "+(19—46) to Evasion Rating",
       "textCn": "+(19—46) 点闪避值",
       "textTw": "+(19—46)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -8048,7 +8096,7 @@
       "textEn": "+(18—24) to maximum Energy Shield",
       "textCn": "+(18—24) 能量护盾上限",
       "textTw": "+(18—24)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -8060,7 +8108,7 @@
       "textEn": "+(16—27) to Armour",
       "textCn": "+(16—27) 护甲",
       "textTw": "+(16—27)護甲值",
-      "statId": "explicit.stat_809229260",
+      "statId": "explicit.stat_3484657501",
       "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
@@ -8072,7 +8120,7 @@
       "textEn": "+(11—18) to Evasion Rating",
       "textCn": "+(11—18) 点闪避值",
       "textTw": "+(11—18)閃避值",
-      "statId": "explicit.stat_2144192055",
+      "statId": "explicit.stat_53045048",
       "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
@@ -8084,7 +8132,7 @@
       "textEn": "+(10—17) to maximum Energy Shield",
       "textCn": "+(10—17) 能量护盾上限",
       "textTw": "+(10—17)最大能量護盾",
-      "statId": "explicit.stat_3489782002",
+      "statId": "explicit.stat_4052037485",
       "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
@@ -9092,7 +9140,7 @@
       "textEn": "(101—110)% increased Armour",
       "textCn": "护甲提高 (101—110)%",
       "textTw": "增加(101—110)%護甲值",
-      "statId": "explicit.stat_2866361420",
+      "statId": "explicit.stat_1062208444",
       "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
@@ -9104,7 +9152,7 @@
       "textEn": "(101—110)% increased Evasion Rating",
       "textCn": "闪避值提高 (101—110)%",
       "textTw": "增加(101—110)%閃避值",
-      "statId": "explicit.stat_2106365538",
+      "statId": "explicit.stat_124859000",
       "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
@@ -9176,7 +9224,7 @@
       "textEn": "(92—100)% increased Armour",
       "textCn": "护甲提高 (92—100)%",
       "textTw": "增加(92—100)%護甲值",
-      "statId": "explicit.stat_2866361420",
+      "statId": "explicit.stat_1062208444",
       "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
@@ -9188,7 +9236,7 @@
       "textEn": "(92—100)% increased Evasion Rating",
       "textCn": "闪避值提高 (92—100)%",
       "textTw": "增加(92—100)%閃避值",
-      "statId": "explicit.stat_2106365538",
+      "statId": "explicit.stat_124859000",
       "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
@@ -9260,7 +9308,7 @@
       "textEn": "(80—91)% increased Armour",
       "textCn": "护甲提高 (80—91)%",
       "textTw": "增加(80—91)%護甲值",
-      "statId": "explicit.stat_2866361420",
+      "statId": "explicit.stat_1062208444",
       "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
@@ -9272,7 +9320,7 @@
       "textEn": "(80—91)% increased Evasion Rating",
       "textCn": "闪避值提高 (80—91)%",
       "textTw": "增加(80—91)%閃避值",
-      "statId": "explicit.stat_2106365538",
+      "statId": "explicit.stat_124859000",
       "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
@@ -9332,7 +9380,7 @@
       "textEn": "(68—79)% increased Armour",
       "textCn": "护甲提高 (68—79)%",
       "textTw": "增加(68—79)%護甲值",
-      "statId": "explicit.stat_2866361420",
+      "statId": "explicit.stat_1062208444",
       "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
@@ -9344,7 +9392,7 @@
       "textEn": "(68—79)% increased Evasion Rating",
       "textCn": "闪避值提高 (68—79)%",
       "textTw": "增加(68—79)%閃避值",
-      "statId": "explicit.stat_2106365538",
+      "statId": "explicit.stat_124859000",
       "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
@@ -9404,7 +9452,7 @@
       "textEn": "(56—67)% increased Armour",
       "textCn": "护甲提高 (56—67)%",
       "textTw": "增加(56—67)%護甲值",
-      "statId": "explicit.stat_2866361420",
+      "statId": "explicit.stat_1062208444",
       "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
@@ -9416,7 +9464,7 @@
       "textEn": "(56—67)% increased Evasion Rating",
       "textCn": "闪避值提高 (56—67)%",
       "textTw": "增加(56—67)%閃避值",
-      "statId": "explicit.stat_2106365538",
+      "statId": "explicit.stat_124859000",
       "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
@@ -9476,7 +9524,7 @@
       "textEn": "(43—55)% increased Armour",
       "textCn": "护甲提高 (43—55)%",
       "textTw": "增加(43—55)%護甲值",
-      "statId": "explicit.stat_2866361420",
+      "statId": "explicit.stat_1062208444",
       "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
@@ -9488,7 +9536,7 @@
       "textEn": "(43—55)% increased Evasion Rating",
       "textCn": "闪避值提高 (43—55)%",
       "textTw": "增加(43—55)%閃避值",
-      "statId": "explicit.stat_2106365538",
+      "statId": "explicit.stat_124859000",
       "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
@@ -9548,7 +9596,7 @@
       "textEn": "(27—42)% increased Armour",
       "textCn": "护甲提高 (27—42)%",
       "textTw": "增加(27—42)%護甲值",
-      "statId": "explicit.stat_2866361420",
+      "statId": "explicit.stat_1062208444",
       "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
@@ -9560,7 +9608,7 @@
       "textEn": "(27—42)% increased Evasion Rating",
       "textCn": "闪避值提高 (27—42)%",
       "textTw": "增加(27—42)%閃避值",
-      "statId": "explicit.stat_2106365538",
+      "statId": "explicit.stat_124859000",
       "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
@@ -9620,7 +9668,7 @@
       "textEn": "(15—26)% increased Armour",
       "textCn": "护甲提高 (15—26)%",
       "textTw": "增加(15—26)%護甲值",
-      "statId": "explicit.stat_2866361420",
+      "statId": "explicit.stat_1062208444",
       "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
@@ -9632,7 +9680,7 @@
       "textEn": "(15—26)% increased Evasion Rating",
       "textCn": "闪避值提高 (15—26)%",
       "textTw": "增加(15—26)%閃避值",
-      "statId": "explicit.stat_2106365538",
+      "statId": "explicit.stat_124859000",
       "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
@@ -9932,7 +9980,7 @@
       "tw": "+#最大生命",
       "en": "+# to maximum Life"
      },
-     "explicit.stat_809229260": {
+     "explicit.stat_3484657501": {
       "cn": "+# 护甲",
       "tw": "+#護甲值",
       "en": "+# to Armour"
@@ -9952,7 +10000,7 @@
       "tw": "+#精魂",
       "en": "+# to Spirit"
      },
-     "explicit.stat_2866361420": {
+     "explicit.stat_1062208444": {
       "cn": "护甲提高 #%",
       "tw": "增加#%護甲值",
       "en": "#% increased Armour"
@@ -9962,7 +10010,7 @@
       "tw": "#至#點物理荊棘傷害",
       "en": "# to # Physical Thorns damage"
      },
-     "explicit.stat_2144192055": {
+     "explicit.stat_53045048": {
       "cn": "+# 点闪避值",
       "tw": "+#閃避值",
       "en": "+# to Evasion Rating"
@@ -9977,12 +10025,12 @@
       "tw": "增加#%閃避值 +#最大生命",
       "en": "#% increased Evasion Rating +# to maximum Life"
      },
-     "explicit.stat_2106365538": {
+     "explicit.stat_124859000": {
       "cn": "闪避值提高 #%",
       "tw": "增加#%閃避值",
       "en": "#% increased Evasion Rating"
      },
-     "explicit.stat_3489782002": {
+     "explicit.stat_4052037485": {
       "cn": "+# 能量护盾上限",
       "tw": "+#最大能量護盾",
       "en": "+# to maximum Energy Shield"
@@ -10093,9 +10141,9 @@
         ]
        },
        {
-        "key": "explicit.stat_809229260",
+        "key": "explicit.stat_3484657501",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_809229260",
+        "statId": "explicit.stat_3484657501",
         "mods": [
          0,
          3,
@@ -10152,9 +10200,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2866361420",
+        "key": "explicit.stat_1062208444",
         "family": "DefencesPercent",
-        "statId": "explicit.stat_2866361420",
+        "statId": "explicit.stat_1062208444",
         "mods": [
          137,
          144,
@@ -10206,9 +10254,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2144192055",
+        "key": "explicit.stat_53045048",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_2144192055",
+        "statId": "explicit.stat_53045048",
         "mods": [
          1,
          4,
@@ -10265,9 +10313,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2106365538",
+        "key": "explicit.stat_124859000",
         "family": "DefencesPercent",
-        "statId": "explicit.stat_2106365538",
+        "statId": "explicit.stat_124859000",
         "mods": [
          138,
          145,
@@ -10319,9 +10367,9 @@
         ]
        },
        {
-        "key": "explicit.stat_3489782002",
+        "key": "explicit.stat_4052037485",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_3489782002",
+        "statId": "explicit.stat_4052037485",
         "mods": [
          2,
          8,
@@ -10432,9 +10480,9 @@
         ]
        },
        {
-        "key": "explicit.stat_809229260",
+        "key": "explicit.stat_3484657501",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_809229260",
+        "statId": "explicit.stat_3484657501",
         "mods": [
          0,
          3,
@@ -10450,9 +10498,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2144192055",
+        "key": "explicit.stat_53045048",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_2144192055",
+        "statId": "explicit.stat_53045048",
         "mods": [
          1,
          4,
@@ -10576,9 +10624,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2866361420",
+        "key": "explicit.stat_1062208444",
         "family": "DefencesPercent",
-        "statId": "explicit.stat_2866361420",
+        "statId": "explicit.stat_1062208444",
         "mods": [
          137,
          144,
@@ -10591,9 +10639,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2106365538",
+        "key": "explicit.stat_124859000",
         "family": "DefencesPercent",
-        "statId": "explicit.stat_2106365538",
+        "statId": "explicit.stat_124859000",
         "mods": [
          138,
          145,
@@ -10660,9 +10708,9 @@
         ]
        },
        {
-        "key": "explicit.stat_809229260",
+        "key": "explicit.stat_3484657501",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_809229260",
+        "statId": "explicit.stat_3484657501",
         "mods": [
          0,
          3,
@@ -10678,9 +10726,9 @@
         ]
        },
        {
-        "key": "explicit.stat_3489782002",
+        "key": "explicit.stat_4052037485",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_3489782002",
+        "statId": "explicit.stat_4052037485",
         "mods": [
          2,
          8,
@@ -10804,9 +10852,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2866361420",
+        "key": "explicit.stat_1062208444",
         "family": "DefencesPercent",
-        "statId": "explicit.stat_2866361420",
+        "statId": "explicit.stat_1062208444",
         "mods": [
          137,
          144,
@@ -10888,9 +10936,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2144192055",
+        "key": "explicit.stat_53045048",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_2144192055",
+        "statId": "explicit.stat_53045048",
         "mods": [
          1,
          4,
@@ -10906,9 +10954,9 @@
         ]
        },
        {
-        "key": "explicit.stat_3489782002",
+        "key": "explicit.stat_4052037485",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_3489782002",
+        "statId": "explicit.stat_4052037485",
         "mods": [
          2,
          8,
@@ -11032,9 +11080,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2106365538",
+        "key": "explicit.stat_124859000",
         "family": "DefencesPercent",
-        "statId": "explicit.stat_2106365538",
+        "statId": "explicit.stat_124859000",
         "mods": [
          138,
          145,
@@ -11116,9 +11164,9 @@
         ]
        },
        {
-        "key": "explicit.stat_809229260",
+        "key": "explicit.stat_3484657501",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_809229260",
+        "statId": "explicit.stat_3484657501",
         "mods": [
          0,
          3,
@@ -11134,9 +11182,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2144192055",
+        "key": "explicit.stat_53045048",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_2144192055",
+        "statId": "explicit.stat_53045048",
         "mods": [
          1,
          4,
@@ -11152,9 +11200,9 @@
         ]
        },
        {
-        "key": "explicit.stat_3489782002",
+        "key": "explicit.stat_4052037485",
         "family": "BaseLocalDefences",
-        "statId": "explicit.stat_3489782002",
+        "statId": "explicit.stat_4052037485",
         "mods": [
          2,
          8,
@@ -11386,9 +11434,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2866361420",
+        "key": "explicit.stat_1062208444",
         "family": "DefencesPercent",
-        "statId": "explicit.stat_2866361420",
+        "statId": "explicit.stat_1062208444",
         "mods": [
          137,
          144,
@@ -11401,9 +11449,9 @@
         ]
        },
        {
-        "key": "explicit.stat_2106365538",
+        "key": "explicit.stat_124859000",
         "family": "DefencesPercent",
-        "statId": "explicit.stat_2106365538",
+        "statId": "explicit.stat_124859000",
         "mods": [
          138,
          145,
@@ -11509,7 +11557,7 @@
       "lang": "cn",
       "query": "护甲",
       "prefix": [
-       "explicit.stat_809229260",
+       "explicit.stat_3484657501",
        "t:to armour increased armour",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to armour to maximum energy shield increased armour and energy shield",
@@ -11518,7 +11566,7 @@
        "t:increased armour and energy shield to maximum life",
        "t:to armour to evasion rating",
        "t:to armour to maximum energy shield",
-       "explicit.stat_2866361420",
+       "explicit.stat_1062208444",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
        "explicit.stat_3523867985"
@@ -11529,7 +11577,7 @@
       "lang": "tw",
       "query": "护甲",
       "prefix": [
-       "explicit.stat_809229260",
+       "explicit.stat_3484657501",
        "t:to armour increased armour",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to armour to maximum energy shield increased armour and energy shield",
@@ -11538,7 +11586,7 @@
        "t:increased armour and energy shield to maximum life",
        "t:to armour to evasion rating",
        "t:to armour to maximum energy shield",
-       "explicit.stat_2866361420",
+       "explicit.stat_1062208444",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
        "explicit.stat_3523867985"
@@ -11549,7 +11597,7 @@
       "lang": "en",
       "query": "护甲",
       "prefix": [
-       "explicit.stat_809229260",
+       "explicit.stat_3484657501",
        "t:to armour increased armour",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to armour to maximum energy shield increased armour and energy shield",
@@ -11558,7 +11606,7 @@
        "t:increased armour and energy shield to maximum life",
        "t:to armour to evasion rating",
        "t:to armour to maximum energy shield",
-       "explicit.stat_2866361420",
+       "explicit.stat_1062208444",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
        "explicit.stat_3523867985"
@@ -11569,7 +11617,7 @@
       "lang": "cn",
       "query": "護甲",
       "prefix": [
-       "explicit.stat_809229260",
+       "explicit.stat_3484657501",
        "t:to armour increased armour",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to armour to maximum energy shield increased armour and energy shield",
@@ -11578,7 +11626,7 @@
        "t:increased armour and energy shield to maximum life",
        "t:to armour to evasion rating",
        "t:to armour to maximum energy shield",
-       "explicit.stat_2866361420",
+       "explicit.stat_1062208444",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
        "explicit.stat_3523867985"
@@ -11589,7 +11637,7 @@
       "lang": "tw",
       "query": "護甲",
       "prefix": [
-       "explicit.stat_809229260",
+       "explicit.stat_3484657501",
        "t:to armour increased armour",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to armour to maximum energy shield increased armour and energy shield",
@@ -11598,7 +11646,7 @@
        "t:increased armour and energy shield to maximum life",
        "t:to armour to evasion rating",
        "t:to armour to maximum energy shield",
-       "explicit.stat_2866361420",
+       "explicit.stat_1062208444",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
        "explicit.stat_3523867985"
@@ -11609,7 +11657,7 @@
       "lang": "en",
       "query": "護甲",
       "prefix": [
-       "explicit.stat_809229260",
+       "explicit.stat_3484657501",
        "t:to armour increased armour",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to armour to maximum energy shield increased armour and energy shield",
@@ -11618,7 +11666,7 @@
        "t:increased armour and energy shield to maximum life",
        "t:to armour to evasion rating",
        "t:to armour to maximum energy shield",
-       "explicit.stat_2866361420",
+       "explicit.stat_1062208444",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
        "explicit.stat_3523867985"
@@ -11629,7 +11677,7 @@
       "lang": "cn",
       "query": "evasion",
       "prefix": [
-       "explicit.stat_2144192055",
+       "explicit.stat_53045048",
        "t:to evasion rating increased evasion rating",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
@@ -11638,7 +11686,7 @@
        "t:increased evasion and energy shield to maximum life",
        "t:to armour to evasion rating",
        "t:to evasion rating to maximum energy shield",
-       "explicit.stat_2106365538",
+       "explicit.stat_124859000",
        "explicit.stat_2451402625",
        "explicit.stat_1999113824",
        "explicit.stat_3523867985"
@@ -11649,7 +11697,7 @@
       "lang": "tw",
       "query": "evasion",
       "prefix": [
-       "explicit.stat_2144192055",
+       "explicit.stat_53045048",
        "t:to evasion rating increased evasion rating",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
@@ -11658,7 +11706,7 @@
        "t:increased evasion and energy shield to maximum life",
        "t:to armour to evasion rating",
        "t:to evasion rating to maximum energy shield",
-       "explicit.stat_2106365538",
+       "explicit.stat_124859000",
        "explicit.stat_2451402625",
        "explicit.stat_1999113824",
        "explicit.stat_3523867985"
@@ -11669,7 +11717,7 @@
       "lang": "en",
       "query": "evasion",
       "prefix": [
-       "explicit.stat_2144192055",
+       "explicit.stat_53045048",
        "t:to evasion rating increased evasion rating",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
@@ -11678,7 +11726,7 @@
        "t:increased evasion and energy shield to maximum life",
        "t:to armour to evasion rating",
        "t:to evasion rating to maximum energy shield",
-       "explicit.stat_2106365538",
+       "explicit.stat_124859000",
        "explicit.stat_2451402625",
        "explicit.stat_1999113824",
        "explicit.stat_3523867985"
@@ -11689,14 +11737,14 @@
       "lang": "cn",
       "query": "evasionrating",
       "prefix": [
-       "explicit.stat_2144192055",
+       "explicit.stat_53045048",
        "t:to evasion rating increased evasion rating",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
        "t:increased evasion rating to maximum life",
        "t:to armour to evasion rating",
        "t:to evasion rating to maximum energy shield",
-       "explicit.stat_2106365538"
+       "explicit.stat_124859000"
       ]
      },
      {
@@ -11704,14 +11752,14 @@
       "lang": "tw",
       "query": "evasionrating",
       "prefix": [
-       "explicit.stat_2144192055",
+       "explicit.stat_53045048",
        "t:to evasion rating increased evasion rating",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
        "t:increased evasion rating to maximum life",
        "t:to armour to evasion rating",
        "t:to evasion rating to maximum energy shield",
-       "explicit.stat_2106365538"
+       "explicit.stat_124859000"
       ]
      },
      {
@@ -11719,14 +11767,14 @@
       "lang": "en",
       "query": "evasionrating",
       "prefix": [
-       "explicit.stat_2144192055",
+       "explicit.stat_53045048",
        "t:to evasion rating increased evasion rating",
        "t:to armour to evasion rating increased armour and evasion",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
        "t:increased evasion rating to maximum life",
        "t:to armour to evasion rating",
        "t:to evasion rating to maximum energy shield",
-       "explicit.stat_2106365538"
+       "explicit.stat_124859000"
       ]
      },
      {
@@ -11734,7 +11782,7 @@
       "lang": "cn",
       "query": "能量",
       "prefix": [
-       "explicit.stat_3489782002",
+       "explicit.stat_4052037485",
        "t:to maximum energy shield increased energy shield",
        "t:to armour to maximum energy shield increased armour and energy shield",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
@@ -11754,7 +11802,7 @@
       "lang": "tw",
       "query": "能量",
       "prefix": [
-       "explicit.stat_3489782002",
+       "explicit.stat_4052037485",
        "t:to maximum energy shield increased energy shield",
        "t:to armour to maximum energy shield increased armour and energy shield",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
@@ -11774,7 +11822,7 @@
       "lang": "en",
       "query": "能量",
       "prefix": [
-       "explicit.stat_3489782002",
+       "explicit.stat_4052037485",
        "t:to maximum energy shield increased energy shield",
        "t:to armour to maximum energy shield increased armour and energy shield",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
@@ -11890,8 +11938,8 @@
        "t:increased armour and evasion to maximum life",
        "t:increased armour and energy shield to maximum life",
        "t:increased evasion and energy shield to maximum life",
-       "explicit.stat_2866361420",
-       "explicit.stat_2106365538",
+       "explicit.stat_1062208444",
+       "explicit.stat_124859000",
        "explicit.stat_4015621042",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
@@ -11916,8 +11964,8 @@
        "t:increased armour and evasion to maximum life",
        "t:increased armour and energy shield to maximum life",
        "t:increased evasion and energy shield to maximum life",
-       "explicit.stat_2866361420",
-       "explicit.stat_2106365538",
+       "explicit.stat_1062208444",
+       "explicit.stat_124859000",
        "explicit.stat_4015621042",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
@@ -11942,8 +11990,8 @@
        "t:increased armour and evasion to maximum life",
        "t:increased armour and energy shield to maximum life",
        "t:increased evasion and energy shield to maximum life",
-       "explicit.stat_2866361420",
-       "explicit.stat_2106365538",
+       "explicit.stat_1062208444",
+       "explicit.stat_124859000",
        "explicit.stat_4015621042",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
@@ -11994,7 +12042,7 @@
       "prefix": [
        "t:to armour increased armour",
        "t:increased armour to maximum life",
-       "explicit.stat_2866361420"
+       "explicit.stat_1062208444"
       ]
      },
      {
@@ -12004,7 +12052,7 @@
       "prefix": [
        "t:to armour increased armour",
        "t:increased armour to maximum life",
-       "explicit.stat_2866361420"
+       "explicit.stat_1062208444"
       ]
      },
      {
@@ -12014,7 +12062,7 @@
       "prefix": [
        "t:to armour increased armour",
        "t:increased armour to maximum life",
-       "explicit.stat_2866361420"
+       "explicit.stat_1062208444"
       ]
      },
      {
@@ -12022,7 +12070,7 @@
       "lang": "cn",
       "query": "nlhd",
       "prefix": [
-       "explicit.stat_3489782002",
+       "explicit.stat_4052037485",
        "t:to maximum energy shield increased energy shield",
        "t:to armour to maximum energy shield increased armour and energy shield",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
@@ -12042,7 +12090,7 @@
       "lang": "tw",
       "query": "nlhd",
       "prefix": [
-       "explicit.stat_3489782002",
+       "explicit.stat_4052037485",
        "t:to maximum energy shield increased energy shield",
        "t:to armour to maximum energy shield increased armour and energy shield",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
@@ -12062,7 +12110,7 @@
       "lang": "en",
       "query": "nlhd",
       "prefix": [
-       "explicit.stat_3489782002",
+       "explicit.stat_4052037485",
        "t:to maximum energy shield increased energy shield",
        "t:to armour to maximum energy shield increased armour and energy shield",
        "t:to evasion rating to maximum energy shield increased evasion and energy shield",
@@ -12083,9 +12131,9 @@
       "query": "",
       "prefix": [
        "explicit.stat_3299347043",
-       "explicit.stat_809229260",
-       "explicit.stat_2144192055",
-       "explicit.stat_3489782002",
+       "explicit.stat_3484657501",
+       "explicit.stat_53045048",
+       "explicit.stat_4052037485",
        "t:to armour increased armour",
        "t:to evasion rating increased evasion rating",
        "t:to maximum energy shield increased energy shield",
@@ -12102,8 +12150,8 @@
        "t:to armour to evasion rating",
        "t:to armour to maximum energy shield",
        "t:to evasion rating to maximum energy shield",
-       "explicit.stat_2866361420",
-       "explicit.stat_2106365538",
+       "explicit.stat_1062208444",
+       "explicit.stat_124859000",
        "explicit.stat_4015621042",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
@@ -12118,9 +12166,9 @@
       "query": "",
       "prefix": [
        "explicit.stat_3299347043",
-       "explicit.stat_809229260",
-       "explicit.stat_2144192055",
-       "explicit.stat_3489782002",
+       "explicit.stat_3484657501",
+       "explicit.stat_53045048",
+       "explicit.stat_4052037485",
        "t:to armour increased armour",
        "t:to evasion rating increased evasion rating",
        "t:to maximum energy shield increased energy shield",
@@ -12137,8 +12185,8 @@
        "t:to armour to evasion rating",
        "t:to armour to maximum energy shield",
        "t:to evasion rating to maximum energy shield",
-       "explicit.stat_2866361420",
-       "explicit.stat_2106365538",
+       "explicit.stat_1062208444",
+       "explicit.stat_124859000",
        "explicit.stat_4015621042",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",
@@ -12153,9 +12201,9 @@
       "query": "",
       "prefix": [
        "explicit.stat_3299347043",
-       "explicit.stat_809229260",
-       "explicit.stat_2144192055",
-       "explicit.stat_3489782002",
+       "explicit.stat_3484657501",
+       "explicit.stat_53045048",
+       "explicit.stat_4052037485",
        "t:to armour increased armour",
        "t:to evasion rating increased evasion rating",
        "t:to maximum energy shield increased energy shield",
@@ -12172,8 +12220,8 @@
        "t:to armour to evasion rating",
        "t:to armour to maximum energy shield",
        "t:to evasion rating to maximum energy shield",
-       "explicit.stat_2866361420",
-       "explicit.stat_2106365538",
+       "explicit.stat_1062208444",
+       "explicit.stat_124859000",
        "explicit.stat_4015621042",
        "explicit.stat_2451402625",
        "explicit.stat_3321629045",

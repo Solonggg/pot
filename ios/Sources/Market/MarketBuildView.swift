@@ -90,11 +90,7 @@ struct MarketBuildView: View {
         guard let data = store.gameData else { return [] }
         let classes = ((try? data.marketClasses()) ?? []).filter { $0.searchKey.contains(q) }.prefix(3).map { c in
             (id: "c|" + c.code, icon: c.icon, title: c.name(store.lang), meta: store.t("ios.market.kindClass"), pick: {
-                edit {
-                    $0.category = c.category; $0.classCode = c.code; $0.type = nil; $0.name = nil
-                    if $0.rarity == "unique" { $0.rarity = nil }
-                    $0.applyClass(c.code, defensePref: store.market.defensePref)
-                }
+                selectClass(c)
                 text = ""
             })
         }
@@ -470,11 +466,20 @@ struct MarketBuildView: View {
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
+                    tierButton(store.t("ios.market.noLimit"), on: c.min == nil && c.max == nil) {
+                        edit {
+                            if let idx = $0.conds.firstIndex(where: { $0.statId == c.statId }) {
+                                $0.conds[idx].min = nil
+                                $0.conds[idx].max = nil
+                            }
+                        }
+                    }
                     ForEach(stat?.tiers ?? [], id: \.self) { t in
-                        tierButton(t.tier > 0 ? "T\(t.tier) \(MarketText.num(t.min))+" : "≥ \(MarketText.num(t.min))", on: c.min == t.min) {
+                        let selected = c.min == t.min
+                        tierButton(t.tier > 0 ? "T\(t.tier) \(MarketText.num(t.min))+" : "≥ \(MarketText.num(t.min))", on: selected) {
                             edit {
                                 if let idx = $0.conds.firstIndex(where: { $0.statId == c.statId }) {
-                                    $0.conds[idx].min = t.min
+                                    $0.conds[idx].min = selected ? nil : t.min
                                 }
                             }
                         }

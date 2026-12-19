@@ -319,17 +319,61 @@ struct MarketTextTests {
     }
 
     @Test func 选定物品分类后仅展示该分类可选词缀与适用合计项() throws {
-        // 弓不含移动速度与火焰抗性，也不含防具合计抗性
+        // 弓不含移动速度、火焰抗性与防具合计抗性/全部属性；武器攻速、暴击、命中必须为交易站本地 stat
         let bowStats = try api.marketAvailableStats(classCode: "Bow")
         let bowIds = Set(bowStats.map(\.statId))
+        #expect(!bowIds.contains("explicit.stat_2250533757"))
         #expect(!bowIds.contains("pseudo.pseudo_increased_movement_speed"))
         #expect(!bowIds.contains("pseudo.pseudo_total_elemental_resistance"))
+        #expect(!bowIds.contains("pseudo.pseudo_total_all_attributes"))
         #expect(!bowIds.contains("explicit.stat_3372524247")) // Fire Resistance
-        // 鞋子包含移动速度（pseudo 域，含阶位）以及元素抗性合计
+        #expect(bowIds.contains("explicit.stat_210067635") && !bowIds.contains("explicit.stat_681332047")) // Attack Speed (Local)
+        #expect(bowIds.contains("explicit.stat_2375316951") && !bowIds.contains("explicit.stat_587431675")) // Crit Chance (Local)
+        #expect(bowIds.contains("explicit.stat_691932474") && !bowIds.contains("explicit.stat_803737631")) // Accuracy (Local)
+
+        // 鞋子移动速度用 explicit.stat_2250533757（带 T 阶），且保留元素抗性合计
         let bootStats = try api.marketAvailableStats(classCode: "Boots")
-        let ms = try #require(bootStats.first { $0.statId == "pseudo.pseudo_increased_movement_speed" })
+        let ms = try #require(bootStats.first { $0.statId == "explicit.stat_2250533757" })
         #expect(!ms.tiers.isEmpty)
         #expect(bootStats.contains { $0.statId == "pseudo.pseudo_total_elemental_resistance" })
+
+        // 胸甲防御词缀用 (Local)，合计护盾仍可用；护手攻速、腰带护甲保持全局
+        let chestIds = Set(try api.marketAvailableStats(classCode: "Body Armour").map(\.statId))
+        #expect(chestIds.contains("explicit.stat_3484657501") && !chestIds.contains("explicit.stat_809229260"))
+        #expect(chestIds.contains("explicit.stat_1062208444") && !chestIds.contains("explicit.stat_2866361420"))
+        #expect(chestIds.contains("explicit.stat_53045048") && !chestIds.contains("explicit.stat_2144192055"))
+        #expect(chestIds.contains("explicit.stat_124859000") && !chestIds.contains("explicit.stat_2106365538"))
+        #expect(chestIds.contains("explicit.stat_4052037485") && !chestIds.contains("explicit.stat_3489782002"))
+        #expect(chestIds.contains("pseudo.pseudo_total_energy_shield"))
+
+        let shieldIds = Set(try api.marketStats(classCode: "TowerShield").map(\.statId))
+        #expect(shieldIds.contains("explicit.stat_2481353198") && !shieldIds.contains("explicit.stat_4147897060"))
+
+        let wandIds = Set(try api.marketStats(classCode: "Wand").map(\.statId))
+        #expect(wandIds.contains("explicit.stat_586295982") && !wandIds.contains("explicit.stat_2886964002"))
+
+        let glovesIds = Set(try api.marketStats(classCode: "Gloves").map(\.statId))
+        #expect(glovesIds.contains("explicit.stat_681332047")) // 手套攻速为全局
+        let beltIds = Set(try api.marketStats(classCode: "Belt").map(\.statId))
+        #expect(beltIds.contains("explicit.stat_809229260")) // 腰带护甲为全局
+
+        let relicIds = Set(try api.marketStats(classCode: "Urn Relic").map(\.statId))
+        #expect(relicIds.contains("sanctum.stat_1416455556") && relicIds.contains("sanctum.stat_1200789871"))
+        let charmIds = Set(try api.marketStats(classCode: "Charm").map(\.statId))
+        #expect(charmIds.contains("explicit.stat_2541588185"))
+        let jewelIds = Set(try api.marketStats(classCode: "Sapphire").map(\.statId))
+        #expect(jewelIds.contains("explicit.stat_1604736568"))
+
+        // 历史搜索里残留的旧全局 statId 构造请求体时自动纠正为本地 statId
+        let legacyBow = MarketQuery(category: "weapon.bow", classCode: "Bow", conds: [
+            MarketCond(statId: "explicit.stat_681332047", min: 11),
+            MarketCond(statId: "explicit.stat_587431675", min: 30),
+            MarketCond(statId: "explicit.stat_803737631", min: 150)
+        ])
+        let body = try json(legacyBow.body(.byPrice))
+        let filters = try #require(((body["query"] as? [String: Any])?["stats"] as? [[String: Any]])?.first?["filters"] as? [[String: Any]])
+        #expect(filters.compactMap { $0["id"] as? String } == ["explicit.stat_210067635", "explicit.stat_2375316951", "explicit.stat_691932474"])
+
         // 分类信息带有 groupCode 用于分类页分组展示
         let bowClass = try #require(try api.marketClasses().first { $0.code == "Bow" })
         #expect(bowClass.groupCode == "weapon2h")

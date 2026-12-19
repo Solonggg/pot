@@ -7,6 +7,8 @@ export declare function extractAllPools(html: string): Array<{ cls: string; key:
 export declare function cleanStr(s: string): string
 export declare function poolTitles(html: string): Record<string, string>
 export declare function normKey(s: string): string
+export declare function canonicalCraftStatId(id: string | null, classCode?: string): string | null
+export declare function createCraftStatResolver(statRows: Array<{ id: string; text_en: string }>): (textEn: string, classCode?: string) => string | null
 export declare function alignPageText(usBlocks: Array<{ key: string; mods: unknown[] }>, locBlocks: Array<{ key: string; mods: unknown[] }>, into: Map<string, string>): number
 
 export interface AggregateCraftOptions {
@@ -16,7 +18,7 @@ export interface AggregateCraftOptions {
   fetchPageCn?: (page: string) => Promise<string | null>
   /** 抓同名 poe2db 繁中页；给了才补池名繁中 */
   fetchPageTw?: (page: string) => Promise<string | null>
-  statId: (textEn: string) => string | null
+  statId: (textEn: string, classCode?: string) => string | null
   onPage?: (info: { done: number; total: number; base: string }) => void
   log?: (msg: string) => void
 }
