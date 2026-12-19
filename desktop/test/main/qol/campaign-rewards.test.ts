@@ -11,6 +11,7 @@ import {
   buildCampaignRewardBadgeAdditions,
   injectCampaignMapPins,
   injectCampaignMapPinsBase,
+  isCampaignRewardWorldMapArm,
   patchUiImagesForCampaignRewards,
   patchWorldMapArmForUndergroundRewards,
   revealPermanentRewardMapPins,
@@ -196,7 +197,7 @@ describe('qol/campaign-rewards · 108×108 BC7 贴图与 header 资产', () => {
     const arm5Txt = arm5Out!.subarray(2).toString('utf16le')
     expect(arm5Txt).toContain('"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCisternWaterwheel"')
     expect(arm5Txt).toContain('"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasureBoss"')
-    expect(arm5Txt).toContain('450 238 1 4893.54 2591.37')
+    expect(arm5Txt).toContain('444 235 1 4828.32 2558.76')
     expect(arm5Txt).toContain('1 2 "next"')
     expect(arm5Txt).toContain('0 3 "next"')
     expect(
@@ -225,10 +226,66 @@ describe('qol/campaign-rewards · 108×108 BC7 贴图与 header 资产', () => {
     )
     expect(arm3Out).not.toBeNull()
     const arm3Txt = arm3Out!.subarray(2).toString('utf16le')
-    expect(arm3Txt).toContain('52 20 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinDenOfSnakes" 0')
+    expect(arm3Txt).toContain('45 26 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinDenOfSnakes" 0')
     expect(
       patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act3/rooms/jungle_01.arm', arm3Out!)
     ).toBeNull()
+
+    // wetlands_01 机械迷城：保持 (18, -14) 避开 2×2 建筑裁剪并贴近入口右侧
+    const wetSrc = [
+      'version 36',
+      '115 64 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Location_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinMachinarium" 0',
+      '-1',
+      '-1'
+    ].join('\r\n')
+    const wetOut = patchWorldMapArmForUndergroundRewards(
+      'metadata/terrain/worldmaps/act3/rooms/wetlands_01.arm',
+      Buffer.concat([bom, Buffer.from(wetSrc, 'utf16le')])
+    )
+    expect(wetOut).not.toBeNull()
+    const wetTxt = wetOut!.subarray(2).toString('utf16le')
+    expect(wetTxt).toContain('133 50 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBlackjaw" 0')
+    expect(wetTxt).toContain('0 1 "next"')
+    expect(patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act3/rooms/wetlands_01.arm', wetOut!)).toBeNull()
+
+    // 4. 偏远地表永久奖励向所属传送点收拢（含 Act 6 长距收拢与 2×2 tileTag 收拢）且幂等
+    expect(isCampaignRewardWorldMapArm('metadata/terrain/worldmaps/act6/rooms/unique/act6_01.arm')).toBe(true)
+    expect(isCampaignRewardWorldMapArm('metadata/terrain/worldmaps/act1/rooms/fills/forest_fill_01.arm')).toBe(false)
+    const arm6Src = [
+      'version 36',
+      '257 301 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Location_01.ao" "Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDream" 0',
+      '255 242 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDreamBoss" 0',
+      '-1',
+      '-1'
+    ].join('\r\n')
+    const arm6Buf = Buffer.concat([bom, Buffer.from(arm6Src, 'utf16le')])
+    const arm6Out = patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act6/rooms/unique/act6_01.arm', arm6Buf)
+    expect(arm6Out).not.toBeNull()
+    const arm6Txt = arm6Out!.subarray(2).toString('utf16le')
+    expect(arm6Txt).toContain('256 284 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDreamBoss" 0')
+    expect(patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act6/rooms/unique/act6_01.arm', arm6Out!)).toBeNull()
+
+    // 2×2 tileTag（carver_bog 中心 (46,46)）收拢
+    const kBog = 'k 2 2 0 0 0 0 6 6 6 6 6 6 6 6 1 1 1 1 0 0 0 0 2 0'
+    const bogSrc = [
+      'version 36',
+      '2',
+      '"Ground_Jungle.gt"',
+      '"carver_bog"',
+      'k 3 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0',
+      `${kPlain} ${kPlain} ${kPlain}`,
+      `${kPlain} ${kBog} n`,
+      `${kPlain} n n`,
+      '70 50 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinIgnagduk" 0',
+      '-1',
+      '-1'
+    ].join('\r\n')
+    const bogBuf = Buffer.concat([bom, Buffer.from(bogSrc, 'utf16le')])
+    const bogOut = patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act3/rooms/carverbog_01.arm', bogBuf)
+    expect(bogOut).not.toBeNull()
+    const bogTxt = bogOut!.subarray(2).toString('utf16le')
+    expect(bogTxt).toContain('63 49 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinIgnagduk" 0')
+    expect(patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act3/rooms/carverbog_01.arm', bogOut!)).toBeNull()
 
     // 3. 地下世界地图 .arm 去重（保行号与边索引不变，幂等）
     const ug5Src = [

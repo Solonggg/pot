@@ -30,12 +30,12 @@ import {
   campaignRewardPaths,
   injectCampaignMapPins,
   injectCampaignMapPinsBase,
+  isCampaignRewardWorldMapArm,
   patchUiImagesForCampaignRewards,
   patchWorldMapArmForUndergroundRewards,
   QUESTFLAGS_PATH,
   revealPermanentRewardMapPins,
-  UIIMAGES_PATH,
-  UNDERGROUND_SURFACE_ARM_PATHS
+  UIIMAGES_PATH
 } from './campaign-rewards'
 import { boostMinimapIconsWithAtlas, MINIMAP_ICONS_PATH } from './minimap-icons'
 import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from './minimap-atlas'
@@ -303,10 +303,9 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
       additions.push({ path: badge.path, srcFile: io.writeTemp(tmpName, badge.data) })
     }
 
-    // 地下永久奖励（Act 1 奥格姆宅第 / Act 3 剧毒墓穴+机械迷城 / Act 5 蓄水池+愉悦巢穴+凋落墓穴）地表锚点直显
+    // 1–6 章世界地图 .arm：注入 6 项地下永久奖励紧贴入口锚点 + 地下去重 + 16 项偏远地表永久奖励向父传送点收拢
     const wmListed = await io.list(['metadata/terrain/worldmaps/']).catch(() => [] as string[])
-    const wmSet = new Set(wmListed.map((x) => norm(x)))
-    const existingArms = UNDERGROUND_SURFACE_ARM_PATHS.filter((arm) => wmSet.has(arm))
+    const existingArms = wmListed.filter((arm) => isCampaignRewardWorldMapArm(norm(arm)))
     const armEx = existingArms.length > 0 ? await io.extract(existingArms).catch(() => ({} as Record<string, string>)) : {}
     let armIdx = 0
     for (const armPath of existingArms) {

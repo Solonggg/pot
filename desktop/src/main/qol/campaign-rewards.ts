@@ -133,6 +133,49 @@ const UNDERGROUND_ARM_DEDUPE_RULES: readonly UndergroundArmDedupeRule[] = [
   }
 ]
 
+/** 匹配全部含 25 项战役永久奖励（地表 19 项 + 地下 6 项地表入口/地下去重）的世界地图 `.arm` 路径。 */
+const CAMPAIGN_REWARD_WORLDMAP_ARM_RE =
+  /\/act[1-6]\/rooms\/(?:unique\/(?:location_canopy_|location_huntinggrounds_|region_clearfell_|region_graveyard_|region_village_|region_underground_|act6_)|2_keth_|2_spires_|2_titanvalley|carverbog_|jungle_|lake_|wetlands_|underground_|4_isleofkin|4_izarosprison|4_tropicalisland|oriath_island_|underground\/oriath_underground_)[^/]*\.arm$/i
+
+/** 判断给定世界地图 `.arm` 路径是否需要参与战役永久奖励锚点注入/去重/贴近传送点排布。 */
+export function isCampaignRewardWorldMapArm(armPath: string): boolean {
+  return CAMPAIGN_REWARD_WORLDMAP_ARM_RE.test(armPath.replace(/\\/g, '/'))
+}
+
+/** 16 项距离父传送点偏远的地表永久奖励：沿原方向向量向父传送点收拢至紧贴蓝圈边缘（44–49px 中心距，零遮挡、零混淆）。 */
+interface SurfaceArmSnuggleRule {
+  childObject: string
+  parentObject?: string
+  tileTag?: string
+  /** 收拢后的目标网格半径（结合各章等距视角缩放比标定，落在传送点蓝圈外缘 1–5px 处）。 */
+  targetRadius: number
+}
+
+const SURFACE_ARM_SNUGGLE_RULES: readonly SurfaceArmSnuggleRule[] = [
+  // Act 1
+  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCarrionCrone', parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinClearfell', targetRadius: 17 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCrowbell', parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinHuntingGrounds', targetRadius: 15 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinKingInTheMists', tileTag: 'Canopy', targetRadius: 16 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinUnaLute', parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinVillageRoad', targetRadius: 18 },
+  // Act 2
+  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinKabala', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinKeth', targetRadius: 19 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinMedallion', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinTitanValley', targetRadius: 15 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinFinalLetter', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinTowers', targetRadius: 14 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinLightningShrine', parentObject: 'Metadata/Terrain/WorldMaps/Act2/Objects/MapPinUpperSpires', targetRadius: 17 },
+  // Act 3
+  { childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinSilverback', parentObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinJungleDepths', targetRadius: 19 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinIgnagduk', tileTag: 'carver_bog', targetRadius: 17 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBloodSacrifice', parentObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinAggorat', targetRadius: 16 },
+  // Act 4（4_sinkhole.arm 内的 Navali/Yama/Tattoos 实测已在 45–53px 最佳贴合距离，保持原位不挤压）
+  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinBlindBeast', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinIsleOfKin', targetRadius: 15 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinGreatWhiteOne', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinTropicalIsland', targetRadius: 15 },
+  { childObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinGoddessOfJustice', parentObject: 'Metadata/Terrain/WorldMaps/Act4/Objects/MapPinIzarosPrison', targetRadius: 20 },
+  // Act 5
+  { childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinArenaBoss', parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinArena', targetRadius: 23 },
+  // Act 6
+  { childObject: 'Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDreamBoss', parentObject: 'Metadata/Terrain/WorldMaps/Act6/Objects/MapPinCountessDream', targetRadius: 17 }
+]
+
 interface UndergroundArmPinRule {
   armPattern: RegExp
   /** 优先匹配已有父入口对象路径；若为空则按 tileTag（如 snake_pit）从瓦片网格反算坐标。 */
@@ -150,22 +193,23 @@ const UNDERGROUND_ARM_PIN_RULES: readonly UndergroundArmPinRule[] = [
     parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinManor',
     childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCandlemass',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Monster_01.ao',
-    dx: 18,
-    dy: 18
+    dx: 14,
+    dy: 14
   },
   {
     armPattern: /jungle_0[1-6]\.arm$/i,
     tileTag: 'snake_pit',
     childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinDenOfSnakes',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao',
-    dx: 18,
-    dy: -14
+    dx: 11,
+    dy: -8
   },
   {
     armPattern: /wetlands_0[1-4]\.arm$/i,
     parentObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinMachinarium',
     childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBlackjaw',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao',
+    // 机械迷城为大型地下入口 2×2 建筑瓦片，需保持 (18, -14) 以避开建筑实体/碰撞裁剪并紧贴入口右侧（~12px 外缘间距）
     dx: 18,
     dy: -14
   },
@@ -174,24 +218,24 @@ const UNDERGROUND_ARM_PIN_RULES: readonly UndergroundArmPinRule[] = [
     parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCistern',
     childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCisternWaterwheel',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao',
-    dx: 26,
-    dy: 12
+    dx: 20,
+    dy: 9
   },
   {
     armPattern: /oriath_island_0[1-8]\.arm$/i,
     parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasure',
     childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasureBoss',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao',
-    dx: 26,
-    dy: 12
+    dx: 19,
+    dy: 9
   },
   {
     armPattern: /oriath_island_0[1-8]\.arm$/i,
     parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCrypt',
     childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCryptBoss',
     markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao',
-    dx: 26,
-    dy: 12
+    dx: 19,
+    dy: 9
   }
 ]
 
@@ -540,7 +584,7 @@ export function injectCampaignMapPinsBase(
   return edits.length ? rewriteCells(en, edits) : null
 }
 
-/** 从 `.arm` 瓦片网格中查找指定 tileTag（如 `snake_pit`）所在 1×1 瓦片中心网格坐标 `(col*23+11, row*23+11)`。 */
+/** 从 `.arm` 瓦片网格中查找指定 tileTag（如 `snake_pit` 1×1、`Canopy`/`carver_bog` 2×2）所在瓦片中心网格坐标。 */
 function findArmTileTagCenter(lines: readonly string[], tileTag: string): { x: number; y: number } | null {
   if (lines.length < 4) return null
   const strCount = Number.parseInt(lines[1].trim(), 10)
@@ -570,7 +614,9 @@ function findArmTileTagCenter(lines: readonly string[], tileTag: string): { x: n
       const t = tokens[ti]
       if (t === 'k' && ti + 24 < tokens.length) {
         if (tokens[ti + 23] === targetStr) {
-          return { x: col * 23 + 11, y: gridRow * 23 + 11 }
+          const tw = Number.parseInt(tokens[ti + 1], 10) || 1
+          const th = Number.parseInt(tokens[ti + 2], 10) || 1
+          return { x: Math.floor((col + tw / 2) * 23), y: Math.floor((gridRow + th / 2) * 23) }
         }
         ti += 25
         col++
@@ -584,6 +630,40 @@ function findArmTileTagCenter(lines: readonly string[], tileTag: string): { x: n
     gridRow++
   }
   return null
+}
+
+/** 将一条 `.arm` 对象行的 `(gx, gy)`（以及可选 `hasWorld=1` 浮点世界坐标）原地移动到 `(nx, ny)`。 */
+function moveArmObjectLine(line: string, nx: number, ny: number): string | null {
+  const firstQuote = line.indexOf('"')
+  if (firstQuote < 0) return null
+  const prefix = line.slice(0, firstQuote).trim().split(/\s+/)
+  if (prefix.length < 3) return null
+  const gx = Number.parseInt(prefix[0], 10)
+  const gy = Number.parseInt(prefix[1], 10)
+  if (!Number.isFinite(gx) || !Number.isFinite(gy)) return null
+  if (gx === nx && gy === ny) return null
+  prefix[0] = String(nx)
+  prefix[1] = String(ny)
+  if (prefix[2] === '1' && prefix.length >= 5) {
+    const wx = Number.parseFloat(prefix[3])
+    const wy = Number.parseFloat(prefix[4])
+    if (Number.isFinite(wx) && Number.isFinite(wy)) {
+      prefix[3] = (wx + (nx - gx) * 10.87).toFixed(2)
+      prefix[4] = (wy + (ny - gy) * 10.87).toFixed(2)
+    }
+  }
+  return `${prefix.join(' ')} ${line.slice(firstQuote)}`
+}
+
+/** 读取一条 `.arm` 对象行的网格整数坐标 `(gx, gy)`。 */
+function parseArmObjectXY(line: string): { x: number; y: number } | null {
+  const firstQuote = line.indexOf('"')
+  if (firstQuote < 0) return null
+  const prefix = line.slice(0, firstQuote).trim().split(/\s+/)
+  if (prefix.length < 3) return null
+  const x = Number.parseInt(prefix[0], 10)
+  const y = Number.parseInt(prefix[1], 10)
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null
 }
 
 /** 按父对象行复制生成带 `(dx, dy)` 偏移的子对象行（兼容 `hasWorld=0` 与 `hasWorld=1` 两种 `.arm` 格式）。 */
@@ -642,14 +722,17 @@ export function patchWorldMapArmForUndergroundRewards(armPath: string, buf: Buff
     return hasBom ? Buffer.concat([Buffer.from([0xff, 0xfe]), body]) : body
   }
 
-  // 分支 2：地表世界地图 .arm 注入 6 个永久奖励锚点及 "next" 边
-  const rules = UNDERGROUND_ARM_PIN_RULES.filter((r) => r.armPattern.test(armPath))
-  if (rules.length === 0) return null
+  // 分支 2：地表世界地图 .arm ——（a）注入 6 项地下永久奖励紧贴入口锚点；（b）将 16 项偏远地表永久奖励沿原方向收拢至紧贴所属传送点
+  const ugRules = UNDERGROUND_ARM_PIN_RULES.filter((r) => r.armPattern.test(armPath))
+  const snuggleRules = SURFACE_ARM_SNUGGLE_RULES.filter((r) => text.includes(`"${r.childObject}"`))
+  if (ugRules.length === 0 && snuggleRules.length === 0) return null
 
   const eol = text.includes('\r\n') ? '\r\n' : '\n'
   const lines = text.split(/\r?\n/)
 
-  const objStart = lines.findIndex((l) => l.includes('"Metadata/Terrain/Doodads/Tools/Marker_Pin_'))
+  const objStart = lines.findIndex(
+    (l) => l.includes('"Metadata/Terrain/Doodads/Tools/Marker_Pin_') || l.includes('"Metadata/Terrain/Doodads/Tools/invisible_joint_')
+  )
   if (objStart < 0) return null
   let objEnd = -1
   for (let i = objStart; i < lines.length; i++) {
@@ -671,8 +754,10 @@ export function patchWorldMapArmForUndergroundRewards(armPath: string, buf: Buff
   const existingCount = objEnd - objStart
   const newObjLines: string[] = []
   const newEdgeLines: string[] = []
+  let snuggled = false
 
-  for (const rule of rules) {
+  // 2a. 地下永久奖励地表入口锚点注入
+  for (const rule of ugRules) {
     if (text.includes(`"${rule.childObject}"`)) continue
     if (rule.parentObject) {
       const needle = `"${rule.parentObject}"`
@@ -701,7 +786,70 @@ export function patchWorldMapArmForUndergroundRewards(armPath: string, buf: Buff
     }
   }
 
-  if (newObjLines.length === 0) return null
+  // 2b. 地表永久奖励向父传送点收拢（优先沿 "next" 边找精确父传送点，其次按最近父对象或 tileTag 中心）
+  if (snuggleRules.length > 0) {
+    const parentOfChild = new Map<number, number>()
+    for (let ei = objEnd + 1; ei < edgesEnd; ei++) {
+      const parts = lines[ei].trim().split(/\s+/)
+      if (parts.length >= 2) {
+        const pIdx = Number.parseInt(parts[0], 10)
+        const cIdx = Number.parseInt(parts[1], 10)
+        if (Number.isFinite(pIdx) && Number.isFinite(cIdx) && pIdx >= 0 && pIdx < existingCount && cIdx >= 0 && cIdx < existingCount) {
+          parentOfChild.set(cIdx, pIdx)
+        }
+      }
+    }
+
+    for (const rule of snuggleRules) {
+      const childNeedle = `"${rule.childObject}"`
+      const parentNeedle = rule.parentObject ? `"${rule.parentObject}"` : null
+      const tagCenter = rule.tileTag ? findArmTileTagCenter(lines, rule.tileTag) : null
+
+      for (let oi = 0; oi < existingCount; oi++) {
+        const ln = lines[objStart + oi]
+        if (!ln.includes(childNeedle)) continue
+        const cPos = parseArmObjectXY(ln)
+        if (!cPos) continue
+
+        let pPos: { x: number; y: number } | null = null
+        if (parentNeedle) {
+          const edgeParentIdx = parentOfChild.get(oi)
+          if (edgeParentIdx !== undefined && lines[objStart + edgeParentIdx].includes(parentNeedle)) {
+            pPos = parseArmObjectXY(lines[objStart + edgeParentIdx])
+          }
+          if (!pPos) {
+            let bestDist = Infinity
+            for (let pi = 0; pi < existingCount; pi++) {
+              if (!lines[objStart + pi].includes(parentNeedle)) continue
+              const cand = parseArmObjectXY(lines[objStart + pi])
+              if (!cand) continue
+              const cd = Math.hypot(cPos.x - cand.x, cPos.y - cand.y)
+              if (cd < bestDist) {
+                bestDist = cd
+                pPos = cand
+              }
+            }
+          }
+        } else if (tagCenter) {
+          pPos = tagCenter
+        }
+        if (!pPos) continue
+
+        const dist = Math.hypot(cPos.x - pPos.x, cPos.y - pPos.y)
+        if (dist <= rule.targetRadius + 1.5) continue
+        const scale = rule.targetRadius / dist
+        const nx = Math.max(1, Math.round(pPos.x + (cPos.x - pPos.x) * scale))
+        const ny = Math.max(1, Math.round(pPos.y + (cPos.y - pPos.y) * scale))
+        const moved = moveArmObjectLine(ln, nx, ny)
+        if (moved) {
+          lines[objStart + oi] = moved
+          snuggled = true
+        }
+      }
+    }
+  }
+
+  if (newObjLines.length === 0 && !snuggled) return null
 
   const outLines = [
     ...lines.slice(0, objEnd),
