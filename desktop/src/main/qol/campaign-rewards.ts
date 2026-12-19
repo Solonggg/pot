@@ -23,14 +23,197 @@ import {
   type CampaignRewardBadgeKey,
   type CampaignRewardSpec
 } from '@shared/campaign-rewards'
-import { parseDat, readCellString, rewriteCells, type CellEdit, type StringColumn } from '../l10n/datc64'
+import {
+  parseDat,
+  readCellString,
+  readForeignRowArray,
+  rewriteCells,
+  rewriteForeignRowArrays,
+  type CellEdit,
+  type StringColumn
+} from '../l10n/datc64'
 import { assertDatTableCanary, schemaColOffset } from '../l10n/dat-schema'
 import { decodePngRgba, encodePoe2WorldMapDds } from './dds-bc7'
 
 export const MAPPINS_EN_PATH = 'data/balance/mappins.datc64'
+export const QUESTFLAGS_PATH = 'data/balance/questflags.datc64'
+export const UIIMAGES_PATH = 'art/uiimages1.txt'
+
+/**
+ * 含地下永久奖励入口的地表章节地图 `.arm` 文件（Act 1 奥格姆宅第 / Act 3 剧毒墓穴+吉卡尼机械迷城 / Act 5 蓄水池+愉悦巢穴+凋落墓穴）：
+ * 在各地下入口旁顺手放置对应永久奖励子图钉锚点，使 6 项地下永久属性点无需悬停按 ALT 也能在章节地图直显（与地表 19 项一致，共 25/25 全显）。
+ */
+export const UNDERGROUND_SURFACE_ARM_PATHS: readonly string[] = [
+  // 地表世界地图 .arm：在 6 处地下入口旁注入对应永久奖励锚点
+  'metadata/terrain/worldmaps/act1/rooms/unique/region_village_01.arm',
+  'metadata/terrain/worldmaps/act1/rooms/unique/region_village_02.arm',
+  'metadata/terrain/worldmaps/act3/rooms/jungle_01.arm',
+  'metadata/terrain/worldmaps/act3/rooms/jungle_02.arm',
+  'metadata/terrain/worldmaps/act3/rooms/jungle_03.arm',
+  'metadata/terrain/worldmaps/act3/rooms/jungle_04.arm',
+  'metadata/terrain/worldmaps/act3/rooms/jungle_05.arm',
+  'metadata/terrain/worldmaps/act3/rooms/jungle_06.arm',
+  'metadata/terrain/worldmaps/act3/rooms/wetlands_01.arm',
+  'metadata/terrain/worldmaps/act3/rooms/wetlands_02.arm',
+  'metadata/terrain/worldmaps/act3/rooms/wetlands_03.arm',
+  'metadata/terrain/worldmaps/act3/rooms/wetlands_04.arm',
+  'metadata/terrain/worldmaps/act5/rooms/oriath_island_01.arm',
+  'metadata/terrain/worldmaps/act5/rooms/oriath_island_02.arm',
+  'metadata/terrain/worldmaps/act5/rooms/oriath_island_03.arm',
+  'metadata/terrain/worldmaps/act5/rooms/oriath_island_04.arm',
+  'metadata/terrain/worldmaps/act5/rooms/oriath_island_05.arm',
+  'metadata/terrain/worldmaps/act5/rooms/oriath_island_06.arm',
+  'metadata/terrain/worldmaps/act5/rooms/oriath_island_07.arm',
+  'metadata/terrain/worldmaps/act5/rooms/oriath_island_08.arm',
+  // 地下世界地图 .arm：将同对象去重改指既有惰性边界锚点（保行号与边索引不变），防止地下副本抢占 3D 锚点解析
+  'metadata/terrain/worldmaps/act1/rooms/unique/region_underground_ne_01.arm',
+  'metadata/terrain/worldmaps/act1/rooms/unique/region_underground_nw_01.arm',
+  'metadata/terrain/worldmaps/act1/rooms/unique/region_underground_se_01.arm',
+  'metadata/terrain/worldmaps/act1/rooms/unique/region_underground_sn_01.arm',
+  'metadata/terrain/worldmaps/act1/rooms/unique/region_underground_sw_01.arm',
+  'metadata/terrain/worldmaps/act1/rooms/unique/region_underground_we_01.arm',
+  'metadata/terrain/worldmaps/act3/rooms/underground_ew_01.arm',
+  'metadata/terrain/worldmaps/act3/rooms/underground_ns_01.arm',
+  'metadata/terrain/worldmaps/act3/rooms/underground_sn_01.arm',
+  'metadata/terrain/worldmaps/act3/rooms/underground_we_01.arm',
+  'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_01.arm',
+  'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_02.arm',
+  'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_03.arm',
+  'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_04.arm',
+  'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_05.arm',
+  'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_06.arm',
+  'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_07.arm',
+  'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_08.arm'
+]
+
+interface UndergroundArmDedupeRule {
+  armPattern: RegExp
+  replacements: ReadonlyArray<readonly [string, string]>
+}
+
+const UNDERGROUND_ARM_DEDUPE_RULES: readonly UndergroundArmDedupeRule[] = [
+  {
+    armPattern: /region_underground_[a-z]{2}_01\.arm$/i,
+    replacements: [
+      [
+        '"Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCandlemass"',
+        '"Metadata/Terrain/WorldMaps/Act1/Objects/MapPinBorderUnderground"'
+      ]
+    ]
+  },
+  {
+    armPattern: /\/act3\/rooms\/underground_[a-z]{2}_01\.arm$/i,
+    replacements: [
+      [
+        '"Metadata/Terrain/WorldMaps/Act3/Objects/MapPinDenOfSnakes"',
+        '"Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBorderUnderground"'
+      ],
+      [
+        '"Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBlackjaw"',
+        '"Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBorderUnderground"'
+      ]
+    ]
+  },
+  {
+    armPattern: /oriath_underground_0[1-8]\.arm$/i,
+    replacements: [
+      [
+        '"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCisternWaterwheel"',
+        '"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinBorderUnderground"'
+      ],
+      [
+        '"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasureBoss"',
+        '"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinBorderUnderground"'
+      ],
+      [
+        '"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCryptBoss"',
+        '"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinBorderUnderground"'
+      ]
+    ]
+  }
+]
+
+interface UndergroundArmPinRule {
+  armPattern: RegExp
+  /** 优先匹配已有父入口对象路径；若为空则按 tileTag（如 snake_pit）从瓦片网格反算坐标。 */
+  parentObject?: string
+  tileTag?: string
+  childObject: string
+  markerAo: string
+  dx: number
+  dy: number
+}
+
+const UNDERGROUND_ARM_PIN_RULES: readonly UndergroundArmPinRule[] = [
+  {
+    armPattern: /region_village_0[12]\.arm$/i,
+    parentObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinManor',
+    childObject: 'Metadata/Terrain/WorldMaps/Act1/Objects/MapPinCandlemass',
+    markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Monster_01.ao',
+    dx: 18,
+    dy: 18
+  },
+  {
+    armPattern: /jungle_0[1-6]\.arm$/i,
+    tileTag: 'snake_pit',
+    childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinDenOfSnakes',
+    markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao',
+    dx: 18,
+    dy: -14
+  },
+  {
+    armPattern: /wetlands_0[1-4]\.arm$/i,
+    parentObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinMachinarium',
+    childObject: 'Metadata/Terrain/WorldMaps/Act3/Objects/MapPinBlackjaw',
+    markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao',
+    dx: 18,
+    dy: -14
+  },
+  {
+    armPattern: /oriath_island_0[1-8]\.arm$/i,
+    parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCistern',
+    childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCisternWaterwheel',
+    markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao',
+    dx: 26,
+    dy: 12
+  },
+  {
+    armPattern: /oriath_island_0[1-8]\.arm$/i,
+    parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasure',
+    childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasureBoss',
+    markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao',
+    dx: 26,
+    dy: 12
+  },
+  {
+    armPattern: /oriath_island_0[1-8]\.arm$/i,
+    parentObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCrypt',
+    childObject: 'Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCryptBoss',
+    markerAo: 'Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao',
+    dx: 26,
+    dy: 12
+  }
+]
 
 /** PoE2 世界地图 2D 图标既有目录（新增文件直接落在此既有目录，不建新子目录以保证 bundle 路径树完全兼容）。 */
 export const WORLDMAP_ICON_DIR = 'art/textures/interface/2d/2dart/uiimages/ingame/worldmap'
+const WORLDMAP_UI_KEY_PREFIX = 'Art/2DArt/UIImages/InGame/WorldMap'
+const WORLDMAP_UI_TEX_PREFIX = 'Art/Textures/Interface/2D/2DArt/UIImages/InGame/WorldMap'
+
+/** MapPins.datc64 中 ShowIfAnyQuestFlag 外键数组列偏移（实测 1.0.0c rowLen=258 位于 @56）。 */
+const MAPPINS_SHOW_FLAGS_OFFSET = 56
+
+/** 各章进入主城即解锁的 QuestFlag Id（用于打开章节地图即直显本章所有未获取永久奖励图钉）。 */
+const ACT_REVEAL_QUEST_FLAG: Record<number, string> = {
+  1: 'Visited-G1_town',
+  2: 'Visited-G2_town',
+  3: 'Visited-G3_town',
+  4: 'Visited-G4_Town',
+  5: 'Visited-G5_Town',
+  6: 'Visited-G6_Town'
+}
+/** 第 3 章「过去」线（阿戈拉特 G3_16）需在进入过去线 G3_14 后才显示，避免污染现在线章节地图。 */
+const ACT3_PAST_REVEAL_FLAG = 'Visited-G3_14'
 
 export type RewardLangKey = 'tw' | 'cn' | 'en'
 
@@ -71,6 +254,94 @@ export function worldMapBadgePaths(
     ddsPath: `${WORLDMAP_ICON_DIR}/${stem}.dds`,
     headerPath: `${WORLDMAP_ICON_DIR}/${stem}.dds.header`
   }
+}
+
+/**
+ * 向 PoE2 全局 UI 精灵索引 `art/uiimages1.txt`（UTF-16LE 无 BOM，LF 换行）注册全部 28 个
+ * `PotReward_<key>(_done)` 108×108 贴图条目（`0 0 107 107`）。
+ *
+ * 关键事实（1.0.0c 实测）：PoE2 引擎通过 `art/uiimages1.txt` 解析 `mappins.datc64@124` 的 `WorldMapIcon`；
+ * 仅新增 `.dds` 而不注册到 `art/uiimages1.txt` 会导致图标在章节地图上完全隐身。
+ * 幂等：已全部注册时返回 null。
+ */
+export function patchUiImagesForCampaignRewards(
+  uiImagesBuf: Buffer,
+  specs: readonly CampaignRewardSpec[] = CAMPAIGN_PERMANENT_REWARDS
+): Buffer | null {
+  const hasBom = uiImagesBuf.length >= 2 && uiImagesBuf[0] === 0xff && uiImagesBuf[1] === 0xfe
+  const bodyBuf = hasBom ? uiImagesBuf.subarray(2) : uiImagesBuf
+  const text = bodyBuf.toString('utf16le')
+  const eol = text.includes('\r\n') ? '\r\n' : '\n'
+  const keys = [...new Set(specs.map((s) => s.badgeKey))]
+
+  const missingLines: string[] = []
+  for (const key of keys) {
+    for (const done of [false, true] as const) {
+      const name = worldMapBadgeIconName(key, done)
+      const uiKey = `${WORLDMAP_UI_KEY_PREFIX}/${name}`
+      if (text.includes(`"${uiKey}"`)) continue
+      const texPath = `${WORLDMAP_UI_TEX_PREFIX}/${name}.dds`
+      missingLines.push(`"${uiKey}" "${texPath}" 0 0 107 107`)
+    }
+  }
+  if (missingLines.length === 0) return null
+
+  const needsLeadingEol = text.length > 0 && !text.endsWith('\n')
+  const appendStr = (needsLeadingEol ? eol : '') + missingLines.join(eol) + eol
+  return Buffer.concat([uiImagesBuf, Buffer.from(appendStr, 'utf16le')])
+}
+
+/**
+ * 为主线 1–6 章所有未获取永久奖励图钉及其所属区域节点补充对应章节主城解锁标记到 `MapPins@56`（`ShowIfAnyQuestFlag`），
+ * 使玩家打开任意章节地图即可立刻看到「哪些地图有永久属性点」，而不必先走进该地图；
+ * 同时原样保留 `a2@76`（传送点解锁状态）、`a3@92`（获取后自动隐藏）与 `a5/a6`（Buff 切换状态），
+ * 获取后自动切换为暗灰 + 翡翠绿 `✓` 的已完成图标。
+ * 幂等：若全部目标行已包含对应章节标记则返回 null。
+ */
+export function revealPermanentRewardMapPins(
+  pinsEnBuf: Buffer,
+  pinsTargetBuf: Buffer,
+  questFlagsBuf: Buffer,
+  specs: readonly CampaignRewardSpec[] = CAMPAIGN_PERMANENT_REWARDS,
+  schema?: DatSchemaFile | null
+): Buffer | null {
+  const qf = parseDat(questFlagsBuf)
+  const qfColId: StringColumn = { name: 'Id', offset: 0 }
+  const qfIdToRow = new Map<string, number>()
+  for (let r = 0; r < qf.rowCount; r++) {
+    qfIdToRow.set(readCellString(qf, r, qfColId), r)
+  }
+
+  const colId: StringColumn = { name: 'Id', offset: schemaColOffset('MapPins', 'Id', 0, schema) }
+  const en = parseDat(pinsEnBuf)
+  const target = parseDat(pinsTargetBuf)
+  if (en.rowCount !== target.rowCount || target.rowLen < MAPPINS_SHOW_FLAGS_OFFSET + 16) return null
+
+  const pinToFlagRow = new Map<string, number>()
+  for (const spec of specs) {
+    if (spec.act < 1 || spec.act > 6) continue
+    const isAct3Past = spec.act === 3 && spec.areaIds.includes('G3_16')
+    const flagName = isAct3Past ? ACT3_PAST_REVEAL_FLAG : ACT_REVEAL_QUEST_FLAG[spec.act]
+    const flagRow = flagName ? qfIdToRow.get(flagName) : undefined
+    if (flagRow === undefined) continue
+    // 仅给主未完成图钉（[0]，跳过 G2_6 中间态 Both/Left/Right）及其主区域父节点追加章节主城揭示标记
+    const primaryPin = spec.uncompletedPinIds[0]
+    if (primaryPin) pinToFlagRow.set(primaryPin, flagRow)
+    const primaryArea = spec.areaIds[0]
+    if (primaryArea) pinToFlagRow.set(primaryArea, flagRow)
+  }
+
+  const edits: { row: number; colOffset: number; ids: number[] }[] = []
+  for (let r = 0; r < en.rowCount; r++) {
+    const id = readCellString(en, r, colId)
+    const flagRow = pinToFlagRow.get(id)
+    if (flagRow === undefined) continue
+    const cur = readForeignRowArray(target, r, MAPPINS_SHOW_FLAGS_OFFSET)
+    if (cur.includes(flagRow)) continue
+    edits.push({ row: r, colOffset: MAPPINS_SHOW_FLAGS_OFFSET, ids: [...cur, flagRow] })
+  }
+
+  return edits.length > 0 ? rewriteForeignRowArrays(target, edits) : null
 }
 
 /** 格式化子图钉永久奖励说明行（使用 mappins.FlavourText 原生支持的 `<white>{...}` 语法，零 `<rgb>` 源码泄漏）。 */
@@ -267,4 +538,178 @@ export function injectCampaignMapPinsBase(
     }
   }
   return edits.length ? rewriteCells(en, edits) : null
+}
+
+/** 从 `.arm` 瓦片网格中查找指定 tileTag（如 `snake_pit`）所在 1×1 瓦片中心网格坐标 `(col*23+11, row*23+11)`。 */
+function findArmTileTagCenter(lines: readonly string[], tileTag: string): { x: number; y: number } | null {
+  if (lines.length < 4) return null
+  const strCount = Number.parseInt(lines[1].trim(), 10)
+  if (!Number.isFinite(strCount) || strCount <= 0 || 2 + strCount >= lines.length) return null
+  let tagIdx1 = -1
+  for (let i = 0; i < strCount; i++) {
+    const s = lines[2 + i].trim().replace(/^"|"$/g, '')
+    if (s === tileTag) {
+      tagIdx1 = i + 1
+      break
+    }
+  }
+  if (tagIdx1 < 0) return null
+  const targetStr = String(tagIdx1)
+  let sawHeaderK = false
+  let gridRow = 0
+  for (const ln of lines) {
+    if (!ln.startsWith('k ') && !ln.startsWith('s ') && !ln.startsWith('n ')) continue
+    if (!sawHeaderK) {
+      sawHeaderK = true
+      continue
+    }
+    const tokens = ln.split(/\s+/)
+    let col = 0
+    let ti = 0
+    while (ti < tokens.length) {
+      const t = tokens[ti]
+      if (t === 'k' && ti + 24 < tokens.length) {
+        if (tokens[ti + 23] === targetStr) {
+          return { x: col * 23 + 11, y: gridRow * 23 + 11 }
+        }
+        ti += 25
+        col++
+      } else if (t === 's' || t === 'n') {
+        ti += 1
+        col++
+      } else {
+        ti += 1
+      }
+    }
+    gridRow++
+  }
+  return null
+}
+
+/** 按父对象行复制生成带 `(dx, dy)` 偏移的子对象行（兼容 `hasWorld=0` 与 `hasWorld=1` 两种 `.arm` 格式）。 */
+function cloneShiftedArmObjectLine(
+  parentLine: string,
+  parentObject: string,
+  childObject: string,
+  markerAo: string,
+  dx: number,
+  dy: number
+): string | null {
+  const firstQuote = parentLine.indexOf('"')
+  if (firstQuote < 0) return null
+  const prefix = parentLine.slice(0, firstQuote).trim().split(/\s+/)
+  if (prefix.length < 3) return null
+  const gx = Number.parseInt(prefix[0], 10)
+  const gy = Number.parseInt(prefix[1], 10)
+  if (!Number.isFinite(gx) || !Number.isFinite(gy)) return null
+  prefix[0] = String(Math.max(1, gx + dx))
+  prefix[1] = String(Math.max(1, gy + dy))
+  if (prefix[2] === '1' && prefix.length >= 5) {
+    const wx = Number.parseFloat(prefix[3])
+    const wy = Number.parseFloat(prefix[4])
+    if (Number.isFinite(wx) && Number.isFinite(wy)) {
+      prefix[3] = (wx + dx * 10.87).toFixed(2)
+      prefix[4] = (wy + dy * 10.87).toFixed(2)
+    }
+  }
+  const rest = parentLine
+    .slice(firstQuote)
+    .replace(/"Metadata\/Terrain\/Doodads\/Tools\/Marker_Pin_[^"]+"/, `"${markerAo}"`)
+    .replace(`"${parentObject}"`, `"${childObject}"`)
+  return `${prefix.join(' ')} ${rest}`
+}
+
+/**
+ * 向地表章节地图 `.arm`（UTF-16LE + BOM）注入地下永久奖励子图钉锚点及 `"next"` 边：
+ * 使 6 项地下永久属性奖励直接浮现在章节地表地图的对应地下入口旁（保留原地下入口与 ALT 列表）。
+ * 幂等：目标锚点已存在时跳过；无改动返回 null。
+ */
+export function patchWorldMapArmForUndergroundRewards(armPath: string, buf: Buffer): Buffer | null {
+  const hasBom = buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe
+  const text = (hasBom ? buf.subarray(2) : buf).toString('utf16le')
+
+  // 分支 1：地下世界地图 .arm 去重（将 6 个永久奖励对象改指同图既有惰性边界锚点，保行数与边索引零偏移）
+  const dedupeRules = UNDERGROUND_ARM_DEDUPE_RULES.filter((r) => r.armPattern.test(armPath))
+  if (dedupeRules.length > 0) {
+    let next = text
+    for (const dr of dedupeRules) {
+      for (const [from, to] of dr.replacements) {
+        if (next.includes(from)) next = next.split(from).join(to)
+      }
+    }
+    if (next === text) return null
+    const body = Buffer.from(next, 'utf16le')
+    return hasBom ? Buffer.concat([Buffer.from([0xff, 0xfe]), body]) : body
+  }
+
+  // 分支 2：地表世界地图 .arm 注入 6 个永久奖励锚点及 "next" 边
+  const rules = UNDERGROUND_ARM_PIN_RULES.filter((r) => r.armPattern.test(armPath))
+  if (rules.length === 0) return null
+
+  const eol = text.includes('\r\n') ? '\r\n' : '\n'
+  const lines = text.split(/\r?\n/)
+
+  const objStart = lines.findIndex((l) => l.includes('"Metadata/Terrain/Doodads/Tools/Marker_Pin_'))
+  if (objStart < 0) return null
+  let objEnd = -1
+  for (let i = objStart; i < lines.length; i++) {
+    if (lines[i].trim() === '-1') {
+      objEnd = i
+      break
+    }
+  }
+  if (objEnd < 0) return null
+  let edgesEnd = -1
+  for (let i = objEnd + 1; i < lines.length; i++) {
+    if (lines[i].trim() === '-1') {
+      edgesEnd = i
+      break
+    }
+  }
+  if (edgesEnd < 0) return null
+
+  const existingCount = objEnd - objStart
+  const newObjLines: string[] = []
+  const newEdgeLines: string[] = []
+
+  for (const rule of rules) {
+    if (text.includes(`"${rule.childObject}"`)) continue
+    if (rule.parentObject) {
+      const needle = `"${rule.parentObject}"`
+      for (let oi = 0; oi < existingCount; oi++) {
+        const ln = lines[objStart + oi]
+        if (!ln.includes(needle)) continue
+        const cloned = cloneShiftedArmObjectLine(
+          ln,
+          rule.parentObject,
+          rule.childObject,
+          rule.markerAo,
+          rule.dx,
+          rule.dy
+        )
+        if (!cloned) continue
+        const newIdx = existingCount + newObjLines.length
+        newObjLines.push(cloned)
+        newEdgeLines.push(`${oi} ${newIdx} "next"`)
+      }
+    } else if (rule.tileTag) {
+      const pos = findArmTileTagCenter(lines, rule.tileTag)
+      if (!pos) continue
+      const gx = Math.max(1, pos.x + rule.dx)
+      const gy = Math.max(1, pos.y + rule.dy)
+      newObjLines.push(`${gx} ${gy} 0 -0 0 0 0 1 0 0 0 1 "${rule.markerAo}" "${rule.childObject}" 0`)
+    }
+  }
+
+  if (newObjLines.length === 0) return null
+
+  const outLines = [
+    ...lines.slice(0, objEnd),
+    ...newObjLines,
+    ...lines.slice(objEnd, edgesEnd),
+    ...newEdgeLines,
+    ...lines.slice(edgesEnd)
+  ]
+  const body = Buffer.from(outLines.join(eol), 'utf16le')
+  return hasBom ? Buffer.concat([Buffer.from([0xff, 0xfe]), body]) : body
 }

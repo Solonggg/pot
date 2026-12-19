@@ -197,6 +197,52 @@ export function rewriteForeignIds(t: DatTable, edits: { row: number; colOffset: 
   return out
 }
 
+/**
+ * 改写若干单元格的 foreignrow 数组列（append-only：把新数组字节追加到变长区末尾，
+ * 更新固定区 [u64 count][u64 varOffset]，不破坏原变长区内任何既有偏移）。
+ */
+export function rewriteForeignRowArrays(
+  t: DatTable,
+  edits: { row: number; colOffset: number; ids: readonly number[] }[]
+): Buffer {
+  if (edits.length === 0) return t.buffer
+  const appendChunks: Buffer[] = []
+  let appendCursor = t.buffer.length - t.varBase
+  const fixedWrites: { at: number; count: number; varOffset: number }[] = []
+
+  for (const e of edits) {
+    if (e.row < 0 || e.row >= t.rowCount) {
+      throw new Error(`行号越界：${e.row}（rowCount=${t.rowCount}）`)
+    }
+    const chunk = Buffer.alloc(e.ids.length * 16)
+    for (let i = 0; i < e.ids.length; i++) {
+      const id = e.ids[i]
+      chunk.writeUInt32LE(id >>> 0, i * 16)
+      chunk.writeUInt32LE(Math.floor(id / 0x1_0000_0000), i * 16 + 4)
+      // 后 8 字节 tableId 置 0（与原版 datc64 一致）
+    }
+    const varOffset = e.ids.length > 0 ? appendCursor : 8
+    if (chunk.length > 0) {
+      appendChunks.push(chunk)
+      appendCursor += chunk.length
+    }
+    fixedWrites.push({
+      at: t.fixedStart + e.row * t.rowLen + e.colOffset,
+      count: e.ids.length,
+      varOffset
+    })
+  }
+
+  const out = Buffer.concat([t.buffer, ...appendChunks])
+  for (const w of fixedWrites) {
+    out.writeUInt32LE(w.count >>> 0, w.at)
+    out.writeUInt32LE(Math.floor(w.count / 0x1_0000_0000), w.at + 4)
+    out.writeUInt32LE(w.varOffset >>> 0, w.at + 8)
+    out.writeUInt32LE(Math.floor(w.varOffset / 0x1_0000_0000), w.at + 12)
+  }
+  return out
+}
+
 /** 单条替换：把 (row, col) 单元格的字符串改为 newValue。 */
 export interface CellEdit {
   row: number

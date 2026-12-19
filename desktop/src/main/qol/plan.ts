@@ -21,6 +21,7 @@ import {
   minimapDefog,
   minimapHighlightTiles,
   minimapTintUnexplored,
+  minimapUnmirrorTiles,
   stripCameraCallsBytes
 } from './transforms'
 import { CX_CATEGORIES_EN, cxCategoriesPath, injectCxTabIcons } from './cx-tab-icons'
@@ -28,7 +29,13 @@ import {
   buildCampaignRewardBadgeAdditions,
   campaignRewardPaths,
   injectCampaignMapPins,
-  injectCampaignMapPinsBase
+  injectCampaignMapPinsBase,
+  patchUiImagesForCampaignRewards,
+  patchWorldMapArmForUndergroundRewards,
+  QUESTFLAGS_PATH,
+  revealPermanentRewardMapPins,
+  UIIMAGES_PATH,
+  UNDERGROUND_SURFACE_ARM_PATHS
 } from './campaign-rewards'
 import { boostMinimapIconsWithAtlas, MINIMAP_ICONS_PATH } from './minimap-icons'
 import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from './minimap-atlas'
@@ -45,6 +52,7 @@ import {
 export const QOL_PATHS = {
   minimap: 'shaders/minimap_visibility_pixel.hlsl',
   minimapBlend: 'shaders/minimap_blending_pixel.hlsl',
+  minimapPixel: 'shaders/minimap_pixel.hlsl',
   atlas: 'metadata/materials/environment/worldmap/worldmap_fogofwar.fxgraph',
   character: 'metadata/characters/character.ot'
 } as const
@@ -232,11 +240,15 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     if (after) reps.push({ path: locPath, srcFile: io.writeTemp('currencyexchangecategories.datc64', after) })
   }
 
-  // ---- E. 战役世界地图永久奖励标记（A1 方案：直显锻金/暗灰 BC7 角标 + 双表 mappins，不改 worldareas 区域名） ----
+  // ---- E. 战役世界地图永久奖励标记（A1 方案：直显锻金/绿勾✓ BC7 角标 + uiimages1.txt 注册 + 双表 mappins + 章节早期揭示） ----
   if (input.campaignRewards) {
     const clientLang = input.clientLang ?? 'traditional chinese'
     const p = campaignRewardPaths(clientLang)
-    const needExtract = p.pinsLoc === p.pinsEn ? [p.pinsEn] : [p.pinsEn, p.pinsLoc]
+    const needExtract = [
+      ...(p.pinsLoc === p.pinsEn ? [p.pinsEn] : [p.pinsEn, p.pinsLoc]),
+      UIIMAGES_PATH,
+      QUESTFLAGS_PATH
+    ]
     const ex = await io.extract(needExtract)
     const pinsEnDisk = ex[p.pinsEn]
     const pinsLocDisk = ex[p.pinsLoc]
@@ -246,19 +258,64 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
 
     const pinsEnBuf = io.readFile(pinsEnDisk)
     const pinsLocBuf = p.pinsLoc === p.pinsEn ? pinsEnBuf : io.readFile(pinsLocDisk)
-    const pinsAfter = injectCampaignMapPins(pinsEnBuf, pinsLocBuf, clientLang, undefined, input.datSchema)
+    const qfDisk = ex[QUESTFLAGS_PATH]
+    const qfBuf = qfDisk ? io.readFile(qfDisk) : null
+
+    let pinsAfter = injectCampaignMapPins(pinsEnBuf, pinsLocBuf, clientLang, undefined, input.datSchema)
+    if (qfBuf) {
+      const revealed = revealPermanentRewardMapPins(
+        pinsEnBuf,
+        pinsAfter ?? pinsLocBuf,
+        qfBuf,
+        undefined,
+        input.datSchema
+      )
+      if (revealed) pinsAfter = revealed
+    }
     if (pinsAfter) reps.push({ path: p.pinsLoc, srcFile: io.writeTemp('campaign_mappins.datc64', pinsAfter) })
 
-    // 非英文客户端同步改写英文基准表 mappins.datc64 的 WorldMapIcon@124，保证引擎无论读哪张表都命中新角标
+    // 非英文客户端同步改写英文基准表 mappins.datc64 的 WorldMapIcon@124 与 ShowIfAnyQuestFlag@56，保证引擎无论读哪张表都生效
     if (p.pinsLoc !== p.pinsEn) {
-      const pinsEnAfter = injectCampaignMapPinsBase(pinsEnBuf, undefined, input.datSchema)
+      let pinsEnAfter = injectCampaignMapPinsBase(pinsEnBuf, undefined, input.datSchema)
+      if (qfBuf) {
+        const revealedEn = revealPermanentRewardMapPins(
+          pinsEnBuf,
+          pinsEnAfter ?? pinsEnBuf,
+          qfBuf,
+          undefined,
+          input.datSchema
+        )
+        if (revealedEn) pinsEnAfter = revealedEn
+      }
       if (pinsEnAfter) reps.push({ path: p.pinsEn, srcFile: io.writeTemp('campaign_mappins_en.datc64', pinsEnAfter) })
     }
 
-    // 写入 14 类未获得(亮锻金) + 已获得(暗灰✓) 108×108 BC7 贴图 (.dds + .dds.header)
+    // 注册全部 28 项 PotReward_<key>(_done) 到 art/uiimages1.txt，否则引擎无法解析新图标路径
+    const uiDisk = ex[UIIMAGES_PATH]
+    if (uiDisk) {
+      const uiAfter = patchUiImagesForCampaignRewards(io.readFile(uiDisk))
+      if (uiAfter) reps.push({ path: UIIMAGES_PATH, srcFile: io.writeTemp('campaign_uiimages1.txt', uiAfter) })
+    }
+
+    // 写入 14 类未获得(亮锻金) + 已获得(暗灰+绿勾✓) 108×108 BC7 贴图 (.dds + .dds.header)
     for (const badge of buildCampaignRewardBadgeAdditions(clientLang)) {
       const tmpName = `wm_${badge.path.split('/').pop() ?? 'badge.dds'}`
       additions.push({ path: badge.path, srcFile: io.writeTemp(tmpName, badge.data) })
+    }
+
+    // 地下永久奖励（Act 1 奥格姆宅第 / Act 3 剧毒墓穴+机械迷城 / Act 5 蓄水池+愉悦巢穴+凋落墓穴）地表锚点直显
+    const wmListed = await io.list(['metadata/terrain/worldmaps/']).catch(() => [] as string[])
+    const wmSet = new Set(wmListed.map((x) => norm(x)))
+    const existingArms = UNDERGROUND_SURFACE_ARM_PATHS.filter((arm) => wmSet.has(arm))
+    const armEx = existingArms.length > 0 ? await io.extract(existingArms).catch(() => ({} as Record<string, string>)) : {}
+    let armIdx = 0
+    for (const armPath of existingArms) {
+      const armDisk = armEx[armPath]
+      if (!armDisk) continue
+      const armAfter = patchWorldMapArmForUndergroundRewards(armPath, io.readFile(armDisk))
+      if (armAfter) {
+        reps.push({ path: armPath, srcFile: io.writeTemp(safeName(armPath, armIdx++), armAfter) })
+      }
     }
   }
 
@@ -275,9 +332,9 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
       if (atlasAfter) reps.push({ path: MINIMAP_ATLAS_PATH, srcFile: io.writeTemp('minimap_player.dds', atlasAfter) })
     }
 
-    // 方案 C：直接把 4 色哨兵徽标原位叠画到 HighQ 预烘焙小地图 BC3 图集（_.index.high.bin），
+    // 方案 C：直接把 6 通道哨兵图文徽标原位叠画到 HighQ 预烘焙小地图 BC3 图集（_.index.high.bin），
     // 并在 minimap_blending_pixel.hlsl 穿透迷雾与地形透明度（零改动 .tgm/.tgt/.mtp）
-    const tileMarks = await buildUnexploredTileHighlights(io)
+    const tileMarks = await buildUnexploredTileHighlights(io, undefined, input.clientLang)
     const hasTileMarks =
       tileMarks.replacements.length > 0 ||
       tileMarks.additions.length > 0 ||
@@ -302,6 +359,17 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
         } else {
           minimapBlendRepIdx = reps.length
           reps.push({ path: QOL_PATHS.minimapBlend, srcFile: tempFile })
+        }
+      }
+
+      // 瓦片渲染着色器实时反镜像：保证镜像瓦片（ddx(uv.x) < 0）上的文字与箭头 100% 正向可读
+      const pxEx = await io.extract([QOL_PATHS.minimapPixel]).catch(() => ({} as Record<string, string>))
+      const pxDisk = pxEx[QOL_PATHS.minimapPixel]
+      if (pxDisk) {
+        const pxBefore = io.readFile(pxDisk)
+        const pxAfter = minimapUnmirrorTiles(pxBefore)
+        if (Buffer.compare(pxBefore, pxAfter) !== 0) {
+          reps.push({ path: QOL_PATHS.minimapPixel, srcFile: io.writeTemp('minimap_pixel.hlsl', pxAfter) })
         }
       }
     }

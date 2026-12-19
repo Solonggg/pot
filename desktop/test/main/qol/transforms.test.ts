@@ -8,6 +8,7 @@ import {
   minimapDefog,
   minimapHighlightTiles,
   minimapTintUnexplored,
+  minimapUnmirrorTiles,
   atlasDefog,
   clearJsonArray,
   applyCameraZoom,
@@ -116,16 +117,49 @@ describe('minimapHighlightTiles', () => {
     const text = both.toString('utf8')
     expect(text).toContain('pot_unexplored')
     expect(text).toContain('float4 pot_geo_raw = geometry_sample;')
+    expect(text).toContain('float pot_is_bg = ')
+    expect(text).toContain('float pot_is_white = ')
     expect(text).toContain('float pot_is_exit = ')
     expect(text).toContain('float pot_is_boss = smoothstep(0.90f, 0.97f, min(pot_n.r, pot_n.b))')
     expect(text).toContain('smoothstep(0.82f, 0.94f, pot_hi)')
-    expect(text).toContain('res_color = Uberblend(res_color, float4(pot_mark_col, 0.92f * pot_tile_mark));')
+    expect(text).toContain('res_color = Uberblend(res_color, float4(pot_mark_col, 0.98f * pot_tile_mark));')
     // 幂等
     expect(Buffer.compare(both, minimapHighlightTiles(both))).toBe(0)
   })
 
   it('锚点缺失时抛带功能名的错', () => {
     expect(() => minimapHighlightTiles(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图未探索区标记')
+  })
+})
+
+describe('minimapUnmirrorTiles', () => {
+  const PIXEL_HLSL = [
+    'float4 RenderTiles( const PS_INPUT input ) : PIXEL_RETURN_SEMANTIC',
+    '{',
+    '\tfloat4 texcolour = SAMPLE_TEX2D( tilemap_sampler, SamplerLinearClampOffsetNoBias, input.texture_uv );',
+    '\ttexcolour.rgb = saturate(texcolour.rgb / (texcolour.a + 1e-5));',
+    '\treturn OutputSDR(texcolour, sdr_scale);',
+    '}',
+    'float4 RenderIcons( const PS_INPUT input ) : PIXEL_RETURN_SEMANTIC',
+    '{',
+    '\tfloat4 texcolour = SAMPLE_TEX2D( tilemap_sampler, SamplerLinearClampOffsetNoBias, input.texture_uv );',
+    '\treturn OutputSDR(texcolour, sdr_scale);',
+    '}'
+  ].join('\r\n')
+
+  it('仅在 RenderTiles 注入水平反镜像逻辑（不触碰 RenderIcons），且幂等', () => {
+    const out = minimapUnmirrorTiles(Buffer.from(PIXEL_HLSL, 'utf8'))
+    const text = out.toString('utf8')
+    expect(text).toContain('float pot_unmirror_du = ddx(input.texture_uv.x);')
+    expect(text).toContain('GET_DIMENSIONS_2D(tilemap_sampler, pot_tw, pot_th);')
+    expect(text).toContain('texcolour.a = 1.0f;')
+    expect(text.indexOf('pot_unmirror_du')).toBeLessThan(text.indexOf('RenderIcons('))
+    expect(text.lastIndexOf('pot_unmirror_du')).toBeLessThan(text.indexOf('RenderIcons('))
+    expect(Buffer.compare(out, minimapUnmirrorTiles(out))).toBe(0)
+  })
+
+  it('锚点缺失时抛锚点错误', () => {
+    expect(() => minimapUnmirrorTiles(Buffer.from('float4 RenderTiles(){ return 0; }', 'utf8'))).toThrow('镜像校正')
   })
 })
 

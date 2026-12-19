@@ -41,15 +41,76 @@ const MINIMAP_TILE_APPLY_ANCHOR =
 const MINIMAP_TILE_MARK_MARKER = 'pot_tile_mark'
 const MINIMAP_TILE_APPLY_LINES = [
   'float pot_hi = max(pot_geo_raw.r, max(pot_geo_raw.g, pot_geo_raw.b));',
-  'float pot_hi_s = max(pot_hi, 1e-4f);',
-  'float3 pot_n = pot_geo_raw.rgb / pot_hi_s;',
-  'float pot_is_exit = (1.0f - smoothstep(0.015f, 0.05f, max(pot_n.r, pot_n.b))) * smoothstep(0.90f, 0.97f, pot_n.g);',
-  'float pot_is_reward = smoothstep(0.90f, 0.97f, min(pot_n.r, pot_n.g)) * (1.0f - smoothstep(0.015f, 0.05f, pot_n.b));',
-  'float pot_is_boss = smoothstep(0.90f, 0.97f, min(pot_n.r, pot_n.b)) * (1.0f - smoothstep(0.015f, 0.05f, pot_n.g));',
-  'float pot_is_wp = smoothstep(0.90f, 0.97f, min(pot_n.g, pot_n.b)) * (1.0f - smoothstep(0.015f, 0.05f, pot_n.r));',
-  'float pot_tile_mark = saturate(pot_is_exit + pot_is_reward + pot_is_boss + pot_is_wp) * smoothstep(0.82f, 0.94f, pot_hi) * saturate(pot_geo_raw.a * 2.5f);',
-  'float3 pot_mark_col = pot_is_exit * float3(0.06f, 0.90f, 0.36f) + pot_is_reward * float3(0.98f, 0.72f, 0.08f) + pot_is_boss * float3(0.95f, 0.14f, 0.20f) + pot_is_wp * float3(0.08f, 0.84f, 1.00f);',
-  'res_color = Uberblend(res_color, float4(pot_mark_col, 0.92f * pot_tile_mark));'
+  'float pot_lo = min(pot_geo_raw.r, min(pot_geo_raw.g, pot_geo_raw.b));',
+  'float3 pot_n = pot_geo_raw.rgb / max(pot_hi, 1e-4f);',
+  'float pot_hi_m = smoothstep(0.82f, 0.94f, pot_hi) * saturate(pot_geo_raw.a * 2.5f);',
+  'float pot_is_bg = (1.0f - smoothstep(0.015f, 0.05f, max(pot_n.g, pot_n.b))) * smoothstep(0.90f, 0.97f, pot_n.r) * pot_hi_m;',
+  'float pot_is_white = (1.0f - smoothstep(0.015f, 0.05f, max(pot_n.r, pot_n.g))) * smoothstep(0.90f, 0.97f, pot_n.b) * pot_hi_m;',
+  'float pot_is_exit = (1.0f - smoothstep(0.015f, 0.05f, max(pot_n.r, pot_n.b))) * smoothstep(0.90f, 0.97f, pot_n.g) * pot_hi_m;',
+  'float pot_is_reward = smoothstep(0.90f, 0.97f, min(pot_n.r, pot_n.g)) * (1.0f - smoothstep(0.015f, 0.05f, pot_n.b)) * pot_hi_m;',
+  'float pot_is_boss = smoothstep(0.90f, 0.97f, min(pot_n.r, pot_n.b)) * (1.0f - smoothstep(0.015f, 0.05f, pot_n.g)) * pot_hi_m;',
+  'float pot_is_wp = smoothstep(0.90f, 0.97f, min(pot_n.g, pot_n.b)) * (1.0f - smoothstep(0.015f, 0.05f, pot_n.r)) * pot_hi_m;',
+  'float2 pot_px = 1.0f / max(viewport_size.xy, float2(1.0f, 1.0f));',
+  'float4 pot_s1 = SAMPLE_TEX2D(geometry_sampler, SamplerLinearClampOffsetNoBias, screen_coord + float2(pot_px.x, 0.0f));',
+  'float4 pot_s2 = SAMPLE_TEX2D(geometry_sampler, SamplerLinearClampOffsetNoBias, screen_coord - float2(pot_px.x, 0.0f));',
+  'float4 pot_s3 = SAMPLE_TEX2D(geometry_sampler, SamplerLinearClampOffsetNoBias, screen_coord + float2(0.0f, pot_px.y));',
+  'float4 pot_s4 = SAMPLE_TEX2D(geometry_sampler, SamplerLinearClampOffsetNoBias, screen_coord - float2(0.0f, pot_px.y));',
+  'float pot_h1 = max(pot_s1.r, max(pot_s1.g, pot_s1.b)); float pot_l1 = min(pot_s1.r, min(pot_s1.g, pot_s1.b)); float pot_m1 = pot_s1.r + pot_s1.g + pot_s1.b - pot_h1 - pot_l1;',
+  'float pot_h2 = max(pot_s2.r, max(pot_s2.g, pot_s2.b)); float pot_l2 = min(pot_s2.r, min(pot_s2.g, pot_s2.b)); float pot_m2 = pot_s2.r + pot_s2.g + pot_s2.b - pot_h2 - pot_l2;',
+  'float pot_h3 = max(pot_s3.r, max(pot_s3.g, pot_s3.b)); float pot_l3 = min(pot_s3.r, min(pot_s3.g, pot_s3.b)); float pot_m3 = pot_s3.r + pot_s3.g + pot_s3.b - pot_h3 - pot_l3;',
+  'float pot_h4 = max(pot_s4.r, max(pot_s4.g, pot_s4.b)); float pot_l4 = min(pot_s4.r, min(pot_s4.g, pot_s4.b)); float pot_m4 = pot_s4.r + pot_s4.g + pot_s4.b - pot_h4 - pot_l4;',
+  'float pot_n1 = step(0.85f, pot_h1) * step(pot_l1, 0.04f) * saturate(step(pot_m1, 0.04f) + step(0.85f, pot_m1)) * step(0.5f, pot_s1.a);',
+  'float pot_n2 = step(0.85f, pot_h2) * step(pot_l2, 0.04f) * saturate(step(pot_m2, 0.04f) + step(0.85f, pot_m2)) * step(0.5f, pot_s2.a);',
+  'float pot_n3 = step(0.85f, pot_h3) * step(pot_l3, 0.04f) * saturate(step(pot_m3, 0.04f) + step(0.85f, pot_m3)) * step(0.5f, pot_s3.a);',
+  'float pot_n4 = step(0.85f, pot_h4) * step(pot_l4, 0.04f) * saturate(step(pot_m4, 0.04f) + step(0.85f, pot_m4)) * step(0.5f, pot_s4.a);',
+  'float pot_near = saturate(pot_n1 + pot_n2 + pot_n3 + pot_n4) * saturate(pot_geo_raw.a * 2.5f);',
+  'float pot_sum = pot_geo_raw.r + pot_geo_raw.g + pot_geo_raw.b;',
+  'float pot_np = pot_near * (1.0f - smoothstep(0.02f, 0.06f, pot_lo)) * smoothstep(0.80f, 0.95f, pot_sum);',
+  'float pot_w_wh = max(pot_is_white, pot_np * (1.0f - smoothstep(0.02f, 0.06f, pot_geo_raw.g)) * (1.0f - smoothstep(1.06f, 1.18f, pot_sum)) * smoothstep(0.20f, 0.80f, pot_geo_raw.b));',
+  'float pot_w_ex = max(pot_is_exit, pot_np * (1.0f - smoothstep(0.02f, 0.06f, pot_geo_raw.b)) * (1.0f - smoothstep(1.06f, 1.18f, pot_sum)) * smoothstep(0.20f, 0.80f, pot_geo_raw.g));',
+  'float pot_w_rw = max(pot_is_reward, pot_np * (1.0f - smoothstep(0.02f, 0.06f, pot_geo_raw.b)) * smoothstep(0.85f, 0.95f, pot_geo_raw.r) * smoothstep(0.20f, 0.80f, pot_geo_raw.g));',
+  'float pot_w_bs = max(pot_is_boss, pot_np * (1.0f - smoothstep(0.02f, 0.06f, pot_geo_raw.g)) * smoothstep(0.85f, 0.95f, pot_geo_raw.r) * smoothstep(0.20f, 0.80f, pot_geo_raw.b));',
+  'float pot_wp_ramp = pot_near * smoothstep(0.80f, 0.95f, pot_geo_raw.r + max(pot_geo_raw.g, pot_geo_raw.b)) * (1.0f - smoothstep(0.04f, 0.12f, abs(pot_geo_raw.g - pot_geo_raw.b)));',
+  'float pot_w_wp = max(pot_is_wp, pot_wp_ramp * smoothstep(0.20f, 0.80f, min(pot_geo_raw.g, pot_geo_raw.b)));',
+  'float pot_wp_wh = pot_near * (1.0f - smoothstep(0.02f, 0.06f, pot_geo_raw.r)) * smoothstep(0.85f, 0.95f, pot_geo_raw.b);',
+  'float pot_rw_wh = pot_near * smoothstep(0.80f, 0.95f, max(pot_geo_raw.r, pot_geo_raw.g) + pot_geo_raw.b) * (1.0f - smoothstep(0.04f, 0.12f, abs(pot_geo_raw.r - pot_geo_raw.g)));',
+  'pot_w_wp = max(pot_w_wp, pot_wp_wh * smoothstep(0.15f, 0.85f, pot_geo_raw.g));',
+  'pot_w_rw = max(pot_w_rw, pot_rw_wh * smoothstep(0.15f, 0.85f, min(pot_geo_raw.r, pot_geo_raw.g)));',
+  'pot_w_wh = max(pot_w_wh, max(pot_wp_wh * (1.0f - smoothstep(0.15f, 0.85f, pot_geo_raw.g)), pot_rw_wh * smoothstep(0.15f, 0.85f, pot_geo_raw.b)));',
+  'float pot_tile_mark = saturate(pot_w_ex + pot_w_rw + pot_w_bs + pot_w_wp + pot_w_wh);',
+  'float pot_bg_alpha = max(pot_is_bg, max(pot_np, pot_wp_ramp));',
+  'res_color = Uberblend(res_color, float4(0.006f, 0.009f, 0.015f, 0.90f * pot_bg_alpha));',
+  'float3 pot_mark_col = (pot_w_ex * float3(0.05f, 0.85f, 0.30f) + pot_w_rw * float3(0.96f, 0.64f, 0.06f) + pot_w_bs * float3(0.92f, 0.08f, 0.14f) + pot_w_wp * float3(0.06f, 0.66f, 0.98f) + pot_w_wh * float3(0.95f, 0.97f, 1.00f)) / max(pot_tile_mark, 1e-4f);',
+  'res_color = Uberblend(res_color, float4(pot_mark_col, 0.98f * pot_tile_mark));'
+] as const
+
+/** 未探索区瓦片渲染着色器（shaders/minimap_pixel.hlsl RenderTiles）镜像文字实时校正锚点。 */
+const MINIMAP_PIXEL_ANCHOR =
+  'float4 texcolour = SAMPLE_TEX2D( tilemap_sampler, SamplerLinearClampOffsetNoBias, input.texture_uv );'
+const MINIMAP_PIXEL_MARKER = 'pot_unmirror'
+const MINIMAP_PIXEL_LINES = [
+  'float pot_unmirror_du = ddx(input.texture_uv.x);',
+  'float pot_unmirror_hi = max(texcolour.r, max(texcolour.g, texcolour.b));',
+  'float pot_unmirror_lo = min(texcolour.r, min(texcolour.g, texcolour.b));',
+  'float pot_unmirror_sum = texcolour.r + texcolour.g + texcolour.b;',
+  'bool pot_unmirror_edge = (pot_unmirror_lo < 0.03f && (pot_unmirror_hi > 0.96f || abs(pot_unmirror_sum - 1.0f) < 0.03f));',
+  'bool pot_unmirror_rc = (abs(texcolour.g - texcolour.b) < 0.03f && abs(texcolour.r + texcolour.g - 1.0f) < 0.03f);',
+  'bool pot_unmirror_yb = (abs(texcolour.r - texcolour.g) < 0.03f && abs(texcolour.r + texcolour.b - 1.0f) < 0.03f);',
+  'if (texcolour.a > 0.50f && texcolour.a < 0.992f && (pot_unmirror_edge || pot_unmirror_rc || pot_unmirror_yb))',
+  '{',
+  '\tif (pot_unmirror_du < 0.0f)',
+  '\t{',
+  '\t\tint pot_tw = 1;',
+  '\t\tint pot_th = 1;',
+  '\t\tGET_DIMENSIONS_2D(tilemap_sampler, pot_tw, pot_th);',
+  '\t\tfloat pot_dx = texcolour.a * 255.0f - 191.5f;',
+  '\t\tfloat2 pot_uv_fix = float2(input.texture_uv.x - (2.0f * pot_dx) / float(max(pot_tw, 1)), input.texture_uv.y);',
+  '\t\tfloat4 pot_fix = SAMPLE_TEX2DLOD(tilemap_sampler, SamplerLinearClampOffsetNoBias, float4(pot_uv_fix, 0.0f, 0.0f));',
+  '\t\tif (pot_fix.a > 0.50f && (pot_fix.r + pot_fix.g + pot_fix.b) > 0.90f)',
+  '\t\t\ttexcolour = pot_fix;',
+  '\t}',
+  '\ttexcolour.a = 1.0f;',
+  '}'
 ] as const
 
 /**
@@ -125,6 +186,29 @@ export function minimapHighlightTiles(bytes: Buffer): Buffer {
   text = text.slice(0, appB.afterEnd) + appBlock + text.slice(appB.afterEnd)
 
   return Buffer.from(text, 'utf8')
+}
+
+/**
+ * 小地图瓦片渲染着色器（`shaders/minimap_pixel.hlsl` `RenderTiles`）水平反镜像校正：
+ * PoE2 生成镜像瓦片时会反转水平 UV（`ddx(input.texture_uv.x) < 0`），导致预烘焙图集中的文字胶囊镜像倒写；
+ * 本变换读取 BC3 精灵 Alpha 通道无损编码的水平中心偏移 `dx = a*255 - 191.5`，在镜像瓦片上实时采样对称坐标
+ * 并恢复 `texcolour.a = 1.0f`，使所有未探索图文地标 100% 正向清晰渲染（正向瓦片零额外采样）。
+ * 仅作用于 `RenderTiles`（首处匹配，不触碰 `RenderIcons`）；幂等；锚点缺失抛错。
+ */
+export function minimapUnmirrorTiles(bytes: Buffer): Buffer {
+  const text = bytes.toString('utf8')
+  if (text.includes(MINIMAP_PIXEL_MARKER)) return bytes // 幂等
+  const fnIdx = text.indexOf('RenderTiles(')
+  const searchFrom = fnIdx >= 0 ? fnIdx : 0
+  const idx = text.indexOf(MINIMAP_PIXEL_ANCHOR, searchFrom)
+  if (idx < 0) throw anchorError('小地图未探索区镜像校正')
+  const b = lineBounds(text, idx)
+  const eol = b.hasCR ? '\r\n' : text.includes('\r\n') ? '\r\n' : '\n'
+  const indent = text.slice(b.start, idx)
+  const block = b.hasEol
+    ? MINIMAP_PIXEL_LINES.map((l) => indent + l + eol).join('')
+    : eol + MINIMAP_PIXEL_LINES.map((l) => indent + l).join(eol)
+  return Buffer.from(text.slice(0, b.afterEnd) + block + text.slice(b.afterEnd), 'utf8')
 }
 
 // ============ B. 异界地图去迷雾（worldmap_fogofwar.fxgraph，UTF-16 LE + BOM） ============

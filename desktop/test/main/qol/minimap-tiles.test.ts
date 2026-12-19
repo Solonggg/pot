@@ -10,15 +10,22 @@ import { describe, it, expect } from 'vitest'
 import {
   buildUnexploredTileHighlights,
   MINIMAP_TILE_TARGETS,
-  POC_MINIMAP_TILE_TARGETS
+  POC_MINIMAP_TILE_TARGETS,
+  resolveMinimapStampKey,
+  resolveMinimapStampRoot
 } from '../../../src/main/qol/minimap-tiles'
 import {
   decodeBc3Block,
   MINIMAP_ROLE_SENTINEL_RGB,
+  MINIMAP_SENTINEL_BG_RGB,
+  MINIMAP_SENTINEL_WHITE_RGB,
   parseMtp,
   serializeMtp,
   stampIconsIntoBc3Atlas
 } from '../../../src/main/qol/mtp-atlas'
+import { decodePngRgba } from '../../../src/main/qol/dds-bc7'
+import { readFileSync } from 'fs'
+import { join } from 'path'
 import type { QolPlanIO } from '../../../src/main/qol/plan'
 
 /** 构造最小合法 DX10 BC3 sRGB (`dxgi=78`, single mip) 预烘焙小地图图集用于单元测试。 */
@@ -240,5 +247,59 @@ describe('qol/minimap-tiles · 目标表与端到端 HighQ 副索引产出', () 
     expect(res.auxIndexes[0].bundleName).toBe('PotHighQ')
     expect(res.auxIndexes[0].replacements.map((r) => r.path)).toEqual([ddsPath])
     expect(res.stats).toEqual({ targetsMatched: 1, targetsTotal: 1, atlasesPatched: 1 })
+  })
+
+  it('预渲染 6 哨兵图文徽标 PNG 齐备且支持无损 BC3 块叠画（含文字白像素与黑曜石底板）', () => {
+    const root = resolveMinimapStampRoot()
+    expect(root).not.toBeNull()
+    const passiveTarget = MINIMAP_TILE_TARGETS.find((t) => t.zone === 'G1_11' && t.role === 'reward')!
+    expect(resolveMinimapStampKey(passiveTarget)).toBe('passive2')
+    const tattooTarget = MINIMAP_TILE_TARGETS.find((t) => t.tdtPath.toLowerCase().includes('hinekora'))!
+    expect(resolveMinimapStampKey(tattooTarget)).toBe('tattoos')
+
+    const spr = decodePngRgba(readFileSync(join(root!, 'tw', 'passive2.png')))
+    expect(spr.width % 4).toBe(0)
+    expect(spr.height % 4).toBe(0)
+    const atlas = buildSyntheticBc3Atlas(256, 256)
+    const out = stampIconsIntoBc3Atlas(atlas, [{ x0: 16, y0: 16, x1: 240, y1: 240, role: 'reward', sprite: spr }])
+    expect(out.length).toBe(atlas.length)
+
+    // 扫描输出 BC3 块，确认同时存在黑曜石底(255,0,0)、锻金框/星(255,255,0)与纯白文字(0,0,255)，
+    // 且精灵内部全不透明 4×4 块的 Alpha 通道精确无损编码水平偏移斜坡 192 + (sx - W/2)
+    let hasBg = false
+    let hasGold = false
+    let hasWhite = false
+    let rampChecked = 0
+    const dstX = Math.round(Math.round((16 + 240 - spr.width) / 2) / 4) * 4
+    const dstY = Math.round(Math.round((16 + 240 - spr.height) / 2) / 4) * 4
+    const halfW = spr.width >> 1
+    const [br, bg, bb] = MINIMAP_SENTINEL_BG_RGB
+    const [wr, wg, wb] = MINIMAP_SENTINEL_WHITE_RGB
+    const [gr, gg, gb] = MINIMAP_ROLE_SENTINEL_RGB.reward
+    for (let by = 0; by < 64; by++) {
+      for (let bx = 0; bx < 64; bx++) {
+        const px = decodeBc3Block(out, 148 + (by * 64 + bx) * 16)
+        for (let py = 0; py < 4; py++) {
+          for (let pxCol = 0; pxCol < 4; pxCol++) {
+            const i = (py * 4 + pxCol) * 4
+            if (px[i + 3] < 130) continue
+            if (px[i] === br && px[i + 1] === bg && px[i + 2] === bb) hasBg = true
+            if (px[i] === wr && px[i + 1] === wg && px[i + 2] === wb) hasWhite = true
+            if (px[i] === gr && px[i + 1] === gg && px[i + 2] === gb) hasGold = true
+            const sx = bx * 4 + pxCol - dstX
+            const sy = by * 4 + py - dstY
+            // 精灵内部居中水平带（避开圆角透明外缘）应精确命中 0 误差线性斜坡
+            if (sx >= 8 && sx < spr.width - 8 && sy >= spr.height - 20 && sy < spr.height - 8) {
+              expect(px[i + 3]).toBe(192 + (sx - halfW))
+              rampChecked++
+            }
+          }
+        }
+      }
+    }
+    expect(hasBg).toBe(true)
+    expect(hasGold).toBe(true)
+    expect(hasWhite).toBe(true)
+    expect(rampChecked).toBeGreaterThan(200)
   })
 })

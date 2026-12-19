@@ -11,10 +11,13 @@ import {
   buildCampaignRewardBadgeAdditions,
   injectCampaignMapPins,
   injectCampaignMapPinsBase,
+  patchUiImagesForCampaignRewards,
+  patchWorldMapArmForUndergroundRewards,
+  revealPermanentRewardMapPins,
   worldMapBadgeIconName,
   worldMapBadgePaths
 } from '../../../src/main/qol/campaign-rewards'
-import { parseDat, readCellString } from '../../../src/main/l10n/datc64'
+import { parseDat, readCellString, readForeignRowArray } from '../../../src/main/l10n/datc64'
 
 const BOUNDARY = Buffer.from([0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb])
 
@@ -127,5 +130,128 @@ describe('qol/campaign-rewards · 108×108 BC7 贴图与 header 资产', () => {
     expect(hdr.length).toBe(3932)
     expect(hdr.readUInt32LE(0)).toBe(3) // PoE2 header version 3
     expect(hdr.readUInt32LE(24)).toBe(16084) // fullDdsSize
+  })
+
+  it('patchUiImagesForCampaignRewards 向 UTF-16LE 无 BOM uiimages1.txt 注册全部 28 项 PotReward 精灵且幂等', () => {
+    const baseTxt =
+      '"Art/2DArt/UIImages/InGame/WorldMap/WorldMapContentBossUpgrade" "Art/Textures/Interface/2D/2DArt/UIImages/InGame/WorldMap/WorldMapContentBossUpgrade.dds" 0 0 99 99\n'
+    const baseBuf = Buffer.from(baseTxt, 'utf16le')
+    const patched = patchUiImagesForCampaignRewards(baseBuf)
+    expect(patched).not.toBeNull()
+    const outTxt = patched!.toString('utf16le')
+    expect(outTxt).toContain(
+      '"Art/2DArt/UIImages/InGame/WorldMap/PotReward_passive2" "Art/Textures/Interface/2D/2DArt/UIImages/InGame/WorldMap/PotReward_passive2.dds" 0 0 107 107'
+    )
+    expect(outTxt).toContain(
+      '"Art/2DArt/UIImages/InGame/WorldMap/PotReward_passive2_done" "Art/Textures/Interface/2D/2DArt/UIImages/InGame/WorldMap/PotReward_passive2_done.dds" 0 0 107 107'
+    )
+    // 1 原行 + 28 新增行 + 末尾换行
+    expect(outTxt.trimEnd().split('\n')).toHaveLength(29)
+    // 幂等
+    expect(patchUiImagesForCampaignRewards(patched!)).toBeNull()
+  })
+
+  it('revealPermanentRewardMapPins 为未完成永久奖励图钉及其父区域追加对应章节主城解锁标记，隔离第 3 章过去线且幂等', () => {
+    const qf = buildSyntheticDat(12, [
+      { 0: 'Visited-G2_town' },
+      { 0: 'Visited-G2_4_1' },
+      { 0: 'Visited-G3_town' },
+      { 0: 'Visited-G3_14' },
+      { 0: 'Visited-G3_16' }
+    ])
+    const mp = buildSyntheticDat(136, [
+      { 0: 'G2_4_1', 40: 'Keth', 48: '', 124: '' },
+      { 0: 'G2_4_1_Kabala', 40: 'Kabala', 48: '', 124: 'WorldMapContentBossUpgrade' },
+      { 0: 'G2_4_1_KabalaSlain', 40: 'Kabala', 48: '', 124: 'WorldMapContentBossUpgradeDone' },
+      { 0: 'G3_16_BloodSacrifice', 40: 'Blood', 48: '', 124: 'WorldMapContentQuestionMarkUpgrade' }
+    ])
+    const patched = revealPermanentRewardMapPins(mp, mp, qf)
+    expect(patched).not.toBeNull()
+    const out = parseDat(patched!)
+    expect(readForeignRowArray(out, 0, 56)).toEqual([0]) // G2_4_1 -> Visited-G2_town
+    expect(readForeignRowArray(out, 1, 56)).toEqual([0]) // G2_4_1_Kabala -> Visited-G2_town
+    expect(readForeignRowArray(out, 2, 56)).toEqual([]) // 已完成图钉不提前揭示
+    expect(readForeignRowArray(out, 3, 56)).toEqual([3]) // G3_16 过去线用 Visited-G3_14 而非 Visited-G3_town
+    expect(revealPermanentRewardMapPins(mp, patched!, qf)).toBeNull()
+  })
+
+  it('patchWorldMapArmForUndergroundRewards 注入地下永久奖励地表锚点与 next 边（含 hasWorld=1 与 snake_pit 瓦片反算）且幂等', () => {
+    const bom = Buffer.from([0xff, 0xfe])
+    const arm5Src = [
+      'version 36',
+      '187 532 1 2038.61 5793.33 -0.27 0 0 0 1 0 0 1 -120 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Location_01.ao" "Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasure" 0',
+      '424 226 1 4610.92 2460.93 -2.35 0 0 0 1 0 1 1 -240 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Location_01.ao" "Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCistern" 0',
+      '-1',
+      '0 1 "next"',
+      '-1'
+    ].join('\r\n')
+    const arm5Buf = Buffer.concat([bom, Buffer.from(arm5Src, 'utf16le')])
+    const arm5Out = patchWorldMapArmForUndergroundRewards(
+      'metadata/terrain/worldmaps/act5/rooms/oriath_island_01.arm',
+      arm5Buf
+    )
+    expect(arm5Out).not.toBeNull()
+    expect(arm5Out![0]).toBe(0xff)
+    expect(arm5Out![1]).toBe(0xfe)
+    const arm5Txt = arm5Out!.subarray(2).toString('utf16le')
+    expect(arm5Txt).toContain('"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCisternWaterwheel"')
+    expect(arm5Txt).toContain('"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasureBoss"')
+    expect(arm5Txt).toContain('450 238 1 4893.54 2591.37')
+    expect(arm5Txt).toContain('1 2 "next"')
+    expect(arm5Txt).toContain('0 3 "next"')
+    expect(
+      patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act5/rooms/oriath_island_01.arm', arm5Out!)
+    ).toBeNull()
+
+    const kPlain = 'k 1 1 0 0 0 0 3 3 3 3 3 3 3 3 1 1 1 1 0 0 0 0 0 0'
+    const kSnake = 'k 1 1 2 0 0 2 0 3 3 3 3 3 2 3 1 1 1 1 0 0 0 0 3 0'
+    const arm3Src = [
+      'version 36',
+      '3',
+      '"Ground_Jungle.gt"',
+      '"wildcard.et"',
+      '"snake_pit"',
+      'k 2 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0',
+      `${kPlain} ${kPlain}`,
+      `${kPlain} ${kSnake}`,
+      '49 45 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Location_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinJungleDepths" 0',
+      '-1',
+      '-1'
+    ].join('\r\n')
+    const arm3Buf = Buffer.concat([bom, Buffer.from(arm3Src, 'utf16le')])
+    const arm3Out = patchWorldMapArmForUndergroundRewards(
+      'metadata/terrain/worldmaps/act3/rooms/jungle_01.arm',
+      arm3Buf
+    )
+    expect(arm3Out).not.toBeNull()
+    const arm3Txt = arm3Out!.subarray(2).toString('utf16le')
+    expect(arm3Txt).toContain('52 20 0 -0 0 0 0 1 0 0 0 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Alert_01.ao" "Metadata/Terrain/WorldMaps/Act3/Objects/MapPinDenOfSnakes" 0')
+    expect(
+      patchWorldMapArmForUndergroundRewards('metadata/terrain/worldmaps/act3/rooms/jungle_01.arm', arm3Out!)
+    ).toBeNull()
+
+    // 3. 地下世界地图 .arm 去重（保行号与边索引不变，幂等）
+    const ug5Src = [
+      'version 36',
+      '163 442 1 1774.78 4804.75 0.62 0 0 0 1 0 1 1 -120 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act5/Objects/MapPinDenOfPleasureBoss" 0',
+      '262 318 1 2851.8 3457.21 -3.08 0 0 0 1 0 1 1 -120 1 "Metadata/Terrain/Doodads/Tools/Marker_Pin_Boss_01.ao" "Metadata/Terrain/WorldMaps/Act5/Objects/MapPinCryptBoss" 0',
+      '-1'
+    ].join('\r\n')
+    const ug5Buf = Buffer.concat([bom, Buffer.from(ug5Src, 'utf16le')])
+    const ug5Out = patchWorldMapArmForUndergroundRewards(
+      'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_01.arm',
+      ug5Buf
+    )
+    expect(ug5Out).not.toBeNull()
+    const ug5Txt = ug5Out!.subarray(2).toString('utf16le')
+    expect(ug5Txt).not.toContain('MapPinDenOfPleasureBoss')
+    expect(ug5Txt).not.toContain('MapPinCryptBoss')
+    expect(ug5Txt).toContain('"Metadata/Terrain/WorldMaps/Act5/Objects/MapPinBorderUnderground"')
+    expect(
+      patchWorldMapArmForUndergroundRewards(
+        'metadata/terrain/worldmaps/act5/rooms/underground/oriath_underground_01.arm',
+        ug5Out!
+      )
+    ).toBeNull()
   })
 })
