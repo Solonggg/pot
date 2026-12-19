@@ -1490,9 +1490,9 @@
   "en": "Notes"
  },
  "ios.market.sortTip": {
-  "cn": "长按词缀或价格进行排序",
-  "tw": "長按詞綴或價格進行排序",
-  "en": "Long-press a modifier or price to sort by it"
+  "cn": "点上方属性排序，或长按词缀、基础属性、价格排序",
+  "tw": "點上方屬性排序，或長按詞綴、基礎屬性、價格排序",
+  "en": "Tap a property above, or long-press a modifier, stat, or price to sort"
  },
  "ios.market.st.mirrored": {
   "cn": "已复制",
@@ -1718,5 +1718,90 @@
   "cn": "插槽",
   "tw": "插槽",
   "en": "Socket"
+ },
+ "ios.market.pickClass": {
+  "cn": "选择物品分类",
+  "tw": "選擇物品分類",
+  "en": "Choose Item Class"
+ },
+ "ios.market.changeClass": {
+  "cn": "切换分类",
+  "tw": "切換分類",
+  "en": "Change"
+ },
+ "ios.market.pickClassForMods": {
+  "cn": "先选择物品分类，即可浏览该分类专属词缀",
+  "tw": "先選擇物品分類，即可瀏覽該分類專屬詞綴",
+  "en": "Pick an item class to browse its modifiers"
+ },
+ "ios.market.filterModsPrompt": {
+  "cn": "搜词缀名或拼音首字母",
+  "tw": "搜詞綴名或拼音首字母",
+  "en": "Filter modifiers…"
+ },
+ "ios.market.sort.price": {
+  "cn": "价格",
+  "tw": "價格",
+  "en": "Price"
+ },
+ "ios.market.sort.ilvl": {
+  "cn": "物品等级",
+  "tw": "物品等級",
+  "en": "Item Level"
+ },
+ "ios.craft.manualAdd": {
+  "cn": "手动添加词缀",
+  "tw": "手動新增詞綴",
+  "en": "Add Modifier"
+ },
+ "ios.craft.manualAddShort": {
+  "cn": "添加词缀",
+  "tw": "新增詞綴",
+  "en": "Add Mod"
+ },
+ "ios.craft.emptyHint": {
+  "cn": "点击下方基础通货开始做装，或点右上角手动添加底子词缀",
+  "tw": "點擊下方基礎通貨開始做裝，或點右上角手動新增基底詞綴",
+  "en": "Tap an orb below to craft, or add base modifiers above"
+ },
+ "ios.craft.editAffix": {
+  "cn": "编辑词缀",
+  "tw": "編輯詞綴",
+  "en": "Edit Modifier"
+ },
+ "ios.craft.pickTier": {
+  "cn": "指定 T 阶",
+  "tw": "指定 T 階",
+  "en": "Choose Tier"
+ },
+ "ios.craft.setFractured": {
+  "cn": "标为分裂",
+  "tw": "標為分裂",
+  "en": "Mark Fractured"
+ },
+ "ios.craft.unfracture": {
+  "cn": "取消分裂",
+  "tw": "取消分裂",
+  "en": "Unfracture"
+ },
+ "ios.craft.removeAffix": {
+  "cn": "移除词缀",
+  "tw": "移除詞綴",
+  "en": "Remove"
+ },
+ "ios.builds.skillCore": {
+  "cn": "关键",
+  "tw": "關鍵",
+  "en": "Key"
+ },
+ "ios.builds.detail.expandNotes": {
+  "cn": "展开详情",
+  "tw": "展開詳情",
+  "en": "Expand"
+ },
+ "ios.builds.detail.collapseNotes": {
+  "cn": "收起",
+  "tw": "收起",
+  "en": "Collapse"
  }
 }

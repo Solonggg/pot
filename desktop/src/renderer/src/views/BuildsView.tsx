@@ -65,6 +65,24 @@ const CLASS_LABELS: Record<string, BuildTriText> = {
   Druid: { en: 'Druid', cn: '德鲁伊', tw: '德魯伊' }
 }
 
+const SLOT_ORDER: Record<string, number> = {
+  weapon1: 0,
+  offhand: 1,
+  helm: 2,
+  body: 3,
+  gloves: 4,
+  boots: 5,
+  amulet: 6,
+  ring1: 7,
+  ring2: 8,
+  belt: 9,
+  flask: 10,
+  jewel: 11
+}
+
+const sortBuildSlots = (slots: BuildSlotItem[]): BuildSlotItem[] =>
+  [...slots].sort((a, b) => (SLOT_ORDER[a.slot] ?? 99) - (SLOT_ORDER[b.slot] ?? 99) || a.sort - b.sort)
+
 const pickTri = (txt: BuildTriText | null | undefined, lang: DisplayLang): string => {
   if (!txt) return ''
   if (lang === 'cn') return txt.cn || txt.en
@@ -955,13 +973,13 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 </div>
               )}
 
-              {/* 阶段切换条（毕业 / 开荒 / 异界，默认毕业排首位）+ 当阶段实时暗金造价 */}
+              {/* 阶段切换条（毕业 / 异界 / 开荒，默认毕业排首位）+ 当阶段实时暗金造价 */}
               <div className="bd-stage-bar">
                 <div className="seg" role="tablist" aria-label="build stages">
                   {[...activeEntry.stages]
                     .sort((a, b) => {
                       const rank = (k: BuildStageKey): number =>
-                        k === 'endgame_bis' ? 0 : k === 'starter' ? 1 : k === 'endgame_budget' ? 2 : 3
+                        k === 'endgame_bis' ? 0 : k === 'endgame_budget' ? 1 : k === 'starter' ? 2 : 3
                       return rank(a.stageKey) - rank(b.stageKey)
                     })
                     .map((st) => (
@@ -1012,20 +1030,17 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 )}
               </div>
 
-              {/* 1. 技能与辅助宝石区 */}
+              {/* 1. 技能与辅助宝石区（直接列技能石与辅助石，仅主技能标注核心） */}
               <div className="bd-section">
                 <h3 className="bd-section-title">{tr('builds.section.skills')}</h3>
                 <div className="bd-skill-list">
                   {activeStage.skillGroups.map((sg, idx) => {
                     const activeInfo = sg.activeItemId != null ? buildsCatalog.gems[sg.activeItemId] : undefined
-                    const grpLabel = lang === 'cn' ? sg.labelCn : lang === 'tw' ? sg.labelTw : sg.labelEn
+                    const isPrimary = sg.role === 'main' || idx === 0
                     return (
                       <div key={idx} className="bd-skill-row">
-                        <div className="bd-skill-label">
-                          <span className={`bd-role-dot bd-role--${sg.role}`} />
-                          <span>{grpLabel}</span>
-                        </div>
                         <div className="bd-skill-gems">
+                          <span className={`bd-role-dot bd-role--${sg.role}`} />
                           <button
                             type="button"
                             className={`bd-gem-pill bd-gem-pill--active bd-gem-attr--${activeInfo?.attr || 'none'}`}
@@ -1035,7 +1050,8 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                             {activeInfo?.icon && <img src={fxAssetSrc(activeInfo.icon)} alt="" width={20} height={20} />}
                             <span>{gemDisplayName(activeInfo, sg.activeNameEn, lang)}</span>
                           </button>
-                          <span className="bd-gem-sep">+</span>
+                          {isPrimary && <span className="bd-badge bd-badge--gold">{tr('builds.skill.core')}</span>}
+                          {sg.supportItemIds.length > 0 && <span className="bd-gem-sep">+</span>}
                           {sg.supportItemIds.map((sid, sIdx) => {
                             const supInfo = buildsCatalog.gems[sid]
                             return (
@@ -1058,11 +1074,11 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 </div>
               </div>
 
-              {/* 2. 装备配置（暗金实时估价 + 黄装一键模拟做装） */}
+              {/* 2. 装备配置（按标准部位排序 + 暗金实时估价 + 黄装基底与关键词缀 + 一键模拟做装） */}
               <div className="bd-section">
                 <h3 className="bd-section-title">{tr('builds.section.gear')}</h3>
                 <div className="bd-slot-list">
-                  {activeStage.slots.map((sl) => {
+                  {sortBuildSlots(activeStage.slots).map((sl) => {
                     if (sl.itemKind === 'unique') {
                       const u = sl.itemId != null ? buildsCatalog.uniques[sl.itemId] : undefined
                       const p = stageCost?.bySlotId[sl.id]

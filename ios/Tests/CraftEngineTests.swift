@@ -433,4 +433,44 @@ struct CraftEngineStressTests {
         engine.add(pools.normal[0], to: &lowRare)
         #expect(engine.check(.chaos(grade: 2, removal: nil), lowRare) == .poolEmpty)
     }
+
+    @MainActor
+    @Test func manualAddEditAndMarketLinkFromBootsBase() async throws {
+        let api = GameDataApi(db: try GameDB())
+        let model = CraftModel()
+        model.variant = CraftLogic.variantsFor("Boots").first
+        model.itemLevel = 82
+        await withCheckedContinuation { cont in
+            model.load(api) { cont.resume() }
+        }
+        let bootPools = try #require(model.pools)
+        let msMods = bootPools.normal.filter { $0.statId == "pseudo.pseudo_increased_movement_speed" }.sorted { $0.tier < $1.tier }
+        let msT1 = try #require(msMods.first)
+        let msT2 = try #require(msMods.dropFirst().first)
+
+        // 手动添加指定 T1 移速并分裂
+        #expect(model.manualAdd(msT1, fractured: true, title: "Manual Add"))
+        #expect(model.item.rarity == .rare)
+        #expect(model.item.prefixes.count == 1)
+        #expect(model.item.prefixes[0].mod.tier == msT1.tier)
+        #expect(model.item.prefixes[0].fractured == true)
+
+        // 切换 T 阶为 T2 并保持分裂状态
+        let affixId = model.item.prefixes[0].id
+        #expect(model.manualReplaceTier(affixId: affixId, with: msT2, title: "Edit Tier"))
+        #expect(model.item.prefixes[0].mod.tier == msT2.tier)
+        #expect(model.item.prefixes[0].fractured == true)
+
+        // 做装页转市集查价保留鞋子移速（pseudo. 域）
+        let linked = MarketFromCraftSheet.conds(model.item, api: api)
+        #expect(linked.contains { $0.cond.statId == "pseudo.pseudo_increased_movement_speed" })
+
+        // 取消分裂、移除与撤销
+        #expect(model.manualToggleFracture(affixId: affixId, title: "Unfracture"))
+        #expect(model.item.prefixes[0].fractured == false)
+        #expect(model.manualRemove(affixId: affixId, title: "Remove"))
+        #expect(model.item.affixes.isEmpty)
+        model.undo()
+        #expect(model.item.prefixes.count == 1)
+    }
 }

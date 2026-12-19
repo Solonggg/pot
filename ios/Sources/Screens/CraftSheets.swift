@@ -422,3 +422,404 @@ struct CraftBaseSheet: View {
         }
     }
 }
+
+// MARK: - 手动添加词缀与 T 阶编辑
+
+/// 手动添加底子词缀弹层：按前缀/后缀浏览或搜索当前底材可出词缀，展开指定 T 阶（可选标为分裂词缀）
+struct CraftManualAffixSheet: View {
+    @Environment(AppStore.self) private var store
+    let model: CraftModel
+    @State private var side: AffixSide
+    @State private var includeDesecrated = false
+    @State private var markFractured = false
+    @State private var search = ""
+    @State private var expanded: Set<String> = []
+
+    init(model: CraftModel, initialSide: AffixSide = .prefix) {
+        self.model = model
+        _side = State(initialValue: initialSide)
+    }
+
+    private struct FamilyGroup: Identifiable {
+        let family: String
+        let tiers: [SimMod]
+        var id: String { family }
+    }
+
+    private var canFracture: Bool {
+        guard let engine = model.engine else { return false }
+        return engine.topRarity(model.item) == .rare && !model.item.affixes.contains(where: \.fractured)
+    }
+
+    private var hasDesecratedPool: Bool {
+        guard let pools = model.pools else { return false }
+        return !model.item.desecratedUsed && pools.desecrated.contains { $0.side == side && $0.ilvl <= model.item.itemLevel }
+    }
+
+    private var sideOpen: Bool {
+        model.canManualAdd(side: side)
+    }
+
+    private var families: [FamilyGroup] {
+        guard let engine = model.engine, let pools = model.pools else { return [] }
+        let source = includeDesecrated && !model.item.desecratedUsed ? pools.desecrated : pools.normal
+        let eligible = source.filter { m in
+            m.side == side && m.ilvl <= model.item.itemLevel && !engine.familyTaken(model.item, m)
+        }
+        let q = normalizeForMatch(search.trimmingCharacters(in: .whitespaces))
+        let grouped = Dictionary(grouping: eligible, by: \.family).compactMap { fam, list -> FamilyGroup? in
+            let sorted = list.sorted { a, b in
+                if a.tier != b.tier { return a.tier < b.tier }
+                return a.ilvl > b.ilvl
+            }
+            guard let top = sorted.first else { return nil }
+            if !q.isEmpty {
+                let hay = normalizeForMatch([top.textCn ?? "", top.textTw ?? "", top.textEn, fam].joined(separator: " "))
+                if !hay.contains(q) { return nil }
+            }
+            return FamilyGroup(family: fam, tiers: sorted)
+        }
+        return grouped.sorted { a, b in
+            let wa = a.tiers.reduce(0) { $0 + $1.weight }
+            let wb = b.tiers.reduce(0) { $0 + $1.weight }
+            if wa != wb { return wa > wb }
+            return a.family < b.family
+        }
+    }
+
+    private func slotBadgeText(_ s: AffixSide) -> String {
+        guard let engine = model.engine else { return "" }
+        var probe = model.item
+        probe.rarity = engine.topRarity(probe)
+        let used = engine.used(model.item, s)
+        let cap = engine.cap(probe, s)
+        let label = store.t(s == .prefix ? "ios.craft.prefix" : "ios.craft.suffix")
+        return "\(label) \(used)/\(cap)"
+    }
+
+    private func cleanText(_ m: SimMod) -> String {
+        CraftText.mod(m, store.lang).replacingOccurrences(of: "\n", with: " / ")
+    }
+
+    var body: some View {
+        let fams = families
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Text(store.t("ios.craft.manualAdd"))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                Spacer()
+                Button { store.dismissSheet() } label: {
+                    Text(store.t("ios.market.done"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.goldBright)
+                        .padding(.horizontal, 10)
+                        .frame(height: 30)
+                        .background(Palette.goldTint, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+
+            HStack(spacing: 8) {
+                PotSegment(
+                    options: [
+                        (AffixSide.prefix, slotBadgeText(.prefix)),
+                        (AffixSide.suffix, slotBadgeText(.suffix))
+                    ],
+                    selection: $side
+                )
+                Spacer(minLength: 4)
+                if canFracture {
+                    Button { markFractured.toggle() } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: markFractured ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 12))
+                            Text(store.t("ios.craft.tagFractured"))
+                                .font(.system(size: 12.5, weight: markFractured ? .semibold : .regular))
+                        }
+                        .foregroundStyle(markFractured ? PoeColor.fractured : Palette.muted)
+                        .padding(.horizontal, 10)
+                        .frame(height: 30)
+                        .background(markFractured ? PoeColor.fracturedTint : Palette.whisper, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            if hasDesecratedPool {
+                HStack(spacing: 8) {
+                    SheetPill(title: store.t("ios.mods.sectionNormal"), selected: !includeDesecrated) { includeDesecrated = false }
+                    SheetPill(title: store.t("ios.craft.tagDesecrated"), selected: includeDesecrated) { includeDesecrated = true }
+                }
+            }
+
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.muted)
+                TextField("", text: $search, prompt: Text(store.t("ios.market.filterModsPrompt")).foregroundStyle(Palette.muted))
+                    .font(.system(size: 14))
+                    .foregroundStyle(Palette.fg)
+                    .tint(Palette.gold)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                if !search.isEmpty {
+                    Button { search = "" } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 15))
+                            .foregroundStyle(Palette.muted)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 36)
+            .background(Palette.surface3, in: continuousRect(Radius.md))
+
+            if !sideOpen {
+                Text(store.t(side == .prefix ? "ios.craft.blockPrefixFull" : "ios.craft.blockSuffixFull"))
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.warn)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        if fams.isEmpty {
+                            Text(store.t("ios.search.noMatch"))
+                                .font(.system(size: 13.5))
+                                .foregroundStyle(Palette.muted)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 28)
+                        } else {
+                            ForEach(Array(fams.enumerated()), id: \.element.id) { idx, group in
+                                if idx > 0 { Hairline() }
+                                familyRow(group)
+                            }
+                        }
+                    }
+                }
+                .frame(height: 360)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func familyRow(_ group: FamilyGroup) -> some View {
+        let isOpen = expanded.contains(group.family) || group.tiers.count == 1
+        let accent = side == .prefix ? Palette.magic : Palette.gold
+        return VStack(alignment: .leading, spacing: 6) {
+            Button {
+                if group.tiers.count == 1, let only = group.tiers.first {
+                    addMod(only)
+                } else {
+                    withAnimation(Motion.snappy) {
+                        if expanded.contains(group.family) { expanded.remove(group.family) } else { expanded.insert(group.family) }
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(CraftLogic.modTemplate(cleanText(group.tiers[0])))
+                        .font(.system(size: 13.5, weight: .medium))
+                        .foregroundStyle(accent)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 6)
+                    if group.tiers.count == 1 {
+                        Text("T\(group.tiers[0].tier)")
+                            .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(Palette.goldBright)
+                        Image(systemName: "plus.circle")
+                            .font(.system(size: 16))
+                            .foregroundStyle(Palette.gold)
+                    } else {
+                        Text("T\(group.tiers.first?.tier ?? 1)–T\(group.tiers.last?.tier ?? 1)")
+                            .font(.system(size: 11.5).monospacedDigit())
+                            .foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(Palette.faint)
+                            .rotationEffect(.degrees(isOpen ? 180 : 0))
+                    }
+                }
+                .padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isOpen && group.tiers.count > 1 {
+                VStack(spacing: 5) {
+                    ForEach(group.tiers, id: \.id) { m in
+                        Button { addMod(m) } label: {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text("T\(m.tier)")
+                                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                                    .foregroundStyle(Palette.goldBright)
+                                    .frame(width: 28, alignment: .leading)
+                                Text(cleanText(m))
+                                    .font(.system(size: 12.5))
+                                    .foregroundStyle(Palette.fg)
+                                    .multilineTextAlignment(.leading)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                Text("iLv \(m.ilvl)")
+                                    .font(.system(size: 11).monospacedDigit())
+                                    .foregroundStyle(Palette.faint)
+                                Image(systemName: "plus.circle")
+                                    .font(.system(size: 15))
+                                    .foregroundStyle(Palette.gold)
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(Palette.whisper, in: continuousRect(Radius.sm))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.bottom, 8)
+            }
+        }
+    }
+
+    private func addMod(_ m: SimMod) {
+        let ok = withAnimation(Motion.snappy) {
+            model.manualAdd(m, fractured: markFractured, title: store.t("ios.craft.manualAdd"))
+        }
+        if ok {
+            markFractured = false
+            // 当前侧填满后自动切到另一侧（若另一侧还有空位），方便连续组装词缀
+            if !model.canManualAdd(side: side) {
+                let other: AffixSide = side == .prefix ? .suffix : .prefix
+                if model.canManualAdd(side: other) {
+                    side = other
+                } else {
+                    store.dismissSheet()
+                }
+            }
+        }
+    }
+}
+
+/// 编辑已有词缀的 T 阶、分裂标记或移除
+struct CraftAffixEditSheet: View {
+    @Environment(AppStore.self) private var store
+    let model: CraftModel
+    let affix: Affix
+
+    private var availableTiers: [SimMod] {
+        guard let pools = model.pools else { return [] }
+        let src = affix.desecrated ? pools.desecrated : pools.normal
+        return src
+            .filter { $0.side == affix.mod.side && $0.family == affix.mod.family && $0.ilvl <= model.item.itemLevel }
+            .sorted { a, b in
+                if a.tier != b.tier { return a.tier < b.tier }
+                return a.ilvl > b.ilvl
+            }
+    }
+
+    private func cleanText(_ m: SimMod) -> String {
+        CraftText.mod(m, store.lang).replacingOccurrences(of: "\n", with: " / ")
+    }
+
+    var body: some View {
+        let tiers = availableTiers
+        let canToggleFracture = (model.engine?.topRarity(model.item) == .rare) || affix.fractured
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                SideTag(side: affix.mod.side)
+                Text(store.t("ios.craft.editAffix"))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                Spacer()
+            }
+
+            if tiers.count > 1 {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(store.t("ios.craft.pickTier"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Palette.muted)
+                    VStack(spacing: 5) {
+                        ForEach(tiers, id: \.id) { m in
+                            let current = m.id == affix.mod.id
+                            Button {
+                                if !current {
+                                    withAnimation(Motion.snappy) {
+                                        _ = model.manualReplaceTier(affixId: affix.id, with: m, title: store.t("ios.craft.editAffix"))
+                                    }
+                                }
+                                store.dismissSheet()
+                            } label: {
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    Text("T\(m.tier)")
+                                        .font(.system(size: 12.5, weight: .semibold).monospacedDigit())
+                                        .foregroundStyle(current ? Palette.goldBright : Palette.gold)
+                                        .frame(width: 28, alignment: .leading)
+                                    Text(cleanText(m))
+                                        .font(.system(size: 13))
+                                        .foregroundStyle(current ? Palette.goldBright : Palette.fg)
+                                        .multilineTextAlignment(.leading)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    Text("iLv \(m.ilvl)")
+                                        .font(.system(size: 11).monospacedDigit())
+                                        .foregroundStyle(Palette.faint)
+                                    if current {
+                                        Image(systemName: "checkmark")
+                                            .font(.system(size: 12, weight: .semibold))
+                                            .foregroundStyle(Palette.goldBright)
+                                    }
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 9)
+                                .background(current ? Palette.goldTint : Palette.whisper, in: continuousRect(Radius.sm))
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            } else {
+                Text(cleanText(affix.mod))
+                    .font(.system(size: 14))
+                    .foregroundStyle(Palette.fg)
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.whisper, in: continuousRect(Radius.sm))
+            }
+
+            HStack(spacing: 8) {
+                if canToggleFracture {
+                    Button {
+                        withAnimation(Motion.snappy) {
+                            _ = model.manualToggleFracture(affixId: affix.id, title: store.t("ios.craft.tagFractured"))
+                        }
+                        store.dismissSheet()
+                    } label: {
+                        Text(store.t(affix.fractured ? "ios.craft.unfracture" : "ios.craft.setFractured"))
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(PoeColor.fractured)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 42)
+                            .background(PoeColor.fracturedTint, in: continuousRect(Radius.md))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Button {
+                    withAnimation(Motion.snappy) {
+                        _ = model.manualRemove(affixId: affix.id, title: store.t("ios.craft.removeAffix"))
+                    }
+                    store.dismissSheet()
+                } label: {
+                    Text(store.t("ios.craft.removeAffix"))
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Palette.dangerText)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 42)
+                        .background(Palette.dangerTint, in: continuousRect(Radius.md))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

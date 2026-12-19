@@ -192,8 +192,8 @@ final class MarketSession {
         }
     }
 
-    func resort(_ api: TradeApi, key: String) async {
-        await run(api, query: query, league: league, sort: sort.tapped(key))
+    func resort(_ api: TradeApi, key: String, defaultDesc: Bool = true) async {
+        await run(api, query: query, league: league, sort: sort.tapped(key, defaultDesc: defaultDesc))
     }
 
     func resetSort(_ api: TradeApi) async {

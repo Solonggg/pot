@@ -24,7 +24,7 @@ struct CraftItemCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // 卡头：稀有度色名 + 元信息
+            // 卡头：稀有度色名 + 元信息 + 手动添加词缀入口
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(className)
@@ -40,14 +40,22 @@ struct CraftItemCard: View {
                     .font(.system(size: 12).monospacedDigit())
                     .foregroundStyle(Palette.muted)
                 }
+                .contentShape(Rectangle())
+                .onTapGesture { store.present { CraftBaseSheet(model: model) } }
+
                 Spacer(minLength: 6)
+
+                if model.canManualAdd() {
+                    SmallAction(title: "+ " + store.t("ios.craft.manualAddShort")) {
+                        let preferSide: AffixSide = model.canManualAdd(side: .prefix) ? .prefix : .suffix
+                        store.present { CraftManualAffixSheet(model: model, initialSide: preferSide) }
+                    }
+                }
             }
-            .contentShape(Rectangle())
-            .onTapGesture { store.present { CraftBaseSheet(model: model) } }
 
             if item.rarity == .normal && item.sockets.isEmpty {
                 Hairline().padding(.vertical, 12)
-                Text(store.lang == .en ? "Tap a currency orb below to start crafting" : store.lang == .tw ? "點擊下方基礎通貨開始做裝" : "点击下方基础通货开始做装")
+                Text(store.t("ios.craft.emptyHint"))
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.faint)
             }
@@ -109,16 +117,22 @@ struct CraftItemCard: View {
                     unrevealedRow(u)
                 }
                 ForEach(0 ..< max(0, cap - used), id: \.self) { _ in
-                    HStack(spacing: 7) {
-                        Circle()
-                            .strokeBorder(Palette.faint.opacity(0.45), lineWidth: 1)
-                            .frame(width: 6, height: 6)
-                        Text(store.t(s == .prefix ? "ios.craft.emptyPrefix" : "ios.craft.emptySuffix"))
-                            .font(.system(size: 12.5))
-                            .foregroundStyle(Palette.faint)
+                    Button {
+                        store.present { CraftManualAffixSheet(model: model, initialSide: s) }
+                    } label: {
+                        HStack(spacing: 7) {
+                            Image(systemName: "plus.circle")
+                                .font(.system(size: 11))
+                                .foregroundStyle(Palette.faint.opacity(0.75))
+                            Text(store.t(s == .prefix ? "ios.craft.emptyPrefix" : "ios.craft.emptySuffix"))
+                                .font(.system(size: 12.5))
+                                .foregroundStyle(Palette.faint)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 3)
+                        .contentShape(Rectangle())
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 3)
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -127,27 +141,34 @@ struct CraftItemCard: View {
     private func affixRow(_ a: Affix) -> some View {
         let color = a.crafted ? PoeColor.crafted : a.desecrated ? PoeColor.desecrated : a.fractured ? PoeColor.fractured : Palette.magic
         let isNew = highlighted.contains(a.id)
-        return HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(CraftText.mod(a.mod, store.lang))
-                .font(.system(size: 14))
-                .foregroundStyle(color)
-                .lineSpacing(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if isNew { badge(store.t("ios.craft.badgeNew")) }
-            if a.fractured { TagLabel(text: store.t("ios.craft.tagFractured"), color: PoeColor.fractured) }
-            if a.crafted { TagLabel(text: store.t("ios.craft.tagCrafted"), color: PoeColor.crafted) }
-            if a.desecrated { TagLabel(text: store.t("ios.craft.tagDesecrated"), color: PoeColor.desecrated) }
-            if a.mod.tier > 0 {
-                Text("T\(a.mod.tier) · \(a.mod.ilvl)")
-                    .font(.system(size: 11.5).monospacedDigit())
-                    .foregroundStyle(Palette.muted)
-                    .fixedSize()
+        return Button {
+            store.present { CraftAffixEditSheet(model: model, affix: a) }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(CraftText.mod(a.mod, store.lang))
+                    .font(.system(size: 14))
+                    .foregroundStyle(color)
+                    .lineSpacing(2)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if isNew { badge(store.t("ios.craft.badgeNew")) }
+                if a.fractured { TagLabel(text: store.t("ios.craft.tagFractured"), color: PoeColor.fractured) }
+                if a.crafted { TagLabel(text: store.t("ios.craft.tagCrafted"), color: PoeColor.crafted) }
+                if a.desecrated { TagLabel(text: store.t("ios.craft.tagDesecrated"), color: PoeColor.desecrated) }
+                if a.mod.tier > 0 {
+                    Text("T\(a.mod.tier) · \(a.mod.ilvl)")
+                        .font(.system(size: 11.5).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                        .fixedSize()
+                }
             }
+            .padding(.horizontal, isNew ? 8 : 0)
+            .padding(.vertical, isNew ? 6 : 3)
+            .background(isNew ? Palette.goldTint : .clear, in: continuousRect(Radius.sm))
+            .padding(.horizontal, isNew ? -8 : 0)
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, isNew ? 8 : 0)
-        .padding(.vertical, isNew ? 6 : 3)
-        .background(isNew ? Palette.goldTint : .clear, in: continuousRect(Radius.sm))
-        .padding(.horizontal, isNew ? -8 : 0)
+        .buttonStyle(.plain)
     }
 
     private func badge(_ text: String) -> some View {

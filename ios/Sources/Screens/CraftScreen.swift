@@ -309,6 +309,144 @@ final class CraftModel {
         item = it
     }
 
+    /// 手动添加指定 T 阶的词缀（用于预设底子词缀或直接组装目标词缀去市集查价）；支持回退，不计通货消耗。
+    @discardableResult
+    func manualAdd(_ mod: SimMod, fractured: Bool = false, title: String) -> Bool {
+        guard let engine else { return false }
+        var next = item
+        let top = engine.topRarity(next)
+        let isDesecrated = mod.pool == "desecrated"
+        if isDesecrated && next.desecratedUsed { return false }
+        if engine.familyTaken(next, mod) { return false }
+        if next.rarity == .normal {
+            next.rarity = (fractured && top == .rare) ? .rare : .magic
+        }
+        if !engine.isOpen(next, mod.side), next.rarity == .magic, top == .rare {
+            next.rarity = .rare
+        }
+        if fractured && top == .rare {
+            next.rarity = .rare
+        }
+        guard engine.isOpen(next, mod.side) else { return false }
+        let applyFracture = fractured && !next.affixes.contains(where: \.fractured)
+        let before = item
+        var events: [CraftEvent] = []
+        if next.rarity != before.rarity { events.append(.rarity(next.rarity)) }
+        let added = engine.add(mod, to: &next, desecrated: isDesecrated, fractured: applyFracture)
+        if isDesecrated { next.desecratedUsed = true }
+        events.append(.added(added))
+        if applyFracture { events.append(.fractured(added)) }
+        if var u = next.unrevealed, !u.options.isEmpty {
+            u.options.removeAll { engine.familyTaken(next, $0) }
+            next.unrevealed = u
+        }
+        history.append(before)
+        item = next
+        lastEvents = events
+        blocked = nil
+        steps.append(CraftStep(title: title, events: events, action: nil, unit: [], chance: nil))
+        return true
+    }
+
+    /// 手动替换已有词缀的 T 阶（保持同词缀族与分裂/渎灵/工艺状态），支持回退
+    @discardableResult
+    func manualReplaceTier(affixId: Int, with mod: SimMod, title: String) -> Bool {
+        guard let engine else { return false }
+        let before = item
+        var next = item
+        let replaced: Affix?
+        if let idx = next.prefixes.firstIndex(where: { $0.id == affixId }) {
+            let old = next.prefixes[idx]
+            guard old.mod.id != mod.id else { return false }
+            let updated = Affix(id: old.id, mod: mod, fractured: old.fractured, crafted: old.crafted, desecrated: old.desecrated)
+            next.prefixes[idx] = updated
+            replaced = updated
+        } else if let idx = next.suffixes.firstIndex(where: { $0.id == affixId }) {
+            let old = next.suffixes[idx]
+            guard old.mod.id != mod.id else { return false }
+            let updated = Affix(id: old.id, mod: mod, fractured: old.fractured, crafted: old.crafted, desecrated: old.desecrated)
+            next.suffixes[idx] = updated
+            replaced = updated
+        } else {
+            replaced = nil
+        }
+        guard let updated = replaced else { return false }
+        _ = engine
+        history.append(before)
+        item = next
+        lastEvents = [.added(updated)]
+        blocked = nil
+        steps.append(CraftStep(title: title, events: [.added(updated)], action: nil, unit: [], chance: nil))
+        return true
+    }
+
+    /// 手动切换某条词缀的分裂标记（仅允许 1 条分裂词缀）
+    @discardableResult
+    func manualToggleFracture(affixId: Int, title: String) -> Bool {
+        guard let engine else { return false }
+        let before = item
+        var next = item
+        var target: Affix?
+        if let idx = next.prefixes.firstIndex(where: { $0.id == affixId }) {
+            let turnOn = !next.prefixes[idx].fractured
+            if turnOn {
+                for i in next.prefixes.indices { next.prefixes[i].fractured = false }
+                for i in next.suffixes.indices { next.suffixes[i].fractured = false }
+                if engine.topRarity(next) == .rare { next.rarity = .rare }
+            }
+            next.prefixes[idx].fractured = turnOn
+            target = next.prefixes[idx]
+        } else if let idx = next.suffixes.firstIndex(where: { $0.id == affixId }) {
+            let turnOn = !next.suffixes[idx].fractured
+            if turnOn {
+                for i in next.prefixes.indices { next.prefixes[i].fractured = false }
+                for i in next.suffixes.indices { next.suffixes[i].fractured = false }
+                if engine.topRarity(next) == .rare { next.rarity = .rare }
+            }
+            next.suffixes[idx].fractured = turnOn
+            target = next.suffixes[idx]
+        }
+        guard let target else { return false }
+        let events: [CraftEvent] = target.fractured ? [.fractured(target)] : []
+        history.append(before)
+        item = next
+        lastEvents = events
+        blocked = nil
+        steps.append(CraftStep(title: title, events: events, action: nil, unit: [], chance: nil))
+        return true
+    }
+
+    /// 手动移除物品上的一条词缀（若移除后无词缀且无未揭示渎灵，自动退回普通基底）
+    @discardableResult
+    func manualRemove(affixId: Int, title: String) -> Bool {
+        let before = item
+        var next = item
+        var removed: Affix?
+        if let idx = next.prefixes.firstIndex(where: { $0.id == affixId }) {
+            removed = next.prefixes.remove(at: idx)
+        } else if let idx = next.suffixes.firstIndex(where: { $0.id == affixId }) {
+            removed = next.suffixes.remove(at: idx)
+        }
+        guard let removed else { return false }
+        if removed.desecrated { next.desecratedUsed = false }
+        if next.affixes.isEmpty && next.unrevealed == nil { next.rarity = .normal }
+        history.append(before)
+        item = next
+        lastEvents = [.removed(removed)]
+        blocked = nil
+        steps.append(CraftStep(title: title, events: [.removed(removed)], action: nil, unit: [], chance: nil))
+        return true
+    }
+
+    /// 是否还能手动添加词缀（按最高可升级稀有度判断，方便从普通/魔法直接升稀有并填满底子）
+    func canManualAdd(side: AffixSide? = nil) -> Bool {
+        guard let engine else { return false }
+        var probe = item
+        probe.rarity = engine.topRarity(probe)
+        if let side { return engine.isOpen(probe, side) }
+        return AffixSide.allCases.contains { engine.isOpen(probe, $0) }
+    }
+
     func undo() {
         guard let last = history.popLast() else { return }
         item = last
@@ -491,7 +629,10 @@ struct CraftScreen: View {
         let conds = MarketFromCraftSheet.conds(model.item, api: store.gameData)
         let spent = model.totalCost.flatMap { $0 > 0 ? formatPrice($0, model.divinePrice) : nil }
         let rarity = model.item.rarity
-        store.present { MarketFromCraftSheet(classCode: model.item.classCode, rarity: rarity, conds: conds, spent: spent) }
+        let hasFractured = model.item.affixes.contains(where: \.fractured)
+        store.present {
+            MarketFromCraftSheet(classCode: model.item.classCode, rarity: rarity, hasFractured: hasFractured, conds: conds, spent: spent)
+        }
     }
 
     /// 剩余词缀池 & 步骤记录：无多余灰条，轻量文本入口直拉全站统一 BottomSheet
@@ -617,9 +758,10 @@ struct CraftScreen: View {
                                disabled: !model.canRetry) {
                     withAnimation(Motion.snappy) { model.retry(reason: reason) }
                 }
+                let canReset = !model.steps.isEmpty || !model.item.affixes.isEmpty || model.item.rarity != .normal || !model.item.sockets.isEmpty
                 craftNavButton("arrow.counterclockwise", label: store.t("ios.craft.reset"),
-                               tint: model.steps.isEmpty ? Palette.faint : Palette.muted,
-                               disabled: model.steps.isEmpty) {
+                               tint: canReset ? Palette.muted : Palette.faint,
+                               disabled: !canReset) {
                     withAnimation(Motion.snappy) { model.load(store.gameData) }
                 }
                 NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) {
@@ -754,16 +896,14 @@ struct CraftScreen: View {
         }
         let hasGradedFamily = kinds.contains { $0.grades.count > 1 }
         let tiles = kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
-        let rowCount = hasGradedFamily
-            ? (kinds.map(\.grades.count).max() ?? 1)
-            : max(1, (tiles.count + 3) / 4)
-        let dockGridHeight: CGFloat = rowCount >= 3 ? 232 : rowCount == 2 ? 158 : 84
+        // 固定三行高度，避免在基础 / 稀有 / 定向 / 插槽之间切换时底部通货台上下跳动
+        let dockGridHeight: CGFloat = 232
         let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
 
         return VStack(spacing: 0) {
             Hairline()
 
-            // 与全站 UnderlineTabs 同源的轻量化下划线分组栏（零灰胶囊）
+            // 与全站 UnderlineTabs 同源的轻量化下划线分组栏（零灰胶囊、无标签底分割线）
             HStack(spacing: 0) {
                 ForEach(CraftKind.sections, id: \.key) { sec in
                     let on = sec.key == dockSectionKey
@@ -795,8 +935,6 @@ struct CraftScreen: View {
                 }
             }
             .padding(.horizontal, 12)
-
-            Hairline()
 
             // 纯净透明通货台：含分档通货（基础/稀有）按同类别竖排（普通→高阶→完美一列），单档通货按 4 列网格
             ScrollView(showsIndicators: false) {

@@ -81,12 +81,22 @@ describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
       expect(existsSync(resolve(ASSETS_DIR, 'passive-tree', f)), `missing passive-tree/${f}`).toBe(true)
     }
 
-    // 全部阶段均包含完整技能栏、真实官方天赋节点与升华节点，且不含非法 mastery 节点
+    // 全部阶段均包含完整技能栏、真实官方天赋节点与升华节点，且不含非法 mastery 节点；装备按规范栏位顺序排布且覆盖主要槽位
+    const SLOT_RANK: Record<string, number> = {
+      weapon1: 0, offhand: 1, helm: 2, body: 3, gloves: 4, boots: 5,
+      amulet: 6, ring1: 7, ring2: 8, belt: 9, flask: 10, jewel: 11
+    }
     for (const entry of entries) {
       for (const st of entry.stages) {
         expect(st.skillGroups.length, `${entry.id}/${st.stageKey} skillGroups`).toBeGreaterThanOrEqual(
           st.stageKey === 'starter' ? 5 : 7
         )
+        expect(st.slots.length, `${entry.id}/${st.stageKey} slots`).toBeGreaterThanOrEqual(8)
+        for (let i = 1; i < st.slots.length; i++) {
+          const prev = SLOT_RANK[st.slots[i - 1].slot] ?? 99
+          const curr = SLOT_RANK[st.slots[i].slot] ?? 99
+          expect(curr, `${entry.id}/${st.stageKey} slot order ${st.slots[i - 1].slot} -> ${st.slots[i].slot}`).toBeGreaterThanOrEqual(prev)
+        }
         expect(st.passiveNodes.length, `${entry.id}/${st.stageKey} passiveNodes`).toBeGreaterThan(5)
         expect(st.ascendancyNodes.length, `${entry.id}/${st.stageKey} ascendancyNodes`).toBeGreaterThan(2)
         for (const id of st.passiveNodes) {

@@ -27,14 +27,15 @@ private func buildClassLabel(_ code: String, _ lang: Lang) -> String {
     }
 }
 
-/// 展示顺序：毕业 → 开荒 → 异界（保留原数组时间顺序供天赋新增差集计算）
+/// 展示顺序：毕业 → 异界 → 开荒（保留原数组时间顺序供天赋新增差集计算）
 func orderedBuildStagesForDisplay(_ stages: [BuildStage]) -> [BuildStage] {
     let rank: (String) -> Int = { key in
         switch key {
         case "endgame_bis": return 0
-        case "starter": return 1
-        case "endgame_budget": return 2
-        default: return 3
+        case "endgame_budget": return 1
+        case "starter": return 2
+        case "leveling": return 3
+        default: return 4
         }
     }
     return stages.sorted { rank($0.stageKey) < rank($1.stageKey) }
@@ -159,19 +160,18 @@ struct BuildsScreen: View {
         .onChange(of: store.league) { _, _ in refreshPrices() }
     }
 
+    private var seasonLeagueAbbrev: String {
+        let leagueId = catalog.entries.first(where: { $0.track == "season" })?.leagueId
+        let abbr = buildLeagueAbbrev(leagueId)
+        return abbr == "STD" ? "1.0" : abbr
+    }
+
     private var topHeader: some View {
         HStack(spacing: 8) {
-            Text(isStandard ? store.t("builds.track.standard") : store.t("view.builds.title"))
+            Text(store.t("view.builds.title"))
                 .font(.system(size: 21, weight: .bold))
                 .foregroundStyle(Palette.fg)
                 .lineLimit(1)
-
-            Text(isStandard ? "STD" : "1.0")
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(isStandard ? Palette.muted : Palette.ember)
-                .padding(.horizontal, 6)
-                .frame(height: 20)
-                .background(isStandard ? Palette.surface2 : Palette.emberTint, in: RoundedRectangle(cornerRadius: 5))
 
             Text("\(filtered.count)")
                 .font(.system(size: 12).monospacedDigit())
@@ -179,19 +179,16 @@ struct BuildsScreen: View {
 
             Spacer(minLength: 4)
 
-            Button {
-                withAnimation(Motion.snappy) {
-                    track = isStandard ? "season" : "standard"
+            HStack(spacing: 2) {
+                trackTogglePill(title: seasonLeagueAbbrev, active: !isStandard) {
+                    withAnimation(Motion.snappy) { track = "season" }
                 }
-            } label: {
-                Text(isStandard ? store.t("builds.track.season") : store.t("builds.track.standard"))
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(Palette.gold)
-                    .padding(.horizontal, 10)
-                    .frame(height: 26)
-                    .background(Palette.surface, in: Capsule())
+                trackTogglePill(title: "STD", active: isStandard) {
+                    withAnimation(Motion.snappy) { track = "standard" }
+                }
             }
-            .buttonStyle(.plain)
+            .padding(2)
+            .background(Palette.surface, in: Capsule())
 
             NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) {
                 store.settingsShown = true
@@ -201,6 +198,19 @@ struct BuildsScreen: View {
         .padding(.trailing, 6)
         .frame(height: 44)
         .background(Palette.bgDeep)
+    }
+
+    private func trackTogglePill(title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 11.5, weight: active ? .semibold : .medium).monospacedDigit())
+                .foregroundStyle(active ? Palette.goldBright : Palette.muted)
+                .padding(.horizontal, 9)
+                .frame(height: 24)
+                .background(active ? Palette.goldTint : Color.clear, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private func showFilterSheet() {
@@ -504,13 +514,16 @@ private struct BuildDetailView: View {
             detailNavBar
             Hairline()
 
-            // 精简无框抬头 + 可展开改动/避坑 + 吸顶三页签与阶段切换
+            // 精简无框抬头 + 吸顶三页签与阶段切换（说明与避坑合并到下方滚动区内一起折叠）
             compactHeroHeader
             stickyControlRow
 
             if let stage = activeStage {
                 ScrollView {
-                    Group {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if detailTab != "passive" {
+                            unifiedNotesCard(stage)
+                        }
                         switch detailTab {
                         case "gear":
                             gearTabBody(stage)
@@ -580,15 +593,35 @@ private struct BuildDetailView: View {
                 Spacer()
 
                 if let sibling = siblingTrack {
-                    Button { onSwitchTrack(sibling) } label: {
-                        Text(sibling.track == "season" ? "1.0" : "STD")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(Palette.gold)
-                            .padding(.horizontal, 8)
-                            .frame(height: 24)
-                            .background(Palette.surface, in: Capsule())
+                    let seasonLeague = entry.track == "season" ? entry.leagueId : sibling.leagueId
+                    let leagueAbbr = buildLeagueAbbrev(seasonLeague)
+                    let isStd = entry.track == "standard"
+                    HStack(spacing: 2) {
+                        Button {
+                            if isStd { onSwitchTrack(sibling) }
+                        } label: {
+                            Text(leagueAbbr == "STD" ? "1.0" : leagueAbbr)
+                                .font(.system(size: 10.5, weight: !isStd ? .semibold : .medium).monospacedDigit())
+                                .foregroundStyle(!isStd ? Palette.goldBright : Palette.muted)
+                                .padding(.horizontal, 7)
+                                .frame(height: 22)
+                                .background(!isStd ? Palette.goldTint : Color.clear, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        Button {
+                            if !isStd { onSwitchTrack(sibling) }
+                        } label: {
+                            Text("STD")
+                                .font(.system(size: 10.5, weight: isStd ? .semibold : .medium).monospacedDigit())
+                                .foregroundStyle(isStd ? Palette.goldBright : Palette.muted)
+                                .padding(.horizontal, 7)
+                                .frame(height: 22)
+                                .background(isStd ? Palette.goldTint : Color.clear, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                    .padding(2)
+                    .background(Palette.surface, in: Capsule())
                 }
 
                 if let url = buildNinjaURL(entry: entry, archetype: archetype) {
@@ -611,37 +644,51 @@ private struct BuildDetailView: View {
     private var compactHeroHeader: some View {
         let portraitPath = buildAscendancyIconPath(archetype.ascendancy.en, fallbackClass: archetype.classCode)
         let mainGem = entry.mainSkillId.flatMap { catalog.gems[$0] }
-        let hasDeltaOrAvoid = entry.patchDelta != nil || !archetype.avoidMapMods.isEmpty || entry.transitionNote != nil
 
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                HStack(spacing: 8) {
-                    ClassPortraitView(path: portraitPath, size: 42, cornerRadius: Radius.sm, sync: true)
-                    BundleImage(path: mainGem?.icon, size: 30, sync: true)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text("\(buildClassLabel(archetype.classCode, store.lang)) · \(archetype.ascendancy.pick(store.lang))")
-                            .font(.system(size: 13.5, weight: .semibold))
-                            .foregroundStyle(Palette.gold)
-                        if entry.track == "season", let ninja = entry.ninjaStats {
-                            Text(String(format: "%.1f%%", ninja.sharePct))
-                                .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                                .foregroundStyle(ninja.sharePct >= 6.0 ? Palette.ember : Palette.goldBright)
-                        }
-                    }
-                    Text("\(store.t("builds.rating.starter"))\(entry.ratings.starter) · \(store.t("builds.rating.clear"))\(entry.ratings.clear) · \(store.t("builds.rating.boss"))\(entry.ratings.boss) · \(store.t("builds.rating.tank"))\(entry.ratings.tank)")
-                        .font(.system(size: 12).monospacedDigit())
-                        .foregroundStyle(Palette.muted)
-                }
-                Spacer(minLength: 0)
+        return HStack(spacing: 10) {
+            HStack(spacing: 8) {
+                ClassPortraitView(path: portraitPath, size: 42, cornerRadius: Radius.sm, sync: true)
+                BundleImage(path: mainGem?.icon, size: 30, sync: true)
             }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text("\(buildClassLabel(archetype.classCode, store.lang)) · \(archetype.ascendancy.pick(store.lang))")
+                        .font(.system(size: 13.5, weight: .semibold))
+                        .foregroundStyle(Palette.gold)
+                    if entry.track == "season", let ninja = entry.ninjaStats {
+                        Text(String(format: "%.1f%%", ninja.sharePct))
+                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(ninja.sharePct >= 6.0 ? Palette.ember : Palette.goldBright)
+                    }
+                }
+                Text("\(store.t("builds.rating.starter"))\(entry.ratings.starter) · \(store.t("builds.rating.clear"))\(entry.ratings.clear) · \(store.t("builds.rating.boss"))\(entry.ratings.boss) · \(store.t("builds.rating.tank"))\(entry.ratings.tank)")
+                    .font(.system(size: 12).monospacedDigit())
+                    .foregroundStyle(Palette.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background(Palette.bgDeep)
+    }
 
-            if hasDeltaOrAvoid {
-                Button {
-                    withAnimation(Motion.snappy) { notesExpanded.toggle() }
-                } label: {
+    /// 合并阶段说明、流派概述、1.0 改动与避坑词缀的统一折叠卡片（置于滚动区内原地展开，不穿越上方区域）
+    private func unifiedNotesCard(_ stage: BuildStage) -> some View {
+        let stageNote = stage.notes.pick(store.lang).trimmingCharacters(in: .whitespacesAndNewlines)
+        let archSummary = archetype.summary.pick(store.lang).trimmingCharacters(in: .whitespacesAndNewlines)
+        let previewText = !stageNote.isEmpty ? stageNote : archSummary
+        let hasExtra = !archSummary.isEmpty || entry.transitionNote != nil || entry.patchDelta != nil || !archetype.avoidMapMods.isEmpty
+
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(Motion.standard) { notesExpanded.toggle() }
+            } label: {
+                VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
+                        Text(stage.levelRange)
+                            .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(Palette.gold)
                         if entry.patchDelta != nil {
                             Text("1.0")
                                 .font(.system(size: 10.5, weight: .bold))
@@ -650,93 +697,112 @@ private struct BuildDetailView: View {
                                 .frame(height: 17)
                                 .background(Palette.emberTint, in: RoundedRectangle(cornerRadius: 4))
                         }
-                        Text(collapsedNotesSummary)
-                            .font(.system(size: 12))
-                            .foregroundStyle(Palette.fg2)
-                            .lineLimit(1)
+                        if !archetype.avoidMapMods.isEmpty {
+                            Text(store.t("ios.builds.detail.avoidCount", ["n": "\(archetype.avoidMapMods.count)"]))
+                                .font(.system(size: 10.5, weight: .medium))
+                                .foregroundStyle(Palette.dangerText)
+                                .padding(.horizontal, 5)
+                                .frame(height: 17)
+                                .background(Palette.dangerTint, in: RoundedRectangle(cornerRadius: 4))
+                        }
                         Spacer(minLength: 4)
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(Palette.muted)
-                            .rotationEffect(.degrees(notesExpanded ? 180 : 0))
+                        if hasExtra {
+                            HStack(spacing: 3) {
+                                Text(store.t(notesExpanded ? "ios.builds.detail.collapseNotes" : "ios.builds.detail.expandNotes"))
+                                    .font(.system(size: 11.5))
+                                    .foregroundStyle(Palette.muted)
+                                Image(systemName: "chevron.down")
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(Palette.muted)
+                                    .rotationEffect(.degrees(notesExpanded ? 180 : 0))
+                            }
+                        }
                     }
-                    .padding(.horizontal, 10)
-                    .frame(height: 32)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
 
-                if notesExpanded {
-                    expandedNotesPanel
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    if !previewText.isEmpty {
+                        Text(previewText)
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(Palette.fg2)
+                            .lineSpacing(3)
+                            .lineLimit(notesExpanded ? nil : 2)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if notesExpanded {
+                VStack(alignment: .leading, spacing: 10) {
+                    Hairline()
+                    if !archSummary.isEmpty && archSummary != previewText {
+                        Text(archSummary)
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(Palette.fg2)
+                            .lineSpacing(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let note = entry.transitionNote {
+                        let warn = entry.transitionType == "endgame_only"
+                        Text("\(store.t("builds.transition.\(entry.transitionType)"))：\(note.pick(store.lang))")
+                            .font(.system(size: 12))
+                            .foregroundStyle(warn ? Palette.dangerText : Palette.gold)
+                            .lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let delta = entry.patchDelta {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(delta.summary(store.lang))
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(Palette.fg)
+                                .fixedSize(horizontal: false, vertical: true)
+                            ForEach(Array(delta.changes.enumerated()), id: \.offset) { _, ch in
+                                HStack(alignment: .top, spacing: 6) {
+                                    Text(store.t("builds.delta.\(ch.kind)"))
+                                        .font(.system(size: 10, weight: .semibold))
+                                        .foregroundStyle(ch.kind == "nerf" ? Palette.dangerText : Palette.success)
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 1.5)
+                                        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 4))
+                                    Text(ch.pick(store.lang))
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(Palette.fg2)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                    }
+                    if !archetype.avoidMapMods.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(store.t("builds.section.avoidMaps"))
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundStyle(Palette.dangerText)
+                            ForEach(Array(archetype.avoidMapMods.enumerated()), id: \.offset) { _, am in
+                                Text("• \(am.pick(store.lang))")
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Palette.dangerText.opacity(0.9))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 12)
+                .transition(.opacity)
             }
         }
+        .background(Palette.surface, in: continuousRect(Radius.md))
+        .clipShape(continuousRect(Radius.md))
         .padding(.horizontal, 16)
         .padding(.top, 10)
-        .padding(.bottom, 6)
-        .background(Palette.bgDeep)
+        .padding(.bottom, 4)
     }
 
-    private var collapsedNotesSummary: String {
-        var parts: [String] = []
-        if let delta = entry.patchDelta {
-            parts.append(delta.summary(store.lang))
-        } else {
-            parts.append(archetype.summary.pick(store.lang))
-        }
-        if !archetype.avoidMapMods.isEmpty {
-            parts.append(store.t("ios.builds.detail.avoidCount", ["n": "\(archetype.avoidMapMods.count)"]))
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    private var expandedNotesPanel: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(archetype.summary.pick(store.lang))
-                .font(.system(size: 12.5))
-                .foregroundStyle(Palette.fg2)
-            if let note = entry.transitionNote {
-                let warn = entry.transitionType == "endgame_only"
-                Text("\(store.t("builds.transition.\(entry.transitionType)")): \(note.pick(store.lang))")
-                    .font(.system(size: 12))
-                    .foregroundStyle(warn ? Palette.dangerText : Palette.gold)
-            }
-            if let delta = entry.patchDelta {
-                ForEach(Array(delta.changes.enumerated()), id: \.offset) { _, ch in
-                    HStack(alignment: .top, spacing: 6) {
-                        Text(store.t("builds.delta.\(ch.kind)"))
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(ch.kind == "nerf" ? Palette.dangerText : Palette.success)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 4))
-                        Text(ch.pick(store.lang))
-                            .font(.system(size: 12))
-                            .foregroundStyle(Palette.fg2)
-                    }
-                }
-            }
-            if !archetype.avoidMapMods.isEmpty {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(store.t("builds.section.avoidMaps"))
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(Palette.dangerText)
-                    ForEach(Array(archetype.avoidMapMods.enumerated()), id: \.offset) { _, am in
-                        Text("• \(am.pick(store.lang))")
-                            .font(.system(size: 12))
-                            .foregroundStyle(Palette.dangerText.opacity(0.9))
-                    }
-                }
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
-    }
-
-    /// 吸顶双控行：左侧「技能 / 装备 / 天赋」下划线页签 + 右侧「毕业 / 开荒 / 异界」胶囊（毕业在首位）
+    /// 吸顶双控行：左侧「技能 / 装备 / 天赋」下划线页签 + 右侧「毕业 / 异界 / 开荒」胶囊（毕业在首位）
     private var stickyControlRow: some View {
         let tabs: [(id: String, title: String)] = [
             ("skills", store.t("ios.builds.detail.skills")),
@@ -795,11 +861,10 @@ private struct BuildDetailView: View {
         .overlay(alignment: .bottom) { Hairline() }
     }
 
-    // MARK: - 页签 1：技能（无嵌套盒，主技能左侧金竖条）
+    // MARK: - 页签 1：技能（只列技能石与辅助石，主技能左侧金竖条 + 关键标记）
 
     private func skillsTabBody(_ stage: BuildStage) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            stageSummaryBanner(stage)
             ForEach(Array(stage.skillGroups.enumerated()), id: \.offset) { idx, sg in
                 let isPrimary = sg.role == "main" || idx == 0
                 let activeGem = sg.activeItemId.flatMap { catalog.gems[$0] }
@@ -814,11 +879,10 @@ private struct BuildDetailView: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        if isPrimary {
+                            TagLabel(text: store.t("ios.builds.skillCore"), color: Palette.gold)
+                        }
                         Spacer(minLength: 6)
-                        Text(sg.label(store.lang))
-                            .font(.system(size: 11.5))
-                            .foregroundStyle(Palette.muted)
-                            .lineLimit(1)
                     }
 
                     if !sg.supportItemIds.isEmpty {
@@ -858,14 +922,15 @@ private struct BuildDetailView: View {
         }
     }
 
-    // MARK: - 页签 2：装备（无框扁平装备槽行）
+    // MARK: - 页签 2：装备（按标准部位排序：主手→副手→头→胸→手→鞋→项链→戒指→腰带→药剂→珠宝，标明基底与关键词缀）
 
     private func gearTabBody(_ stage: BuildStage) -> some View {
+        let sortedSlots = orderedBuildSlots(stage.slots)
         let cost = computeStageUniqueCost(stage: stage, uniques: catalog.uniques, priceByNameLower: uniquePrices, divinePrice: divinePrice)
         return VStack(alignment: .leading, spacing: 0) {
             if cost.pricedCount > 0 {
                 HStack {
-                    Text("\(stage.levelRange) · \(store.t("builds.cost.required"))")
+                    Text(store.t("builds.cost.required"))
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.muted)
                     Spacer()
@@ -875,102 +940,161 @@ private struct BuildDetailView: View {
                 }
                 .padding(.horizontal, 16)
                 .frame(height: 36)
-                .background(Palette.surface)
                 .overlay(alignment: .bottom) { Hairline() }
             }
 
-            ForEach(Array(stage.slots.enumerated()), id: \.element.id) { idx, sl in
+            ForEach(Array(sortedSlots.enumerated()), id: \.element.id) { idx, sl in
                 if sl.itemKind == "unique", let uid = sl.itemId, let u = catalog.uniques[uid] {
-                    HStack(alignment: .center, spacing: 12) {
-                        Button { presentUniqueCard(u) } label: {
-                            HStack(spacing: 10) {
-                                BundleImage(path: u.icon, size: 36, sync: true)
-                                    .frame(width: 38, height: 38)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 5) {
-                                        Text(store.t("builds.slot.\(sl.slot)"))
-                                            .font(.system(size: 11))
-                                            .foregroundStyle(Palette.muted)
-                                        Text(u.displayName(store.lang))
-                                            .font(.system(size: 14.5, weight: .semibold))
-                                            .foregroundStyle(Palette.unique)
-                                            .lineLimit(1)
-                                    }
-                                    Text(sl.note?.pick(store.lang) ?? (u.baseName(store.lang) ?? ""))
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(Palette.muted)
-                                        .lineLimit(2)
-                                }
-                            }
-                        }
-                        .buttonStyle(.plain)
-
-                        Spacer(minLength: 6)
-
-                        Button { store.openMarket(uniqueMarketQuery(unique: u)) } label: {
-                            Text(cost.bySlotId[sl.id].map { formatBuildCost(ex: $0, divinePrice: divinePrice) } ?? store.t("builds.action.marketCheck"))
-                                .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                                .foregroundStyle(Palette.goldBright)
-                                .padding(.horizontal, 10)
-                                .frame(height: 28)
-                                .background(Palette.goldTint, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
+                    uniqueSlotRow(sl, unique: u, priceEx: cost.bySlotId[sl.id])
                 } else {
-                    HStack(alignment: .top, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            let slotLabel = store.t("builds.slot.\(sl.slot)")
-                            let baseLabel = localizedBaseCode(sl.baseCode)
-                            HStack(spacing: 5) {
-                                if baseLabel.isEmpty || baseLabel != slotLabel {
-                                    Text(slotLabel)
-                                        .font(.system(size: 11))
-                                        .foregroundStyle(Palette.muted)
-                                }
-                                Text(baseLabel.isEmpty ? slotLabel : baseLabel)
-                                    .font(.system(size: 14.5, weight: .semibold))
-                                    .foregroundStyle(Palette.fg)
-                                if let ilvl = sl.itemLevel {
-                                    Text("iLv \(ilvl)")
-                                        .font(.system(size: 11).monospacedDigit())
-                                        .foregroundStyle(Palette.muted)
-                                }
-                            }
-                            if !sl.craftTargets.isEmpty {
-                                Text(sl.craftTargets.map { "T\($0.tier) \($0.label(store.lang))" }.joined(separator: " · "))
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(Palette.magic)
-                                    .lineLimit(3)
-                            }
-                            if let note = sl.note {
-                                Text(note.pick(store.lang))
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(Palette.muted)
-                                    .lineLimit(2)
-                            }
-                        }
-                        Spacer(minLength: 6)
-                        if let mq = rareSlotMarketQuery(slot: sl, tradeCategoryByClass: catalog.tradeCategoryByClass) {
-                            Button { store.openMarket(mq) } label: {
-                                Text(store.t("builds.action.marketCheck"))
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(Palette.goldBright)
-                                    .padding(.horizontal, 10)
-                                    .frame(height: 28)
-                                    .background(Palette.goldTint, in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
+                    rareSlotRow(sl)
                 }
-                if idx < stage.slots.count - 1 { Hairline(indent: 16) }
+                if idx < sortedSlots.count - 1 { Hairline(indent: 16) }
             }
         }
+    }
+
+    private func uniqueSlotRow(_ sl: BuildSlotItem, unique u: BuildUniqueInfo, priceEx: Double?) -> some View {
+        let baseName = u.baseName(store.lang)
+        let noteText = sl.note?.pick(store.lang).trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                Button { presentUniqueCard(u) } label: {
+                    HStack(spacing: 10) {
+                        BundleImage(path: u.icon, size: 36, sync: true)
+                            .frame(width: 38, height: 38)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 5) {
+                                TagLabel(text: store.t("builds.slot.\(sl.slot)"), color: Palette.muted)
+                                Text(u.displayName(store.lang))
+                                    .font(.system(size: 14.5, weight: .semibold))
+                                    .foregroundStyle(Palette.unique)
+                                    .lineLimit(1)
+                            }
+                            HStack(spacing: 5) {
+                                if let baseName, !baseName.isEmpty {
+                                    Text(baseName)
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(Palette.muted)
+                                        .lineLimit(1)
+                                }
+                                if !sl.isRequired {
+                                    TagLabel(text: store.t("builds.slot.optional"), color: Palette.faint)
+                                }
+                            }
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+
+                Spacer(minLength: 6)
+
+                Button { store.openMarket(uniqueMarketQuery(unique: u)) } label: {
+                    Text(priceEx.map { formatBuildCost(ex: $0, divinePrice: divinePrice) } ?? store.t("builds.action.marketCheck"))
+                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(Palette.goldBright)
+                        .padding(.horizontal, 10)
+                        .frame(height: 28)
+                        .background(Palette.goldTint, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+
+            if !noteText.isEmpty {
+                Text(noteText)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.fg2)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 48)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
+    private func rareSlotRow(_ sl: BuildSlotItem) -> some View {
+        let slotLabel = store.t("builds.slot.\(sl.slot)")
+        let baseLabel = localizedBaseCode(sl.baseCode)
+        let defLabel = buildArmourCatLabel(sl.armourCat, lang: store.lang)
+        let baseTitle: String = {
+            let core = baseLabel.isEmpty ? slotLabel : baseLabel
+            if let defLabel { return "\(core) · \(defLabel)" }
+            return core
+        }()
+        let noteText = sl.note?.pick(store.lang).trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let iconPath = sl.baseCode.flatMap { (try? store.gameData?.marketClassIndex())?[$0]?.icon }
+
+        return VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .center, spacing: 10) {
+                BundleImage(path: iconPath, size: 34, sync: true)
+                    .frame(width: 38, height: 38)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 5) {
+                        TagLabel(text: slotLabel, color: Palette.muted)
+                        Text(baseTitle)
+                            .font(.system(size: 14.5, weight: .semibold))
+                            .foregroundStyle(Palette.rare)
+                            .lineLimit(1)
+                    }
+                    HStack(spacing: 6) {
+                        if let ilvl = sl.itemLevel {
+                            Text("iLv \(ilvl)+")
+                                .font(.system(size: 11.5).monospacedDigit())
+                                .foregroundStyle(Palette.muted)
+                        }
+                        if !sl.isRequired {
+                            TagLabel(text: store.t("builds.slot.optional"), color: Palette.faint)
+                        }
+                    }
+                }
+                Spacer(minLength: 6)
+                if let mq = rareSlotMarketQuery(slot: sl, tradeCategoryByClass: catalog.tradeCategoryByClass) {
+                    Button { store.openMarket(mq) } label: {
+                        Text(store.t("builds.action.marketCheck"))
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Palette.goldBright)
+                            .padding(.horizontal, 10)
+                            .frame(height: 28)
+                            .background(Palette.goldTint, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            if !noteText.isEmpty {
+                Text(noteText)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.fg2)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 48)
+            }
+
+            if !sl.craftTargets.isEmpty {
+                FlowLayout(spacing: 5) {
+                    ForEach(Array(sl.craftTargets.enumerated()), id: \.offset) { _, target in
+                        let isPrefix = target.gen == "prefix"
+                        let accent = isPrefix ? Palette.magic : Palette.gold
+                        HStack(spacing: 4) {
+                            Text("T\(target.tier)")
+                                .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(Palette.goldBright)
+                            Text(MarketText.short(target.label(store.lang)))
+                                .font(.system(size: 11.5))
+                                .foregroundStyle(accent)
+                                .lineLimit(1)
+                        }
+                        .padding(.horizontal, 7)
+                        .frame(height: 23)
+                        .background(accent.opacity(Alpha.tintSubtle), in: continuousRect(Radius.xs))
+                    }
+                }
+                .padding(.leading, 48)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 
     private func localizedBaseCode(_ code: String?) -> String {
@@ -979,16 +1103,6 @@ private struct BuildDetailView: View {
             return c.name(store.lang)
         }
         return code
-    }
-
-    private func stageSummaryBanner(_ stage: BuildStage) -> some View {
-        Text("\(stage.levelRange) · \(stage.notes.pick(store.lang))")
-            .font(.system(size: 12))
-            .foregroundStyle(Palette.muted)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) { Hairline() }
     }
 
     private func presentGemCard(_ gem: BuildGemInfo?) {

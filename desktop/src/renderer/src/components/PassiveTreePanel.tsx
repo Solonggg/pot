@@ -1793,7 +1793,7 @@ export function PassiveTreeModal({
                 {[...stages]
                   .sort((a, b) => {
                     const rank = (k: BuildStage['stageKey']): number =>
-                      k === 'endgame_bis' ? 0 : k === 'starter' ? 1 : k === 'endgame_budget' ? 2 : 3
+                      k === 'endgame_bis' ? 0 : k === 'endgame_budget' ? 1 : k === 'starter' ? 2 : 3
                     return rank(a.stageKey) - rank(b.stageKey)
                   })
                   .map((st) => (

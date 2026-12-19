@@ -39,6 +39,7 @@ let marketQuickClasses = ["Belt", "Amulet", "Ring", "Helmet", "Gloves", "Boots",
 
 struct MarketClass: Hashable, Identifiable {
     let code, category, nameEn: String
+    let groupCode: String
     let nameCn, nameTw: String?
     let searchKey: String
     let icon: String?
@@ -249,10 +250,10 @@ extension GameDataApi {
             for r in try db.rows("SELECT class_code, icon FROM item WHERE kind = 'base' AND icon IS NOT NULL ORDER BY sort") where icons[r[0] ?? ""] == nil {
                 icons[r[0] ?? ""] = r[1]
             }
-            return try db.rows("SELECT code, name_en, name_cn, name_tw, search_key FROM item_class ORDER BY sort").compactMap { r in
+            return try db.rows("SELECT code, group_code, name_en, name_cn, name_tw, search_key FROM item_class ORDER BY sort").compactMap { r in
                 guard let code = r[0], !hiddenMarketClasses.contains(code), let category = cats[code] else { return nil }
-                return MarketClass(code: code, category: category, nameEn: r[1] ?? code, nameCn: r[2], nameTw: r[3],
-                                   searchKey: r[4] ?? "", icon: icons[code])
+                return MarketClass(code: code, category: category, nameEn: r[2] ?? code, groupCode: r[1] ?? "", nameCn: r[3], nameTw: r[4],
+                                   searchKey: r[5] ?? "", icon: icons[code])
             }
         }
     }
@@ -313,7 +314,7 @@ extension GameDataApi {
             var acc: [String: Acc] = [:]
             for r in try db.rows("""
                 SELECT pool, gen, tier, stat_hash, text_en, text_cn, text_tw, search_key, fixed, stat_scope FROM modifier
-                WHERE class_code = ? AND stat_scope IN ('explicit', 'sanctum') AND stat_hash IS NOT NULL AND gen IN ('prefix', 'suffix')
+                WHERE class_code = ? AND stat_scope IN ('explicit', 'sanctum', 'pseudo') AND stat_hash IS NOT NULL AND gen IN ('prefix', 'suffix')
                 ORDER BY id
                 """, [queryCode]) {
                 let fixed = r[8] == "1"
@@ -361,6 +362,39 @@ extension GameDataApi {
                                   tiers: def.quick.map { MarketTier(tier: 0, min: $0) }, searchKey: mergeKeys(keys))
             }
         }
+    }
+
+    /// 仅返回指定物品类别会出现的合计属性（避免弓类出现移速、护盾等不可能出现的词缀）
+    func marketPseudoStats(for classCode: String?) throws -> [MarketStat] {
+        let all = try marketPseudoStats()
+        guard let code = classCode else { return all }
+        let own = try marketStats(classCode: code)
+        let ownIds = Set(own.map(\.statId))
+        let ownHashes = Set(own.compactMap { $0.statId.split(separator: ".").last.map(String.init) })
+        let eleResHashes: Set<String> = ["stat_3372524247", "stat_4220027924", "stat_1671376347"]
+        let attrHashes: Set<String> = ["stat_4080418644", "stat_3261801346", "stat_328541901", "stat_1379411836"]
+        let supportsRareSlots = !own.isEmpty && CraftCatalog.rareCap(code) != nil
+        let hashByPseudoId = Dictionary(uniqueKeysWithValues: pseudoDefs.map { ("pseudo." + $0.id, $0.hash) })
+        return all.filter { stat in
+            if ownIds.contains(stat.statId) { return false }
+            switch stat.statId {
+            case "pseudo.pseudo_total_elemental_resistance", "pseudo.pseudo_total_resistance":
+                return !ownHashes.isDisjoint(with: eleResHashes)
+            case "pseudo.pseudo_total_all_attributes":
+                return !ownHashes.isDisjoint(with: attrHashes)
+            case "pseudo.pseudo_number_of_empty_prefix_mods", "pseudo.pseudo_number_of_empty_suffix_mods":
+                return supportsRareSlots
+            default:
+                guard let hash = hashByPseudoId[stat.statId] ?? nil else { return false }
+                return ownHashes.contains(hash)
+            }
+        }
+    }
+
+    /// 某类别可选的全部词缀：已选类别时仅返回该类别会有的词缀及适用合计属性；未选类别时仅返回合计属性
+    func marketAvailableStats(classCode: String?) throws -> [MarketStat] {
+        guard let code = classCode else { return try marketPseudoStats() }
+        return try marketStats(classCode: code) + marketPseudoStats(for: code)
     }
 
     /// 条件里的 statId → 词缀（本类别词缀、合计属性，都没有时查交易站目录并按 statId 缓存）

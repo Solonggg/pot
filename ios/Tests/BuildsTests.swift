@@ -69,7 +69,25 @@ struct BuildsTests {
                 #expect(mq?.rarity == "rare")
                 #expect(!(mq?.conds.isEmpty ?? true))
             }
+            // 阶段顺序为 毕业 → 异界 → 开荒
+            #expect(orderedBuildStagesForDisplay(la.stages).map(\.stageKey) == ["endgame_bis", "endgame_budget", "starter"])
         }
+
+        // 所有阶段均有完整甄选装备且按主手武器 → 副手 → 防具 → 饰品顺序排列
+        for entry in season {
+            for stage in entry.stages {
+                #expect(stage.slots.count >= 8, "\(entry.id)/\(stage.stageKey) 装备槽不足")
+                #expect(orderedBuildSlots(stage.slots).map(\.id) == stage.slots.map(\.id), "\(entry.id)/\(stage.stageKey) 装备顺序未规范化")
+            }
+        }
+    }
+
+    @Test("赛季与标准区简写、阶段排序与装备槽规范排序")
+    func leagueAbbrevAndOrdering() {
+        #expect(buildLeagueAbbrev("Conquerors of Wraeclast") == "CoW")
+        #expect(buildLeagueAbbrev("Standard") == "STD")
+        #expect(buildLeagueAbbrev(nil) == "STD")
+        #expect(buildLeagueAbbrev("Hardcore") == "HC")
     }
 }
 

@@ -113,6 +113,103 @@ private let fixedShieldDefense: [String: [String]] = [
     "CrestShield": ["ar", "es"],
 ]
 
+// MARK: - 官方市集基础属性排序
+
+/// 官方交易站支持的基础属性排序项（经 /api/trade2/search 实测验证）
+struct MarketSortOption: Hashable, Identifiable {
+    let key: String
+    let labelKey: String
+    let defaultDesc: Bool
+    var id: String { key }
+}
+
+private let allBaseSortOptions: [String: MarketSortOption] = {
+    let list: [MarketSortOption] = [
+        MarketSortOption(key: "price", labelKey: "ios.market.sort.price", defaultDesc: false),
+        MarketSortOption(key: "dps", labelKey: "ios.market.dps", defaultDesc: true),
+        MarketSortOption(key: "pdps", labelKey: "ios.market.f.pdps", defaultDesc: true),
+        MarketSortOption(key: "edps", labelKey: "ios.market.f.edps", defaultDesc: true),
+        MarketSortOption(key: "crit", labelKey: "ios.market.prop.crit", defaultDesc: true),
+        MarketSortOption(key: "aps", labelKey: "ios.market.prop.aps", defaultDesc: true),
+        MarketSortOption(key: "reload_time", labelKey: "ios.market.prop.reload", defaultDesc: false),
+        MarketSortOption(key: "ar", labelKey: "ios.market.prop.armour", defaultDesc: true),
+        MarketSortOption(key: "ev", labelKey: "ios.market.prop.evasion", defaultDesc: true),
+        MarketSortOption(key: "es", labelKey: "ios.market.prop.es", defaultDesc: true),
+        MarketSortOption(key: "ward", labelKey: "ios.market.f.ward", defaultDesc: true),
+        MarketSortOption(key: "block", labelKey: "ios.market.prop.block", defaultDesc: true),
+        MarketSortOption(key: "spirit", labelKey: "ios.market.prop.spirit", defaultDesc: true),
+        MarketSortOption(key: "rune_sockets", labelKey: "ios.market.f.sockets", defaultDesc: true),
+        MarketSortOption(key: "quality", labelKey: "ios.market.f.quality", defaultDesc: true),
+        MarketSortOption(key: "ilvl", labelKey: "ios.market.sort.ilvl", defaultDesc: true)
+    ]
+    return Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
+}()
+
+func marketSortOption(for key: String) -> MarketSortOption? {
+    allBaseSortOptions[key]
+}
+
+/// 根据物品类别与已返回结果推导适用的基础属性排序列表（始终以价格为首位）
+func marketSortOptions(classCode: String?, results: [TradeResult] = []) -> [MarketSortOption] {
+    var keys: [String] = ["price"]
+    func append(_ list: [String]) {
+        for k in list where !keys.contains(k) { keys.append(k) }
+    }
+    if let code = classCode {
+        if attackWeapons.contains(code) {
+            append(["dps", "pdps", "edps", "crit", "aps"])
+            if code == "Crossbow" { append(["reload_time"]) }
+            append(["rune_sockets", "ilvl", "quality"])
+        } else if armours.contains(code) {
+            append(["ar", "ev", "es", "ward", "rune_sockets", "ilvl", "quality"])
+        } else {
+            switch code {
+            case "Sceptre":
+                append(["spirit", "rune_sockets", "ilvl", "quality"])
+            case "Wand", "Staff":
+                append(["rune_sockets", "ilvl", "quality"])
+            case "TowerShield", "Targe", "CrestShield":
+                append(["block", "ar", "ev", "es", "rune_sockets", "ilvl", "quality"])
+            case "Buckler":
+                append(["block", "ev", "rune_sockets", "ilvl", "quality"])
+            case "Focus":
+                append(["es", "rune_sockets", "ilvl", "quality"])
+            case "LifeFlask", "ManaFlask", "Charm":
+                append(["quality", "ilvl"])
+            default:
+                append(["ilvl", "quality"])
+            }
+        }
+    } else {
+        // 未限定分类时，根据当前结果里的属性动态补齐可排序基础属性
+        var seenTypes = Set<Int>()
+        var hasDps = false, hasWard = false, hasSockets = false
+        for r in results {
+            if r.item.extended?.dps != nil { hasDps = true }
+            if (r.item.extended?.ward ?? 0) > 0 { hasWard = true }
+            if !(r.item.sockets ?? []).isEmpty { hasSockets = true }
+            for p in r.item.properties ?? [] {
+                if let t = p.type { seenTypes.insert(t) }
+            }
+        }
+        if hasDps { append(["dps"]) }
+        if seenTypes.contains(9) { append(["pdps"]) }
+        if seenTypes.contains(10) || seenTypes.contains(11) { append(["edps"]) }
+        if seenTypes.contains(16) { append(["ar"]) }
+        if seenTypes.contains(17) { append(["ev"]) }
+        if seenTypes.contains(18) { append(["es"]) }
+        if hasWard { append(["ward"]) }
+        if seenTypes.contains(15) { append(["block"]) }
+        if seenTypes.contains(25) { append(["spirit"]) }
+        if seenTypes.contains(12) { append(["crit"]) }
+        if seenTypes.contains(13) { append(["aps"]) }
+        if seenTypes.contains(97) { append(["reload_time"]) }
+        if hasSockets { append(["rune_sockets"]) }
+        append(["ilvl", "quality"])
+    }
+    return keys.compactMap { allBaseSortOptions[$0] }
+}
+
 extension MarketQuery {
     /// 换类别时：去掉新类别用不上的属性与状态；护甲类按防御偏好预选（选了底材或传奇不预选），独立盾牌类锁定自身固有防御组合
     mutating func applyClass(_ code: String?, defensePref: [String]) {

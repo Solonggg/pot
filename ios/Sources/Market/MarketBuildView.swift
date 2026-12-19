@@ -115,8 +115,8 @@ struct MarketBuildView: View {
 
     private var statHits: [MarketStat] {
         guard let data = store.gameData else { return [] }
-        let own = classCode.flatMap { try? data.marketStats(classCode: $0) } ?? []
-        return Array((own + ((try? data.marketPseudoStats()) ?? [])).filter { $0.searchKey.contains(q) }.prefix(12))
+        let pool = (try? data.marketAvailableStats(classCode: classCode)) ?? []
+        return Array(pool.filter { $0.searchKey.contains(q) }.prefix(12))
     }
 
     /// 已选物品时词缀在前、物品只列 3 条；没选物品时物品在前
@@ -187,6 +187,71 @@ struct MarketBuildView: View {
         edit { $0.conds.append(MarketCond(statId: s.statId, min: pick)) }
     }
 
+    /// 选择物品分类后保留与新分类兼容的词缀，剔除不属于新分类的词缀
+    private func selectClass(_ c: MarketClass) {
+        let validIds: Set<String> = Set(((try? store.gameData?.marketAvailableStats(classCode: c.code)) ?? []).map(\.statId))
+        edit {
+            let changed = $0.classCode != c.code
+            $0.category = c.category
+            $0.classCode = c.code
+            $0.type = nil
+            $0.name = nil
+            if $0.rarity == "unique" { $0.rarity = nil }
+            $0.applyClass(c.code, defensePref: store.market.defensePref)
+            if changed && !validIds.isEmpty {
+                $0.conds.removeAll { !validIds.contains($0.statId) }
+            }
+        }
+    }
+
+    private func clearTarget() {
+        edit {
+            $0.category = nil
+            $0.classCode = nil
+            $0.type = nil
+            $0.name = nil
+            if $0.rarity == "unique" { $0.rarity = nil }
+            $0.applyClass(nil, defensePref: store.market.defensePref)
+        }
+    }
+
+    private func openClassPicker() {
+        focused = false
+        customFocused = false
+        let all = (try? store.gameData?.marketClasses()) ?? []
+        let activeCode = (draft.type == nil && draft.name == nil) ? classCode : nil
+        store.present {
+            MarketClassPicker(
+                classes: all,
+                selectedCode: activeCode,
+                allowAny: true,
+                onPickAny: {
+                    clearTarget()
+                    store.dismissSheet()
+                },
+                onPick: { c in
+                    selectClass(c)
+                    store.dismissSheet()
+                }
+            )
+        }
+    }
+
+    private func openStatPicker() {
+        focused = false
+        customFocused = false
+        store.present {
+            MarketStatPickerSheet(
+                classCode: classCode,
+                classTitle: classCode.flatMap { (try? store.gameData?.marketClassIndex())?[$0]?.name(store.lang) },
+                draft: $draft,
+                onAdd: { s in add(s) },
+                onRemove: { id in edit { $0.conds.removeAll { $0.statId == id } } },
+                onPickClass: { openClassPicker() }
+            )
+        }
+    }
+
     // MARK: - 条件
 
     private var editor: some View {
@@ -195,21 +260,21 @@ struct MarketBuildView: View {
             card { targetRow }
             label(store.t("ios.market.conds") + (draft.conds.isEmpty ? "" : " · \(draft.conds.count)"))
             card {
-                if draft.conds.isEmpty {
-                    Button { focused = true } label: {
-                        HStack {
-                            Image(systemName: "plus.circle").foregroundStyle(Palette.gold)
-                            Text(store.t("ios.market.addCond")).foregroundStyle(Palette.fg2)
-                            Spacer()
-                        }
-                        .font(.system(size: 14.5)).padding(.horizontal, 14).frame(height: 50).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
                 ForEach(Array(draft.conds.enumerated()), id: \.element.statId) { i, c in
                     if i > 0 { Hairline() }
                     condRow(c)
                 }
+                if !draft.conds.isEmpty { Hairline() }
+                Button(action: openStatPicker) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.circle").foregroundStyle(Palette.gold)
+                        Text(store.t("ios.market.addCond")).foregroundStyle(Palette.fg2)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.system(size: 12)).foregroundStyle(Palette.faint)
+                    }
+                    .font(.system(size: 14.5)).padding(.horizontal, 14).frame(height: 50).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             let set = marketFilterSet(classCode: classCode)
             if let kind = set.defense, draft.type == nil, draft.name == nil {
@@ -360,11 +425,16 @@ struct MarketBuildView: View {
 
     private var targetRow: some View {
         VStack(spacing: 0) {
-            Button { focused = true } label: {
+            Button(action: openClassPicker) {
                 HStack(spacing: 12) {
                     BundleImage(path: MarketText.icon(draft, store), size: 30)
                     Text(MarketText.target(draft, store)).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
                     Spacer(minLength: 0)
+                    if draft.type != nil || draft.name != nil || classCode != nil {
+                        Text(store.t("ios.market.changeClass"))
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(Palette.gold)
+                    }
                     Image(systemName: "chevron.right").font(.system(size: 13)).foregroundStyle(Palette.faint)
                 }
                 .padding(.horizontal, 14).frame(height: 54).contentShape(Rectangle())
@@ -665,5 +735,157 @@ struct StepPicker: View {
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.4)
         .accessibilityLabel(label)
+    }
+}
+
+/// 手动添加词缀条件弹层：已选物品分类时仅列出该分类会有的词缀（前缀 / 后缀 / 适用合计），支持搜索与多选
+struct MarketStatPickerSheet: View {
+    @Environment(AppStore.self) private var store
+    let classCode: String?
+    let classTitle: String?
+    @Binding var draft: MarketQuery
+    let onAdd: (MarketStat) -> Void
+    let onRemove: (String) -> Void
+    let onPickClass: () -> Void
+    @State private var filterText = ""
+    @State private var sideTab = "all"
+
+    private var allStats: [MarketStat] {
+        (try? store.gameData?.marketAvailableStats(classCode: classCode)) ?? []
+    }
+
+    private var hasPrefix: Bool { allStats.contains { $0.side == "prefix" } }
+    private var hasSuffix: Bool { allStats.contains { $0.side == "suffix" } }
+    private var hasPseudo: Bool { allStats.contains { $0.side == "pseudo" } }
+
+    private var filtered: [MarketStat] {
+        let q = normalizeForMatch(filterText.trimmingCharacters(in: .whitespaces))
+        return allStats.filter { s in
+            if sideTab != "all" && s.side != sideTab { return false }
+            if !q.isEmpty && !s.searchKey.contains(q) { return false }
+            return true
+        }
+    }
+
+    private var sideTabs: [(value: String, title: String)] {
+        var tabs: [(value: String, title: String)] = [("all", store.t("ios.builds.scope.all"))]
+        if hasPrefix { tabs.append(("prefix", store.t("ios.craft.prefix"))) }
+        if hasSuffix { tabs.append(("suffix", store.t("ios.craft.suffix"))) }
+        if hasPseudo { tabs.append(("pseudo", store.t("ios.market.total"))) }
+        return tabs
+    }
+
+    var body: some View {
+        let selectedIds = Set(draft.conds.map(\.statId))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Text(store.t("ios.market.addCond"))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                if let classTitle {
+                    TagLabel(text: classTitle, color: Palette.gold)
+                }
+                Spacer()
+                Button { store.dismissSheet() } label: {
+                    Text(store.t("ios.market.done"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.goldBright)
+                        .padding(.horizontal, 10)
+                        .frame(height: 30)
+                        .background(Palette.goldTint, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+
+            if classCode == nil {
+                Button(action: onPickClass) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "line.3.horizontal.decrease")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Palette.gold)
+                        Text(store.t("ios.market.pickClassForMods"))
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(Palette.fg2)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Palette.gold)
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(height: 36)
+                    .background(Palette.goldTint, in: continuousRect(Radius.md))
+                }
+                .buttonStyle(.plain)
+            }
+
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.muted)
+                TextField("", text: $filterText, prompt: Text(store.t("ios.market.filterModsPrompt")).foregroundStyle(Palette.muted))
+                    .font(.system(size: 14))
+                    .foregroundStyle(Palette.fg)
+                    .tint(Palette.gold)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                if !filterText.isEmpty {
+                    Button { filterText = "" } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 15))
+                            .foregroundStyle(Palette.muted)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 36)
+            .background(Palette.surface3, in: continuousRect(Radius.md))
+
+            if classCode != nil && (hasPrefix || hasSuffix) {
+                PotSegment(options: sideTabs, selection: $sideTab)
+            }
+
+            statScrollList(selectedIds: selectedIds)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func statScrollList(selectedIds: Set<String>) -> some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                if filtered.isEmpty {
+                    Text(store.t("ios.search.noMatch"))
+                        .font(.system(size: 13.5))
+                        .foregroundStyle(Palette.muted)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 28)
+                } else {
+                    ForEach(Array(filtered.enumerated()), id: \.element.statId) { idx, s in
+                        let added = selectedIds.contains(s.statId)
+                        if idx > 0 { Hairline() }
+                        Button {
+                            if added { onRemove(s.statId) } else { onAdd(s) }
+                        } label: {
+                            HStack(spacing: 8) {
+                                MarketSideTag(side: s.side)
+                                Text(s.text(store.lang))
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(added ? Palette.goldBright : Palette.fg)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                                Spacer(minLength: 6)
+                                Image(systemName: added ? "checkmark.circle.fill" : "plus.circle")
+                                    .font(.system(size: 18))
+                                    .foregroundStyle(added ? Palette.success : Palette.gold)
+                            }
+                            .padding(.vertical, 11)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .frame(height: 360)
     }
 }

@@ -124,6 +124,22 @@ struct MarketQueryTests {
         #expect(stat.tapped("stat.explicit.stat_1") == MarketSort(key: "stat.explicit.stat_1", desc: false))
         #expect(stat.tapped("stat.explicit.stat_2") == MarketSort(key: "stat.explicit.stat_2", desc: true))
         #expect(stat.tapped("price") == MarketSort(key: "price", desc: true))
+        // 指定默认升序（价格）与默认降序（基础属性）
+        #expect(stat.tapped("price", defaultDesc: false) == MarketSort(key: "price", desc: false))
+        #expect(byPrice.tapped("pdps", defaultDesc: true) == MarketSort(key: "pdps", desc: true))
+        #expect(MarketSort(key: "pdps", desc: true).tapped("pdps", defaultDesc: true) == MarketSort(key: "pdps", desc: false))
+    }
+
+    @Test func 按物品分类给出基础属性排序并写入请求体() throws {
+        let bowSorts = marketSortOptions(classCode: "Bow", results: []).map(\.key)
+        #expect(bowSorts == ["price", "dps", "pdps", "edps", "crit", "aps", "rune_sockets", "quality", "ilvl"])
+        let chestSorts = marketSortOptions(classCode: "Body Armour", results: []).map(\.key)
+        #expect(chestSorts == ["price", "ar", "ev", "es", "ward", "spirit", "rune_sockets", "quality", "ilvl"])
+        let shieldSorts = marketSortOptions(classCode: "TowerShield", results: []).map(\.key)
+        #expect(shieldSorts.contains("block") && shieldSorts.contains("ar") && !shieldSorts.contains("pdps"))
+        let q = MarketQuery(category: "weapon.bow", classCode: "Bow")
+        let body = try json(q.body(MarketSort(key: "pdps", desc: true)))
+        #expect((body["sort"] as? [String: String]) == ["pdps": "desc"])
     }
 
     @Test func 交易站链接解码成条件() throws {
@@ -300,6 +316,23 @@ struct MarketTextTests {
         let ele = try #require(pseudo.first { $0.statId == "pseudo.pseudo_total_elemental_resistance" })
         #expect(ele.textCn == "+#% 元素抗性")
         #expect(ele.searchKey.contains("yskx"))
+    }
+
+    @Test func 选定物品分类后仅展示该分类可选词缀与适用合计项() throws {
+        // 弓不含移动速度与火焰抗性，也不含防具合计抗性
+        let bowStats = try api.marketAvailableStats(classCode: "Bow")
+        let bowIds = Set(bowStats.map(\.statId))
+        #expect(!bowIds.contains("pseudo.pseudo_increased_movement_speed"))
+        #expect(!bowIds.contains("pseudo.pseudo_total_elemental_resistance"))
+        #expect(!bowIds.contains("explicit.stat_3372524247")) // Fire Resistance
+        // 鞋子包含移动速度（pseudo 域，含阶位）以及元素抗性合计
+        let bootStats = try api.marketAvailableStats(classCode: "Boots")
+        let ms = try #require(bootStats.first { $0.statId == "pseudo.pseudo_increased_movement_speed" })
+        #expect(!ms.tiers.isEmpty)
+        #expect(bootStats.contains { $0.statId == "pseudo.pseudo_total_elemental_resistance" })
+        // 分类信息带有 groupCode 用于分类页分组展示
+        let bowClass = try #require(try api.marketClasses().first { $0.code == "Bow" })
+        #expect(bowClass.groupCode == "weapon2h")
     }
 }
 

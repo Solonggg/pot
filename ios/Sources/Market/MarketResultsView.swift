@@ -151,35 +151,68 @@ struct MarketResultsView: View {
     }
 
     private var controls: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let options = marketSortOptions(classCode: classCode, results: session.results)
+        let activeKey = session.sort.key
+        let activeInOptions = options.contains { $0.key == activeKey }
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                sortChip
+                if !activeInOptions {
+                    activeCustomSortChip
+                }
+                ForEach(options) { opt in
+                    baseSortChip(opt)
+                }
             }
             .padding(.horizontal, 16)
         }
         .frame(height: 48)
     }
 
-    private var sortChip: some View {
+    private func baseSortChip(_ opt: MarketSortOption) -> some View {
+        let on = session.sort.key == opt.key
+        return Button {
+            rerun { await session.resort(store.tradeApi, key: opt.key, defaultDesc: opt.defaultDesc) }
+        } label: {
+            HStack(spacing: 4) {
+                if on {
+                    Image(systemName: session.sort.desc ? "arrow.down" : "arrow.up")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                Text(store.t(opt.labelKey)).lineLimit(1)
+            }
+            .font(.system(size: 13, weight: on ? .semibold : .regular))
+            .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .background(on ? Palette.goldTint : Palette.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(on ? Palette.goldDim : .clear, lineWidth: 0.5))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var activeCustomSortChip: some View {
         let s = session.sort
         let dir = store.t(s.desc ? "ios.market.desc" : "ios.market.asc")
         let title: String
-        if s.key == "price" {
-            title = store.t("ios.market.sortPrice", ["dir": dir])
-        } else {
+        if let opt = marketSortOption(for: s.key) {
+            title = store.t("ios.market.sortStat", ["name": store.t(opt.labelKey), "dir": dir])
+        } else if s.key.hasPrefix("stat.") {
             let id = String(s.key.dropFirst("stat.".count))
             let name = store.gameData?.marketStat(id, classCode: classCode).map { MarketText.short($0.text(store.lang)) } ?? id
             title = store.t("ios.market.sortStat", ["name": name, "dir": dir])
+        } else {
+            title = store.t("ios.market.sortStat", ["name": s.key, "dir": dir])
         }
         return Button {
-            rerun { s.isDefaultPrice ? await session.resort(store.tradeApi, key: "price") : await session.resetSort(store.tradeApi) }
+            rerun { await session.resetSort(store.tradeApi) }
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: s.desc ? "arrow.down" : "arrow.up").font(.system(size: 11, weight: .semibold))
                 Text(title).lineLimit(1)
-                if !s.isDefaultPrice { Image(systemName: "xmark").font(.system(size: 10)) }
+                Image(systemName: "xmark").font(.system(size: 10))
             }
-            .font(.system(size: 13)).foregroundStyle(Palette.goldBright)
+            .font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.goldBright)
             .padding(.horizontal, 12).frame(height: 32)
             .background(Palette.goldTint, in: Capsule())
             .overlay(Capsule().strokeBorder(Palette.goldDim, lineWidth: 0.5))

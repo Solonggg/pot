@@ -77,23 +77,26 @@ struct MarketFromCraftSheet: View {
     @Environment(AppStore.self) private var store
     let classCode: String
     let rarity: Rarity
+    var hasFractured: Bool = false
     let conds: [(cond: MarketCond, stat: MarketStat?)]
     let spent: String?
     @State private var on: Set<String> = []
+    @State private var searchRarity: String = "nonunique"
+    @State private var fracturedOnly: Bool = false
     @State private var total: Int?
     @State private var lowest: TradePrice?
     @State private var loading = false
     @State private var error: String?
 
     private var query: MarketQuery {
-        let tradeRarity: String? = switch rarity {
-        case .rare: "rare"
-        case .magic: "magic"
-        case .normal: "nonunique"
-        }
-        return MarketQuery(category: store.gameData?.marketCategory(for: classCode) ?? marketCategories[classCode],
-                           classCode: classCode, rarity: tradeRarity,
-                           conds: conds.map(\.cond).filter { on.contains($0.statId) })
+        MarketQuery(category: store.gameData?.marketCategory(for: classCode) ?? marketCategories[classCode],
+                    classCode: classCode, rarity: searchRarity == "any" ? nil : searchRarity,
+                    conds: conds.map(\.cond).filter { on.contains($0.statId) },
+                    flags: fracturedOnly ? ["fractured_item": true] : nil)
+    }
+
+    private var queryKey: String {
+        "\(on.sorted().joined(separator: ","))|\(searchRarity)|\(fracturedOnly)"
     }
 
     var body: some View {
@@ -101,6 +104,28 @@ struct MarketFromCraftSheet: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(store.t("ios.market.similarTitle")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
                 Text(store.t("ios.market.condCount", ["n": "\(on.count)"])).font(.system(size: 12.5)).foregroundStyle(Palette.muted)
+            }
+            HStack(spacing: 8) {
+                PotSegment(
+                    options: [
+                        ("nonunique", store.t("ios.market.rarityNonUnique")),
+                        ("rare", store.t("ios.market.rarityRare")),
+                        ("magic", store.t("ios.market.rarityMagic"))
+                    ],
+                    selection: $searchRarity
+                )
+                Spacer(minLength: 4)
+                if hasFractured {
+                    Button { fracturedOnly.toggle() } label: {
+                        Text(store.t("ios.craft.tagFractured"))
+                            .font(.system(size: 12, weight: fracturedOnly ? .semibold : .regular))
+                            .foregroundStyle(fracturedOnly ? PoeColor.fractured : Palette.muted)
+                            .padding(.horizontal, 10)
+                            .frame(height: 30)
+                            .background(fracturedOnly ? PoeColor.fracturedTint : Palette.whisper, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             VStack(spacing: 0) {
                 ForEach(Array(conds.enumerated()), id: \.offset) { i, c in
@@ -137,8 +162,12 @@ struct MarketFromCraftSheet: View {
                 store.openMarket(query)
             }
         }
-        .onAppear { on = Set(conds.map(\.cond.statId)) }
-        .task(id: on) {
+        .onAppear {
+            on = Set(conds.map(\.cond.statId))
+            searchRarity = conds.count >= 3 && rarity == .rare ? "rare" : "nonunique"
+            fracturedOnly = hasFractured
+        }
+        .task(id: queryKey) {
             if on.isEmpty {
                 total = nil
                 lowest = nil
@@ -182,7 +211,9 @@ struct MarketFromCraftSheet: View {
     /// 做装物品当前词缀 → 条件：取所在阶的数值下限（「附加 a—b 至 c—d」取两下限平均；固定值词缀取该阶阶位）
     @MainActor static func conds(_ item: CraftItem, api: GameDataApi?) -> [(cond: MarketCond, stat: MarketStat?)] {
         item.affixes.compactMap { a in
-            guard let statId = a.mod.statId, (statId.hasPrefix("explicit.") || statId.hasPrefix("sanctum.")), !a.mod.textEn.contains("\n") else { return nil }
+            guard let statId = a.mod.statId,
+                  (statId.hasPrefix("explicit.") || statId.hasPrefix("sanctum.") || statId.hasPrefix("pseudo.")),
+                  !a.mod.textEn.contains("\n") else { return nil }
             let stat = api?.marketStat(statId, classCode: item.classCode)
             let lows = a.mod.textEn.matches(of: /\((-?\d+(?:\.\d+)?)—/).compactMap { Double($0.1) }
             let min = lows.isEmpty ? stat?.tiers.first { $0.tier == a.mod.tier }?.min : lows.count == 2 ? (lows[0] + lows[1]) / 2 : lows[0]

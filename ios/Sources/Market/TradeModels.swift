@@ -18,7 +18,7 @@ struct MarketRange: Codable, Hashable {
     var max: Double?
 }
 
-/// 排序键：price 或 stat.<statId>
+/// 排序键：price、基础属性（dps / pdps / edps / ar / ev / es / ward / crit / aps / block / spirit / reload_time / quality / ilvl / rune_sockets）或 stat.<statId>
 struct MarketSort: Codable, Hashable {
     var key = "price"
     var desc = false
@@ -27,7 +27,12 @@ struct MarketSort: Codable, Hashable {
 
     /// 点排序键：换一个键先由大到小，同一个键再点反过来
     func tapped(_ key: String) -> MarketSort {
-        key == self.key ? MarketSort(key: key, desc: !desc) : MarketSort(key: key, desc: true)
+        tapped(key, defaultDesc: true)
+    }
+
+    /// 切换排序键，允许指定首次选中时的默认方向（如价格默认升序，伤害/防御默认降序）
+    func tapped(_ key: String, defaultDesc: Bool) -> MarketSort {
+        key == self.key ? MarketSort(key: key, desc: !desc) : MarketSort(key: key, desc: defaultDesc)
     }
 }
 
@@ -350,11 +355,20 @@ struct TradePropertyValue: Hashable {
     let color: Int
 }
 
-/// 交易站算好的每秒伤害
+/// 交易站算好的每秒伤害与防御汇总
 struct TradeExtended: Decodable, Hashable {
     let dps: Double?
     let pdps: Double?
     let edps: Double?
+    let ar: Double?
+    let ev: Double?
+    let es: Double?
+    let ward: Double?
+
+    init(dps: Double? = nil, pdps: Double? = nil, edps: Double? = nil,
+         ar: Double? = nil, ev: Double? = nil, es: Double? = nil, ward: Double? = nil) {
+        (self.dps, self.pdps, self.edps, self.ar, self.ev, self.es, self.ward) = (dps, pdps, edps, ar, ev, es, ward)
+    }
 }
 
 struct TradeSocket: Decodable, Hashable {

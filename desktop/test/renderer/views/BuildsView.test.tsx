@@ -85,11 +85,22 @@ describe('BuildsView', () => {
     expect(screen.getByText('天赋树与涂油')).toBeTruthy()
     expect(screen.getByText('推荐项链涂油')).toBeTruthy()
 
-    // 默认选中「毕业」阶段，且阶段页签文案简洁为 开荒 / 异界 / 毕业
+    // 默认选中「毕业」阶段，且阶段页签顺序为 毕业 → 异界 → 开荒
     const bisTab = screen.getByRole('tab', { name: /毕业/ })
     expect(bisTab.getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByRole('tab', { name: /开荒/ })).toBeTruthy()
     expect(screen.getByRole('tab', { name: /异界/ })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /开荒/ })).toBeTruthy()
+    const stageTabLabels = screen.getAllByRole('tab').map((el) => (el.textContent || '').trim()).filter((t) => /^(毕业|异界|开荒)/.test(t))
+    expect(stageTabLabels.map((t) => t.slice(0, 2))).toEqual(['毕业', '异界', '开荒'])
+
+    // 技能行不展示「剔骨毕业六连」等冗长标题，仅列出技能石与辅助石并标注关键
+    expect(screen.queryByText(/毕业六连/)).toBeNull()
+    expect(screen.getAllByText('关键').length).toBeGreaterThan(0)
+
+    // 装备栏按主手武器 → 副手武器 → 头盔 → 胸甲 → 手套 → 鞋子 → 项链 → 戒指 1 → 戒指 2 → 腰带顺序展示
+    const gearSlots = Array.from(document.querySelectorAll('.bd-slot-pos')).map((el) => (el.textContent || '').trim())
+    expect(gearSlots.length).toBeGreaterThanOrEqual(8)
+    expect(gearSlots.slice(0, 4)).toEqual(['主手武器', '副手武器', '头盔', '胸甲'])
 
     // 页面排版顺序校验：技能 → 装备 → 天赋
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent || '')

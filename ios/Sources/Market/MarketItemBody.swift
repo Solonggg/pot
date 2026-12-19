@@ -109,18 +109,24 @@ struct MarketItemSections: View {
 
     @ViewBuilder private var propsView: some View {
         if let dps = item.extended?.dps, item.properties?.contains(where: { $0.type == 9 || $0.type == 10 }) == true {
+            let dpsSorted = sort?.key == "dps"
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(store.t("ios.market.dps")).font(.system(size: 12)).foregroundStyle(Palette.faint)
-                Text(MarketText.num(dps)).font(.system(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.fg)
+                Text(store.t("ios.market.dps")).font(.system(size: 12)).foregroundStyle(dpsSorted ? Palette.gold : Palette.faint)
+                Text(MarketText.num(dps)).font(.system(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(dpsSorted ? Palette.goldBright : Palette.fg)
+                if dpsSorted, let sort {
+                    Image(systemName: sort.desc ? "arrow.down" : "arrow.up").font(.system(size: 10, weight: .semibold)).foregroundStyle(Palette.gold)
+                }
             }
+            .contentShape(Rectangle())
+            .modifier(SortPress(title: store.t("ios.market.sortByThis"), onOpen: onOpen ?? {}, onSort: onSort.map { f in { f("dps") } }))
         }
         if let props {
-            // 两项一行，名称、数值各成一列
-            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 1) {
+            // 两项一行，每项可长按按该基础属性排序（物理伤害/护甲/闪避/护盾/暴击率/攻速等）
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 2) {
                 ForEach(0..<((props.count + 1) / 2), id: \.self) { row in
                     GridRow {
-                        propCells(props[row * 2])
-                        if row * 2 + 1 < props.count { propCells(props[row * 2 + 1]) }
+                        propItem(props[row * 2])
+                        if row * 2 + 1 < props.count { propItem(props[row * 2 + 1]) }
                     }
                 }
             }
@@ -132,9 +138,23 @@ struct MarketItemSections: View {
         }
     }
 
-    @ViewBuilder private func propCells(_ p: MarketItemProp) -> some View {
-        Text(p.label).foregroundStyle(Palette.faint)
-        Text(p.value).monospacedDigit().foregroundStyle(p.color).frame(maxWidth: .infinity, alignment: .leading)
+    private func propItem(_ p: MarketItemProp) -> some View {
+        let sorted = p.sortKey != nil && p.sortKey == sort?.key
+        return HStack(spacing: 4) {
+            Text(p.label).foregroundStyle(sorted ? Palette.gold : Palette.faint)
+            Text(p.value).monospacedDigit()
+                .fontWeight(sorted ? .semibold : .regular)
+                .foregroundStyle(sorted ? Palette.goldBright : p.color)
+            if sorted, let sort {
+                Image(systemName: sort.desc ? "arrow.down" : "arrow.up")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Palette.gold)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .modifier(SortPress(title: store.t("ios.market.sortByThis"), onOpen: onOpen ?? {}, onSort: onSort.flatMap { f in p.sortKey.map { key in { f(key) } } }))
     }
 
     // MARK: - 词缀
@@ -257,14 +277,30 @@ struct MarketItemFlags {
     }
 }
 
-/// 一项物品属性（元素伤害按元素拆开）
+/// 一项物品属性（元素伤害按元素拆开；带官方交易站对应的基础属性排序键）
 struct MarketItemProp {
     let label: String
     let value: String
     let color: Color
+    let sortKey: String?
 
-    private static let keys = [9: "phys", 12: "crit", 13: "aps", 97: "reload", 15: "block", 16: "armour", 17: "evasion", 18: "es", 25: "spirit"]
-    private static let elements = [4: ("fire", PoeColor.fire), 5: ("cold", PoeColor.cold), 6: ("lightning", PoeColor.lightning), 7: ("chaos", PoeColor.chaos)]
+    private static let keys: [Int: (label: String, sort: String)] = [
+        9: ("phys", "pdps"),
+        12: ("crit", "crit"),
+        13: ("aps", "aps"),
+        97: ("reload", "reload_time"),
+        15: ("block", "block"),
+        16: ("armour", "ar"),
+        17: ("evasion", "ev"),
+        18: ("es", "es"),
+        25: ("spirit", "spirit")
+    ]
+    private static let elements: [Int: (label: String, color: Color, sort: String?)] = [
+        4: ("fire", PoeColor.fire, "edps"),
+        5: ("cold", PoeColor.cold, "edps"),
+        6: ("lightning", PoeColor.lightning, "edps"),
+        7: ("chaos", PoeColor.chaos, nil)
+    ]
 
     @MainActor static func of(_ item: TradeItem, _ store: AppStore) -> [MarketItemProp] {
         var out: [MarketItemProp] = []
@@ -273,13 +309,16 @@ struct MarketItemProp {
             if type == 10 || type == 11 {
                 for v in p.values {
                     guard let e = elements[v.color] else { continue }
-                    out.append(MarketItemProp(label: store.t("ios.market.prop." + e.0), value: v.text, color: e.1))
+                    out.append(MarketItemProp(label: store.t("ios.market.prop." + e.label), value: v.text, color: e.color, sortKey: e.sort))
                 }
             } else if type == 6, let v = p.values.first {
-                out.append(MarketItemProp(label: store.t("ios.market.f.quality"), value: v.text, color: v.color == 1 ? Palette.magic : Palette.fg2))
-            } else if let key = keys[type], let v = p.values.first {
-                out.append(MarketItemProp(label: store.t("ios.market.prop." + key), value: v.text, color: v.color == 1 ? Palette.magic : Palette.fg2))
+                out.append(MarketItemProp(label: store.t("ios.market.f.quality"), value: v.text, color: v.color == 1 ? Palette.magic : Palette.fg2, sortKey: "quality"))
+            } else if let info = keys[type], let v = p.values.first {
+                out.append(MarketItemProp(label: store.t("ios.market.prop." + info.label), value: v.text, color: v.color == 1 ? Palette.magic : Palette.fg2, sortKey: info.sort))
             }
+        }
+        if let ward = item.extended?.ward, ward > 0 {
+            out.append(MarketItemProp(label: store.t("ios.market.f.ward"), value: MarketText.num(ward), color: Palette.fg2, sortKey: "ward"))
         }
         return out
     }

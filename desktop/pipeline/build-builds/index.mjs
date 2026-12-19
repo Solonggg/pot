@@ -45,6 +45,21 @@ function modTemplate(s) {
     .trim()
 }
 
+const SLOT_ORDER_RANK = {
+  weapon1: 0,
+  offhand: 1,
+  helm: 2,
+  body: 3,
+  gloves: 4,
+  boots: 5,
+  amulet: 6,
+  ring1: 7,
+  ring2: 8,
+  belt: 9,
+  flask: 10,
+  jewel: 11
+}
+
 function sideCapFor(groupCode, code) {
   if (groupCode === 'jewel' || groupCode === 'tablet' || code.endsWith('Tablet')) return 2
   if (groupCode === 'flask' || groupCode === 'relic' || code.endsWith('Flask') || code.endsWith('Relic')) return 1
@@ -243,7 +258,12 @@ function compileEntry(raw, archetype, lookups, passiveGraph, passivePlan, sortId
     })
     if (skillGroups.length === 0) throw new Error(`[build-builds] 阶段 ${sCtx} 缺少 skillGroups`)
 
-    const slots = (st.slots || []).map((sl, slIdx) => {
+    const orderedRawSlots = [...(st.slots || [])]
+      .map((sl, idx) => ({ sl, idx }))
+      .sort((a, b) => (SLOT_ORDER_RANK[a.sl.slot] ?? 99) - (SLOT_ORDER_RANK[b.sl.slot] ?? 99) || a.idx - b.idx)
+      .map((x) => x.sl)
+
+    const slots = orderedRawSlots.map((sl, slIdx) => {
       const slCtx = `${sCtx}.slot[${slIdx}:${sl.slot}]`
       if (sl.itemKind === 'unique') {
         const u = resolveUnique(lookups, sl.uniqueName, slCtx)

@@ -479,18 +479,64 @@ private struct MarketHome: View {
     }
 }
 
-/// 全部类别（无硬框通透胶囊）
+/// 全部类别（按分组排布的无硬框通透胶囊，支持高亮当前类别与「任意物品」）
 struct MarketClassPicker: View {
     @Environment(AppStore.self) private var store
     let classes: [MarketClass]
+    var selectedCode: String? = nil
+    var allowAny: Bool = false
+    var onPickAny: (() -> Void)? = nil
     let onPick: (MarketClass) -> Void
+
+    private static let groupOrder: [(id: String, labelKey: String, codes: Set<String>)] = [
+        ("armour", "items.group.armour", ["bodyArmour", "helmet", "gloves", "boots"]),
+        ("jewellery", "items.group.jewellery", ["accessory", "belt"]),
+        ("weapon1h", "craftGroup.weapon1h", ["weapon1h"]),
+        ("weapon2h", "craftGroup.weapon2h", ["weapon2h"]),
+        ("offhand", "items.group.offhand", ["offhand"]),
+        ("jewel", "items.group.jewel", ["jewel"]),
+        ("flask", "items.group.flask", ["flask"]),
+        ("tablet", "craftGroup.tablet", ["tablet"]),
+        ("relic", "craftGroup.relic", ["relic"]),
+        ("waystone", "craftGroup.waystone", ["waystone"])
+    ]
+
+    private var grouped: [(id: String, titleKey: String, items: [MarketClass])] {
+        var used = Set<String>()
+        var out: [(id: String, titleKey: String, items: [MarketClass])] = []
+        for g in Self.groupOrder {
+            let items = classes.filter { g.codes.contains($0.groupCode) }
+            if !items.isEmpty {
+                used.formUnion(items.map(\.code))
+                out.append((g.id, g.labelKey, items))
+            }
+        }
+        let rest = classes.filter { !used.contains($0.code) }
+        if !rest.isEmpty { out.append(("other", "items.group.other", rest)) }
+        return out
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(store.t("ios.market.byCategory")).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.fg)
-            FlowLayout(spacing: 8) {
-                ForEach(classes) { c in
-                    SheetPill(title: c.name(store.lang), selected: false) { onPick(c) }
+            HStack {
+                Text(store.t("ios.market.pickClass"))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                Spacer()
+                if allowAny, let onPickAny {
+                    SheetPill(title: store.t("ios.market.anyItem"), selected: selectedCode == nil, action: onPickAny)
+                }
+            }
+            ForEach(grouped, id: \.id) { section in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(store.t(section.titleKey))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Palette.muted)
+                    FlowLayout(spacing: 8) {
+                        ForEach(section.items) { c in
+                            SheetPill(title: c.name(store.lang), selected: selectedCode == c.code) { onPick(c) }
+                        }
+                    }
                 }
             }
         }

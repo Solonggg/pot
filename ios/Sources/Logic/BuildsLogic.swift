@@ -12,6 +12,82 @@ struct BuildStageCost: Equatable, Sendable {
     let bySlotId: [String: Double]
 }
 
+/// 赛季名称转简写（用于 Build 页右上角标记）：
+/// Standard → "STD"，Hardcore → "HC"，多词赛季名取首字母缩写（如 "Conquerors of Wraeclast" → "CoW"）
+func buildLeagueAbbrev(_ leagueId: String?) -> String {
+    let raw = (leagueId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    if raw.isEmpty { return "STD" }
+    let lower = raw.lowercased()
+    if lower == "standard" { return "STD" }
+    if lower == "hardcore" { return "HC" }
+    let minor: Set<String> = ["of", "the", "in", "and", "to", "for", "on", "at", "by"]
+    let words = raw.split(whereSeparator: \.isWhitespace).map(String.init)
+    if words.count == 1 {
+        let w = words[0]
+        return w.count <= 4 ? w.uppercased() : String(w.prefix(3)).uppercased()
+    }
+    var out = ""
+    for (idx, word) in words.enumerated() {
+        let lw = word.lowercased()
+        if idx == 0, lw == "hc" {
+            out += "HC "
+            continue
+        }
+        guard let first = word.first else { continue }
+        if idx > 0 && minor.contains(lw) {
+            out.append(first.lowercased())
+        } else {
+            out.append(first.uppercased())
+        }
+    }
+    return out.isEmpty ? "STD" : out
+}
+
+/// 标准装备部位展示顺序：主手 → 副手 → 头盔 → 胸甲 → 手套 → 鞋子 → 项链 → 戒指 1 → 戒指 2 → 腰带 → 药剂 → 珠宝
+private let buildSlotOrderRank: [String: Int] = [
+    "weapon1": 0,
+    "offhand": 1,
+    "helm": 2,
+    "body": 3,
+    "gloves": 4,
+    "boots": 5,
+    "amulet": 6,
+    "ring1": 7,
+    "ring2": 8,
+    "belt": 9,
+    "flask": 10,
+    "jewel": 11
+]
+
+func orderedBuildSlots(_ slots: [BuildSlotItem]) -> [BuildSlotItem] {
+    slots.sorted { a, b in
+        let ra = buildSlotOrderRank[a.slot] ?? 99
+        let rb = buildSlotOrderRank[b.slot] ?? 99
+        if ra != rb { return ra < rb }
+        return a.sort < b.sort
+    }
+}
+
+/// 护甲防御基底短标签（与做装变体一致）
+func buildArmourCatLabel(_ cat: String?, lang: Lang) -> String? {
+    guard let cat, !cat.isEmpty else { return nil }
+    let map: [String: (cn: String, tw: String, en: String)] = [
+        "str": ("护甲", "護甲", "AR"),
+        "dex": ("闪避", "閃避", "EV"),
+        "int": ("护盾", "護盾", "ES"),
+        "str_dex": ("护甲/闪避", "護甲/閃避", "AR/EV"),
+        "str_int": ("护甲/护盾", "護甲/護盾", "AR/ES"),
+        "dex_int": ("闪避/护盾", "閃避/護盾", "EV/ES"),
+        "str_dex_int": ("三防", "三防", "AR/EV/ES")
+    ]
+    guard let hit = map[cat] else { return nil }
+    switch lang {
+    case .cn: return hit.cn
+    case .tw: return hit.tw
+    case .en: return hit.en
+    }
+}
+
 /// 过滤并排序内置 Build 列表（支持双轨 Standard/Season、阶段范围、职业、简繁英+拼音首字母 search_key）
 func filterBuilds(
     catalog: BuildsCatalog,
