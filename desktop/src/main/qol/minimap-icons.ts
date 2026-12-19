@@ -57,7 +57,7 @@ const WAYPOINT_REPAINT_IDS: ReadonlySet<string> = new Set([
   'BossSummoningLocationActive'
 ])
 
-/** 1–6 章全部 25 项永久属性奖励对应的图内 Boss / 祭坛 / 物件图标（重绘为锻金四角星）。 */
+/** 1–6 章纯剧情独占永久属性奖励对应的图内 Boss / 祭坛 / 物件图标（重绘为锻金四角星；与异界图集/征服者城堡共用的首领 ID 归入 BOSS_REPAINT_IDS，避免异界误标）。 */
 const REWARD_REPAINT_IDS: ReadonlySet<string> = new Set([
   // Act 1: 贝伊拉(+10%冰抗) / 鸦铃(+2天赋) / 乌娜的鲁特琴(+2天赋) / 烛光(+20生命)
   'CroneActive',
@@ -77,8 +77,8 @@ const REWARD_REPAINT_IDS: ReadonlySet<string> = new Set([
   'BlackjawBossActive',
   'IgnagdukBossActive',
   'AggoratSacrificialHeartLandmarkActive',
-  // Act 4: 眼盲巨兽(+2天赋) / 大白鲨(防御专精) / 娜瓦莉(+5%魔力) / 白之亚玛(+2天赋) / 先祖刺青 / 正义女神(药剂+30%)
-  'IsleOfKinBossActive',
+  // Act 4: 大白鲨(防御专精) / 娜瓦莉(+5%魔力) / 白之亚玛(+2天赋) / 先祖刺青 / 正义女神(药剂+30%)
+  // 注：IsleOfKinBossActive 被异界火山炎口 (MapCaldera) 复用，归入 BOSS_REPAINT_IDS
   'G4_3_1_BossActive',
   'G4_4_1WaterfallLandmarkActive',
   'G4_4_2BossActive',
@@ -88,22 +88,24 @@ const REWARD_REPAINT_IDS: ReadonlySet<string> = new Set([
   'G4_4_2_Encounter_NgamahuTribeActive',
   'G4_5_2GoddessOfJusticeObjectActive',
   'G4_5_2GoddessOfJusticeLandmarkActive',
-  // Act 5: 蓄水池水车(+5%生命) / 血肉剧场(+2天赋) / 萨克斯(+2天赋) / 凋落根源(+40精魂)
+  // Act 5: 蓄水池水车(+5%生命)
+  // 注：G5_4/G5_6/G5_8_2_BossActive 被异界腥臭之地/剧场/地窖回廊复用，G6_5_BossActive 被征服者城堡复用，均归入 BOSS_REPAINT_IDS
   'G5_3_1_WaterwheelActive',
-  'G5_4_BossActive',
-  'G5_6_BossActive',
-  'G5_8_2_BossActive',
-  // Act 6: 破碎者教堂(+2天赋)
-  'G6_5_BossActive',
   // 幕间: 熔岩神殿(+5%生命)
   'P2_1_TitansHeadAnvilActive'
 ])
 
-/** 常规章节与异界首领（重绘为绯红首领标；永久奖励首领优先命中 REWARD_REPAINT_IDS）。 */
+/** 常规章节、异界首领及与异界共用的 Boss 房图标（重绘为绯红首领标；永久奖励仅限纯剧情独占点位）。 */
 const BOSS_REPAINT_IDS: ReadonlySet<string> = new Set([
   'UniqueMonsterAlive',
   'ConquerorsBossActive',
   'ConquerorsEncounter',
+  // 与异界地图/征服者城堡共用的首领房图标（异界不会产生永久属性点，统一标为首领）
+  'IsleOfKinBossActive',
+  'G5_4_BossActive',
+  'G5_6_BossActive',
+  'G5_8_2_BossActive',
+  'G6_5_BossActive',
   'MillerActive',
   'MudBurrowerActive',
   'RustObeliskActive',

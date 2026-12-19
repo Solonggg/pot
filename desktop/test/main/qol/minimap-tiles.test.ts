@@ -167,7 +167,7 @@ describe('qol/mtp-atlas · .mtp 解析与 BC3 原位徽标叠画', () => {
 })
 
 describe('qol/minimap-tiles · 目标表与端到端 HighQ 副索引产出', () => {
-  it('全量目标表覆盖主线 1–6 章（含 23 项永久奖励）与终局地图，tdt 无重复且路径规范', () => {
+  it('全量目标表覆盖主线 1–6 章（纯剧情永久奖励不与异界共用）与终局地图，tdt 无重复且路径规范', () => {
     expect(MINIMAP_TILE_TARGETS).toHaveLength(271)
     expect(POC_MINIMAP_TILE_TARGETS).toBe(MINIMAP_TILE_TARGETS)
     expect(new Set(MINIMAP_TILE_TARGETS.map((t) => t.tdtPath.toLowerCase())).size).toBe(271)
@@ -179,18 +179,31 @@ describe('qol/minimap-tiles · 目标表与端到端 HighQ 副索引产出', () 
       MINIMAP_TILE_TARGETS.map((t) => (t.zone.startsWith('G') ? t.zone.split('_')[0] : 'Endgame'))
     )
     expect(groups).toEqual(new Set(['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'Endgame']))
-    // 校验所有关键永久奖励区域均已收录
+    // 校验所有纯剧情独占永久奖励区域保持 reward（绝不污染异界地图）
     const rewardZones = new Set(
       MINIMAP_TILE_TARGETS.filter((t) => t.role === 'reward').map((t) => t.zone)
     )
     for (const z of [
-      'G1_2', 'G1_11', 'G1_12', 'G1_13_1', 'G1_15',
+      'G1_2', 'G1_12', 'G1_13_1', 'G1_15',
       'G2_4_1', 'G2_6', 'G2_8', 'G2_9_2',
       'G3_3', 'G3_7', 'G3_16',
-      'G4_1_1', 'G4_3_1', 'G4_4_1', 'G4_4_2', 'G4_5_2',
-      'G5_3_1', 'G5_4', 'G5_6', 'G5_8_2'
+      'G4_4_1', 'G4_4_2', 'G4_5_2',
+      'G5_3_1', 'G5_4'
     ]) {
       expect(rewardZones.has(z)).toBe(true)
+    }
+    // 校验 7 块与异界地图共用的首领竞技场瓦片必须标为 boss（异界不会出现永久属性点）
+    for (const sharedTdt of [
+      'dolmendeazutan_01.tdt',
+      'dolmendeazutan_03.tdt',
+      'goblintownarena_01.tdt',
+      'shark_arena_02.tdt',
+      'yamaarena_01.tdt',
+      'arenaarena_01.tdt',
+      'blightcore01.tdt'
+    ]) {
+      const hit = MINIMAP_TILE_TARGETS.find((t) => t.tdtPath.toLowerCase().endsWith(sharedTdt))
+      expect(hit?.role).toBe('boss')
     }
     // 所有 mtpPath / tdtPath 格式规范
     for (const t of MINIMAP_TILE_TARGETS) {
@@ -252,7 +265,7 @@ describe('qol/minimap-tiles · 目标表与端到端 HighQ 副索引产出', () 
   it('预渲染 6 哨兵图文徽标 PNG 齐备且支持无损 BC3 块叠画（含文字白像素与黑曜石底板）', () => {
     const root = resolveMinimapStampRoot()
     expect(root).not.toBeNull()
-    const passiveTarget = MINIMAP_TILE_TARGETS.find((t) => t.zone === 'G1_11' && t.role === 'reward')!
+    const passiveTarget = MINIMAP_TILE_TARGETS.find((t) => t.zone === 'G1_13_1' && t.role === 'reward')!
     expect(resolveMinimapStampKey(passiveTarget)).toBe('passive2')
     const tattooTarget = MINIMAP_TILE_TARGETS.find((t) => t.tdtPath.toLowerCase().includes('hinekora'))!
     expect(resolveMinimapStampKey(tattooTarget)).toBe('tattoos')

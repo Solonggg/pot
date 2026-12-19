@@ -2,9 +2,9 @@
  * 图内小地图「未探索区关键地标原位直绘」全量目标表（主线 1–6 章 + 异界终局）。
  *
  * 全表共 271 项独占目标瓦片，覆盖 162 份 HighQ 预烘焙图集：
- *   - reward（永久属性奖励，锻金四角星）：29 项（覆盖 23/25 项主线永久奖励；G3_6_1 黑颚与 G6_5 残缺教堂无独立 .mtp 瓦片）
+ *   - reward（仅剧情独占的永久属性奖励，锻金四角星）：22 项（16 个纯剧情永久奖励点位；不与任何异界图/终局地图共用）
  *   - exit（区域出入口，翡翠绿门框）：118 项
- *   - boss（首领竞技场，绯红准星）：110 项
+ *   - boss（首领竞技场，绯红准星）：117 项（含 7 块与异界图集/征服者地图共用的首领竞技场瓦片，避免异界 Boss 误标为永久属性点；剧情侧仍由章节世界地图直显 25/25 永久奖励）
  *   - waypoint（传送点，天青菱形）：14 项
  *
  * 所有条目均经 PoE2 1.0 全量 1,887 份 .mtp、14,667 份 .arm 房间独占校验与 HighQ DDS 边界实测（0 越界、0 通用地形污染）。
@@ -62,8 +62,8 @@ export const MINIMAP_TILE_TARGETS: readonly MinimapTileTarget[] = [
   { mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp', tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/Bramble_Cnr_transition_01.tdt', role: 'exit', zone: 'G1_11', label: '猎场 → 奥格姆农田出口' },
   { mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp', tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/CanopyRoadTransition_01.tdt', role: 'exit', zone: 'G1_11', label: '猎场 → 弗雷索恩出口' },
   { mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp', tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/CliffRoad_Cnr_transition_01.tdt', role: 'exit', zone: 'G1_11', label: '猎场 → 不朽帝国之墓出入口' },
-  { mtpPath: 'minimap/metadata_terrain_woods_features_cairns.mtp', tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/DolmenDeAzutan_01.tdt', role: 'reward', zone: 'G1_11', label: '猎场 · 鸦铃（+2 天赋点）#1' },
-  { mtpPath: 'minimap/metadata_terrain_woods_features_cairns.mtp', tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/DolmenDeAzutan_03.tdt', role: 'reward', zone: 'G1_11', label: '猎场 · 鸦铃（+2 天赋点）#3' },
+  { mtpPath: 'minimap/metadata_terrain_woods_features_cairns.mtp', tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/DolmenDeAzutan_01.tdt', role: 'boss', zone: 'G1_11', label: '猎场 · 鸦铃 / 异界盛放田野首领竞技场 #1' },
+  { mtpPath: 'minimap/metadata_terrain_woods_features_cairns.mtp', tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/DolmenDeAzutan_03.tdt', role: 'boss', zone: 'G1_11', label: '猎场 · 鸦铃 / 异界盛放田野首领竞技场 #3' },
   { mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp', tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/CanopyCollapsedTransition_01.tdt', role: 'exit', zone: 'G1_12', label: 'G1_12 区域出入口 (canopycollapsedtransition_01)' },
   { mtpPath: 'minimap/metadata_terrain_woods_canopy_features.mtp', tdtPath: 'Metadata/Terrain/Woods/Canopy/Features/CanopySpireTransition_01.tdt', role: 'exit', zone: 'G1_12', label: 'G1_12 区域出入口 (canopyspiretransition_01)' },
   { mtpPath: 'minimap/metadata_terrain_woods_canopy_features.mtp', tdtPath: 'Metadata/Terrain/Woods/Canopy/Features/CanopyArena.tdt', role: 'reward', zone: 'G1_12', label: '弗雷索恩 · 迷雾之王（+30 精魂）' },
@@ -161,19 +161,19 @@ export const MINIMAP_TILE_TARGETS: readonly MinimapTileTarget[] = [
 
   // ======== 第 4 章（Act 4）：含 6/6 永久奖励 + 关键出入口 / 首领 / 传送点 ========
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_island_volcano_goblins_features.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/Island/Volcano/Goblins/Features/GoblinMinesEntrance_01.tdt', role: 'exit', zone: 'G4_1_1', label: 'G4_1_1 区域出入口 (goblinminesentrance_01)' },
-  { mtpPath: 'minimap/metadata_terrain_islands_tiles_island_volcano_goblins_features.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/Island/Volcano/Goblins/Features/GoblinTownArena_01.tdt', role: 'reward', zone: 'G4_1_1', label: '凯季湾 · 眼盲巨兽（+2 天赋点）' },
+  { mtpPath: 'minimap/metadata_terrain_islands_tiles_island_volcano_goblins_features.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/Island/Volcano/Goblins/Features/GoblinTownArena_01.tdt', role: 'boss', zone: 'G4_1_1', label: '凯季湾 · 眼盲巨兽 / 异界火山炎口与喧闹兽园首领竞技场' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_features_goblincavearena.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Features/GoblinCaveArena/GoblinCaveArena_01.tdt', role: 'boss', zone: 'G4_1_2', label: 'G4_1_2 首领竞技场 (goblincavearena_01)' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_features_goblincavearena.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Features/GoblinCaveArena/GoblinCaveArena_02.tdt', role: 'boss', zone: 'G4_1_2', label: 'G4_1_2 首领竞技场 (goblincavearena_02)' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_features.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Features/GoblinCaveEntrance_01.tdt', role: 'exit', zone: 'G4_1_2', label: 'G4_1_2 区域出入口 (goblincaveentrance_01)' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_island_kedgebay.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/Island/KedgeBay/BossArena_01.tdt', role: 'boss', zone: 'G4_2_1', label: 'G4_2_1 首领竞技场 (bossarena_01)' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_island_journeysend.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/Island/JourneysEnd/BossArena_02.tdt', role: 'boss', zone: 'G4_2_2', label: 'G4_2_2 首领竞技场 (bossarena_02)' },
-  { mtpPath: 'minimap/metadata_terrain_islands_tiles_tropicalisland_features.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/TropicalIsland/Features/Shark_Arena_02.tdt', role: 'reward', zone: 'G4_3_1', label: '鲸骨岛 · 大白鲨（防御专精）' },
+  { mtpPath: 'minimap/metadata_terrain_islands_tiles_tropicalisland_features.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/TropicalIsland/Features/Shark_Arena_02.tdt', role: 'boss', zone: 'G4_3_1', label: '鲸骨岛 · 大白鲨 / 异界沙吐与孤绝之地首领竞技场' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_features.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Features/SirenDonut_01.tdt', role: 'boss', zone: 'G4_3_2', label: 'G4_3_2 首领竞技场 (sirendonut_01)' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_features.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Features/SirenCoveEntrance_01.tdt', role: 'exit', zone: 'G4_3_2', label: 'G4_3_2 区域出入口 (sirencoveentrance_01)' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_features_sinkholeintro.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Features/SinkholeIntro/Sinkhole_Entrance_01.tdt', role: 'exit', zone: 'G4_4_1', label: 'G4_4_1 区域出入口 (sinkhole_entrance_01)' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_features_sinkholeintro.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Features/SinkholeIntro/Sinkhole_Entrance_02.tdt', role: 'exit', zone: 'G4_4_1', label: 'G4_4_1 区域出入口 (sinkhole_entrance_02)' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_thickwall_coralsinkhole_arena.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Thickwall/CoralSinkhole/Arena/SudokuArena_03.tdt', role: 'reward', zone: 'G4_4_1', label: '娜瓦莉憩地（+5% 最大魔力）' },
-  { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_thickwall_coralsinkhole_arena.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Thickwall/CoralSinkhole/Arena/YamaArena_01.tdt', role: 'reward', zone: 'G4_4_2', label: '试炼岛 · 白之亚玛（+2 天赋点）' },
+  { mtpPath: 'minimap/metadata_terrain_islands_tiles_coraldungeon_thickwall_coralsinkhole_arena.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/CoralDungeon/Thickwall/CoralSinkhole/Arena/YamaArena_01.tdt', role: 'boss', zone: 'G4_4_2', label: '试炼岛 · 白之亚玛 / 异界沉洞首领竞技场' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_hallsofthedead_cavewall.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/HallsOfTheDead/CaveWall/Halls_CaveWall_Hinekora_Door_01.tdt', role: 'reward', zone: 'G4_4_2', label: '试炼岛 · 先祖刺青试炼门' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_prison_features.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/Prison/Features/dungeon_prison_entrance_down_v01_01.tdt', role: 'exit', zone: 'G4_5_1', label: 'G4_5_1 区域出入口 (dungeon_prison_entrance_down_v01_01)' },
   { mtpPath: 'minimap/metadata_terrain_islands_tiles_prison_islandintro.mtp', tdtPath: 'Metadata/Terrain/Islands/Tiles/Prison/IslandIntro/Prison_Entrance_01.tdt', role: 'exit', zone: 'G4_5_1', label: 'G4_5_1 区域出入口 (prison_entrance_01)' },
@@ -204,7 +204,7 @@ export const MINIMAP_TILE_TARGETS: readonly MinimapTileTarget[] = [
   { mtpPath: 'minimap/metadata_terrain_oriath_plaza_feature.mtp', tdtPath: 'Metadata/Terrain/Oriath/Plaza/Feature/PlazaMiniBossFountain_03.tdt', role: 'boss', zone: 'G5_5', label: 'G5_5 首领竞技场 (plazaminibossfountain_03)' },
   { mtpPath: 'minimap/metadata_terrain_oriath_plaza_feature.mtp', tdtPath: 'Metadata/Terrain/Oriath/Plaza/Feature/Plaza_TempleEntrance_01.tdt', role: 'exit', zone: 'G5_5', label: 'G5_5 区域出入口 (plaza_templeentrance_01)' },
   { mtpPath: 'minimap/metadata_terrain_oriath_plaza_feature.mtp', tdtPath: 'Metadata/Terrain/Oriath/Plaza/Feature/PlazaCisternEntrance_03.tdt', role: 'exit', zone: 'G5_5', label: 'G5_5 区域出入口 (plazacisternentrance_03)' },
-  { mtpPath: 'minimap/metadata_terrain_oriath_arena_feature.mtp', tdtPath: 'Metadata/Terrain/Oriath/Arena/Feature/ArenaArena_01.tdt', role: 'reward', zone: 'G5_6', label: '竞技场 · 萨克斯（+2 天赋点）' },
+  { mtpPath: 'minimap/metadata_terrain_oriath_arena_feature.mtp', tdtPath: 'Metadata/Terrain/Oriath/Arena/Feature/ArenaArena_01.tdt', role: 'boss', zone: 'G5_6', label: '竞技场 · 萨克斯 / 异界剧场首领竞技场' },
   { mtpPath: 'minimap/metadata_terrain_oriath_temples_templefeature.mtp', tdtPath: 'Metadata/Terrain/Oriath/Temples/TempleFeature/Boss_room_01.tdt', role: 'boss', zone: 'G5_7', label: 'G5_7 首领竞技场 (boss_room_01)' },
   { mtpPath: 'minimap/metadata_terrain_oriath_temples.mtp', tdtPath: 'Metadata/Terrain/Oriath/Temples/Temples_Exit_01.tdt', role: 'exit', zone: 'G5_7', label: 'G5_7 区域出入口 (temples_exit_01)' },
   { mtpPath: 'minimap/metadata_terrain_oriath_graveyard_features.mtp', tdtPath: 'Metadata/Terrain/Oriath/Graveyard/Features/GraveyardArena.tdt', role: 'boss', zone: 'G5_8_1', label: 'G5_8_1 首领竞技场 (graveyardarena)' },
@@ -212,7 +212,7 @@ export const MINIMAP_TILE_TARGETS: readonly MinimapTileTarget[] = [
   { mtpPath: 'minimap/metadata_terrain_oriath_graveyard_features.mtp', tdtPath: 'Metadata/Terrain/Oriath/Graveyard/Features/GardenEntrance_01.tdt', role: 'exit', zone: 'G5_8_1', label: 'G5_8_1 区域出入口 (gardenentrance_01)' },
   { mtpPath: 'minimap/metadata_terrain_oriath_graveyard_features.mtp', tdtPath: 'Metadata/Terrain/Oriath/Graveyard/Features/Graveyard_Entrance_01.tdt', role: 'exit', zone: 'G5_8_1', label: 'G5_8_1 区域出入口 (graveyard_entrance_01)' },
   { mtpPath: 'minimap/metadata_terrain_oriath_graveyard_features.mtp', tdtPath: 'Metadata/Terrain/Oriath/Graveyard/Features/cem_waypoint.tdt', role: 'waypoint', zone: 'G5_8_1', label: '第5章墓地传送点' },
-  { mtpPath: 'minimap/metadata_terrain_oriath_oriathcrypt_feature.mtp', tdtPath: 'Metadata/Terrain/Oriath/OriathCrypt/Feature/BlightCore01.tdt', role: 'reward', zone: 'G5_8_2', label: '凋落根源（+40 精魂）' },
+  { mtpPath: 'minimap/metadata_terrain_oriath_oriathcrypt_feature.mtp', tdtPath: 'Metadata/Terrain/Oriath/OriathCrypt/Feature/BlightCore01.tdt', role: 'boss', zone: 'G5_8_2', label: '凋落根源 / 异界地窖回廊首领竞技场' },
   { mtpPath: 'minimap/metadata_terrain_oriath_graveyard_blighted_tiles.mtp', tdtPath: 'Metadata/Terrain/Oriath/Graveyard/Blighted_tiles/waypoint.tdt', role: 'waypoint', zone: 'G5_8_2', label: '第5章凋落墓穴传送点' },
   { mtpPath: 'minimap/metadata_terrain_oriath_gardens_features.mtp', tdtPath: 'Metadata/Terrain/Oriath/Gardens/Features/EstatesEntrance_01.tdt', role: 'exit', zone: 'G5_9', label: 'G5_9 区域出入口 (estatesentrance_01)' },
   { mtpPath: 'minimap/metadata_terrain_oriath_gardens_features.mtp', tdtPath: 'Metadata/Terrain/Oriath/Gardens/Features/Garden_GraveyardEntrance.tdt', role: 'exit', zone: 'G5_9', label: 'G5_9 区域出入口 (garden_graveyardentrance)' },

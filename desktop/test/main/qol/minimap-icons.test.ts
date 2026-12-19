@@ -81,7 +81,12 @@ describe('qol/minimap-icons · PoE2 1.0 图标分类与数值强化', () => {
     expect(classifyMinimapIcon('Checkpoint')).toBe('waypoint')
     expect(classifyMinimapIcon('CroneActive')).toBe('reward')
     expect(classifyMinimapIcon('G5_3_1_WaterwheelActive')).toBe('reward')
-    expect(classifyMinimapIcon('G5_8_2_BossActive')).toBe('reward')
+    // 与异界地图/征服者城堡共用的首领房图标统一归为 boss，避免异界误标为永久属性点
+    expect(classifyMinimapIcon('IsleOfKinBossActive')).toBe('boss')
+    expect(classifyMinimapIcon('G5_4_BossActive')).toBe('boss')
+    expect(classifyMinimapIcon('G5_6_BossActive')).toBe('boss')
+    expect(classifyMinimapIcon('G5_8_2_BossActive')).toBe('boss')
+    expect(classifyMinimapIcon('G6_5_BossActive')).toBe('boss')
     expect(classifyMinimapIcon('MillerActive')).toBe('boss')
     expect(classifyMinimapIcon('G6_4_BossActive')).toBe('boss')
     expect(classifyMinimapIcon('Portal')).toBe('landmark')
