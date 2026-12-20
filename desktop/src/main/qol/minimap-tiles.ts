@@ -5,11 +5,10 @@
  *   1. PoE2 1.0 运行时直接按 `minimap/*.mtp` 的 `(x0, y0, x1, y1)` 像素框从 `_.index.high.bin`
  *      （或低画质 `_.index.low.bin`）内的预烘焙 BC3 sRGB (`DXGI=78`, single mip) `.dds` 图集绘制小地图；
  *   2. 本模块只读解析目标 `.mtp`，收集每块目标 `.tdt` 全部 4 个旋转方向的像素框，
- *      从 `_.index.high.bin` 提取对应原版 `.dds` 图集，仅在每个目标瓦片中心原位叠画 4 类纯饱和哨兵徽标：
- *        - exit（出口）：       纯绿 `(0,255,0)` 粗空心方门框+中心菱形 → BlendMinimap 翡翠绿 #10E65C
- *        - reward（永久奖励）：  纯黄 `(255,255,0)` 锐利四角星芒       → BlendMinimap 锻金   #FAB814
- *        - boss（首领竞技场）：  纯品红 `(255,0,255)` 靶心准星环+十字  → BlendMinimap 绯红   #F22433
- *        - waypoint（传送点）：  纯青 `(0,255,255)` 经典空心菱形       → BlendMinimap 天青   #14D6FF
+ *      从 `_.index.high.bin` 提取对应原版 `.dds` 图集，在每个目标瓦片中心原位写入
+ *      「160 码纯霓虹 RGB565 元数据头 + 8 级 BC3 Alpha 真欧氏 SDF 文字」，由 `RenderTiles`
+ *      在 4K 原生分辨率下解析绘制矢量徽标（翡翠绿出口 / 锻金永久奖励 / 绯红首领 / 天青传送点）与高清文字，
+ *      并在 `BlendMinimap` 中按感知 sRGB 空间合成穿透迷雾与地形透明度；
  *      其余全部地形像素块逐字节原样保留，零改动 `.tgm`/`.tgt`/`.mtp`/`.mat`/`.fxgraph`/`.ffx`；
  *   3. 写回 `_.index.high.bin`（1.8 MB 副索引 + `PotHighQ/0.bundle.bin`，随主索引自动备份与还原）。
  *
@@ -88,10 +87,8 @@ function loadMinimapStampSprites(root: string | null, lang: RewardLangKey, key: 
   const hit = stampSpritesCache.get(cacheKey)
   if (hit) return hit
   const out: RgbaImage[] = []
-  for (const suffix of ['', '_sm']) {
-    const file = join(root, lang, `${key}${suffix}.png`)
-    if (existsSync(file)) out.push(decodePngRgba(readFileSync(file)))
-  }
+  const file = join(root, lang, `${key}.png`)
+  if (existsSync(file)) out.push(decodePngRgba(readFileSync(file)))
   stampSpritesCache.set(cacheKey, out)
   return out
 }

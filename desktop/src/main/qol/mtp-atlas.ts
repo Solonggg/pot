@@ -1,5 +1,5 @@
 /**
- * PoE2 1.0 预烘焙小地图瓦片图集表（`minimap/*.mtp`）解析器与 `HighQ` BC3 (DXT5 sRGB) 原位徽标叠画器。
+ * PoE2 1.0 预烘焙小地图瓦片图集表（`minimap/*.mtp`）解析器与 `HighQ` BC3 (DXT5 sRGB) 原位 SDF 徽标编码器。
  *
  * 已在 ROG 实时 `Bundles2` 全部 **1,887 / 1,887 份 `.mtp`**（120,640 条记录）及 `_.index.high.bin` 内
  * 预烘焙 `Minimap/Metadata_Terrain_*.dds`（DXGI_FORMAT_BC3_UNORM_SRGB = 78，单 mip）上完成字节级验证：
@@ -7,14 +7,20 @@
  *   - `.mtp` 瓦片记录（`recordCount × 20 B`）：
  *       `u32 tdtStrOff` + `u16 rot(0..3)` + `u16 heightPx(=y1-y0)` + `u16 widthCells(=(x1-x0)/40)`
  *       + `u16 y0` + `u16 x0` + `u16 x1` + `u16 y1` + `u16 atlasIdx(0)`
- *     （经全量 1,887 份 `.mtp` / 120,640 条记录零例外校验，且与 `HighQ` `2048×4096` 非正方形 `.dds` 像素逐像素对齐）
  *   - `.mtp` 字符串池：`u32 utf16CharCount` + `u16[utf16CharCount]`（NUL 分隔 UTF-16LE）
  *
- * 叠画策略（与 GGG 原生 `bramblethinwall.dds` 橙色门洞完全同一通道，100% 实机验证闭环）：
- *   - 只读解析 `.mtp` 获取目标 `.tdt` 全部 4 个旋转方向的像素框 `(x0, y0, x1, y1)` 与图集路径；
- *   - 直接在 `HighQ` 原版预烘焙 BC3 `.dds` 对应像素框正中央，原位重编码覆盖徽标的 4×4 BC3 块，
- *     其余地形/崖壁/门洞块逐字节原样保留（即使调高地形透明度也零破坏）；
- *   - 零改动 `.tgm`/`.tgt`/`.mtp`/`.mat`/`.fxgraph`/`.ffx`，3D 画面零影响。
+ * 4K 矢量徽标 + BC3 Alpha 真欧氏 SDF 文字编码（零改动 `.mtp`/DXGI=78 格式/文件字节数）：
+ *   1. 对容纳得下 16×20 对齐中心的瓦片（覆盖全部 100% Boss、95%+ Exit/Reward 与全部 ≥104×92 Waypoint），
+ *      每个被徽标/文字胶囊覆盖的 4×4 BC3 块：
+ *        - RGB 通道锁定单一 160 码纯霓虹 RGB565 元数据头（`c0 == c1, cbits = 0`），编码
+ *          `code = roleIdx * 40 + py * 8 + px`（严格避开 6 个纯色角与全部暖橙/红/棕地形边）；
+ *        - 独立 8 级 BC3 Alpha 通道无损写入 8× 超采样欧氏 SDF 文字距离场（`0..248`，精确字形边 = `124`，
+ *          徽标/空隙区 = `0` 彻底消除邻接块双线性渗边）；
+ *        - 左上/右上空角 4×4 块跳过不改写，原样保留原版地形；
+ *   2. `shaders/minimap_pixel.hlsl` (`RenderTiles`) 逐 4K 屏幕像素按精确点采样解码元数据头，
+ *      实时解析绘制圆角/圆形/菱形矢量徽标、内部图标、文字胶囊、1px 暗黑外描边与柔阴影，
+ *      并按 `fwidth` 抗锯齿重建高清 SDF 文字（镜像瓦片同步对称反镜像）；
+ *   3. 极小瓦片（如 `40×32` 传送点、`80×91` 窄出口）自动回退程序化纯角哨兵徽标（`a=255`），不裁切不越界。
  *
  * author: wangjie
  */
@@ -41,7 +47,33 @@ export interface ParsedMtp {
   records: MtpRecord[]
 }
 
-/** 4 类角色的纯饱和哨兵 RGB（与 `minimapHighlightTiles` 6 通道匹配器配对，且均能零误差编码为 RGB565）。 */
+/** 4 类角色索引（与 `minimap_pixel.hlsl` `pot_role = pot_code / 40` 严格一致）。 */
+export const MINIMAP_ROLE_INDEX: Record<MinimapAtlasRole, number> = {
+  exit: 0,
+  reward: 1,
+  boss: 2,
+  waypoint: 3
+}
+
+export const MINIMAP_INDEX_ROLE: readonly MinimapAtlasRole[] = ['exit', 'reward', 'boss', 'waypoint']
+
+/** 各角色 SDF 贴图标准画布尺寸（与 `build-minimap-stamps/index.mjs` 和 `transforms.ts` 严格一致，半宽/半高均整除 4）。 */
+export const MINIMAP_SDF_STAMP_SIZES: Record<MinimapAtlasRole, { readonly width: number; readonly height: number }> = {
+  exit: { width: 80, height: 72 },
+  boss: { width: 80, height: 72 },
+  waypoint: { width: 88, height: 72 },
+  reward: { width: 104, height: 72 }
+}
+
+/** 中心坐标对齐步长与取模周期（`8 × 16 = 128` 覆盖 `[-64, +64)`，`5 × 20 = 100` 覆盖 `[-50, +50)`）。 */
+export const MINIMAP_SDF_GRID_X = 16
+export const MINIMAP_SDF_GRID_Y = 20
+export const MINIMAP_SDF_WRAP_X = 128
+export const MINIMAP_SDF_WRAP_Y = 100
+/** SDF Alpha 上限（保留 `249..255` 供极小瓦片程序化回退及原版不透明像素区分）。 */
+export const MINIMAP_SDF_MAX_ALPHA = 248
+
+/** 4 类角色的纯角哨兵 RGB（供极小瓦片程序化回退使用；全部 6 个纯角均从 160 码 SDF 元数据表中排除）。 */
 export const MINIMAP_ROLE_SENTINEL_RGB: Record<MinimapAtlasRole, readonly [number, number, number]> = {
   exit: [0, 255, 0], // RGB565 = 0x07E0 → BlendMinimap 翡翠绿 #22E584
   reward: [255, 255, 0], // RGB565 = 0xFFE0 → BlendMinimap 锻金   #F8C838
@@ -49,9 +81,102 @@ export const MINIMAP_ROLE_SENTINEL_RGB: Record<MinimapAtlasRole, readonly [numbe
   waypoint: [0, 255, 255] // RGB565 = 0x07FF → BlendMinimap 天青   #38C4FC
 }
 
-/** 额外 2 个纯角哨兵：纯红 = 黑曜石徽章底板/文字胶囊底，纯蓝 = 高亮纯白文字与图标内符号（全量 162 图集误报≈0）。 */
+/** 额外 2 个纯角哨兵：纯红 = 黑曜石底板，纯蓝 = 高亮纯白。 */
 export const MINIMAP_SENTINEL_BG_RGB: readonly [number, number, number] = [255, 0, 0]
 export const MINIMAP_SENTINEL_WHITE_RGB: readonly [number, number, number] = [0, 0, 255]
+
+/**
+ * 将 `(role, px ∈ 0..7, py ∈ 0..4)` 双射编码为 160 个纯饱和霓虹 RGB565 码之一：
+ *   - 严格排除全部 6 个纯色角（与程序化小瓦片回退零冲突）
+ *   - 严格排除暖橙/红/黄边 `(r5=31, g6∈0..62, b5=0)`（与 PoE2 门洞/岩浆零冲突）
+ *   - 全部 160 码均满足 `min(r,g,b) == 0` 且 `max(g,b) >= 23/31`
+ */
+export function encodeNeonHeader565(role: MinimapAtlasRole, px: number, py: number): number {
+  const roleIdx = MINIMAP_ROLE_INDEX[role]
+  if (px < 0 || px > 7 || py < 0 || py > 4) {
+    throw new Error(`SDF 元数据网格坐标越界: px=${px}, py=${py}`)
+  }
+  const code = roleIdx * 40 + py * 8 + px
+  let r5 = 0
+  let g6 = 0
+  let b5 = 0
+  if (code <= 61) {
+    r5 = 0
+    g6 = code + 1 // 1..62
+    b5 = 31
+  } else if (code <= 91) {
+    r5 = 0
+    g6 = 63
+    b5 = code - 61 // 1..30
+  } else if (code <= 121) {
+    r5 = code - 91 // 1..30
+    g6 = 0
+    b5 = 31
+  } else if (code <= 151) {
+    r5 = code - 121 // 1..30
+    g6 = 63
+    b5 = 0
+  } else {
+    r5 = 31
+    g6 = 0
+    b5 = code - 129 // 23..30
+  }
+  return (r5 << 11) | (g6 << 5) | b5
+}
+
+/** `encodeNeonHeader565` 的精确逆变换；非 160 码纯霓虹元数据头返回 `null`。 */
+export function decodeNeonHeader565(
+  c565: number
+): { role: MinimapAtlasRole; px: number; py: number; code: number } | null {
+  const r5 = (c565 >> 11) & 31
+  const g6 = (c565 >> 5) & 63
+  const b5 = c565 & 31
+  let code = -1
+  if (r5 === 0 && b5 === 31 && g6 >= 1 && g6 <= 62) code = g6 - 1
+  else if (r5 === 0 && g6 === 63 && b5 >= 1 && b5 <= 30) code = 61 + b5
+  else if (g6 === 0 && b5 === 31 && r5 >= 1 && r5 <= 30) code = 91 + r5
+  else if (b5 === 0 && g6 === 63 && r5 >= 1 && r5 <= 30) code = 121 + r5
+  else if (r5 === 31 && g6 === 0 && b5 >= 23 && b5 <= 30) code = 129 + b5
+  if (code < 0 || code >= 160) return null
+  const roleIdx = Math.floor(code / 40)
+  const rem = code - roleIdx * 40
+  const py = Math.floor(rem / 8)
+  const px = rem - py * 8
+  return { role: MINIMAP_INDEX_ROLE[roleIdx], px, py, code }
+}
+
+/**
+ * 在瓦片像素框 `[x0, x1) × [y0, y1)` 内寻找最接近正中央、且严格对齐 `16×20` 网格的完整徽标中心 `(cx, cy)`。
+ * 保证 `[cx - boxW/2, cx + boxW/2] ⊆ [x0, x1]` 且 `[cy - boxH/2, cy + boxH/2] ⊆ [y0, y1]`；
+ * 容不下时返回 `null`（触发极小瓦片程序化回退）。
+ */
+export function snapSdfStampCenter(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  boxW: number,
+  boxH: number
+): { cx: number; cy: number; px: number; py: number } | null {
+  const halfW = boxW / 2
+  const halfH = boxH / 2
+  const kxMin = Math.ceil((x0 + halfW) / MINIMAP_SDF_GRID_X)
+  const kxMax = Math.floor((x1 - halfW) / MINIMAP_SDF_GRID_X)
+  const kyMin = Math.ceil((y0 + halfH) / MINIMAP_SDF_GRID_Y)
+  const kyMax = Math.floor((y1 - halfH) / MINIMAP_SDF_GRID_Y)
+  if (kxMin > kxMax || kyMin > kyMax) return null
+
+  const targetKx = (x0 + x1) / (2 * MINIMAP_SDF_GRID_X)
+  const targetKy = (y0 + y1) / (2 * MINIMAP_SDF_GRID_Y)
+  const kx = Math.max(kxMin, Math.min(kxMax, Math.round(targetKx)))
+  const ky = Math.max(kyMin, Math.min(kyMax, Math.round(targetKy)))
+  return {
+    cx: kx * MINIMAP_SDF_GRID_X,
+    cy: ky * MINIMAP_SDF_GRID_Y,
+    px: ((kx % 8) + 8) % 8,
+    py: ((ky % 5) + 5) % 5
+  }
+}
 
 function readUtf16Z(buf: Buffer, byteOff: number): string {
   let end = byteOff
@@ -159,16 +284,18 @@ export interface AtlasIconStamp {
   x1: number
   y1: number
   role: MinimapAtlasRole
-  /** 可选单个预渲染 6 哨兵色图文徽标（向后兼容）。 */
+  /** 可选单个预渲染 Alpha SDF 文字贴图（Alpha = 0..248 欧氏距离场，尺寸对齐 `MINIMAP_SDF_STAMP_SIZES[role]`）。 */
   sprite?: RgbaImage
-  /** 可选多尺寸预渲染 6 哨兵色图文徽标列表（按从大到小排列，自动择优适配瓦片框，高清 4 级 BC3 抗锯齿）。 */
+  /** 可选预渲染 Alpha SDF 贴图列表（优先择优匹配）。 */
   sprites?: readonly RgbaImage[]
 }
 
 function rgbTo565(r: number, g: number, b: number): number {
-  return ((Math.max(0, Math.min(255, r)) >> 3) << 11) |
+  return (
+    ((Math.max(0, Math.min(255, r)) >> 3) << 11) |
     ((Math.max(0, Math.min(255, g)) >> 2) << 5) |
     (Math.max(0, Math.min(255, b)) >> 3)
+  )
 }
 
 function rgb565To888(c: number): [number, number, number] {
@@ -228,11 +355,61 @@ export function decodeBc3Block(buf: Buffer, off: number): Uint8Array {
   return out
 }
 
+/** 将 16 个 8-bit Alpha 值编码进单个 BC3 块的前 8 字节（`minA === maxA` 走零误差常量快路径；否则强制 `a0 > a1` 8 级线性插值）。 */
+function encodeBc3Alpha8(buf: Buffer, off: number, outA: Uint8Array): void {
+  let minA = 255
+  let maxA = 0
+  for (let i = 0; i < 16; i++) {
+    const a = outA[i]
+    if (a < minA) minA = a
+    if (a > maxA) maxA = a
+  }
+  if (minA === maxA) {
+    buf[off] = minA
+    buf[off + 1] = minA
+    buf.fill(0, off + 2, off + 8)
+    return
+  }
+  const a0 = maxA
+  const a1 = minA
+  buf[off] = a0
+  buf[off + 1] = a1
+  const atable = [
+    a0,
+    a1,
+    Math.floor((6 * a0 + 1 * a1) / 7),
+    Math.floor((5 * a0 + 2 * a1) / 7),
+    Math.floor((4 * a0 + 3 * a1) / 7),
+    Math.floor((3 * a0 + 4 * a1) / 7),
+    Math.floor((2 * a0 + 5 * a1) / 7),
+    Math.floor((1 * a0 + 6 * a1) / 7)
+  ]
+  let abits = 0n
+  for (let i = 0; i < 16; i++) {
+    let bestIdx = 0
+    let bestErr = 999
+    for (let k = 0; k < 8; k++) {
+      const err = Math.abs(outA[i] - atable[k])
+      if (err < bestErr) {
+        bestErr = err
+        bestIdx = k
+      }
+    }
+    abits |= BigInt(bestIdx) << BigInt(i * 3)
+  }
+  for (let k = 0; k < 6; k++) buf[off + 2 + k] = Number((abits >> BigInt(k * 8)) & 0xffn)
+}
+
+/** 将 16 字节 SDF 块写入 BC3：前 8 字节为 8 级 Alpha SDF，后 8 字节锁定单一 160 码 RGB565 元数据头。 */
+function writeSdfHeaderBc3Block(buf: Buffer, off: number, sdfAlpha16: Uint8Array, header565: number): void {
+  encodeBc3Alpha8(buf, off, sdfAlpha16)
+  buf.writeUInt16LE(header565, off + 8)
+  buf.writeUInt16LE(header565, off + 10)
+  buf.writeUInt32LE(0, off + 12)
+}
+
 /**
- * 将 4×4 徽标覆盖率叠加编码回单个 16 字节 BC3 块：
- *   - 块内像素全在徽标内：写入纯饱和哨兵全不透明块（零误差）；
- *   - 块内为徽标与原图边界：以纯哨兵色为端点 `c0`、原图未覆盖背景均色为端点 `c1`，
- *     保留未覆盖地形像素的同时确保徽标像素颜色 100% 命中 `minimap_blending_pixel.hlsl` 哨兵阈值。
+ * 极小瓦片程序化回退：将 4×4 徽标覆盖率叠加编码回单个 16 字节 BC3 块（纯角哨兵，零冲突 160 码表）。
  */
 function compositeIntoBc3Block(
   buf: Buffer,
@@ -267,16 +444,11 @@ function compositeIntoBc3Block(
   let bgG = 0
   let bgB = 0
   let bgCnt = 0
-  let minA = 255
-  let maxA = 0
 
   for (let i = 0; i < 16; i++) {
     const c = covs[i]
     const oa = orig[i * 4 + 3]
-    const a = c > 0 ? Math.min(255, Math.round(c * 255 + oa * (1 - c))) : oa
-    outA[i] = a
-    if (a < minA) minA = a
-    if (a > maxA) maxA = a
+    outA[i] = c > 0 ? Math.min(255, Math.round(c * 255 + oa * (1 - c))) : oa
     if (c < 0.2 && oa > 16) {
       bgR += orig[i * 4]
       bgG += orig[i * 4 + 1]
@@ -285,44 +457,14 @@ function compositeIntoBc3Block(
     }
   }
 
-  // 编码 8 级 BC3 Alpha 块（a0 > a1 保证线性 8 级插值）
-  const a0 = maxA
-  const a1 = minA === maxA ? Math.max(0, maxA - 1) : minA
-  buf[off] = a0
-  buf[off + 1] = a1
-  const atable = [
-    a0,
-    a1,
-    Math.floor((6 * a0 + 1 * a1) / 7),
-    Math.floor((5 * a0 + 2 * a1) / 7),
-    Math.floor((4 * a0 + 3 * a1) / 7),
-    Math.floor((3 * a0 + 4 * a1) / 7),
-    Math.floor((2 * a0 + 5 * a1) / 7),
-    Math.floor((1 * a0 + 6 * a1) / 7)
-  ]
-  let abits = 0n
-  for (let i = 0; i < 16; i++) {
-    let bestIdx = 0
-    let bestErr = 999
-    for (let k = 0; k < 8; k++) {
-      const err = Math.abs(outA[i] - atable[k])
-      if (err < bestErr) {
-        bestErr = err
-        bestIdx = k
-      }
-    }
-    abits |= BigInt(bestIdx) << BigInt(i * 3)
-  }
-  for (let k = 0; k < 6; k++) buf[off + 2 + k] = Number((abits >> BigInt(k * 8)) & 0xffn)
+  encodeBc3Alpha8(buf, off, outA)
 
-  // 编码 4 级 BC3 RGB 块：端点 0 = 纯哨兵色，端点 1 = 背景均色（或纯黑）
   const br = bgCnt > 0 ? Math.round(bgR / bgCnt) : 0
   const bg = bgCnt > 0 ? Math.round(bgG / bgCnt) : 0
   const bb = bgCnt > 0 ? Math.round(bgB / bgCnt) : 0
   let bg565 = rgbTo565(br, bg, bb)
   if (bg565 === sentinel565) bg565 = 0x0000
 
-  // 始终令 c0 > c1 开启 4 色插值模式
   const swapped = sentinel565 < bg565
   const c0 = swapped ? bg565 : sentinel565
   const c1 = swapped ? sentinel565 : bg565
@@ -337,7 +479,7 @@ function compositeIntoBc3Block(
   for (let i = 0; i < 16; i++) {
     const c = covs[i]
     let ci: number
-    if (c >= 0.5) ci = sentIdx // 徽标像素强锁纯哨兵端点，抗锯齿边缘依然稳定命中着色器
+    if (c >= 0.5) ci = sentIdx
     else if (c >= 0.25) ci = nearSentIdx
     else if (c > 0) ci = nearBgIdx
     else ci = bgIdx
@@ -347,7 +489,7 @@ function compositeIntoBc3Block(
 }
 
 /**
- * 采样归一化 `[-1, 1]²` 内的 4 类 8 向对称徽标：
+ * 采样归一化 `[-1, 1]²` 内的 4 类 8 向对称紧凑徽标（供极小瓦片如 `40×32` 传送点回退使用）：
  *   - `exit`：粗空心方门框 + 中心实心菱形（翡翠绿出口）
  *   - `reward`：锐利四角星芒（锻金永久奖励）
  *   - `boss`：靶心准星环 + 十字瞄准线（绯红首领）
@@ -376,216 +518,11 @@ export function sampleEmblemMask(role: MinimapAtlasRole, nx: number, ny: number)
 }
 
 /**
- * 将 4×4 预渲染 6 哨兵色图文精灵块（`sprRgba16`，64 字节 RGBA8）无损叠画进单个 16 字节 BC3 块，
- * 并在 Alpha 通道无损写入水平中心偏移斜坡 `192 + (sx - W/2)`（`132..251`），供 `minimap_pixel.hlsl`
- * 在镜像瓦片（`ddx(uv.x) < 0`）上以 0 像素误差实时反镜像，保证所有文字与箭头 100% 正向可读：
- *   - 全透明：跳过（原图逐字节保留）；
- *   - 全不透明且 1–2 色（预渲染徽标内部 100% 满足）：RGB 精确锁 2 端点，Alpha 用 `a0=minA+3, a1=minA`
- *     无损编码连续 4 列 `[k, k+1, k+2, k+3]`（零比特压缩失真）；
- *   - 边缘混合透明/不透明：保持哨兵端点不偏移，未覆盖像素保留原地形 Alpha 与背景均色。
- */
-function encodeBc3Alpha8(buf: Buffer, off: number, outA: Uint8Array, minA: number, maxA: number): void {
-  // 对连续 4 列斜坡 [k..k+3]，a0 = k+3, a1 = k 恰好在 8 级插值表中 0 误差覆盖 {k, k+1, k+2, k+3}
-  const a0 = maxA === minA ? maxA : maxA - minA < 3 ? Math.min(255, minA + 3) : maxA
-  const a1 = minA === a0 ? Math.max(0, a0 - 1) : minA
-  buf[off] = a0
-  buf[off + 1] = a1
-  const atable = [
-    a0,
-    a1,
-    Math.floor((6 * a0 + 1 * a1) / 7),
-    Math.floor((5 * a0 + 2 * a1) / 7),
-    Math.floor((4 * a0 + 3 * a1) / 7),
-    Math.floor((3 * a0 + 4 * a1) / 7),
-    Math.floor((2 * a0 + 5 * a1) / 7),
-    Math.floor((1 * a0 + 6 * a1) / 7)
-  ]
-  let abits = 0n
-  for (let i = 0; i < 16; i++) {
-    let bestIdx = 0
-    let bestErr = 999
-    for (let k = 0; k < 8; k++) {
-      const err = Math.abs(outA[i] - atable[k])
-      if (err < bestErr) {
-        bestErr = err
-        bestIdx = k
-      }
-    }
-    abits |= BigInt(bestIdx) << BigInt(i * 3)
-  }
-  for (let k = 0; k < 6; k++) buf[off + 2 + k] = Number((abits >> BigInt(k * 8)) & 0xffn)
-}
-
-/** 预计算单个 BC3 4 色调色板（c0 >= c1 时为标准 4 级线性插值），并把 16 像素拟合到最近索引，返回总平方误差与 32 位索引位。 */
-function fitBlockTo2Endpoints(
-  sprRgba16: Uint8Array,
-  c0: number,
-  c1: number,
-  onlyOpaque: boolean
-): { err: number; cbits: number } {
-  const [r0, g0, b0] = rgb565To888(c0)
-  const [r1, g1, b1] = rgb565To888(c1)
-  const pal: ReadonlyArray<readonly [number, number, number]> =
-    c0 === c1
-      ? [[r0, g0, b0]]
-      : [
-          [r0, g0, b0],
-          [r1, g1, b1],
-          [Math.floor((2 * r0 + r1) / 3), Math.floor((2 * g0 + g1) / 3), Math.floor((2 * b0 + b1) / 3)],
-          [Math.floor((r0 + 2 * r1) / 3), Math.floor((g0 + 2 * g1) / 3), Math.floor((b0 + 2 * b1) / 3)]
-        ]
-  let totalErr = 0
-  let cbits = 0
-  for (let i = 0; i < 16; i++) {
-    if (onlyOpaque && sprRgba16[i * 4 + 3] < 128) continue
-    const pr = sprRgba16[i * 4]
-    const pg = sprRgba16[i * 4 + 1]
-    const pb = sprRgba16[i * 4 + 2]
-    let bestIdx = 0
-    let bestD = 1e12
-    for (let k = 0; k < pal.length; k++) {
-      const dr = pr - pal[k][0]
-      const dg = pg - pal[k][1]
-      const db = pb - pal[k][2]
-      const d = dr * dr + dg * dg + db * db
-      if (d < bestD) {
-        bestD = d
-        bestIdx = k
-      }
-    }
-    totalErr += bestD
-    cbits |= bestIdx << (i * 2)
-  }
-  return { err: totalErr, cbits: cbits >>> 0 }
-}
-
-/** 从候选纯哨兵集合中选出对当前 4×4 块平方误差最小的一对 BC3 端点（支持单色与 4 级抗锯齿双色渐变）。 */
-function pickBestSentinelPair(
-  sprRgba16: Uint8Array,
-  roleRgb: readonly [number, number, number]
-): { c0: number; c1: number; cbits: number } {
-  const red565 = rgbTo565(MINIMAP_SENTINEL_BG_RGB[0], MINIMAP_SENTINEL_BG_RGB[1], MINIMAP_SENTINEL_BG_RGB[2])
-  const blue565 = rgbTo565(MINIMAP_SENTINEL_WHITE_RGB[0], MINIMAP_SENTINEL_WHITE_RGB[1], MINIMAP_SENTINEL_WHITE_RGB[2])
-  const role565 = rgbTo565(roleRgb[0], roleRgb[1], roleRgb[2])
-  const singles = [red565, role565, blue565]
-  const pairs: Array<readonly [number, number]> = [
-    [red565, red565],
-    [role565, role565],
-    [blue565, blue565],
-    [Math.max(red565, blue565), Math.min(red565, blue565)],
-    [Math.max(red565, role565), Math.min(red565, role565)],
-    [Math.max(role565, blue565), Math.min(role565, blue565)]
-  ]
-  let best = { c0: singles[0], c1: singles[0], cbits: 0, err: 1e18 }
-  for (const [c0, c1] of pairs) {
-    const fit = fitBlockTo2Endpoints(sprRgba16, c0, c1, true)
-    // 误差相同时优先单色端点，避免无意义的 4 色插值
-    if (fit.err < best.err - 1) {
-      best = { c0, c1, cbits: fit.cbits, err: fit.err }
-    }
-  }
-  return { c0: best.c0, c1: best.c1, cbits: best.cbits }
-}
-
-function compositeSpriteIntoBc3Block(
-  buf: Buffer,
-  off: number,
-  sprRgba16: Uint8Array,
-  sprAlpha16: Uint8Array,
-  roleRgb: readonly [number, number, number]
-): void {
-  let opaqueCount = 0
-  for (let i = 0; i < 16; i++) {
-    if (sprRgba16[i * 4 + 3] >= 128) opaqueCount++
-  }
-  if (opaqueCount === 0) return
-
-  // 1. 全不透明快路径（徽标与文字胶囊主体，4 级 BC3 抗锯齿 RGB 与水平偏移斜坡 Alpha 均无损精准匹配）
-  if (opaqueCount === 16) {
-    let minA = 255
-    let maxA = 0
-    for (let i = 0; i < 16; i++) {
-      const a = sprAlpha16[i]
-      if (a < minA) minA = a
-      if (a > maxA) maxA = a
-    }
-    encodeBc3Alpha8(buf, off, sprAlpha16, minA, maxA)
-    const best = pickBestSentinelPair(sprRgba16, roleRgb)
-    buf.writeUInt16LE(best.c0, off + 8)
-    buf.writeUInt16LE(best.c1, off + 10)
-    buf.writeUInt32LE(best.cbits, off + 12)
-    return
-  }
-
-  // 2. 边缘混合块：保留原地形未覆盖像素，确保徽标圆角与内描边平滑过渡且不污染外侧地形
-  const orig = decodeBc3Block(buf, off)
-  const outA = new Uint8Array(16)
-  let bgR = 0
-  let bgG = 0
-  let bgB = 0
-  let bgCnt = 0
-  let minA = 255
-  let maxA = 0
-  for (let i = 0; i < 16; i++) {
-    const isSpr = sprRgba16[i * 4 + 3] >= 128
-    const oa = orig[i * 4 + 3]
-    const a = isSpr ? sprAlpha16[i] : oa
-    outA[i] = a
-    if (a < minA) minA = a
-    if (a > maxA) maxA = a
-    if (!isSpr && oa > 16) {
-      bgR += orig[i * 4]
-      bgG += orig[i * 4 + 1]
-      bgB += orig[i * 4 + 2]
-      bgCnt++
-    }
-  }
-
-  encodeBc3Alpha8(buf, off, outA, minA, maxA)
-
-  const best = pickBestSentinelPair(sprRgba16, roleRgb)
-  if (best.c0 !== best.c1 && bgCnt === 0) {
-    // 块外围纯透明且块内含两个哨兵色（如外彩框 + 黑曜石内底），保留 4 级抗锯齿端点，透明像素保持 alpha=0
-    buf.writeUInt16LE(best.c0, off + 8)
-    buf.writeUInt16LE(best.c1, off + 10)
-    const red565 = rgbTo565(MINIMAP_SENTINEL_BG_RGB[0], MINIMAP_SENTINEL_BG_RGB[1], MINIMAP_SENTINEL_BG_RGB[2])
-    const fallbackIdx = best.c0 === red565 ? 0 : 1
-    let cbits = best.cbits
-    for (let i = 0; i < 16; i++) {
-      if (sprRgba16[i * 4 + 3] < 128) {
-        cbits = (cbits & ~(3 << (i * 2))) | (fallbackIdx << (i * 2))
-      }
-    }
-    buf.writeUInt32LE(cbits >>> 0, off + 12)
-    return
-  }
-
-  // 块外围存在不透明原地形（或块内仅单哨兵色）：以角色外框哨兵与原地形均色作两端点，零污染外侧地形
-  const role565 = rgbTo565(roleRgb[0], roleRgb[1], roleRgb[2])
-  const epA = best.c0 !== best.c1 ? role565 : best.c0
-  const br = bgCnt > 0 ? Math.round(bgR / bgCnt) : 0
-  const bg = bgCnt > 0 ? Math.round(bgG / bgCnt) : 0
-  const bb = bgCnt > 0 ? Math.round(bgB / bgCnt) : 0
-  let epB = rgbTo565(br, bg, bb)
-  if (epB === epA) epB = 0x0000
-  const c0 = epA > epB ? epA : epB
-  const c1 = epA > epB ? epB : epA
-  buf.writeUInt16LE(c0, off + 8)
-  buf.writeUInt16LE(c1, off + 10)
-  const sprIdx = epA === c0 ? 0 : 1
-  const bgIdx = epB === c0 ? 0 : 1
-  let cbits = 0
-  for (let i = 0; i < 16; i++) {
-    const ci = sprRgba16[i * 4 + 3] >= 128 ? sprIdx : bgIdx
-    cbits |= ci << (i * 2)
-  }
-  buf.writeUInt32LE(cbits >>> 0, off + 12)
-}
-
-/**
  * 在原版预烘焙 BC3 sRGB (`DXGI_FORMAT_BC3_UNORM_SRGB = 78`, single mip) `.dds` 图集上，
- * 原位把每条 `AtlasIconStamp` 对应的徽标叠画进目标瓦片像素框正中央（只改徽标覆盖的 4×4 块，文件字节数不变）。
- * 若提供预渲染 6 哨兵图文精灵且瓦片尺寸容纳得下，优先按 4px 块对齐无损叠画；否则退化为紧凑程序化徽标。
+ * 原位把每条 `AtlasIconStamp` 写入目标瓦片像素框中央（仅改写覆盖的 4×4 块，文件字节数不变）：
+ *   - 若提供预渲染 Alpha SDF 文字贴图且瓦片框内存在合法 `16×20` 对齐中心：
+ *     写入 160 码纯霓虹 RGB565 元数据头 + 8 级 BC3 Alpha SDF，并跳过左上/右上空角保留原地形；
+ *   - 否则（极小瓦片或未提供精灵）：回退紧凑程序化纯角哨兵徽标。
  */
 export function stampIconsIntoBc3Atlas(ddsBytes: Buffer, stamps: readonly AtlasIconStamp[]): Buffer {
   if (stamps.length === 0) return ddsBytes
@@ -609,8 +546,7 @@ export function stampIconsIntoBc3Atlas(ddsBytes: Buffer, stamps: readonly AtlasI
 
   const out = Buffer.from(ddsBytes)
   const covs = new Float32Array(16)
-  const sprBlk = new Uint8Array(64)
-  const sprAlphaBlk = new Uint8Array(16)
+  const sdfBlk = new Uint8Array(16)
 
   for (const s of stamps) {
     const x0 = Math.max(0, s.x0)
@@ -621,56 +557,49 @@ export function stampIconsIntoBc3Atlas(ddsBytes: Buffer, stamps: readonly AtlasI
     const h = y1 - y0
     if (w < 16 || h < 16) continue
 
-    // 优先使用预渲染 6 哨兵高清抗锯齿图文徽标（从大到小择优适配，对齐 4px BC3 块网格，写入 212px 宽幅水平反镜像斜坡 Alpha）
     const candidates = s.sprites && s.sprites.length > 0 ? s.sprites : s.sprite ? [s.sprite] : []
-    const spr = candidates.find((cand) => w >= cand.width && h >= cand.height)
-    if (spr) {
-      const roleRgb = MINIMAP_ROLE_SENTINEL_RGB[s.role]
-      const halfW = spr.width >> 1
-      const rawX = Math.round((x0 + x1 - spr.width) / 2)
-      const rawY = Math.round((y0 + y1 - spr.height) / 2)
-      // 尽量贴齐 4px 边界且严格钳在瓦片框 [x0, x1-sw] × [y0, y1-sh] 内
-      const snapX = Math.round(rawX / 4) * 4
-      const snapY = Math.round(rawY / 4) * 4
-      const dstX = snapX >= x0 && snapX + spr.width <= x1 ? snapX : Math.max(x0, Math.min(x1 - spr.width, rawX))
-      const dstY = snapY >= y0 && snapY + spr.height <= y1 ? snapY : Math.max(y0, Math.min(y1 - spr.height, rawY))
+    const spr = candidates.find((cand) => w >= cand.width && h >= cand.height && cand.width % 8 === 0 && cand.height % 8 === 0)
+    const snapped = spr ? snapSdfStampCenter(x0, y0, x1, y1, spr.width, spr.height) : null
 
-      const bx0 = Math.max(0, Math.floor(dstX / 4))
-      const bx1 = Math.min(blocksX, Math.ceil((dstX + spr.width) / 4))
-      const by0 = Math.max(0, Math.floor(dstY / 4))
-      const by1 = Math.min(blocksY, Math.ceil((dstY + spr.height) / 4))
+    if (spr && snapped) {
+      const header565 = encodeNeonHeader565(s.role, snapped.px, snapped.py)
+      const halfW = spr.width >> 1
+      const halfH = spr.height >> 1
+      const dstX = snapped.cx - halfW
+      const dstY = snapped.cy - halfH
+      const bx0 = Math.max(0, dstX >> 2)
+      const bx1 = Math.min(blocksX, (dstX + spr.width) >> 2)
+      const by0 = Math.max(0, dstY >> 2)
+      const by1 = Math.min(blocksY, (dstY + spr.height) >> 2)
 
       for (let by = by0; by < by1; by++) {
+        const localY0 = by * 4 - snapped.cy
+        const localY1 = localY0 + 4
+        const inTopBand = localY1 <= 0
         for (let bx = bx0; bx < bx1; bx++) {
-          let dstOff = 0
-          let aIdx = 0
+          // 顶部区域仅覆盖中央 40px 徽标列（|dx| <= 20，含圆徽标+外描边+阴影+安全缓冲），保留左上/右上原地形
+          if (inTopBand) {
+            const localX0 = bx * 4 - snapped.cx
+            const localX1 = localX0 + 4
+            if (localX1 <= -20 || localX0 >= 20) continue
+          }
+          let idx = 0
           for (let py = 0; py < 4; py++) {
             const sy = by * 4 + py - dstY
             for (let px = 0; px < 4; px++) {
               const sx = bx * 4 + px - dstX
-              if (sx >= 0 && sx < spr.width && sy >= 0 && sy < spr.height) {
-                const so = (sy * spr.width + sx) * 4
-                sprBlk[dstOff++] = spr.data[so]
-                sprBlk[dstOff++] = spr.data[so + 1]
-                sprBlk[dstOff++] = spr.data[so + 2]
-                sprBlk[dstOff++] = spr.data[so + 3]
-                sprAlphaBlk[aIdx++] = Math.max(40, Math.min(251, 146 + (sx - halfW)))
-              } else {
-                sprBlk[dstOff++] = 0
-                sprBlk[dstOff++] = 0
-                sprBlk[dstOff++] = 0
-                sprBlk[dstOff++] = 0
-                sprAlphaBlk[aIdx++] = 0
-              }
+              const a = spr.data[(sy * spr.width + sx) * 4 + 3]
+              sdfBlk[idx++] = a > MINIMAP_SDF_MAX_ALPHA ? MINIMAP_SDF_MAX_ALPHA : a
             }
           }
           const blkOff = 148 + (by * blocksX + bx) * 16
-          compositeSpriteIntoBc3Block(out, blkOff, sprBlk, sprAlphaBlk, roleRgb)
+          writeSdfHeaderBc3Block(out, blkOff, sdfBlk, header565)
         }
       }
       continue
     }
 
+    // 极小瓦片（如 40×32 传送点 / 80×91 窄出口）回退程序化纯角哨兵徽标
     const cx = (x0 + x1) / 2
     const cy = (y0 + y1) / 2
     const maxFit = Math.floor((Math.min(w, h) - 2) / 2)

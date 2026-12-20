@@ -112,17 +112,15 @@ const FULL_BLEND_HLSL = [
 ].join('\r\n')
 
 describe('minimapHighlightTiles', () => {
-  it('捕获原始 geometry_sample 并在 Uberblend 后叠加 4 角哨兵高亮（避开橙色 mapc.mat），与 minimapTintUnexplored 复合幂等', () => {
+  it('捕获并去预乘解码 6 通道感知 sRGB 徽标（避开橙色门洞与高地形透明度渗底），与 minimapTintUnexplored 复合幂等', () => {
     const both = minimapHighlightTiles(minimapTintUnexplored(Buffer.from(FULL_BLEND_HLSL, 'utf8')))
     const text = both.toString('utf8')
     expect(text).toContain('pot_unexplored')
     expect(text).toContain('float4 pot_geo_raw = geometry_sample;')
-    expect(text).toContain('float pot_is_bg = ')
-    expect(text).toContain('float pot_is_white = ')
-    expect(text).toContain('float pot_is_exit = ')
-    expect(text).toContain('float pot_is_boss = smoothstep(0.90f, 0.97f, min(pot_n.r, pot_n.b))')
-    expect(text).toContain('smoothstep(0.82f, 0.94f, pot_hi)')
-    expect(text).toContain('res_color = Uberblend(res_color, float4(pot_mark_col, 0.98f * pot_tile_mark));')
+    expect(text).toContain('float3 pot_u = pot_geo_raw.rgb / pot_hi;')
+    expect(text).toContain('pot_lin_col = pow(max(lerp(pot_srgb_bg, pot_srgb_fg, pot_fg_t), 0.0f), 2.2f);')
+    expect(text).toContain('geometry_sample.a = 0.0f;')
+    expect(text).toContain('res_color = Uberblend(res_color, float4(pot_lin_col, pot_out_a * pot_tile_mark));')
     // 幂等
     expect(Buffer.compare(both, minimapHighlightTiles(both))).toBe(0)
   })
@@ -147,12 +145,13 @@ describe('minimapUnmirrorTiles', () => {
     '}'
   ].join('\r\n')
 
-  it('仅在 RenderTiles 注入水平反镜像逻辑（不触碰 RenderIcons），且幂等', () => {
+  it('仅在 RenderTiles 注入 4K 矢量+SDF 解码与水平反镜像逻辑（不触碰 RenderIcons），且幂等', () => {
     const out = minimapUnmirrorTiles(Buffer.from(PIXEL_HLSL, 'utf8'))
     const text = out.toString('utf8')
     expect(text).toContain('float pot_unmirror_du = ddx(input.texture_uv.x);')
     expect(text).toContain('GET_DIMENSIONS_2D(tilemap_sampler, pot_tw, pot_th);')
-    expect(text).toContain('texcolour.a = 1.0f;')
+    expect(text).toContain('float pot_sdf_d = (pot_sdf_a * 1.0282258f - 0.5f) * 4.0f;')
+    expect(text).toContain('return OutputSDR(float4(pot_rgb, pot_out_a), sdr_scale);')
     expect(text.indexOf('pot_unmirror_du')).toBeLessThan(text.indexOf('RenderIcons('))
     expect(text.lastIndexOf('pot_unmirror_du')).toBeLessThan(text.indexOf('RenderIcons('))
     expect(Buffer.compare(out, minimapUnmirrorTiles(out))).toBe(0)
