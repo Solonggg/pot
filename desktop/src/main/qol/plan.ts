@@ -11,7 +11,7 @@
  *
  * author: wangjie
  */
-import type { AuxIndexPatch, PatchPlan, Replacement } from '../gamefiles/types'
+import type { PatchPlan, Replacement } from '../gamefiles/types'
 import type { FontReplaceConfig, ViewDistance } from '@shared/gamefiles'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import {
@@ -19,9 +19,7 @@ import {
   atlasDefog,
   bufferHasCameraFunc,
   minimapDefog,
-  minimapHighlightTiles,
   minimapTintUnexplored,
-  minimapUnmirrorTiles,
   stripCameraCallsBytes
 } from './transforms'
 import { CX_CATEGORIES_EN, cxCategoriesPath, injectCxTabIcons } from './cx-tab-icons'
@@ -39,7 +37,6 @@ import {
 } from './campaign-rewards'
 import { boostMinimapIconsWithAtlas, MINIMAP_ICONS_PATH } from './minimap-icons'
 import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from './minimap-atlas'
-import { buildUnexploredTileHighlights } from './minimap-tiles'
 import {
   inspectFontBuffer,
   patchBaseUiSettingsXml,
@@ -52,7 +49,6 @@ import {
 export const QOL_PATHS = {
   minimap: 'shaders/minimap_visibility_pixel.hlsl',
   minimapBlend: 'shaders/minimap_blending_pixel.hlsl',
-  minimapPixel: 'shaders/minimap_pixel.hlsl',
   atlas: 'metadata/materials/environment/worldmap/worldmap_fogofwar.fxgraph',
   character: 'metadata/characters/character.ot'
 } as const
@@ -81,8 +77,6 @@ function progressStep(total: number): number {
 export interface QolPlanIO {
   list(filters: string[]): Promise<string[]>
   extract(paths: string[]): Promise<Record<string, string>>
-  /** 可选：从副索引（如 `_.index.high.bin` / `_.index.low.bin`）提取预烘焙资产（仅 loose 布局提供）。 */
-  extractAux?(indexName: string, paths: string[]): Promise<Record<string, string>>
   readFile(file: string): Buffer
   writeTemp(name: string, data: Buffer): string
 }
@@ -123,7 +117,6 @@ export interface QolPlanInput {
 export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<PatchPlan> {
   const reps: Replacement[] = []
   const additions: Replacement[] = []
-  const auxIndexes: AuxIndexPatch[] = []
 
   // overlay 中已改写的 .ot/.otc 路径 → 磁盘 srcFile，供 qol 相机改动复合叠加。
   const overlayOt = new Map<string, string>()
@@ -131,10 +124,6 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     const n = norm(r.path)
     if (n.endsWith('.ot') || n.endsWith('.otc')) overlayOt.set(n, r.srcFile)
   }
-
-  // 若 minimapReveal 与 minimapIconsBoost 同开，复用同一份 minimap_blending_pixel.hlsl 复合变换，避免重复项覆盖。
-  let minimapBlendBuf: Buffer | null = null
-  let minimapBlendRepIdx = -1
 
   // ---- A. 小地图去迷雾 + 未探索浅色背景（独立文件，与 fx/l10n 不相交） ----
   if (input.minimapReveal) {
@@ -150,9 +139,7 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     }
     const blendBefore = io.readFile(blendDisk)
     const blendAfter = minimapTintUnexplored(blendBefore) // 锚点失配内部抛错
-    minimapBlendBuf = blendAfter
     if (Buffer.compare(blendBefore, blendAfter) !== 0) {
-      minimapBlendRepIdx = reps.length
       reps.push({ path: QOL_PATHS.minimapBlend, srcFile: io.writeTemp('minimap_blending.hlsl', blendAfter) })
     }
   }
@@ -318,7 +305,7 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     }
   }
 
-  // ---- E2. 图内小地图关键导航强化（已探索图标放大重绘 + 方案 A 未探索区静态瓦片 4 色原生直绘） ----
+  // ---- E2. 图内小地图关键导航图标强化（放大附近图标 + 边缘指向 + player.dds 原位重绘，不改动未探索迷雾） ----
   if (input.minimapIconsBoost) {
     const ex = await io.extract([MINIMAP_ICONS_PATH, MINIMAP_ATLAS_PATH])
     const disk = ex[MINIMAP_ICONS_PATH]
@@ -329,48 +316,6 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     if (atlasDisk && res.atlasPatches.length > 0) {
       const atlasAfter = patchMinimapIconAtlas(io.readFile(atlasDisk), res.atlasPatches)
       if (atlasAfter) reps.push({ path: MINIMAP_ATLAS_PATH, srcFile: io.writeTemp('minimap_player.dds', atlasAfter) })
-    }
-
-    // 方案 C：直接把 6 通道哨兵图文徽标原位叠画到 HighQ 预烘焙小地图 BC3 图集（_.index.high.bin），
-    // 并在 minimap_blending_pixel.hlsl 穿透迷雾与地形透明度（零改动 .tgm/.tgt/.mtp）
-    const tileMarks = await buildUnexploredTileHighlights(io, undefined, input.clientLang)
-    const hasTileMarks =
-      tileMarks.replacements.length > 0 ||
-      tileMarks.additions.length > 0 ||
-      tileMarks.auxIndexes.length > 0
-    if (hasTileMarks) {
-      reps.push(...tileMarks.replacements)
-      additions.push(...tileMarks.additions)
-      auxIndexes.push(...tileMarks.auxIndexes)
-      let blendBefore = minimapBlendBuf
-      if (!blendBefore) {
-        const bEx = await io.extract([QOL_PATHS.minimapBlend])
-        const bDisk = bEx[QOL_PATHS.minimapBlend]
-        if (!bDisk) throw new Error('小地图未探索区标记：minimap_blending_pixel.hlsl 缺失，可能版本未适配')
-        blendBefore = io.readFile(bDisk)
-      }
-      const blendAfter = minimapHighlightTiles(blendBefore)
-      minimapBlendBuf = blendAfter
-      if (Buffer.compare(blendBefore, blendAfter) !== 0) {
-        const tempFile = io.writeTemp('minimap_blending.hlsl', blendAfter)
-        if (minimapBlendRepIdx >= 0) {
-          reps[minimapBlendRepIdx] = { path: QOL_PATHS.minimapBlend, srcFile: tempFile }
-        } else {
-          minimapBlendRepIdx = reps.length
-          reps.push({ path: QOL_PATHS.minimapBlend, srcFile: tempFile })
-        }
-      }
-
-      // 瓦片渲染着色器实时反镜像：保证镜像瓦片（ddx(uv.x) < 0）上的文字与箭头 100% 正向可读
-      const pxEx = await io.extract([QOL_PATHS.minimapPixel]).catch(() => ({} as Record<string, string>))
-      const pxDisk = pxEx[QOL_PATHS.minimapPixel]
-      if (pxDisk) {
-        const pxBefore = io.readFile(pxDisk)
-        const pxAfter = minimapUnmirrorTiles(pxBefore)
-        if (Buffer.compare(pxBefore, pxAfter) !== 0) {
-          reps.push({ path: QOL_PATHS.minimapPixel, srcFile: io.writeTemp('minimap_pixel.hlsl', pxAfter) })
-        }
-      }
     }
   }
 
@@ -438,7 +383,6 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
   return {
     replacements: reps,
     ...(additions.length ? { additions } : {}),
-    ...(auxIndexes.length ? { auxIndexes } : {}),
     bundleName: input.bundleName ?? 'Pot'
   }
 }

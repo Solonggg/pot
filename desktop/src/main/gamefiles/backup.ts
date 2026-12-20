@@ -142,23 +142,11 @@ export async function currentIndexSha(gamePath: string): Promise<string> {
   return existsSync(idx) ? await sha256FileAsync(idx) : ''
 }
 
-/** 副索引文件与对应的自建 bundle 名（随主索引一同备份与还原）。 */
+/** 历史副索引文件与自建 bundle 名（保留还原清理逻辑，确保旧版已打副索引补丁可自动无损恢复）。 */
 export const AUX_INDEX_SPECS: ReadonlyArray<{ indexName: string; bundleName: string }> = [
   { indexName: '_.index.high.bin', bundleName: 'PotHighQ' },
   { indexName: '_.index.low.bin', bundleName: 'PotLowQ' }
 ]
-
-/** 确保 loose 布局下的副索引基线（如 _.index.high.bin）已备份进备份目录（幂等，不覆盖既有干净基线）。 */
-function ensureAuxIndexBackups(backupDir: string, gamePath: string): void {
-  const b2 = bundles2Dir(gamePath)
-  for (const { indexName } of AUX_INDEX_SPECS) {
-    const src = join(b2, indexName)
-    const dst = join(backupDir, indexName)
-    if (existsSync(src) && !existsSync(dst)) {
-      copyFileSync(src, dst)
-    }
-  }
-}
 
 /**
  * 应用前备份：把当前基线 index 落到备份目录并写 meta.json。
@@ -202,17 +190,13 @@ export async function createBackup(
   const sha = await sha256FileAsync(idx)
   // 已有「同 sha 且同 gamePath」基线备份则复用（不覆盖首个干净基线）；同 sha 异路径不复用。
   const reusable = findReusableBackup(userDataDir, sha, gamePath)
-  if (reusable) {
-    ensureAuxIndexBackups(reusable.dir, gamePath)
-    return reusable
-  }
+  if (reusable) return reusable
   const dir = backupDirFor(userDataDir, sha, gamePath)
   const metaFile = join(dir, 'meta.json')
   const indexBak = join(dir, '_.index.bin')
 
   mkdirSync(dir, { recursive: true })
   copyFileSync(idx, indexBak)
-  ensureAuxIndexBackups(dir, gamePath)
   const meta: BackupMeta = {
     createdAt: new Date().toISOString(),
     gamePath,

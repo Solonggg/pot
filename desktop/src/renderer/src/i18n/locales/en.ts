@@ -668,7 +668,7 @@ const en: Record<string, string> = {
   'l10nView.toggle.campaignRewards.title': 'World Map permanent reward marks',
   'l10nView.toggle.campaignRewards.hint': 'Campaign Acts 1–6 World Map only: renders all 25 gold permanent-reward badges next to Waypoints (muted grey ✓ when done); Endgame maps never grant permanent stats.',
   'l10nView.toggle.minimapIconsBoost.title': 'Minimap exit & reward highlights',
-  'l10nView.toggle.minimapIconsBoost.hint': 'Boosts 270+ minimap icons & edge pins and natively marks unexplored exits, bosses, waypoints, and campaign-only permanent rewards across Acts 1–6 & Endgame (shared Endgame boss arenas are labeled Boss; zero 3D impact).',
+  'l10nView.toggle.minimapIconsBoost.hint': 'Enlarges and redraws 270+ nearby minimap icons (exits, waypoints, bosses, permanent rewards) with persistent visibility and edge pins (leaves unexplored fog tiles untouched).',
   'l10nView.hud.title': 'In-Map Campaign Nav HUD',
   'l10nView.hud.desc': 'Tails Client.txt for Acts 1–6 tile-flip rules, exits, and permanent rewards (zero memory reading, Alt+Shift+N toggle).',
   'l10nView.hud.open': 'Open Nav HUD',

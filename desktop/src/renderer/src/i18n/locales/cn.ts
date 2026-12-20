@@ -672,7 +672,7 @@ const cn: Record<string, string> = {
   'l10nView.toggle.campaignRewards.title': '世界地图永久奖励标记',
   'l10nView.toggle.campaignRewards.hint': '仅作用于剧情 1–6 章世界地图：传送点旁直显全部 25 项锻金永久属性角标（已获得自动变暗灰 ✓），无需悬停；异界地图不会产生永久属性点。',
   'l10nView.toggle.minimapIconsBoost.title': '小地图出入口与奖励标记',
-  'l10nView.toggle.minimapIconsBoost.hint': '强化 270+ 小地图图标与边缘指向，并原生直绘主线 1–6 章与异界未探索区出入口/首领/传送点/纯剧情永久奖励标注（异界地图无永久属性点，共用首领房统一标为首领；3D 画面零改动）。',
+  'l10nView.toggle.minimapIconsBoost.hint': '放大并重绘附近出入口、传送点、首领、永久奖励等 270+ 小地图图标，发现后常驻显示并在屏幕边缘给出方向指向（不改动未探索迷雾内容）。',
   'l10nView.hud.title': '图内开荒导航 HUD',
   'l10nView.hud.desc': '读取 Client.txt 进图日志，实时显示 1–6 章地形翻转规律、关键出入口与永久奖励（零读内存，Alt+Shift+N 显隐）。',
   'l10nView.hud.open': '打开导航浮窗',

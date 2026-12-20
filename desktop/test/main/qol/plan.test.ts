@@ -234,4 +234,29 @@ describe('overlay 复合（qol 以 fx 产物为输入，避免同路径互相覆
     expect(outBase).toContain('Art/2DArt/Fonts/NotoSansSC-SemiBold.ttf')
     expect(outTw).toContain('typeface="Noto Sans SC SemiBold"')
   })
+
+  it('小地图图标强化：仅改 minimapicons.datc64 与 player.dds，不触碰未探索迷雾着色器与副索引', async () => {
+    const boundary = Buffer.from([0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb])
+    const rowLen = 42
+    const fixed = Buffer.alloc(4 + rowLen)
+    fixed.writeUInt32LE(1, 0)
+    fixed.writeBigUInt64LE(8n, 4)
+    fixed.writeInt32LE(2, 4 + 8)
+    fixed.writeInt32LE(2, 4 + 12)
+    fixed[4 + 16] = 1
+    fixed[4 + 17] = 0
+    fixed.writeUInt32LE(250, 4 + 18)
+    const iconsDat = Buffer.concat([fixed, boundary, Buffer.from('Entrance\0', 'utf16le')])
+
+    const { io } = fakeIo({
+      'data/balance/minimapicons.datc64': iconsDat,
+      [QOL_PATHS.minimapBlend]: Buffer.from(HLSL_BLEND, 'utf8')
+    })
+    const plan = await buildQolPlan(
+      { minimapReveal: false, atlasReveal: false, viewDistance: 1, minimapIconsBoost: true },
+      io
+    )
+    expect(paths(plan)).toEqual(['data/balance/minimapicons.datc64'])
+    expect(plan.auxIndexes).toBeUndefined()
+  })
 })

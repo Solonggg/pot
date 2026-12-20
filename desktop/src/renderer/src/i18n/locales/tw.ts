@@ -629,7 +629,7 @@ const tw: Record<string, string> = {
   'l10nView.toggle.campaignRewards.title': '世界地圖永久獎勵標記',
   'l10nView.toggle.campaignRewards.hint': '僅作用於劇情 1–6 章世界地圖：傳送點旁直顯全部 25 項鍛金永久屬性角標（已獲得自動變暗灰 ✓），無需懸停；異界地圖不會產生永久屬性點。',
   'l10nView.toggle.minimapIconsBoost.title': '小地圖出入口與獎勵標記',
-  'l10nView.toggle.minimapIconsBoost.hint': '強化 270+ 小地圖圖示與邊緣指向，並原生直繪主線 1–6 章與異界未探索區出入口/首領/傳送點/純劇情永久獎勵標註（異界地圖無永久屬性點，共用首領房統一標為首領；3D 畫面零改動）。',
+  'l10nView.toggle.minimapIconsBoost.hint': '放大並重繪附近出入口、傳送點、首領、永久獎勵等 270+ 小地圖圖示，發現後常駐顯示並在螢幕邊緣給出方向指向（不改動未探索迷霧內容）。',
   'l10nView.hud.title': '圖內開荒導航 HUD',
   'l10nView.hud.desc': '讀取 Client.txt 進圖日誌，即時顯示 1–6 章地形翻轉規律、關鍵出入口與永久獎勵（零讀記憶體，Alt+Shift+N 顯隱）。',
   'l10nView.hud.open': '開啟導航浮窗',

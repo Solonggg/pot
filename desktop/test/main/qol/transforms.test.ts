@@ -6,9 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   minimapDefog,
-  minimapHighlightTiles,
   minimapTintUnexplored,
-  minimapUnmirrorTiles,
   atlasDefog,
   clearJsonArray,
   applyCameraZoom,
@@ -96,69 +94,6 @@ describe('minimapTintUnexplored', () => {
 
   it('锚点行找不到 → 抛带功能名的锚点错误', () => {
     expect(() => minimapTintUnexplored(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图去迷雾')
-  })
-})
-
-const FULL_BLEND_HLSL = [
-  'float4 BlendMinimap() {',
-  '\tfloat4 geometry_sample = SAMPLE_TEX2D(geometry_sampler, SamplerLinearClampOffsetNoBias, screen_coord);',
-  '\tgeometry_sample.a *= color_key_fade;',
-  '\tgeometry_sample.a *= geometry_opacity;',
-  '\twalkability_map_color.a *= walkability_opacity;',
-  '\tfloat4 res_color = walkability_map_color;',
-  '\tres_color = Uberblend(res_color, geometry_sample * float4(1.0f, 1.0f, 1.0f, visibility));',
-  '\treturn res_color;',
-  '}'
-].join('\r\n')
-
-describe('minimapHighlightTiles', () => {
-  it('捕获并去预乘解码 6 通道感知 sRGB 徽标（避开橙色门洞与高地形透明度渗底），与 minimapTintUnexplored 复合幂等', () => {
-    const both = minimapHighlightTiles(minimapTintUnexplored(Buffer.from(FULL_BLEND_HLSL, 'utf8')))
-    const text = both.toString('utf8')
-    expect(text).toContain('pot_unexplored')
-    expect(text).toContain('float4 pot_geo_raw = geometry_sample;')
-    expect(text).toContain('float3 pot_u = pot_geo_raw.rgb / pot_hi;')
-    expect(text).toContain('pot_lin_col = pow(max(lerp(pot_srgb_bg, pot_srgb_fg, pot_fg_t), 0.0f), 2.2f);')
-    expect(text).toContain('geometry_sample.a = 0.0f;')
-    expect(text).toContain('res_color = Uberblend(res_color, float4(pot_lin_col, pot_out_a * pot_tile_mark));')
-    // 幂等
-    expect(Buffer.compare(both, minimapHighlightTiles(both))).toBe(0)
-  })
-
-  it('锚点缺失时抛带功能名的错', () => {
-    expect(() => minimapHighlightTiles(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图未探索区标记')
-  })
-})
-
-describe('minimapUnmirrorTiles', () => {
-  const PIXEL_HLSL = [
-    'float4 RenderTiles( const PS_INPUT input ) : PIXEL_RETURN_SEMANTIC',
-    '{',
-    '\tfloat4 texcolour = SAMPLE_TEX2D( tilemap_sampler, SamplerLinearClampOffsetNoBias, input.texture_uv );',
-    '\ttexcolour.rgb = saturate(texcolour.rgb / (texcolour.a + 1e-5));',
-    '\treturn OutputSDR(texcolour, sdr_scale);',
-    '}',
-    'float4 RenderIcons( const PS_INPUT input ) : PIXEL_RETURN_SEMANTIC',
-    '{',
-    '\tfloat4 texcolour = SAMPLE_TEX2D( tilemap_sampler, SamplerLinearClampOffsetNoBias, input.texture_uv );',
-    '\treturn OutputSDR(texcolour, sdr_scale);',
-    '}'
-  ].join('\r\n')
-
-  it('仅在 RenderTiles 注入 4K 矢量+SDF 解码与水平反镜像逻辑（不触碰 RenderIcons），且幂等', () => {
-    const out = minimapUnmirrorTiles(Buffer.from(PIXEL_HLSL, 'utf8'))
-    const text = out.toString('utf8')
-    expect(text).toContain('float pot_unmirror_du = ddx(input.texture_uv.x);')
-    expect(text).toContain('GET_DIMENSIONS_2D(tilemap_sampler, pot_tw, pot_th);')
-    expect(text).toContain('float pot_sdf_d = (pot_sdf_a * 1.0282258f - 0.5f) * 4.0f;')
-    expect(text).toContain('return OutputSDR(float4(pot_rgb, pot_out_a), sdr_scale);')
-    expect(text.indexOf('pot_unmirror_du')).toBeLessThan(text.indexOf('RenderIcons('))
-    expect(text.lastIndexOf('pot_unmirror_du')).toBeLessThan(text.indexOf('RenderIcons('))
-    expect(Buffer.compare(out, minimapUnmirrorTiles(out))).toBe(0)
-  })
-
-  it('锚点缺失时抛锚点错误', () => {
-    expect(() => minimapUnmirrorTiles(Buffer.from('float4 RenderTiles(){ return 0; }', 'utf8'))).toThrow('镜像校正')
   })
 })
 

@@ -7,7 +7,7 @@
 import { app, ipcMain, type WebContents } from 'electron'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
-import { dirname, join } from 'path'
+import { join } from 'path'
 import { IPC } from '@shared/ipc'
 import type {
   ApplyRequest,
@@ -539,16 +539,6 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         list: async (filters) =>
           (await cachedList(root, filters, indexSha, userDataDir)).map((f) => f.path),
         extract: (paths) => extractMapped(root, join(workDir, 'qol-raw'), paths, indexFile ?? undefined),
-        extractAux: async (indexName, paths) => {
-          if (storage.kind !== 'loose' || paths.length === 0) return {}
-          // 优先从活跃基线备份目录读取干净副索引，避免把已补丁的 HighQ 图集二次叠画
-          const backupAux = indexFile ? join(dirname(indexFile), indexName) : null
-          const liveAux = join(root, indexName)
-          const srcIdx = backupAux && existsSync(backupAux) ? backupAux : existsSync(liveAux) ? liveAux : null
-          if (!srcIdx) return {}
-          const safeTag = indexName.replace(/[^a-z0-9]/gi, '_')
-          return extractMapped(root, join(workDir, `qol-aux-${safeTag}`), paths, srcIdx)
-        },
         readFile: (f) => readFileSync(f),
         writeTemp: (name, data) => {
           const file = join(workDir, `qol_${name.replace(/[\\/:*?"<>|]/g, '_')}`)
