@@ -4,17 +4,19 @@
  *   - 探险岛屿传言注释 + 岛屿专属特性（endgamemaps）
  *   - 重点地图（光柱图钉、地图名与备注）
  *   - 探险纯原生效率套件：
- *       1. 石碑词缀与符文词条分层着色（expedition_relic*_stat_descriptions.csd）
+ *       1. 石碑词缀防翻车/高收益 + 方案 1 符文行直接内联中文大白话效果（expedition_relic*_stat_descriptions.csd）
  *       2. 符形密典「未發現」亮金高亮（clientstrings.datc64）
- *       3. 石碑/密典 33 枚原生符文贴图外框与角标（RemnantRune*.dds / TomeRune*.dds + .dds.header）
- *       4. 探险日志小地图全量图标（minimapicons.datc64 + player.dds）+ 特殊遗物锻金 3D 光柱（.ao）
+ *       3. 方案 2 符文二级弹窗危词标红 + 大奖配方用途（keywordpopups.datc64）
+ *       4. 33 枚石碑/密典符文全覆盖两行大字贴图（RemnantRune*.dds / TomeRune*.dds + .dds.header）
+ *       5. 方案 3 词缀传递槽亮青发光外框（RunePropagation*.dds + .dds.header）
+ *       6. 方案 4 怪血条上方 6 枚高危战斗符文红框预警（EnemyHealthBars/Runes/EnemyRune*.dds + .dds.header）
+ *       7. 探险日志小地图全量图标（minimapicons.datc64 + player.dds）+ 特殊遗物锻金 3D 光柱（.ao）
  * author: wangjie
  */
 import type { AtlasMarksConfig, AtlasMarksData } from '@shared/atlas-marks'
 import {
   expeditionMarksEnabled,
   expeditionRemnantEnabled,
-  expeditionRuneIconsEnabled,
   mapMarksEnabled,
   normalizeExpeditionMarks,
   resolveMarks,
@@ -30,7 +32,14 @@ import { beaconAoSources, beaconSourcePins, buildBeaconPins, clearLeaguePins, ma
 import { injectRumours, rumourTablePaths } from './rumours'
 import { buildExpeditionRelicCsd, EXPEDITION_CSD_PATHS } from './expedition-csd'
 import { clientStringsPath, injectUndiscoveredRecipeHighlight } from './expedition-clientstrings'
-import { collectRuneIconJobs, patchExpeditionRuneDds } from './expedition-rune-icons'
+import { injectExpeditionRunePopups, keywordPopupsPath } from './expedition-popups'
+import {
+  collectRuneIconJobs,
+  loadExpeditionRunePng,
+  patchExpeditionRuneTileDds,
+  patchPropagationDds,
+  RUNE_PROPAGATION_VARIANTS
+} from './expedition-rune-icons'
 import {
   attachExpeditionBeam,
   buildExpeditionBeamAssets,
@@ -54,6 +63,8 @@ export interface AtlasPlanIO {
   datSchema?: DatSchemaFile | null
   /** 可选上游已合并 plan（如 fx 声音剥离的 .ao），供探险 3D 光柱在同路径上复合叠加。 */
   overlay?: PatchPlan
+  /** 可选预渲染探险符文 PNG 资源根目录覆盖（仅测试使用）。 */
+  expeditionRuneAssetRoot?: string | null
 }
 
 export interface AtlasPlanResult {
@@ -83,9 +94,11 @@ export async function buildAtlasPlan(
     return { plan: { replacements, additions }, warnings }
   }
 
-  const doExpCsd = expeditionRemnantEnabled(exp) || expeditionRuneIconsEnabled(exp)
+  const doExpCsd = expeditionRemnantEnabled(exp) || exp.stone.inlineRuneEffects
   const doExpUndisc = exp.stone.highlightUndiscovered
-  const runeJobs = expeditionRuneIconsEnabled(exp) ? collectRuneIconJobs(exp) : []
+  const doExpPopups = exp.stone.enhanceRunePopups
+  const runeJobs = collectRuneIconJobs(exp)
+  const doExpProp = exp.stone.highlightPropagation
   const doExpMinimap = exp.minimap.boostIcons
   const doExpBeams = exp.minimap.specialBeams
 
@@ -96,16 +109,21 @@ export async function buildAtlasPlan(
   const rt = rumourTablePaths(clientLang)
   const mt = mapTablePaths(clientLang)
   const csPath = clientStringsPath(clientLang)
+  const kpPath = keywordPopupsPath(clientLang)
   const paths: string[] = []
   if (marks.length) paths.push(CSD_PATHS.tablet, CSD_PATHS.map, CSD_PATHS.global)
   if (doRumours) paths.push(rt.egmLoc, rt.waEn, rt.waLoc)
   if (doMaps) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
   if (doExpCsd) paths.push(EXPEDITION_CSD_PATHS.main, EXPEDITION_CSD_PATHS.special)
   if (doExpUndisc) paths.push(csPath)
+  if (doExpPopups) paths.push(kpPath)
   if (runeJobs.length) {
     for (const job of runeJobs) {
       for (const v of job.variants) paths.push(v.ddsPath, v.headerPath)
     }
+  }
+  if (doExpProp) {
+    for (const pv of RUNE_PROPAGATION_VARIANTS) paths.push(pv.ddsPath, pv.headerPath)
   }
   if (doExpMinimap) paths.push(MINIMAP_ICONS_PATH, MINIMAP_ATLAS_PATH)
   if (doExpBeams) {
@@ -209,7 +227,7 @@ export async function buildAtlasPlan(
   }
   if (egmLoc) replacements.push({ path: rt.egmLoc, srcFile: io.writeTemp('endgamemaps.datc64', egmLoc) })
 
-  // ---- 探险 1：石碑词缀防翻车 / 高收益 + 石碑符文词条着色 ----
+  // ---- 探险 1：石碑词缀防翻车 / 高收益 + 方案 1 符文行直接内联大白话效果 ----
   if (doExpCsd) {
     try {
       const mainDisk = extracted[EXPEDITION_CSD_PATHS.main]
@@ -256,11 +274,35 @@ export async function buildAtlasPlan(
     }
   }
 
-  // ---- 探险 2b：石碑 & 符形密典原生符文贴图外框与角标（4K + 1K） ----
+  // ---- 探险 2b（方案 2）：符文二级弹窗危词标红 + 末尾大奖配方提示 ----
+  if (doExpPopups) {
+    try {
+      const kpDisk = extracted[kpPath]
+      if (!kpDisk) throw new Error(`游戏文件缺失 ${kpPath}`)
+      const nextKp = injectExpeditionRunePopups(io.readFile(kpDisk), clientLang)
+      if (nextKp) {
+        replacements.push({
+          path: kpPath,
+          srcFile: io.writeTemp('expedition_keywordpopups.datc64', nextKp)
+        })
+      }
+    } catch (e) {
+      warnings.push(`已跳过探险符文弹窗增强：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
+  // ---- 探险 2c：33 枚全覆盖两行大字符文贴图 + 方案 4 怪血条高危符文红框预警 ----
   if (runeJobs.length) {
     let patchedFiles = 0
     let missingFiles = 0
     for (const job of runeJobs) {
+      let tilePng
+      try {
+        tilePng = loadExpeditionRunePng(job.pngName, clientLang, io.expeditionRuneAssetRoot)
+      } catch (e) {
+        warnings.push(`探险符文贴图跳过（${job.pngName}）：${e instanceof Error ? e.message : String(e)}`)
+        continue
+      }
       for (const v of job.variants) {
         const ddsDisk = extracted[v.ddsPath]
         if (!ddsDisk) {
@@ -270,11 +312,7 @@ export async function buildAtlasPlan(
         try {
           const hdrDisk = extracted[v.headerPath]
           const hdrBuf = hdrDisk ? io.readFile(hdrDisk) : null
-          const out = patchExpeditionRuneDds(io.readFile(ddsDisk), hdrBuf, {
-            cropSize: v.cropSize,
-            isRare: job.isRare,
-            isMissing: job.isMissing
-          })
+          const out = patchExpeditionRuneTileDds(io.readFile(ddsDisk), hdrBuf, tilePng, v.cropSize)
           const tag = `${job.rune.id}_${v.kind}`
           replacements.push({
             path: v.ddsPath,
@@ -293,7 +331,37 @@ export async function buildAtlasPlan(
       }
     }
     if (patchedFiles === 0 && missingFiles > 0) {
-      warnings.push('探险符文贴图：未在游戏文件内找到对应的 RemnantRune/TomeRune 贴图，可能版本路径已变动')
+      warnings.push('探险符文贴图：未在游戏文件内找到对应的 RemnantRune/TomeRune/EnemyRune 贴图，可能版本路径已变动')
+    }
+  }
+
+  // ---- 探险 2d（方案 3）：词缀传递槽亮青发光外框强化 ----
+  if (doExpProp) {
+    let patchedProp = 0
+    for (const pv of RUNE_PROPAGATION_VARIANTS) {
+      const ddsDisk = extracted[pv.ddsPath]
+      if (!ddsDisk) continue
+      try {
+        const hdrDisk = extracted[pv.headerPath]
+        const hdrBuf = hdrDisk ? io.readFile(hdrDisk) : null
+        const out = patchPropagationDds(io.readFile(ddsDisk), hdrBuf, pv.cropW, pv.cropH)
+        replacements.push({
+          path: pv.ddsPath,
+          srcFile: io.writeTemp(`exp_prop_${pv.kind}.dds`, out.dds)
+        })
+        if (hdrDisk) {
+          replacements.push({
+            path: pv.headerPath,
+            srcFile: io.writeTemp(`exp_prop_${pv.kind}.dds.header`, out.header)
+          })
+        }
+        patchedProp++
+      } catch (e) {
+        warnings.push(`词缀传递槽外框跳过（${pv.kind}）：${e instanceof Error ? e.message : String(e)}`)
+      }
+    }
+    if (patchedProp === 0) {
+      warnings.push('词缀传递槽外框：未在游戏文件内找到 RunePropagation 贴图，可能版本路径已变动')
     }
   }
 

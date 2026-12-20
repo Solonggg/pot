@@ -1,17 +1,40 @@
 /**
- * 探险 · 石碑原生符文角标 & 符形密典「未發現」高亮 & 小地图/3D光柱设置（零浮层，纯游戏原生补丁）。
+ * 探险 · 石碑符文全覆盖大字 & 一眼看穿套件 & 小地图/3D光柱设置（零浮层，纯游戏原生补丁）。
  * author: wangjie
  */
 import type { AtlasMarksConfig } from '@shared/atlas-marks'
-import { EXPEDITION_RUNES, normalizeExpeditionMarks } from '@shared/atlas-marks'
+import {
+  DEFAULT_EXPEDITION_MARKS,
+  EXPEDITION_RUNES,
+  EXPEDITION_STONE_ALL_ON,
+  normalizeExpeditionMarks,
+  type ExpeditionRuneTier
+} from '@shared/atlas-marks'
 import type { DisplayLang } from '../../modifier/match'
 import { Switch } from '../../components/Switch'
 import { useT } from '../../i18n'
 import { clientIsEnglish, pick } from './shared'
 
-const RARE_RUNES = EXPEDITION_RUNES.filter((r) => r.rare)
-const COMMON_RUNES = EXPEDITION_RUNES.filter((r) => !r.rare)
-const PREVIEW_STONE_IDS = ['fire', 'celestial', 'soul', 'time', 'opulent', 'stone'] as const
+const TIER_ORDER: readonly ExpeditionRuneTier[] = ['gold', 'danger', 'tank', 'muted']
+
+const PREVIEW_SLOTS: readonly { id: string; prop: boolean }[] = [
+  { id: 'power', prop: true },
+  { id: 'opulent', prop: false },
+  { id: 'bloodletting', prop: true },
+  { id: 'celestial', prop: false },
+  { id: 'soul', prop: false },
+  { id: 'fire', prop: false }
+]
+
+const PREVIEW_INLINE_IDS = ['power', 'bloodletting', 'soul'] as const
+const PREVIEW_COMBAT_IDS = ['celestial', 'toxic', 'arcane'] as const
+
+const TIER_PREFIX: Record<ExpeditionRuneTier, string> = {
+  gold: '★ ',
+  danger: '✕ ',
+  tank: '◆ ',
+  muted: '○ '
+}
 
 export function ExpeditionStonePanel({
   config,
@@ -26,7 +49,21 @@ export function ExpeditionStonePanel({
   const exp = normalizeExpeditionMarks(config.expedition)
   const st = exp.stone
   const mm = exp.minimap
-  const missingSet = new Set(st.missingRunes)
+
+  const allStoneOn =
+    st.runeTextTiles &&
+    st.inlineRuneEffects &&
+    st.enhanceRunePopups &&
+    st.highlightPropagation &&
+    st.alertEnemyBarRunes &&
+    st.highlightUndiscovered
+  const allStoneOff =
+    !st.runeTextTiles &&
+    !st.inlineRuneEffects &&
+    !st.enhanceRunePopups &&
+    !st.highlightPropagation &&
+    !st.alertEnemyBarRunes &&
+    !st.highlightUndiscovered
 
   const updateStone = (patch: Partial<typeof st>): void => {
     onChange({ ...config, expedition: { ...exp, stone: { ...st, ...patch } } })
@@ -36,22 +73,78 @@ export function ExpeditionStonePanel({
     onChange({ ...config, expedition: { ...exp, minimap: { ...mm, ...patch } } })
   }
 
-  const toggleMissing = (id: string): void => {
-    const next = new Set(missingSet)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    updateStone({ missingRunes: [...next] })
-  }
-
   return (
     <>
       <section className="regex-panel">
         <div className="atlas-panel-head">
           <h4>{t('atlasMarks.exp.stone.title')}</h4>
-          <span className="atlas-tag preset">{t('atlasMarks.exp.zeroOverlay')}</span>
+          <div className="exp-head-actions">
+            <span className="atlas-tag preset">{t('atlasMarks.exp.zeroOverlay')}</span>
+            <button
+              type="button"
+              className="btn small"
+              disabled={allStoneOn}
+              onClick={() => updateStone(EXPEDITION_STONE_ALL_ON)}
+            >
+              {t('atlasMarks.exp.stone.enableAll')}
+            </button>
+            <button
+              type="button"
+              className="btn ghost small"
+              disabled={allStoneOff}
+              onClick={() => updateStone(DEFAULT_EXPEDITION_MARKS.stone)}
+            >
+              {t('atlasMarks.exp.stone.disableAll')}
+            </button>
+          </div>
         </div>
 
         <div className="exp-switches">
+          <div className="exp-switch-item">
+            <Switch
+              checked={st.runeTextTiles}
+              label={t('atlasMarks.exp.stone.runeTextTiles')}
+              onChange={(v) => updateStone({ runeTextTiles: v })}
+            />
+            <p className="exp-hint">{t('atlasMarks.exp.stone.runeTextTilesHint')}</p>
+          </div>
+
+          <div className="exp-switch-item">
+            <Switch
+              checked={st.inlineRuneEffects}
+              label={t('atlasMarks.exp.stone.inlineRuneEffects')}
+              onChange={(v) => updateStone({ inlineRuneEffects: v })}
+            />
+            <p className="exp-hint">{t('atlasMarks.exp.stone.inlineRuneEffectsHint')}</p>
+          </div>
+
+          <div className="exp-switch-item">
+            <Switch
+              checked={st.enhanceRunePopups}
+              label={t('atlasMarks.exp.stone.enhanceRunePopups')}
+              onChange={(v) => updateStone({ enhanceRunePopups: v })}
+            />
+            <p className="exp-hint">{t('atlasMarks.exp.stone.enhanceRunePopupsHint')}</p>
+          </div>
+
+          <div className="exp-switch-item">
+            <Switch
+              checked={st.highlightPropagation}
+              label={t('atlasMarks.exp.stone.highlightPropagation')}
+              onChange={(v) => updateStone({ highlightPropagation: v })}
+            />
+            <p className="exp-hint">{t('atlasMarks.exp.stone.highlightPropagationHint')}</p>
+          </div>
+
+          <div className="exp-switch-item">
+            <Switch
+              checked={st.alertEnemyBarRunes}
+              label={t('atlasMarks.exp.stone.alertEnemyBarRunes')}
+              onChange={(v) => updateStone({ alertEnemyBarRunes: v })}
+            />
+            <p className="exp-hint">{t('atlasMarks.exp.stone.alertEnemyBarRunesHint')}</p>
+          </div>
+
           <div className="exp-switch-item">
             <Switch
               checked={st.highlightUndiscovered}
@@ -60,89 +153,42 @@ export function ExpeditionStonePanel({
             />
             <p className="exp-hint">{t('atlasMarks.exp.stone.undiscoveredHint')}</p>
           </div>
-          <div className="exp-switch-item">
-            <Switch
-              checked={st.highlightRareRunes}
-              label={t('atlasMarks.exp.stone.rareFrame')}
-              onChange={(v) => updateStone({ highlightRareRunes: v })}
-            />
-            <p className="exp-hint">{t('atlasMarks.exp.stone.rareFrameHint')}</p>
-          </div>
         </div>
 
-        <div className="exp-rune-section">
-          <div className="exp-rune-head">
-            <div className="exp-rune-title">
-              <span>{t('atlasMarks.exp.stone.missingTitle')}</span>
-              <span className="exp-tier-count">
-                {t('atlasMarks.exp.stone.missingCount', { n: st.missingRunes.length, total: EXPEDITION_RUNES.length })}
-              </span>
-            </div>
-            <div className="exp-rune-actions">
-              <button
-                type="button"
-                className="btn ghost small"
-                onClick={() => updateStone({ missingRunes: RARE_RUNES.map((r) => r.id) })}
-              >
-                {t('atlasMarks.exp.stone.markRare')}
-              </button>
-              <button
-                type="button"
-                className="btn ghost small"
-                onClick={() => updateStone({ missingRunes: EXPEDITION_RUNES.map((r) => r.id) })}
-              >
-                {t('atlasMarks.exp.stone.markAll')}
-              </button>
-              <button
-                type="button"
-                className="btn ghost small"
-                disabled={st.missingRunes.length === 0}
-                onClick={() => updateStone({ missingRunes: [] })}
-              >
-                {t('atlasMarks.exp.stone.clearAll')}
-              </button>
-            </div>
-          </div>
-          <p className="exp-hint">{t('atlasMarks.exp.stone.missingHint')}</p>
-
-          <div className="exp-rune-group-label rare">{t('atlasMarks.exp.stone.groupRare')}</div>
-          <div className="exp-rune-grid is-rare-grid" role="group" aria-label={t('atlasMarks.exp.stone.groupRare')}>
-            {RARE_RUNES.map((r) => {
-              const active = missingSet.has(r.id)
+        <details className="exp-rune-ref">
+          <summary className="exp-rune-ref-summary">{t('atlasMarks.exp.stone.catalogSummary')}</summary>
+          <div className="game-shot exp-rune-ref-body">
+            {TIER_ORDER.map((tier) => {
+              const list = EXPEDITION_RUNES.filter((r) => r.tier === tier)
               return (
-                <button
-                  key={r.id}
-                  type="button"
-                  className={`chip exp-rune-chip${active ? ' is-missing' : ''}`}
-                  aria-pressed={active}
-                  onClick={() => toggleMissing(r.id)}
-                >
-                  <span>{pick(r.name, lang)}</span>
-                  {active && <span className="exp-chip-miss">{t('atlasMarks.exp.stone.missTag')}</span>}
-                </button>
+                <div key={tier} className="exp-ref-group">
+                  <div className={`exp-ref-heading tier-${tier}`}>
+                    {t(`atlasMarks.exp.stone.tier.${tier}`, { n: list.length })}
+                  </div>
+                  <div className="exp-ref-grid">
+                    {list.map((r) => {
+                      const [l1, l2] = r.tileLines[lang]
+                      return (
+                        <div
+                          key={r.id}
+                          className="exp-ref-item"
+                          title={`${pick(r.name, lang)}：${pick(r.inlineEffect, lang)}`}
+                        >
+                          <div className={`exp-mini-tile tier-${tier}`}>
+                            {tier === 'gold' && r.jackpot && <span className="exp-tile-star">★</span>}
+                            <span>{l1}</span>
+                            <span>{l2}</span>
+                          </div>
+                          <span className="exp-ref-name">{pick(r.name, lang)}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
               )
             })}
           </div>
-
-          <div className="exp-rune-group-label">{t('atlasMarks.exp.stone.groupCommon')}</div>
-          <div className="exp-rune-grid" role="group" aria-label={t('atlasMarks.exp.stone.groupCommon')}>
-            {COMMON_RUNES.map((r) => {
-              const active = missingSet.has(r.id)
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  className={`chip exp-rune-chip${active ? ' is-missing' : ''}`}
-                  aria-pressed={active}
-                  onClick={() => toggleMissing(r.id)}
-                >
-                  <span>{pick(r.name, lang)}</span>
-                  {active && <span className="exp-chip-miss">{t('atlasMarks.exp.stone.missTag')}</span>}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        </details>
       </section>
 
       <section className="regex-panel">
@@ -172,7 +218,7 @@ export function ExpeditionStonePanel({
   )
 }
 
-/** 右栏实时游戏内预览：维里西姆石碑 6 槽原生符文图标 + 符形密典「未發現」行。 */
+/** 右栏实时游戏内预览：石碑全覆盖大字 + 传递槽发光 + 悬停内联行 + 怪血条红标 + 密典「未發現」。 */
 export function ExpeditionStonePreview({
   config,
   clientLang
@@ -185,30 +231,44 @@ export function ExpeditionStonePreview({
   const lk = en ? 'en' : 'tw'
   const exp = normalizeExpeditionMarks(config.expedition)
   const st = exp.stone
-  const missingSet = new Set(st.missingRunes)
 
   return (
     <section className="regex-panel">
       <h4>{t('atlasMarks.preview.title')}</h4>
       <div className="game-shot exp-stone-shot">
-        <div className="gs-head normal">{en ? 'Verisium Remnant · Rune Slots' : '維里西姆石碑 · 原生符文欄'}</div>
+        <div className="gs-head normal">
+          {en ? 'Verisium Remnant · Rune Slots' : '維里西姆石碑 · 符文銘刻'}
+        </div>
+
+        {/* 1. 石碑 6 槽（含 2 个词缀传递槽） */}
         <div className="exp-preview-slots">
-          {PREVIEW_STONE_IDS.map((id) => {
+          {PREVIEW_SLOTS.map(({ id, prop }) => {
             const rune = EXPEDITION_RUNES.find((r) => r.id === id)!
-            const isRare = st.highlightRareRunes && rune.rare
-            const isMissing = missingSet.has(id)
-            const cls = [
-              'exp-slot-box',
-              isRare ? 'is-rare' : '',
-              isMissing ? 'is-missing' : ''
+            const [l1, l2] = rune.tileLines[lk]
+            const slotCls = [
+              'exp-slot-frame',
+              prop ? (st.highlightPropagation ? 'is-prop-hi' : 'is-prop-vanilla') : ''
             ]
               .filter(Boolean)
               .join(' ')
             return (
-              <div key={id} className={cls}>
-                {isRare && <span className="exp-badge-rare">{en ? 'R' : '稀'}</span>}
-                {isMissing && <span className="exp-badge-miss">{en ? '!' : '缺'}</span>}
-                <span className="exp-slot-name">{rune.name[lk]}</span>
+              <div key={id} className={slotCls}>
+                {prop && (
+                  <span className={`exp-prop-tag${st.highlightPropagation ? ' is-hi' : ''}`}>
+                    {en ? '▲ PROP' : '▲ 傳遞'}
+                  </span>
+                )}
+                {st.runeTextTiles ? (
+                  <div className={`exp-slot-tile tier-${rune.tier}`}>
+                    {rune.tier === 'gold' && rune.jackpot && <span className="exp-tile-star">★</span>}
+                    <span>{l1}</span>
+                    <span>{l2}</span>
+                  </div>
+                ) : (
+                  <div className={`exp-slot-vanilla${rune.rare ? ' is-rare' : ''}`}>
+                    <span>{rune.name[lk]}</span>
+                  </div>
+                )}
               </div>
             )
           })}
@@ -216,24 +276,51 @@ export function ExpeditionStonePreview({
 
         <div className="gs-sep" />
 
+        {/* 2. 方案 1：地上石碑悬停内联效果 */}
+        <div className="exp-inline-preview">
+          <div className="exp-tome-title">
+            {en ? 'Remnant Hover Tooltip' : '地上石碑懸停 · 符文詞條'}
+          </div>
+          {PREVIEW_INLINE_IDS.map((id) => {
+            const rune = EXPEDITION_RUNES.find((r) => r.id === id)!
+            const fullName = en ? `${rune.name.en} Rune` : `${rune.name.tw}符文`
+            return (
+              <div
+                key={id}
+                className={`exp-inline-row ${st.inlineRuneEffects ? `tier-${rune.tier}` : 'vanilla'}`}
+              >
+                {st.inlineRuneEffects
+                  ? `${TIER_PREFIX[rune.tier]}${fullName} · ${rune.inlineEffect[lk]}`
+                  : fullName}
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="gs-sep" />
+
+        {/* 3. 方案 4：怪血条上方高危预警 + 符形密典「未發現」 */}
         <div className="exp-tome-preview">
+          <div className="exp-enemy-preview">
+            <span className="exp-enemy-label">{en ? 'Enemy Bar:' : '怪血條預警：'}</span>
+            <div className="exp-enemy-chips">
+              {PREVIEW_COMBAT_IDS.map((id) => {
+                const rune = EXPEDITION_RUNES.find((r) => r.id === id)!
+                return (
+                  <span
+                    key={id}
+                    className={`exp-enemy-chip${st.alertEnemyBarRunes ? ' is-alert' : ''}`}
+                  >
+                    {st.alertEnemyBarRunes ? rune.combatTag?.[lk] ?? rune.name[lk] : '✦'}
+                  </span>
+                )
+              })}
+            </div>
+          </div>
+
           <div className="exp-tome-title">{en ? 'Runeshape Tome' : '符形密典 · 選擇組合'}</div>
           <div className="exp-tome-row unlocked">
             <span>{en ? '6-Slot · Olroth Logbook ×1' : '6 槽 · 歐羅什的日誌 ×1'}</span>
-          </div>
-          <div className={`exp-tome-row${st.highlightUndiscovered ? ' undisc-hi' : ' undisc'}`}>
-            <span>
-              {st.highlightUndiscovered
-                ? en
-                  ? '★ Undiscovered · New'
-                  : '★ 未發現 · 開圖鑑'
-                : en
-                  ? 'Undiscovered'
-                  : '未發現'}
-            </span>
-          </div>
-          <div className="exp-tome-row unlocked">
-            <span>{en ? '7-Slot · Celestial Alloy ×1' : '7 槽 · 星界合金 ×1'}</span>
           </div>
           <div className={`exp-tome-row${st.highlightUndiscovered ? ' undisc-hi' : ' undisc'}`}>
             <span>

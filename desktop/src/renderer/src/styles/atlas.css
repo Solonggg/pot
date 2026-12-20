@@ -99,32 +99,34 @@
 .exp-tag-reward { border-color: var(--gold-dim); color: var(--gold); }
 .exp-tag-emerald { border-color: color-mix(in srgb, var(--success) 55%, var(--border)); color: var(--success); }
 
+.exp-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
 .exp-switches { display: grid; gap: 10px; }
 .exp-switch-item { display: grid; gap: 3px; }
 .exp-hint { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
 
-.exp-rune-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); display: grid; gap: 8px; }
-.exp-rune-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.exp-rune-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--fg); }
-.exp-rune-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.exp-rune-group-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
-.exp-rune-group-label.rare { color: var(--gold); }
-.exp-rune-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-.exp-rune-grid.is-rare-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.exp-rune-chip { justify-content: space-between; width: 100%; border-radius: var(--radius-ctl); padding: 4px 8px; }
-.exp-rune-chip.is-missing {
-  border-color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 16%, transparent);
-  color: var(--fg);
+/* 33 枚符文大白话折叠速查 */
+.exp-rune-ref { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
+.exp-rune-ref-summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-2);
+  user-select: none;
+  padding: 2px 0;
 }
-.exp-chip-miss {
-  font: 700 10px/1 var(--font-body);
-  padding: 2px 4px;
-  border-radius: 2px;
-  background: var(--danger);
-  color: #fff;
-  flex: none;
-}
+.exp-rune-ref-summary:hover { color: var(--gold); }
+.exp-rune-ref-summary:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; border-radius: var(--radius-ctl); }
+.exp-rune-ref-body { margin-top: 8px; padding: 10px 12px; display: grid; gap: 10px; text-align: left; }
+.exp-ref-group { display: grid; gap: 6px; }
+.exp-ref-heading { font-size: 11px; font-weight: 600; }
+.exp-ref-heading.tier-gold { color: #ffd84d; }
+.exp-ref-heading.tier-danger { color: #ff5c72; }
+.exp-ref-heading.tier-tank { color: #56d1f0; }
+.exp-ref-heading.tier-muted { color: #9aa2af; }
+.exp-ref-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.exp-ref-item { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 54px; }
+.exp-ref-name { font-size: 10px; color: #b9ab94; line-height: 1.2; text-align: center; }
 
 /* 探险游戏内预览（严格限定在 .game-shot 游戏还原域内，深浅主题下保持 PoE 原色） */
 .exp-preview-stack { display: grid; gap: 8px; }
@@ -135,32 +137,129 @@
 .game-shot .gs-mod.exp-hi-emerald { color: #36e291; }
 
 .exp-stone-shot { padding-bottom: 10px; }
-.exp-preview-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px 12px 4px; }
-.exp-slot-box {
+.exp-preview-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 10px 12px 4px; }
+.exp-slot-frame {
   position: relative;
-  height: 44px;
-  border-radius: 4px;
-  border: 1px solid #52432e;
-  background: radial-gradient(circle at 50% 45%, #2a2117, #14100b);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 5px 4px 4px;
+  border-radius: 6px;
+  border: 1px solid #3c342b;
+  background: rgba(18, 16, 18, 0.85);
+}
+.exp-slot-frame.is-prop-vanilla { border-color: rgba(110, 134, 148, 0.45); }
+.exp-slot-frame.is-prop-hi {
+  border: 1.5px solid #2ee6d6;
+  background: linear-gradient(180deg, rgba(16, 56, 62, 0.65), rgba(12, 24, 30, 0.92));
+  box-shadow: 0 0 10px rgba(46, 230, 214, 0.45), inset 0 0 8px rgba(46, 230, 214, 0.2);
+}
+.exp-prop-tag { font: 600 9px/1 var(--font-body); color: #7e8a94; }
+.exp-prop-tag.is-hi { color: #7ff7eb; }
+
+.exp-slot-tile, .exp-mini-tile {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font: 800 13px/1.12 var(--font-body);
+  letter-spacing: -0.3px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  text-align: center;
+}
+.exp-slot-tile.tier-gold, .exp-mini-tile.tier-gold {
+  background: linear-gradient(180deg, #3e2b09, #1c1304);
+  border: 2px solid #f7c544;
+  color: #ffe896;
+}
+.exp-slot-tile.tier-danger, .exp-mini-tile.tier-danger {
+  background: linear-gradient(180deg, #4e0d17, #23050a);
+  border: 2px solid #ff3654;
+  color: #ffffff;
+}
+.exp-slot-tile.tier-tank, .exp-mini-tile.tier-tank {
+  background: linear-gradient(180deg, #0d2e3e, #071822);
+  border: 2px solid #34bde0;
+  color: #c8f4ff;
+}
+.exp-slot-tile.tier-muted, .exp-mini-tile.tier-muted {
+  background: linear-gradient(180deg, #1d1f24, #121418);
+  border: 1.5px solid #4d535e;
+  color: #9ca4b1;
+}
+.exp-tile-star {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 8px;
+  line-height: 1;
+  color: #fff3b0;
+}
+.exp-slot-vanilla {
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  border: 1px solid #4a505e;
+  background: linear-gradient(180deg, #1e222b, #101218);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #cfc4ae;
-  font-size: 12px;
+  font: 500 11px/1.1 var(--font-body);
+  color: #8da3c2;
 }
-.exp-slot-box.is-rare { border: 1.5px solid #f6c445; color: #ffe89e; box-shadow: inset 0 0 0 1px rgba(255, 240, 180, 0.25); }
-.exp-slot-box.is-missing { border: 1.5px solid #ff3358; color: #ffd4dc; }
-.exp-slot-box.is-rare.is-missing { border: 1.5px solid #ff3358; box-shadow: inset 0 0 0 1.5px #f6c445; }
-.exp-slot-name { font-family: var(--font-body); }
-.exp-badge-rare, .exp-badge-miss {
-  position: absolute;
-  top: -5px;
-  font: 800 9px/1 var(--font-body);
-  padding: 2px 4px;
+.exp-slot-vanilla.is-rare {
+  border-color: #8354b8;
+  background: linear-gradient(180deg, #2a1c3b, #140c1f);
+  color: #c79df7;
+}
+
+.exp-inline-preview { padding: 4px 12px 2px; display: grid; gap: 3px; text-align: left; }
+.exp-inline-row { font: 500 11px/1.38 var(--font-body); }
+.exp-inline-row.vanilla { color: #8786fd; }
+.exp-inline-row.tier-gold { color: #ffd84d; }
+.exp-inline-row.tier-danger { color: #ff4e5e; }
+.exp-inline-row.tier-tank { color: #56d1f0; }
+.exp-inline-row.tier-muted { color: #9aa2af; }
+
+.exp-enemy-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  background: #141114;
+  border: 1px solid #352b22;
+}
+.exp-enemy-label { font-size: 11px; color: #b8a78c; }
+.exp-enemy-chips { display: flex; align-items: center; gap: 5px; }
+.exp-enemy-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
   border-radius: 3px;
+  border: 1px solid #535966;
+  background: #1c1f27;
+  color: #8da3c2;
+  font: 700 10px/1 var(--font-body);
 }
-.exp-badge-rare { left: -4px; background: #f6c445; color: #1a1204; }
-.exp-badge-miss { right: -4px; background: #ee2448; color: #ffffff; border: 1px solid #ffd4dc; }
+.exp-enemy-chip.is-alert {
+  border: 1.5px solid #ff3354;
+  background: linear-gradient(180deg, #680c1a, #30050c);
+  color: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 51, 84, 0.55);
+}
 
 .exp-tome-preview { padding: 4px 12px 2px; display: grid; gap: 4px; }
 .exp-tome-title { font-size: 11px; color: #c4a86f; text-align: center; margin-bottom: 2px; }

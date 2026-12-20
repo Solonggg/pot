@@ -7,7 +7,13 @@
  */
 import { useMemo, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
-import { countPendingChanges, normalizeAtlasMarks, type AtlasMarksConfig } from '@shared/atlas-marks'
+import {
+  countPendingChanges,
+  EXPEDITION_STONE_ALL_ON,
+  normalizeAtlasMarks,
+  normalizeExpeditionMarks,
+  type AtlasMarksConfig
+} from '@shared/atlas-marks'
 import type { DisplayLang } from '../modifier/match'
 import { atlasMarksData } from '../modifier/atlas-marks'
 import { useAppStore } from '../store'
@@ -25,11 +31,12 @@ import { PageTabs } from '../components/PageTabs'
 type ExpeditionSeg = 'tablet' | 'rumour' | 'remnant' | 'stone'
 const EXPEDITION_SEGS: readonly ExpeditionSeg[] = ['tablet', 'rumour', 'remnant', 'stone']
 
-/** 截图深链：?atlasTab=expedition&atlasSeg=stone（同正则工具 rscene 先例）。 */
+/** 截图深链：?atlasTab=expedition&atlasSeg=stone[&atlasDemo=stone]（同正则工具 rscene 先例）。 */
 const params = new URLSearchParams(window.location.search)
 const initialTab = ATLAS_TABS.some((x) => x.key === params.get('atlasTab')) ? (params.get('atlasTab') as AtlasTab) : 'maps'
 const rawSeg = params.get('atlasSeg')
 const initialSeg: ExpeditionSeg = EXPEDITION_SEGS.includes(rawSeg as ExpeditionSeg) ? (rawSeg as ExpeditionSeg) : 'tablet'
+const demoStoneOn = params.get('atlasDemo') === 'stone'
 
 export function AtlasMarksView({
   lang,
@@ -46,7 +53,12 @@ export function AtlasMarksView({
   const [tab, setTab] = useState<AtlasTab>(initialTab)
   const [expSeg, setExpSeg] = useState<ExpeditionSeg>(initialSeg)
   const data = atlasMarksData
-  const config = useMemo(() => normalizeAtlasMarks(settings.atlasMarks), [settings.atlasMarks])
+  const config = useMemo(() => {
+    const base = normalizeAtlasMarks(settings.atlasMarks)
+    if (!demoStoneOn) return base
+    const exp = normalizeExpeditionMarks(base.expedition)
+    return { ...base, expedition: { ...exp, stone: { ...EXPEDITION_STONE_ALL_ON } } }
+  }, [settings.atlasMarks])
   const applied = settings.appliedAtlasMarks ? normalizeAtlasMarks(settings.appliedAtlasMarks) : null
   const pending = countPendingChanges(data, config, applied, settings.appliedAtlasSnapshot)
   const onChange = (next: AtlasMarksConfig): void => onSaveSettings({ ...settings, atlasMarks: next })

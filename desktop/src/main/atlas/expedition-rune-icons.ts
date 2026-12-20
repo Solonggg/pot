@@ -1,324 +1,404 @@
 /**
- * 探险石碑 & 符形密典原生符文贴图强化（零浮层 · 纯游戏原生 DDS 叠加）：
+ * 探险石碑 / 符形密典 / 传递槽 / 怪血条原生符文贴图强化（零浮层 · 纯游戏原生 DDS）：
  *
  * 目标路径（PoE2 1.0 Bundles2 实机核验，4K 与标准分辨率全覆盖）：
- *   - 石碑 4K：`art/textures/interface/2d/2dart/uiimages/ingame/expedition/remnant/4k/<remnantFile>.dds(.header)`（92×92，显示裁切 80×80）
- *   - 石碑 1K：`art/textures/interface/2d/2dart/uiimages/ingame/expedition/remnant/<remnantFile>.dds(.header)`（68×68，显示裁切 59×59）
- *   - 密典 4K：`art/textures/interface/2d/2dart/uiimages/ingame/expedition/tome/4k/<tomeFile>.dds(.header)`（76×76，显示裁切 67×67）
- *   - 密典 1K：`art/textures/interface/2d/2dart/uiimages/ingame/expedition/tome/<tomeFile>.dds(.header)`（60×60，显示裁切 49×49）
- *
- * 视觉方案（在保留原版符文中心图案的基础上，仅于 `uiimages1.txt` 可见裁切区内叠加）：
- *   - 10 枚稀有符文：锻金圆角边框（#F6C445 + #FFF3B0 内高光）+ 左上角锻金「稀」角标；
- *   - 玩家标记的「未收集」符文：高对比猩红圆角边框（#FF3358 + #FFD0DA 内高光）+ 右上角猩红「缺」角标；
- *   - 同时命中稀有与未收集：外猩红 + 内锻金双环边框，同时保留左上「稀」与右上「缺」双角标。
+ *   1. 33 枚全覆盖两行大字符文（`stone.runeTextTiles`，预渲染 80×80 CoreText PNG → 按需缩放到可见裁切区）：
+ *      - 石碑 4K：`.../expedition/remnant/4k/<remnantFile>.dds(.header)`（92×92，裁切 80×80）
+ *      - 石碑 1K：`.../expedition/remnant/<remnantFile>.dds(.header)`（68×68，裁切 59×59）
+ *      - 密典 4K：`.../expedition/tome/4k/<tomeFile>.dds(.header)`（76×76，裁切 67×67）
+ *      - 密典 1K：`.../expedition/tome/<tomeFile>.dds(.header)`（60×60，裁切 49×49）
+ *   2. 方案 3 · 词缀传递槽高对比亮青发光外框（`stone.highlightPropagation`，解码原版 BC7 保留轮廓并提亮染色）：
+ *      - 石碑 4K/1K：`.../expedition/remnant/(4k/)runepropagation.dds(.header)`（116×184 / 88×140）
+ *      - 密典 4K/1K：`.../expedition/tome/(4k/)runepropagationtome.dds(.header)`（116×116 / 88×88）
+ *   3. 方案 4 · 怪血条上方 6 枚易暴毙战斗符文红框预警（`stone.alertEnemyBarRunes`，预渲染 40×40 CoreText PNG）：
+ *      - 4K：`.../enemyhealthbars/runes/4k/<enemyFile>.dds(.header)`（52×52，裁切 40×40）
+ *      - 1K：`.../enemyhealthbars/runes/<enemyFile>.dds(.header)`（40×40，裁切 29×29）
  *
  * author: wangjie
  */
+import { existsSync, readFileSync } from 'fs'
+import { join, resolve } from 'path'
 import { EXPEDITION_RUNES, type ExpeditionMarksConfig, type ExpeditionRuneDef } from '@shared/expedition-marks'
 import {
   decodeDdsBc7Mip0,
+  decodePngRgba,
   encodePoe2WorldMapDds,
   readDdsHeaderTailStart,
   type RgbaImage
 } from '../qol/dds-bc7'
 
+export type ExpeditionAssetLang = 'tw' | 'cn' | 'en'
+
+/** 客户端语言 → 符文贴图语言目录键。 */
+export function runeAssetLangForClient(clientLang = 'traditional chinese'): ExpeditionAssetLang {
+  const lang = clientLang.trim().toLowerCase()
+  if (lang === 'english') return 'en'
+  if (lang === 'tencent' || lang === 'simplified chinese') return 'cn'
+  return 'tw'
+}
+
+/** 定位打包后的 resources/qol/expedition-runes 目录（兼容开发态、asar.unpacked 与测试环境）。 */
+export function resolveExpeditionRuneAssetRoot(): string | null {
+  const candidates: string[] = []
+  const resPath = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath
+  if (resPath) {
+    candidates.push(join(resPath, 'app.asar.unpacked', 'resources', 'qol', 'expedition-runes'))
+    candidates.push(join(resPath, 'resources', 'qol', 'expedition-runes'))
+  }
+  candidates.push(resolve(__dirname, '../../../resources/qol/expedition-runes'))
+  candidates.push(resolve(process.cwd(), 'resources/qol/expedition-runes'))
+  candidates.push(resolve(process.cwd(), 'desktop/resources/qol/expedition-runes'))
+  for (const dir of candidates) {
+    if (existsSync(dir)) return dir
+  }
+  return null
+}
+
 export interface RuneTextureVariant {
-  kind: 'remnant-4k' | 'remnant-1k' | 'tome-4k' | 'tome-1k'
+  kind: 'remnant-4k' | 'remnant-1k' | 'tome-4k' | 'tome-1k' | 'enemy-4k' | 'enemy-1k'
   ddsPath: string
   headerPath: string
   /** uiimages1.txt 中的可见裁切宽高（从左上角 0,0 起算）。 */
   cropSize: number
 }
 
-export interface RuneIconJob {
+export interface RuneTileJob {
   rune: ExpeditionRuneDef
-  isRare: boolean
-  isMissing: boolean
+  pngName: string
   variants: RuneTextureVariant[]
 }
 
-const BASE_DIR = 'art/textures/interface/2d/2dart/uiimages/ingame/expedition'
+export interface PropagationTextureVariant {
+  kind: 'remnant-4k' | 'remnant-1k' | 'tome-4k' | 'tome-1k'
+  ddsPath: string
+  headerPath: string
+  cropW: number
+  cropH: number
+}
 
-/** 返回单枚符文全部 4 组原生贴图路径（4K/1K × 石碑/密典）及对应可见裁切尺寸。 */
+const EXPEDITION_UI_DIR = 'art/textures/interface/2d/2dart/uiimages/ingame/expedition'
+const ENEMY_RUNE_UI_DIR = 'art/textures/interface/2d/2dart/uiimages/ingame/enemyhealthbars/runes'
+
+/** 返回单枚符文石碑 & 密典全部 4 组贴图路径（4K/1K × 石碑/密典）。 */
 export function runeTextureVariants(rune: ExpeditionRuneDef): RuneTextureVariant[] {
   const rf = rune.remnantFile.toLowerCase()
   const tf = rune.tomeFile.toLowerCase()
   return [
     {
       kind: 'remnant-4k',
-      ddsPath: `${BASE_DIR}/remnant/4k/${rf}.dds`,
-      headerPath: `${BASE_DIR}/remnant/4k/${rf}.dds.header`,
+      ddsPath: `${EXPEDITION_UI_DIR}/remnant/4k/${rf}.dds`,
+      headerPath: `${EXPEDITION_UI_DIR}/remnant/4k/${rf}.dds.header`,
       cropSize: 80
     },
     {
       kind: 'remnant-1k',
-      ddsPath: `${BASE_DIR}/remnant/${rf}.dds`,
-      headerPath: `${BASE_DIR}/remnant/${rf}.dds.header`,
+      ddsPath: `${EXPEDITION_UI_DIR}/remnant/${rf}.dds`,
+      headerPath: `${EXPEDITION_UI_DIR}/remnant/${rf}.dds.header`,
       cropSize: 59
     },
     {
       kind: 'tome-4k',
-      ddsPath: `${BASE_DIR}/tome/4k/${tf}.dds`,
-      headerPath: `${BASE_DIR}/tome/4k/${tf}.dds.header`,
+      ddsPath: `${EXPEDITION_UI_DIR}/tome/4k/${tf}.dds`,
+      headerPath: `${EXPEDITION_UI_DIR}/tome/4k/${tf}.dds.header`,
       cropSize: 67
     },
     {
       kind: 'tome-1k',
-      ddsPath: `${BASE_DIR}/tome/${tf}.dds`,
-      headerPath: `${BASE_DIR}/tome/${tf}.dds.header`,
+      ddsPath: `${EXPEDITION_UI_DIR}/tome/${tf}.dds`,
+      headerPath: `${EXPEDITION_UI_DIR}/tome/${tf}.dds.header`,
       cropSize: 49
     }
   ]
 }
 
-/** 根据配置筛选需要加工贴图的符文清单。 */
-export function collectRuneIconJobs(config: ExpeditionMarksConfig): RuneIconJob[] {
-  const missingSet = new Set(config.stone.missingRunes)
-  const jobs: RuneIconJob[] = []
-  for (const rune of EXPEDITION_RUNES) {
-    const isRare = config.stone.highlightRareRunes && rune.rare
-    const isMissing = missingSet.has(rune.id)
-    if (!isRare && !isMissing) continue
-    jobs.push({
-      rune,
-      isRare,
-      isMissing,
-      variants: runeTextureVariants(rune)
-    })
+/** 返回单枚符文怪血条上方 2 组贴图路径（4K 40×40 / 1K 29×29）。 */
+export function enemyBarRuneVariants(rune: ExpeditionRuneDef): RuneTextureVariant[] {
+  const ef = rune.enemyFile.toLowerCase()
+  return [
+    {
+      kind: 'enemy-4k',
+      ddsPath: `${ENEMY_RUNE_UI_DIR}/4k/${ef}.dds`,
+      headerPath: `${ENEMY_RUNE_UI_DIR}/4k/${ef}.dds.header`,
+      cropSize: 40
+    },
+    {
+      kind: 'enemy-1k',
+      ddsPath: `${ENEMY_RUNE_UI_DIR}/${ef}.dds`,
+      headerPath: `${ENEMY_RUNE_UI_DIR}/${ef}.dds.header`,
+      cropSize: 29
+    }
+  ]
+}
+
+/** 方案 3：石碑与符形密典词缀传递槽 4 组原生贴图路径（PoE2 1.0 实机核验）。 */
+export const RUNE_PROPAGATION_VARIANTS: readonly PropagationTextureVariant[] = [
+  {
+    kind: 'remnant-4k',
+    ddsPath: `${EXPEDITION_UI_DIR}/remnant/4k/runepropagation.dds`,
+    headerPath: `${EXPEDITION_UI_DIR}/remnant/4k/runepropagation.dds.header`,
+    cropW: 107,
+    cropH: 175
+  },
+  {
+    kind: 'remnant-1k',
+    ddsPath: `${EXPEDITION_UI_DIR}/remnant/runepropagation.dds`,
+    headerPath: `${EXPEDITION_UI_DIR}/remnant/runepropagation.dds.header`,
+    cropW: 79,
+    cropH: 129
+  },
+  {
+    kind: 'tome-4k',
+    ddsPath: `${EXPEDITION_UI_DIR}/tome/4k/runepropagationtome.dds`,
+    headerPath: `${EXPEDITION_UI_DIR}/tome/4k/runepropagationtome.dds.header`,
+    cropW: 107,
+    cropH: 107
+  },
+  {
+    kind: 'tome-1k',
+    ddsPath: `${EXPEDITION_UI_DIR}/tome/runepropagationtome.dds`,
+    headerPath: `${EXPEDITION_UI_DIR}/tome/runepropagationtome.dds.header`,
+    cropW: 79,
+    cropH: 79
+  }
+]
+
+/** 根据配置收集所有需要加工的 33 枚大字符文与 6 枚怪血条预警贴图任务。 */
+export function collectRuneIconJobs(config: ExpeditionMarksConfig): RuneTileJob[] {
+  const jobs: RuneTileJob[] = []
+  if (config.stone.runeTextTiles) {
+    for (const rune of EXPEDITION_RUNES) {
+      jobs.push({
+        rune,
+        pngName: `${rune.id}.png`,
+        variants: runeTextureVariants(rune)
+      })
+    }
+  }
+  if (config.stone.alertEnemyBarRunes) {
+    for (const rune of EXPEDITION_RUNES) {
+      if (!rune.combatAlert) continue
+      jobs.push({
+        rune,
+        pngName: `enemy_${rune.id}.png`,
+        variants: enemyBarRuneVariants(rune)
+      })
+    }
   }
   return jobs
 }
 
-type Rgba = readonly [number, number, number, number]
+const pngCache = new Map<string, RgbaImage>()
 
-function clamp01(v: number): number {
-  return v <= 0 ? 0 : v >= 1 ? 1 : v
-}
-
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = clamp01((x - edge0) / (edge1 - edge0))
-  return t * t * (3 - 2 * t)
-}
-
-function blendPixel(buf: Uint8Array, off: number, fg: Rgba, coverage: number): void {
-  const a = (fg[3] / 255) * clamp01(coverage)
-  if (a <= 0.001) return
-  const da = buf[off + 3] / 255
-  const outA = a + da * (1 - a)
-  if (outA <= 0.001) return
-  buf[off] = Math.round((fg[0] * a + buf[off] * da * (1 - a)) / outA)
-  buf[off + 1] = Math.round((fg[1] * a + buf[off + 1] * da * (1 - a)) / outA)
-  buf[off + 2] = Math.round((fg[2] * a + buf[off + 2] * da * (1 - a)) / outA)
-  buf[off + 3] = Math.round(outA * 255)
-}
-
-function sdRoundedBox(px: number, py: number, bx: number, by: number, r: number): number {
-  const qx = Math.abs(px) - bx + r
-  const qy = Math.abs(py) - by + r
-  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r
-}
-
-function sdFourStar(px: number, py: number, outerR: number): number {
-  const ax = Math.abs(px)
-  const ay = Math.abs(py)
-  const s = 0.56
-  const d = Math.pow(Math.pow(ax + 1e-4, s) + Math.pow(ay + 1e-4, s), 1 / s)
-  return (d - outerR) * 0.65
-}
-
-/**
- * 手工调校的 11×11 高可读性像素字形（「稀」/「缺」），保证在 59–80px 游戏 UI 图标角标内笔画分离清晰、不糊团。
- */
-const GLYPH_XI: readonly string[] = [
-  '..##..#...#',
-  '###....#.#.',
-  '..#.....#..',
-  '####...#.#.',
-  '..#..######',
-  '.###...#...',
-  '#.#.#.#####',
-  '#.#.#.#.#.#',
-  '..#...#.#.#',
-  '..#.....#.#',
-  '..#.....#..'
-]
-
-const GLYPH_QUE: readonly string[] = [
-  '..#....#...',
-  '.###...#...',
-  '####.#####.',
-  '..#....#.#.',
-  '#####..#.#.',
-  '..#..#####.',
-  '.###...#...',
-  '.#.#..#.#..',
-  '.###..#.#..',
-  '####.#...#.',
-  '....#.....#'
-]
-
-function sampleGlyph(rows: readonly string[], u: number, v: number): number {
-  const h = rows.length
-  const w = rows[0].length
-  const gx = u * w
-  const gy = v * h
-  if (gx < 0 || gy < 0 || gx >= w || gy >= h) return 0
-  // 2×2 超采样双线性混合，令缩放后字形边沿顺滑不锯齿
-  const x0 = Math.floor(gx - 0.5)
-  const y0 = Math.floor(gy - 0.5)
-  const fx = gx - 0.5 - x0
-  const fy = gy - 0.5 - y0
-  const at = (ix: number, iy: number): number => {
-    if (ix < 0 || iy < 0 || ix >= w || iy >= h) return 0
-    return rows[iy][ix] === '#' ? 1 : 0
-  }
-  const c00 = at(x0, y0)
-  const c10 = at(x0 + 1, y0)
-  const c01 = at(x0, y0 + 1)
-  const c11 = at(x0 + 1, y0 + 1)
-  const top = c00 * (1 - fx) + c10 * fx
-  const bot = c01 * (1 - fx) + c11 * fx
-  return top * (1 - fy) + bot * fy
-}
-
-/**
- * 在原版符文 RGBA 图像的可见裁切区 `(0, 0, cropSize, cropSize)` 上叠加边框与角标（纯函数，返回新图像副本）。
- */
-export function compositeRuneOverlay(
-  src: RgbaImage,
-  opts: { cropSize: number; isRare: boolean; isMissing: boolean }
+/** 从内置 resources/qol/expedition-runes 读取并解码预渲染 PNG（内存缓存避免重复解压）。 */
+export function loadExpeditionRunePng(
+  pngName: string,
+  clientLang = 'traditional chinese',
+  assetRoot?: string | null
 ): RgbaImage {
-  const { isRare, isMissing } = opts
-  const data = new Uint8Array(src.data)
-  if (!isRare && !isMissing) return { width: src.width, height: src.height, data }
+  const root = assetRoot ?? resolveExpeditionRuneAssetRoot()
+  if (!root) {
+    throw new Error('探险符文贴图：缺少内置资源目录 resources/qol/expedition-runes，请重新构建或安装应用')
+  }
+  const lang = runeAssetLangForClient(clientLang)
+  const file = join(root, lang, pngName)
+  const cached = pngCache.get(file)
+  if (cached) return cached
+  if (!existsSync(file)) {
+    throw new Error(`探险符文贴图：缺少预渲染资源 ${file}`)
+  }
+  const img = decodePngRgba(readFileSync(file))
+  pngCache.set(file, img)
+  return img
+}
 
-  const crop = Math.min(opts.cropSize, src.width, src.height)
-  const scale = crop / 80
-  const cx = (crop - 1) / 2
-  const cy = (crop - 1) / 2
-  const half = crop / 2 - 1.5 * scale
-  const cornerR = Math.max(4, 8 * scale)
+function clampByte(v: number): number {
+  return v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v)
+}
 
-  // 1. 边框层（只画在可见裁切区四周，中心原版符文图案完全保留）
-  for (let y = 0; y < crop; y++) {
-    for (let x = 0; x < crop; x++) {
-      const px = x - cx
-      const py = y - cy
-      const d = sdRoundedBox(px, py, half, half, cornerR)
-      const off = (y * src.width + x) * 4
+/**
+ * 面积加权（premultiplied alpha box filter）高质量缩放：
+ * 将 80×80 → 67×67 / 59×59 / 49×49 或 40×40 → 29×29 时保持中文笔画边缘清晰不产生暗边。
+ */
+export function resampleRgba(src: RgbaImage, dstW: number, dstH: number): RgbaImage {
+  if (src.width === dstW && src.height === dstH) {
+    return { width: dstW, height: dstH, data: new Uint8Array(src.data) }
+  }
+  const dst = new Uint8Array(dstW * dstH * 4)
+  const scaleX = src.width / dstW
+  const scaleY = src.height / dstH
 
-      if (isRare && isMissing) {
-        // 双环：暗底描边 + 外猩红框 + 内锻金框
-        const backing = Math.abs(d + 2.8 * scale) - 3.6 * scale
-        blendPixel(data, off, [18, 8, 10, 220], 1 - smoothstep(-0.7, 0.8, backing))
-        const outerRed = Math.abs(d + 1.3 * scale) - 1.45 * scale
-        blendPixel(data, off, [255, 51, 88, 255], 1 - smoothstep(-0.65, 0.65, outerRed))
-        const innerGold = Math.abs(d + 4.1 * scale) - 1.2 * scale
-        blendPixel(data, off, [246, 196, 69, 255], 1 - smoothstep(-0.65, 0.65, innerGold))
-      } else if (isMissing) {
-        // 猩红未收集框
-        const backing = Math.abs(d + 2.0 * scale) - 3.0 * scale
-        blendPixel(data, off, [26, 6, 12, 220], 1 - smoothstep(-0.7, 0.8, backing))
-        const ring = Math.abs(d + 1.8 * scale) - 1.7 * scale
-        blendPixel(data, off, [255, 48, 84, 255], 1 - smoothstep(-0.65, 0.65, ring))
-        const gleam = Math.abs(d + 3.2 * scale) - 0.55 * scale
-        blendPixel(data, off, [255, 212, 222, 210], 1 - smoothstep(-0.5, 0.5, gleam))
-      } else {
-        // 锻金稀有框
-        const backing = Math.abs(d + 2.0 * scale) - 3.0 * scale
-        blendPixel(data, off, [20, 14, 6, 215], 1 - smoothstep(-0.7, 0.8, backing))
-        const ring = Math.abs(d + 1.8 * scale) - 1.65 * scale
-        blendPixel(data, off, [246, 196, 69, 255], 1 - smoothstep(-0.65, 0.65, ring))
-        const gleam = Math.abs(d + 3.1 * scale) - 0.55 * scale
-        blendPixel(data, off, [255, 245, 198, 220], 1 - smoothstep(-0.5, 0.5, gleam))
+  for (let dy = 0; dy < dstH; dy++) {
+    const sy0 = dy * scaleY
+    const sy1 = (dy + 1) * scaleY
+    const iy0 = Math.max(0, Math.floor(sy0))
+    const iy1 = Math.min(src.height - 1, Math.ceil(sy1) - 1)
+
+    for (let dx = 0; dx < dstW; dx++) {
+      const sx0 = dx * scaleX
+      const sx1 = (dx + 1) * scaleX
+      const ix0 = Math.max(0, Math.floor(sx0))
+      const ix1 = Math.min(src.width - 1, Math.ceil(sx1) - 1)
+
+      let wSum = 0
+      let pr = 0
+      let pg = 0
+      let pb = 0
+      let sa = 0
+
+      for (let sy = iy0; sy <= iy1; sy++) {
+        const wy = Math.min(sy + 1, sy1) - Math.max(sy, sy0)
+        if (wy <= 0) continue
+        for (let sx = ix0; sx <= ix1; sx++) {
+          const wx = Math.min(sx + 1, sx1) - Math.max(sx, sx0)
+          if (wx <= 0) continue
+          const w = wx * wy
+          const off = (sy * src.width + sx) * 4
+          const a = src.data[off + 3] / 255
+          wSum += w
+          sa += w * a
+          pr += w * src.data[off] * a
+          pg += w * src.data[off + 1] * a
+          pb += w * src.data[off + 2] * a
+        }
+      }
+
+      const doff = (dy * dstW + dx) * 4
+      if (wSum > 0 && sa > 1e-6) {
+        dst[doff] = clampByte(pr / sa)
+        dst[doff + 1] = clampByte(pg / sa)
+        dst[doff + 2] = clampByte(pb / sa)
+        dst[doff + 3] = clampByte((sa / wSum) * 255)
       }
     }
   }
+  return { width: dstW, height: dstH, data: dst }
+}
 
-  // 2. 角标绘制辅助（左上「稀」金标 / 右上「缺」红标；小于 56px 的密典 1K 用高对比星/叹号）
-  const useChinese = crop >= 56
-  const pillW = Math.round((useChinese ? 23 : 16) * scale)
-  const pillH = Math.round((useChinese ? 22 : 16) * scale)
-  const pillR = Math.max(2.5, 4.5 * scale)
-  const margin = Math.max(1, Math.round(2 * scale))
+/** 读取原版 DDS 头部宽高与 mip 数（全覆盖替换无需先解码原版 BC7 像素，速度提升 10×）。 */
+export function readDdsMeta(ddsBuf: Buffer): { width: number; height: number; mipCount: number } {
+  if (ddsBuf.length < 148 || ddsBuf.toString('ascii', 0, 4) !== 'DDS ') {
+    throw new Error('无效的 DDS 头部')
+  }
+  const height = ddsBuf.readUInt32LE(12)
+  const width = ddsBuf.readUInt32LE(16)
+  const mipCount = Math.max(1, ddsBuf.readUInt32LE(28))
+  return { width, height, mipCount }
+}
 
-  const drawCornerPill = (
-    left: number,
-    top: number,
-    bg: Rgba,
-    border: Rgba,
-    fg: Rgba,
-    kind: 'rare' | 'missing'
-  ): void => {
-    const pcx = left + (pillW - 1) / 2
-    const pcy = top + (pillH - 1) / 2
-    const bx = pillW / 2
-    const by = pillH / 2
-    const padX = Math.max(2, Math.round(3 * scale))
-    const padY = Math.max(2, Math.round(2.5 * scale))
+/**
+ * 将预渲染 PNG 缩放至 `cropSize × cropSize` 并填入原版 DDS 画布 `(width × height)` 的左上可见裁切区，
+ * 超出裁切区的右侧/底部 padding 保持纯透明 `[0,0,0,0]`。
+ */
+export function buildFullCoverageRuneCanvas(
+  tilePng: RgbaImage,
+  canvasWidth: number,
+  canvasHeight: number,
+  cropSize: number
+): RgbaImage {
+  const cw = Math.min(cropSize, canvasWidth)
+  const ch = Math.min(cropSize, canvasHeight)
+  const scaled = resampleRgba(tilePng, cw, ch)
+  const data = new Uint8Array(canvasWidth * canvasHeight * 4)
+  for (let y = 0; y < ch; y++) {
+    const srcStart = y * cw * 4
+    const dstStart = y * canvasWidth * 4
+    data.set(scaled.data.subarray(srcStart, srcStart + cw * 4), dstStart)
+  }
+  return { width: canvasWidth, height: canvasHeight, data }
+}
 
-    const y0 = Math.max(0, Math.floor(top - 2))
-    const y1 = Math.min(crop - 1, Math.ceil(top + pillH + 2))
-    const x0 = Math.max(0, Math.floor(left - 2))
-    const x1 = Math.min(crop - 1, Math.ceil(left + pillW + 2))
+/**
+ * 端到端替换单个符文 / 怪血条贴图对（`.dds` + `.dds.header`）：
+ *   读取原版宽高与尾链 mip 偏移 → 填入高清大字 PNG 到可见裁切区 → 编码为同结构 BC7 `.dds` + `.dds.header`。
+ */
+export function patchExpeditionRuneTileDds(
+  origDdsBuf: Buffer,
+  origHeaderBuf: Buffer | null | undefined,
+  tilePng: RgbaImage,
+  cropSize: number
+): { dds: Buffer; header: Buffer } {
+  const meta = readDdsMeta(origDdsBuf)
+  const canvas = buildFullCoverageRuneCanvas(tilePng, meta.width, meta.height, cropSize)
+  const tailStart = readDdsHeaderTailStart(origHeaderBuf, meta.mipCount)
+  return encodePoe2WorldMapDds(canvas, tailStart)
+}
 
-    for (let y = y0; y <= y1; y++) {
-      for (let x = x0; x <= x1; x++) {
-        const px = x - pcx
-        const py = y - pcy
-        const d = sdRoundedBox(px, py, bx, by, pillR)
-        const off = (y * src.width + x) * 4
+/**
+ * 方案 3：强化 `RunePropagation*.dds` 词缀传递槽外框像素（保留 GGG 原版精准形状与透明区）：
+ *   将原有暗青灰外框提亮染色为高对比发光亮青 `#2EE6D6` → 高光 `#D0FFF9`，并补一层柔和外发光，
+ *   让点开石碑或密典时一眼盯住哪些槽位会向后续出土怪物传递。
+ */
+export function boostPropagationPixels(src: RgbaImage, cropW: number, cropH: number): RgbaImage {
+  const { width, height } = src
+  const cw = Math.min(cropW, width)
+  const ch = Math.min(cropH, height)
+  const out = new Uint8Array(src.data.length)
 
-        // 暗投影底，确保角标在亮色符文上同样锐利
-        blendPixel(data, off, [10, 6, 4, 215], 1 - smoothstep(0.2, 2.2, d))
-        // 角标主体填充
-        blendPixel(data, off, bg, 1 - smoothstep(-0.6, 0.6, d))
-        // 角标描边
-        const rim = Math.abs(d + 0.5) - 0.7
-        blendPixel(data, off, border, 1 - smoothstep(-0.5, 0.5, rim))
-
-        // 字形 / 几何符号
-        if (d < -0.4) {
-          if (useChinese) {
-            const u = (x - (left + padX)) / Math.max(1, pillW - padX * 2)
-            const v = (y - (top + padY)) / Math.max(1, pillH - padY * 2)
-            const g = sampleGlyph(kind === 'rare' ? GLYPH_XI : GLYPH_QUE, u, v)
-            if (g > 0.05) blendPixel(data, off, fg, clamp01(g * 1.35))
-          } else if (kind === 'rare') {
-            const star = sdFourStar(px, py, by * 0.68)
-            blendPixel(data, off, fg, 1 - smoothstep(-0.6, 0.6, star))
-          } else {
-            // 小尺寸 49×49：醒目白色感叹号 `!`
-            const bar = sdRoundedBox(px, py + by * 0.18, Math.max(1, bx * 0.16), by * 0.34, 0.8)
-            const dot = Math.hypot(px, py - by * 0.44) - Math.max(1.1, by * 0.18)
-            blendPixel(data, off, fg, 1 - smoothstep(-0.5, 0.5, Math.min(bar, dot)))
-          }
+  // 第一遍：计算外发光距离场的简化 3×3/5×5 峰值 alpha 晕染
+  const halo = new Float32Array(width * height)
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      const a = src.data[(y * width + x) * 4 + 3] / 255
+      if (a <= 0.04) continue
+      for (let dy = -2; dy <= 2; dy++) {
+        const ny = y + dy
+        if (ny < 0 || ny >= ch) continue
+        for (let dx = -2; dx <= 2; dx++) {
+          const nx = x + dx
+          if (nx < 0 || nx >= cw) continue
+          const dist = Math.hypot(dx, dy)
+          if (dist > 2.4) continue
+          const falloff = a * (1 - dist / 2.6) * 0.65
+          const idx = ny * width + nx
+          if (falloff > halo[idx]) halo[idx] = falloff
         }
       }
     }
   }
 
-  if (isRare) {
-    drawCornerPill(margin, margin, [246, 196, 69, 255], [255, 246, 200, 255], [22, 14, 4, 255], 'rare')
-  }
-  if (isMissing) {
-    drawCornerPill(crop - margin - pillW, margin, [238, 36, 72, 255], [255, 220, 228, 255], [255, 255, 255, 255], 'missing')
+  // 第二遍：将主体像素重映射到亮青→暖白高光色带，并叠加外层亮青柔光
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      const idx = y * width + x
+      const off = idx * 4
+      const sr = src.data[off] / 255
+      const sg = src.data[off + 1] / 255
+      const sb = src.data[off + 2] / 255
+      const sa = src.data[off + 3] / 255
+
+      if (sa > 0.04) {
+        const lum = Math.min(1, 0.299 * sr + 0.587 * sg + 0.114 * sb)
+        // 低亮区域转高饱和亮青 (#1CD4C8)，高亮脊线转暖白青 (#D8FFF9)
+        const hi = Math.pow(lum, 0.72)
+        const nr = 28 + hi * (224 - 28)
+        const ng = 212 + hi * (255 - 212)
+        const nb = 200 + hi * (248 - 200)
+        const na = Math.min(1, Math.pow(sa, 0.62) * 1.18)
+        out[off] = clampByte(nr)
+        out[off + 1] = clampByte(ng)
+        out[off + 2] = clampByte(nb)
+        out[off + 3] = clampByte(na * 255)
+      } else if (halo[idx] > 0.02) {
+        out[off] = 46
+        out[off + 1] = 230
+        out[off + 2] = 214
+        out[off + 3] = clampByte(halo[idx] * 255)
+      }
+    }
   }
 
-  return { width: src.width, height: src.height, data }
+  return { width, height, data: out }
 }
 
-/**
- * 端到端加工单个原生符文贴图对（`.dds` + `.dds.header`）：
- *   解码原版 BC7 mip 0 → 在可见裁切区叠加稀有金框 / 未收集红标 → 按原版 mip 与尾链结构重编码。
- */
-export function patchExpeditionRuneDds(
-  ddsBuf: Buffer,
-  headerBuf: Buffer | null | undefined,
-  opts: { cropSize: number; isRare: boolean; isMissing: boolean }
+/** 端到端加工单个词缀传递槽贴图对（解码 BC7 mip0 → 亮青发光强化 → 按原结构重编码）。 */
+export function patchPropagationDds(
+  origDdsBuf: Buffer,
+  origHeaderBuf: Buffer | null | undefined,
+  cropW: number,
+  cropH: number
 ): { dds: Buffer; header: Buffer } {
-  const decoded = decodeDdsBc7Mip0(ddsBuf)
-  const overlaid = compositeRuneOverlay(decoded, opts)
-  const tailStart = readDdsHeaderTailStart(headerBuf, decoded.mipCount)
-  return encodePoe2WorldMapDds(overlaid, tailStart)
+  const decoded = decodeDdsBc7Mip0(origDdsBuf)
+  const boosted = boostPropagationPixels(decoded, cropW, cropH)
+  const tailStart = readDdsHeaderTailStart(origHeaderBuf, decoded.mipCount)
+  return encodePoe2WorldMapDds(boosted, tailStart)
 }
