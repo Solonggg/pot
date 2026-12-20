@@ -3,7 +3,7 @@
  * author: wangjie
  */
 import type { AtlasMap, AtlasMarkAffix, AtlasMarksConfig, ExpeditionRumour, RumourColorFrom } from '@shared/atlas-marks'
-import { annotateRumourText, rumourGrade } from '@shared/atlas-marks'
+import { annotateRumourText, islandTraitText, normalizeExpeditionMarks, rumourGrade } from '@shared/atlas-marks'
 import { GamePatchActions } from '../../components/GamePatchActions'
 import { Switch } from '../../components/Switch'
 import { t as tr, useT } from '../../i18n'
@@ -111,7 +111,8 @@ export function RumourPreview({
               en ? r.map.en : r.map.tw,
               rumourGrade(r, config),
               config,
-              config.rumour.notes[r.areaId]
+              config.rumour.notes[r.areaId],
+              islandTraitText(r.areaId, gl)
             )
             return (
               <div key={r.areaId} className="gd-opt">
@@ -136,6 +137,7 @@ export function RumourOptions({
 }): JSX.Element {
   const t = useT()
   const r = config.rumour
+  const exp = normalizeExpeditionMarks(config.expedition)
   const set = (patch: Partial<AtlasMarksConfig['rumour']>): void => onChange({ ...config, rumour: { ...r, ...patch } })
   return (
     <section className="regex-panel">
@@ -143,6 +145,11 @@ export function RumourOptions({
       <div className="gp-toggles">
         <Switch checked={r.showMap} label={t('atlasMarks.rumour.showMap')} onChange={(v) => set({ showMap: v })} />
         <Switch checked={r.showGrade} label={t('atlasMarks.rumour.showGrade')} onChange={(v) => set({ showGrade: v })} />
+        <Switch
+          checked={exp.rumourShowTraits}
+          label={t('atlasMarks.rumour.showTraits')}
+          onChange={(v) => onChange({ ...config, expedition: { ...exp, rumourShowTraits: v } })}
+        />
         <Switch
           checked={r.colorFrom !== null}
           label={t('atlasMarks.rumour.colorize')}

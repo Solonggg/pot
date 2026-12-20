@@ -46,7 +46,7 @@ const EXIT_REPAINT_IDS: ReadonlySet<string> = new Set([
   'G6_1_OrianaEntranceActive'
 ])
 
-/** 传送点与检查点（重绘为天青蓝菱形信标）。 */
+/** 传送点、检查点与活跃维里西姆探险残骸/晶洞（重绘为天青蓝菱形信标）。 */
 const WAYPOINT_REPAINT_IDS: ReadonlySet<string> = new Set([
   'Waypoint',
   'YellowWaypoint',
@@ -54,11 +54,15 @@ const WAYPOINT_REPAINT_IDS: ReadonlySet<string> = new Set([
   'Checkpoint',
   'CheckpointNotActive',
   'BossCheckpointActive',
-  'BossSummoningLocationActive'
+  'BossSummoningLocationActive',
+  'Expedition2RemnantActive',
+  'ExpeditionStarfallKnightVerisiumGeodeActive'
 ])
 
-/** 1–6 章纯剧情独占永久属性奖励对应的图内 Boss / 祭坛 / 物件图标（重绘为锻金四角星；与异界图集/征服者城堡共用的首领 ID 归入 BOSS_REPAINT_IDS，避免异界误标）。 */
+/** 1–6 章纯剧情独占永久属性奖励与探险日志特殊加槽遗物（重绘为锻金四角星；与异界图集/征服者城堡共用的首领 ID 归入 BOSS_REPAINT_IDS，避免异界误标）。 */
 const REWARD_REPAINT_IDS: ReadonlySet<string> = new Set([
+  // 探险 1.0 日志特殊遗物（符文石阵+1槽 / 魂灵陷阱 / 卡鲁图腾 / 瓦尔圣物等）
+  'ExpeditionSpecialRemnant',
   // Act 1: 贝伊拉(+10%冰抗) / 鸦铃(+2天赋) / 乌娜的鲁特琴(+2天赋) / 烛光(+20生命)
   'CroneActive',
   'CrowbellActive',
@@ -154,6 +158,12 @@ const LANDMARK_BOOST_IDS: ReadonlySet<string> = new Set([
   'Breach',
   'UltimatumAltar',
   'ExpeditionDetonator',
+  'ExpeditionPOI',
+  'ExpeditionChest1',
+  'ExpeditionChest2',
+  'ExpeditionChest3',
+  'RewardChestExpedition',
+  'ExpeditionEliteMonster',
   'RitualRune',
   'Strongbox',
   'DeliriumMirror',
@@ -169,6 +179,22 @@ const LANDMARK_BOOST_IDS: ReadonlySet<string> = new Set([
   'AtlasAnomalyVaal'
 ])
 
+/** 探险日志专属小地图图标全集（供异界探险页独立强化；同时完整包含于通用小地图强化，双向无冲突）。 */
+export const EXPEDITION_MINIMAP_ICON_IDS: ReadonlySet<string> = new Set([
+  'ExpeditionSpecialRemnant',
+  'Expedition2RemnantActive',
+  'ExpeditionStarfallKnightVerisiumGeodeActive',
+  'ExpeditionCavernEntrance',
+  'ExpeditionBoss',
+  'ExpeditionDetonator',
+  'ExpeditionPOI',
+  'ExpeditionChest1',
+  'ExpeditionChest2',
+  'ExpeditionChest3',
+  'RewardChestExpedition',
+  'ExpeditionEliteMonster'
+])
+
 /** 兼容导出：显式列出的核心导航图标全集（此外还通过模式规则自动涵盖全部 G1_–G6_ 与 Incursion 活跃地标）。 */
 export const BOOSTED_MINIMAP_ICON_IDS: ReadonlySet<string> = new Set([
   ...EXIT_REPAINT_IDS,
@@ -178,8 +204,8 @@ export const BOOSTED_MINIMAP_ICON_IDS: ReadonlySet<string> = new Set([
   ...LANDMARK_BOOST_IDS
 ])
 
-/** 已完成/失活/死亡状态后缀：一律不强化、不常驻边缘，避免打完后残影干扰。 */
-const INACTIVE_SUFFIX_RE = /(Inactive|Deactive|Deactivated|Dead|Done|Slain|Complete|Completed|Defeated|Finished|Used|Opened|Claimed)$/i
+/** 已完成/失活/死亡状态后缀（严格区分 PascalCase 大小写，避免误杀 GeodeActive 中的 deActive）：一律不强化、不常驻边缘。 */
+const INACTIVE_SUFFIX_RE = /(Inactive|Deactive|Deactivated|Dead|Done|Slain|Complete|Completed|Defeated|Finished|Used|Opened|Claimed)$/
 
 /**
  * 判定单个 `minimapicons.datc64` 图标 ID 所属导航类别：

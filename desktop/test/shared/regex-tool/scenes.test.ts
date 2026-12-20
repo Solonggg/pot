@@ -178,12 +178,12 @@ describe('migratePreset v2→v3', () => {
   })
 })
 
-describe('内置收藏（开荒阶段 + 异界阶段 25 条，双语 ≤250 字符严格门禁）', () => {
-  it('开荒 7 条 + 异界 18 条，key 唯一，EN & TW 均非空、合法正则且 ≤250 字符', () => {
+describe('内置收藏（开荒阶段 + 异界阶段 28 条，双语 ≤250 字符严格门禁）', () => {
+  it('开荒 7 条 + 异界 21 条，key 唯一，EN & TW 均非空、合法正则且 ≤250 字符', () => {
     const keys = new Set(BUILTIN_FAVORITES.map((f) => f.key))
     expect(keys.size).toBe(BUILTIN_FAVORITES.length)
     expect(BUILTIN_FAVORITES.filter((f) => f.stage === 'campaign').length).toBe(7)
-    expect(BUILTIN_FAVORITES.filter((f) => f.stage === 'endgame').length).toBe(18)
+    expect(BUILTIN_FAVORITES.filter((f) => f.stage === 'endgame').length).toBe(21)
 
     for (const f of BUILTIN_FAVORITES) {
       expect(f.key).toBeTruthy()

@@ -1,17 +1,42 @@
 /**
- * 异界标记补丁计划：词缀高亮（改 tablet / map 描述文件）+ 岛屿传言注释（改 endgamemaps）
- * + 重点地图（光柱图钉、地图名与备注）→ PatchPlan。
- * 与物价注入、去迷雾等其他域的改动不重叠，由 gamefiles/apply 合并后一次写回。
+ * 异界标记补丁计划：
+ *   - 换界石/碑牌词缀高亮（tablet / map 描述文件）
+ *   - 探险岛屿传言注释 + 岛屿专属特性（endgamemaps）
+ *   - 重点地图（光柱图钉、地图名与备注）
+ *   - 探险纯原生效率套件：
+ *       1. 石碑词缀与符文词条分层着色（expedition_relic*_stat_descriptions.csd）
+ *       2. 符形密典「未發現」亮金高亮（clientstrings.datc64）
+ *       3. 石碑/密典 33 枚原生符文贴图外框与角标（RemnantRune*.dds / TomeRune*.dds + .dds.header）
+ *       4. 探险日志小地图全量图标（minimapicons.datc64 + player.dds）+ 特殊遗物锻金 3D 光柱（.ao）
  * author: wangjie
  */
 import type { AtlasMarksConfig, AtlasMarksData } from '@shared/atlas-marks'
-import { mapMarksEnabled, resolveMarks, rumourEnabled } from '@shared/atlas-marks'
+import {
+  expeditionMarksEnabled,
+  expeditionRemnantEnabled,
+  expeditionRuneIconsEnabled,
+  mapMarksEnabled,
+  normalizeExpeditionMarks,
+  resolveMarks,
+  rumourEnabled
+} from '@shared/atlas-marks'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import { decodeCsd, encodeCsd } from '../l10n/csd'
+import { boostMinimapIconsWithAtlas, EXPEDITION_MINIMAP_ICON_IDS, MINIMAP_ICONS_PATH } from '../qol/minimap-icons'
+import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from '../qol/minimap-atlas'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
 import { beaconAoSources, beaconSourcePins, buildBeaconPins, clearLeaguePins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
 import { injectRumours, rumourTablePaths } from './rumours'
+import { buildExpeditionRelicCsd, EXPEDITION_CSD_PATHS } from './expedition-csd'
+import { clientStringsPath, injectUndiscoveredRecipeHighlight } from './expedition-clientstrings'
+import { collectRuneIconJobs, patchExpeditionRuneDds } from './expedition-rune-icons'
+import {
+  attachExpeditionBeam,
+  buildExpeditionBeamAssets,
+  EXPEDITION_BEAM_MATS,
+  EXPEDITION_SPECIAL_REMNANT_AOS
+} from './expedition-beams'
 
 /** 描述文件路径（index 内小写）。 */
 export const CSD_PATHS = {
@@ -27,6 +52,8 @@ export interface AtlasPlanIO {
   writeTemp(name: string, data: Buffer): string
   /** 可选运行时 dat-schema（提供时在改写 .datc64 前做金丝雀校验）。 */
   datSchema?: DatSchemaFile | null
+  /** 可选上游已合并 plan（如 fx 声音剥离的 .ao），供探险 3D 光柱在同路径上复合叠加。 */
+  overlay?: PatchPlan
 }
 
 export interface AtlasPlanResult {
@@ -34,6 +61,8 @@ export interface AtlasPlanResult {
   /** 非致命提示（如传言列偏移校验失败而跳过）。 */
   warnings: string[]
 }
+
+const normPath = (p: string): string => p.replace(/\\/g, '/').toLowerCase()
 
 export async function buildAtlasPlan(
   config: AtlasMarksConfig,
@@ -47,14 +76,44 @@ export async function buildAtlasPlan(
   const marks = resolveMarks(data.affixes, config)
   const doRumours = rumourEnabled(config) && data.rumours.length > 0
   const doMaps = mapMarksEnabled(config)
-  if (marks.length === 0 && !doRumours && !doMaps) return { plan: { replacements, additions }, warnings }
+  const exp = normalizeExpeditionMarks(config.expedition)
+  const doExp = expeditionMarksEnabled(exp)
+
+  if (marks.length === 0 && !doRumours && !doMaps && !doExp) {
+    return { plan: { replacements, additions }, warnings }
+  }
+
+  const doExpCsd = expeditionRemnantEnabled(exp) || expeditionRuneIconsEnabled(exp)
+  const doExpUndisc = exp.stone.highlightUndiscovered
+  const runeJobs = expeditionRuneIconsEnabled(exp) ? collectRuneIconJobs(exp) : []
+  const doExpMinimap = exp.minimap.boostIcons
+  const doExpBeams = exp.minimap.specialBeams
+
+  // overlay 中的 .ao（如 fx 声音剥离产物），供探险特殊遗物光柱复合
+  const overlayByPath = new Map<string, string>()
+  for (const r of io.overlay?.replacements ?? []) overlayByPath.set(normPath(r.path), r.srcFile)
 
   const rt = rumourTablePaths(clientLang)
   const mt = mapTablePaths(clientLang)
+  const csPath = clientStringsPath(clientLang)
   const paths: string[] = []
   if (marks.length) paths.push(CSD_PATHS.tablet, CSD_PATHS.map, CSD_PATHS.global)
   if (doRumours) paths.push(rt.egmLoc, rt.waEn, rt.waLoc)
   if (doMaps) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
+  if (doExpCsd) paths.push(EXPEDITION_CSD_PATHS.main, EXPEDITION_CSD_PATHS.special)
+  if (doExpUndisc) paths.push(csPath)
+  if (runeJobs.length) {
+    for (const job of runeJobs) {
+      for (const v of job.variants) paths.push(v.ddsPath, v.headerPath)
+    }
+  }
+  if (doExpMinimap) paths.push(MINIMAP_ICONS_PATH, MINIMAP_ATLAS_PATH)
+  if (doExpBeams) {
+    for (const m of EXPEDITION_BEAM_MATS) paths.push(m.source.toLowerCase())
+    for (const ao of EXPEDITION_SPECIAL_REMNANT_AOS) {
+      if (!overlayByPath.has(ao)) paths.push(ao)
+    }
+  }
   const extracted = await io.extract([...new Set(paths)])
 
   if (marks.length) {
@@ -100,7 +159,8 @@ export async function buildAtlasPlan(
         io.readFile(extracted[rt.waLoc]),
         data.rumours,
         config,
-        io.datSchema
+        io.datSchema,
+        clientLang
       )
       if (buf) egmLoc = buf
     } catch (e) {
@@ -148,5 +208,156 @@ export async function buildAtlasPlan(
     }
   }
   if (egmLoc) replacements.push({ path: rt.egmLoc, srcFile: io.writeTemp('endgamemaps.datc64', egmLoc) })
+
+  // ---- 探险 1：石碑词缀防翻车 / 高收益 + 石碑符文词条着色 ----
+  if (doExpCsd) {
+    try {
+      const mainDisk = extracted[EXPEDITION_CSD_PATHS.main]
+      if (!mainDisk) throw new Error(`游戏文件缺失 ${EXPEDITION_CSD_PATHS.main}`)
+      const mainDec = decodeCsd(io.readFile(mainDisk))
+      const specialDisk = extracted[EXPEDITION_CSD_PATHS.special]
+      const specialDec = specialDisk ? decodeCsd(io.readFile(specialDisk)) : null
+      const out = buildExpeditionRelicCsd(
+        { main: mainDec.text, special: specialDec?.text ?? null },
+        exp,
+        clientLang
+      )
+      if (out.main !== null) {
+        replacements.push({
+          path: EXPEDITION_CSD_PATHS.main,
+          srcFile: io.writeTemp('expedition_relic_stat_descriptions.csd', encodeCsd(out.main, mainDec.hadBom))
+        })
+      }
+      if (out.special !== null && specialDec) {
+        replacements.push({
+          path: EXPEDITION_CSD_PATHS.special,
+          srcFile: io.writeTemp('expedition_relic_special_stat_descriptions.csd', encodeCsd(out.special, specialDec.hadBom))
+        })
+      }
+    } catch (e) {
+      warnings.push(`已跳过探险石碑词缀高亮：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
+  // ---- 探险 2a：符形密典「未發現」超亮高亮 ----
+  if (doExpUndisc) {
+    try {
+      const csDisk = extracted[csPath]
+      if (!csDisk) throw new Error(`游戏文件缺失 ${csPath}`)
+      const nextCs = injectUndiscoveredRecipeHighlight(io.readFile(csDisk), clientLang)
+      if (nextCs) {
+        replacements.push({
+          path: csPath,
+          srcFile: io.writeTemp('expedition_clientstrings.datc64', nextCs)
+        })
+      }
+    } catch (e) {
+      warnings.push(`已跳过符形未發現高亮：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
+  // ---- 探险 2b：石碑 & 符形密典原生符文贴图外框与角标（4K + 1K） ----
+  if (runeJobs.length) {
+    let patchedFiles = 0
+    let missingFiles = 0
+    for (const job of runeJobs) {
+      for (const v of job.variants) {
+        const ddsDisk = extracted[v.ddsPath]
+        if (!ddsDisk) {
+          missingFiles++
+          continue
+        }
+        try {
+          const hdrDisk = extracted[v.headerPath]
+          const hdrBuf = hdrDisk ? io.readFile(hdrDisk) : null
+          const out = patchExpeditionRuneDds(io.readFile(ddsDisk), hdrBuf, {
+            cropSize: v.cropSize,
+            isRare: job.isRare,
+            isMissing: job.isMissing
+          })
+          const tag = `${job.rune.id}_${v.kind}`
+          replacements.push({
+            path: v.ddsPath,
+            srcFile: io.writeTemp(`exp_rune_${tag}.dds`, out.dds)
+          })
+          if (hdrDisk) {
+            replacements.push({
+              path: v.headerPath,
+              srcFile: io.writeTemp(`exp_rune_${tag}.dds.header`, out.header)
+            })
+          }
+          patchedFiles++
+        } catch (e) {
+          warnings.push(`符文贴图跳过（${job.rune.id}/${v.kind}）：${e instanceof Error ? e.message : String(e)}`)
+        }
+      }
+    }
+    if (patchedFiles === 0 && missingFiles > 0) {
+      warnings.push('探险符文贴图：未在游戏文件内找到对应的 RemnantRune/TomeRune 贴图，可能版本路径已变动')
+    }
+  }
+
+  // ---- 探险 3a：探险日志小地图全量图标（仅在发现范围后高亮并常驻边缘，不碰迷雾） ----
+  if (doExpMinimap) {
+    try {
+      const mmDisk = extracted[MINIMAP_ICONS_PATH]
+      if (!mmDisk) throw new Error(`游戏文件缺失 ${MINIMAP_ICONS_PATH}`)
+      const res = boostMinimapIconsWithAtlas(io.readFile(mmDisk), EXPEDITION_MINIMAP_ICON_IDS, io.datSchema)
+      if (res.dat) {
+        replacements.push({
+          path: MINIMAP_ICONS_PATH,
+          srcFile: io.writeTemp('exp_minimapicons.datc64', res.dat)
+        })
+      }
+      const atlasDisk = extracted[MINIMAP_ATLAS_PATH]
+      if (atlasDisk && res.atlasPatches.length > 0) {
+        const atlasAfter = patchMinimapIconAtlas(io.readFile(atlasDisk), res.atlasPatches)
+        if (atlasAfter) {
+          replacements.push({
+            path: MINIMAP_ATLAS_PATH,
+            srcFile: io.writeTemp('exp_player.dds', atlasAfter)
+          })
+        }
+      }
+    } catch (e) {
+      warnings.push(`已跳过探险小地图强化：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
+  // ---- 探险 3b：特殊遗物 3D 锻金光柱（符文石阵 +1 槽 / 魂灵 / 图腾 / 瓦尔圣物等） ----
+  if (doExpBeams) {
+    try {
+      const readMat = (p: string): Buffer => {
+        if (!extracted[p]) throw new Error(`光柱材质模板缺失 ${p}`)
+        return io.readFile(extracted[p])
+      }
+      const beamAssets = buildExpeditionBeamAssets(readMat)
+      let attached = 0
+      for (const aoPath of EXPEDITION_SPECIAL_REMNANT_AOS) {
+        const disk = overlayByPath.get(aoPath) ?? extracted[aoPath]
+        if (!disk) continue
+        const before = io.readFile(disk)
+        const after = attachExpeditionBeam(before)
+        if (Buffer.compare(before, after) !== 0) {
+          replacements.push({
+            path: aoPath,
+            srcFile: io.writeTemp(`exp_beam_${aoPath.split('/').pop() ?? 'remnant.ao'}`, after)
+          })
+          attached++
+        }
+      }
+      if (attached > 0) {
+        for (const asset of beamAssets) {
+          additions.push({
+            path: asset.path,
+            srcFile: io.writeTemp(asset.path.split('/').pop() ?? 'exp_beam', asset.data)
+          })
+        }
+      }
+    } catch (e) {
+      warnings.push(`已跳过探险特殊遗物光柱：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
   return { plan: { replacements, additions }, warnings }
 }

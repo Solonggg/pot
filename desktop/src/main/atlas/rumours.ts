@@ -9,7 +9,7 @@
  * author: wangjie
  */
 import type { AtlasMarksConfig, ExpeditionRumour, RumourGrade } from '@shared/atlas-marks'
-import { annotateRumourText, rumourGrade } from '@shared/atlas-marks'
+import { annotateRumourText, islandTraitText, rumourGrade } from '@shared/atlas-marks'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import { MARK_RGB } from './marks-csd'
 import {
@@ -52,9 +52,10 @@ export function annotateRumour(
   mapName: string,
   grade: RumourGrade,
   config: AtlasMarksConfig,
-  remark = ''
+  remark = '',
+  trait = ''
 ): string {
-  const out = annotateRumourText(text, mapName, grade, config, remark)
+  const out = annotateRumourText(text, mapName, grade, config, remark, trait)
   return out.highlight ? `${text} <rgb(${MARK_RGB})>{${out.note}}` : out.text
 }
 
@@ -64,6 +65,7 @@ export function annotateRumour(
  * @param waEn 英文 worldareas（取区域 Id）。
  * @param waLoc 客户端语言版 worldareas（取地图名）。
  * @param rumours 已知传言清单（game.db；决定评级，也用于校验列偏移）。
+ * @param clientLang 客户端语言（决定岛屿特色特性标签语言；缺省按繁中处理）。
  * @returns 改写后的字节；无改动返回 null。
  */
 export function injectRumours(
@@ -72,7 +74,8 @@ export function injectRumours(
   waLoc: Buffer,
   rumours: ExpeditionRumour[],
   config: AtlasMarksConfig,
-  schema?: DatSchemaFile | null
+  schema?: DatSchemaFile | null,
+  clientLang = 'traditional chinese'
 ): Buffer | null {
   const rumourCol: StringColumn = {
     name: 'Rumour',
@@ -107,12 +110,15 @@ export function injectRumours(
     const rumour = known.get(readCellString(waE, areaRow, waIdCol))
     if (!rumour || (text !== rumour.rumour.tw && text !== rumour.rumour.en)) continue
     seen++
+    const l = clientLang.trim().toLowerCase()
+    const traitLang = !l || l === 'english' ? 'en' : l === 'simplified chinese' ? 'cn' : 'tw'
     const next = annotateRumour(
       text,
       readCellString(waL, areaRow, waNameCol),
       rumourGrade(rumour, config),
       config,
-      config.rumour.notes[rumour.areaId]
+      config.rumour.notes[rumour.areaId],
+      islandTraitText(rumour.areaId, traitLang)
     )
     if (next !== text) edits.push({ row, col: rumourCol, newValue: next })
   }

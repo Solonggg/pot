@@ -79,3 +79,97 @@
 .link-row strong { display: block; font-size: 13px; color: var(--fg); font-weight: 400; }
 .link-row span { color: var(--muted); font-size: 12px; }
 .atlas-page .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 探险纯原生增强面板（石碑词缀 + 石碑符文角标 + 岛屿特性） */
+.exp-trait-tag { margin-left: 6px; }
+.exp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.exp-toolbar-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.exp-mod-groups { display: grid; gap: 10px; }
+.exp-mod-groups.is-dim { opacity: 0.58; }
+.exp-mod-table .num { width: 32px; }
+.exp-th-inner { display: flex; align-items: center; gap: 6px; }
+.exp-mod-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: pointer; }
+.exp-tier-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; flex: none; }
+.exp-tier-dot.danger { background: var(--danger); }
+.exp-tier-dot.warn { background: var(--warn); }
+.exp-tier-dot.reward { background: var(--gold); }
+.exp-tier-count { margin-left: auto; font: 400 11px var(--font-mono); color: var(--faint); }
+.exp-tag-danger { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); color: var(--danger); }
+.exp-tag-warn { border-color: color-mix(in srgb, var(--warn) 55%, var(--border)); color: var(--warn); }
+.exp-tag-reward { border-color: var(--gold-dim); color: var(--gold); }
+.exp-tag-emerald { border-color: color-mix(in srgb, var(--success) 55%, var(--border)); color: var(--success); }
+
+.exp-switches { display: grid; gap: 10px; }
+.exp-switch-item { display: grid; gap: 3px; }
+.exp-hint { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+.exp-rune-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); display: grid; gap: 8px; }
+.exp-rune-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.exp-rune-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--fg); }
+.exp-rune-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.exp-rune-group-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.exp-rune-group-label.rare { color: var(--gold); }
+.exp-rune-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.exp-rune-grid.is-rare-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.exp-rune-chip { justify-content: space-between; width: 100%; border-radius: var(--radius-ctl); padding: 4px 8px; }
+.exp-rune-chip.is-missing {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--fg);
+}
+.exp-chip-miss {
+  font: 700 10px/1 var(--font-body);
+  padding: 2px 4px;
+  border-radius: 2px;
+  background: var(--danger);
+  color: #fff;
+  flex: none;
+}
+
+/* 探险游戏内预览（严格限定在 .game-shot 游戏还原域内，深浅主题下保持 PoE 原色） */
+.exp-preview-stack { display: grid; gap: 8px; }
+.game-shot .gs-mod.exp-vanilla-nemesis { color: #e2b857; }
+.game-shot .gs-mod.exp-hi-danger { color: #ff4e5e; }
+.game-shot .gs-mod.exp-hi-warn { color: #ffa836; }
+.game-shot .gs-mod.exp-hi-reward { color: #ffd84d; }
+.game-shot .gs-mod.exp-hi-emerald { color: #36e291; }
+
+.exp-stone-shot { padding-bottom: 10px; }
+.exp-preview-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px 12px 4px; }
+.exp-slot-box {
+  position: relative;
+  height: 44px;
+  border-radius: 4px;
+  border: 1px solid #52432e;
+  background: radial-gradient(circle at 50% 45%, #2a2117, #14100b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cfc4ae;
+  font-size: 12px;
+}
+.exp-slot-box.is-rare { border: 1.5px solid #f6c445; color: #ffe89e; box-shadow: inset 0 0 0 1px rgba(255, 240, 180, 0.25); }
+.exp-slot-box.is-missing { border: 1.5px solid #ff3358; color: #ffd4dc; }
+.exp-slot-box.is-rare.is-missing { border: 1.5px solid #ff3358; box-shadow: inset 0 0 0 1.5px #f6c445; }
+.exp-slot-name { font-family: var(--font-body); }
+.exp-badge-rare, .exp-badge-miss {
+  position: absolute;
+  top: -5px;
+  font: 800 9px/1 var(--font-body);
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+.exp-badge-rare { left: -4px; background: #f6c445; color: #1a1204; }
+.exp-badge-miss { right: -4px; background: #ee2448; color: #ffffff; border: 1px solid #ffd4dc; }
+
+.exp-tome-preview { padding: 4px 12px 2px; display: grid; gap: 4px; }
+.exp-tome-title { font-size: 11px; color: #c4a86f; text-align: center; margin-bottom: 2px; }
+.exp-tome-row { padding: 4px 8px; border-radius: 3px; font-size: 12px; text-align: left; font-family: var(--font-body); }
+.exp-tome-row.unlocked { background: #1a140e; border: 1px solid #3c3224; color: #e8dec5; }
+.exp-tome-row.undisc { background: #14110d; border: 1px solid #2e271f; color: #7c7569; }
+.exp-tome-row.undisc-hi {
+  background: linear-gradient(90deg, rgba(246, 196, 69, 0.2), rgba(20, 16, 11, 0.9));
+  border: 1px solid #e7b53b;
+  color: #ffe89e;
+  font-weight: 600;
+}

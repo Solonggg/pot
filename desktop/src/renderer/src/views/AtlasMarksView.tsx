@@ -17,13 +17,19 @@ import { AffixMarksPanel } from './atlas/AffixMarksPanel'
 import { RumourPanel } from './atlas/RumourPanel'
 import { AffixPreview, AtlasApplyPanel, MapPreview, RumourOptions, RumourPreview } from './atlas/AtlasSide'
 import { MapMarksPanel } from './atlas/MapMarksPanel'
+import { ExpeditionRemnantPanel, ExpeditionRemnantPreview } from './atlas/ExpeditionRemnantPanel'
+import { ExpeditionStonePanel, ExpeditionStonePreview } from './atlas/ExpeditionStonePanel'
 import { ATLAS_TABS, type AtlasTab } from './atlas/shared'
 import { PageTabs } from '../components/PageTabs'
 
-/** 截图深链：?atlasTab=breach&atlasSeg=rumour（同正则工具 rscene 先例）。 */
+type ExpeditionSeg = 'tablet' | 'rumour' | 'remnant' | 'stone'
+const EXPEDITION_SEGS: readonly ExpeditionSeg[] = ['tablet', 'rumour', 'remnant', 'stone']
+
+/** 截图深链：?atlasTab=expedition&atlasSeg=stone（同正则工具 rscene 先例）。 */
 const params = new URLSearchParams(window.location.search)
 const initialTab = ATLAS_TABS.some((x) => x.key === params.get('atlasTab')) ? (params.get('atlasTab') as AtlasTab) : 'maps'
-const initialSeg = params.get('atlasSeg') === 'rumour' ? 'rumour' : 'tablet'
+const rawSeg = params.get('atlasSeg')
+const initialSeg: ExpeditionSeg = EXPEDITION_SEGS.includes(rawSeg as ExpeditionSeg) ? (rawSeg as ExpeditionSeg) : 'tablet'
 
 export function AtlasMarksView({
   lang,
@@ -38,7 +44,7 @@ export function AtlasMarksView({
   const gp = useGamePatch()
   const reloadSettings = useAppStore((s) => s.reloadSettings)
   const [tab, setTab] = useState<AtlasTab>(initialTab)
-  const [expSeg, setExpSeg] = useState<'tablet' | 'rumour'>(initialSeg)
+  const [expSeg, setExpSeg] = useState<ExpeditionSeg>(initialSeg)
   const data = atlasMarksData
   const config = useMemo(() => normalizeAtlasMarks(settings.atlasMarks), [settings.atlasMarks])
   const applied = settings.appliedAtlasMarks ? normalizeAtlasMarks(settings.appliedAtlasMarks) : null
@@ -63,6 +69,8 @@ export function AtlasMarksView({
   }
 
   const rumourPage = tab === 'expedition' && expSeg === 'rumour'
+  const remnantPage = tab === 'expedition' && expSeg === 'remnant'
+  const stonePage = tab === 'expedition' && expSeg === 'stone'
   return (
     <div className="atlas-page">
       <PageTabs
@@ -73,7 +81,7 @@ export function AtlasMarksView({
       />
       {tab === 'expedition' && (
         <div className="seg-group" role="radiogroup" aria-label={t('atlasMarks.seg.label')}>
-          {(['tablet', 'rumour'] as const).map((k) => (
+          {EXPEDITION_SEGS.map((k) => (
             <button
               key={k}
               type="button"
@@ -92,6 +100,10 @@ export function AtlasMarksView({
             <MapMarksPanel maps={data.maps} config={config} lang={lang} onChange={onChange} />
           ) : rumourPage ? (
             <RumourPanel rumours={data.rumours} config={config} lang={lang} onChange={onChange} />
+          ) : remnantPage ? (
+            <ExpeditionRemnantPanel config={config} lang={lang} onChange={onChange} />
+          ) : stonePage ? (
+            <ExpeditionStonePanel config={config} lang={lang} onChange={onChange} />
           ) : (
             <AffixMarksPanel tab={tab} affixes={data.affixes} config={config} lang={lang} onChange={onChange} />
           )}
@@ -104,6 +116,10 @@ export function AtlasMarksView({
               <RumourPreview rumours={data.rumours} config={config} clientLang={settings.clientLang} />
               <RumourOptions config={config} onChange={onChange} />
             </>
+          ) : remnantPage ? (
+            <ExpeditionRemnantPreview config={config} clientLang={settings.clientLang} />
+          ) : stonePage ? (
+            <ExpeditionStonePreview config={config} clientLang={settings.clientLang} />
           ) : (
             <AffixPreview tab={tab} affixes={data.affixes} config={config} clientLang={settings.clientLang} />
           )}

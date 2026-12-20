@@ -776,7 +776,7 @@ export function buildMipChain(base: RgbaImage): RgbaImage[] {
  *   - `.dds`        = 16,084 B（148 B DX10 BC7 头 + 7 级 mip 108→1）
  *   - `.dds.header` =  3,932 B（28 B PoE2 前缀 + 128 B RGBA8 传统头 + mip 2..6 共 5 级非压缩 RGBA8）
  */
-export function encodePoe2WorldMapDds(base: RgbaImage): { dds: Buffer; header: Buffer } {
+export function encodePoe2WorldMapDds(base: RgbaImage, tailStartOverride?: number): { dds: Buffer; header: Buffer } {
   const mips = buildMipChain(base)
   const mipCount = mips.length
 
@@ -806,8 +806,12 @@ export function encodePoe2WorldMapDds(base: RgbaImage): { dds: Buffer; header: B
   const bc7Levels = mips.map((m) => encodeBc7Surface(m))
   const dds = Buffer.concat([ddsHeader, ...bc7Levels])
 
-  // 2. 构建配套 .dds.header（尾部 mip 从 level 2 开始，或当总级数 <= 2 时从 0 开始）
-  const tailStart = mipCount > 2 ? 2 : 0
+  // 2. 构建配套 .dds.header（默认尾部 mip 从 level 2 开始；支持按原版 .dds.header 保持一致的起始 mip 级）
+  const defaultTailStart = mipCount > 2 ? 2 : 0
+  const tailStart =
+    tailStartOverride != null && tailStartOverride >= 0 && tailStartOverride < mipCount
+      ? tailStartOverride
+      : defaultTailStart
   const tailMips = mips.slice(tailStart)
   const tailTop = tailMips[0]
 
@@ -1002,4 +1006,273 @@ export function decodePngRgba(buf: Buffer): RgbaImage {
     }
   }
   return { width, height, data: rgba }
+}
+
+// ============================================================================
+// BC7 (DXGI_FORMAT_BC7_UNORM) 全模式（Mode 0..7）纯 TypeScript 解码器
+// 分割与锚点表取自 Khronos BPTC / DirectXTex 规范常量，供贴图叠加角标时无损读回原图。
+// ============================================================================
+
+const W3 = [0, 9, 18, 27, 37, 46, 55, 64] as const
+
+const BC7_PART2_PACKED = [
+  0xcccc, 0x8888, 0xeeee, 0xecc8, 0xc880, 0xfeec, 0xfec8, 0xec80, 0xc800, 0xffec, 0xfe80, 0xe800, 0xffe8, 0xff00,
+  0xfff0, 0xf000, 0xf710, 0x8e, 0x7100, 0x8ce, 0x8c, 0x7310, 0x3100, 0x8cce, 0x88c, 0x3110, 0x6666, 0x366c, 0x17e8,
+  0xff0, 0x718e, 0x399c, 0xaaaa, 0xf0f0, 0x5a5a, 0x33cc, 0x3c3c, 0x55aa, 0x9696, 0xa55a, 0x73ce, 0x13c8, 0x324c, 0x3bdc,
+  0x6996, 0xc33c, 0x9966, 0x660, 0x272, 0x4e4, 0x4e40, 0x2720, 0xc936, 0x936c, 0x39c6, 0x639c, 0x9336, 0x9cc6, 0x817e,
+  0xe718, 0xccf0, 0xfcc, 0x7744, 0xee22
+] as const
+
+const BC7_PART3_PACKED = [
+  0xaa685050, 0x6a5a5040, 0x5a5a4200, 0x5450a0a8, 0xa5a50000, 0xa0a05050, 0x5555a0a0, 0x5a5a5050, 0xaa550000,
+  0xaa555500, 0xaaaa5500, 0x90909090, 0x94949494, 0xa4a4a4a4, 0xa9a59450, 0x2a0a4250, 0xa5945040, 0xa425054,
+  0xa5a5a500, 0x55a0a0a0, 0xa8a85454, 0x6a6a4040, 0xa4a45000, 0x1a1a0500, 0x50a4a4, 0xaaa59090, 0x14696914, 0x69691400,
+  0xa08585a0, 0xaa821414, 0x50a4a450, 0x6a5a0200, 0xa9a58000, 0x5090a0a8, 0xa8a09050, 0x24242424, 0xaa5500, 0x24924924,
+  0x24499224, 0x50a50a50, 0x500aa550, 0xaaaa4444, 0x66660000, 0xa5a0a5a0, 0x50a050a0, 0x69286928, 0x44aaaa44,
+  0x66666600, 0xaa444444, 0x54a854a8, 0x95809580, 0x96969600, 0xa85454a8, 0x80959580, 0xaa141414, 0x96960000,
+  0xaaaa1414, 0xa05050a0, 0xa0a5a5a0, 0x96000000, 0x40804080, 0xa9a8a9a8, 0xaaaaaa44, 0x2a4a5254
+] as const
+
+const BC7_ANCHOR2 = [
+  15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 2, 8, 2, 2, 8, 8, 15, 2, 8, 2, 2, 8, 8, 2, 2, 15,
+  15, 6, 8, 2, 8, 15, 15, 2, 8, 2, 2, 2, 15, 15, 6, 6, 2, 6, 8, 15, 15, 2, 2, 15, 15, 15, 15, 15, 2, 2, 15
+] as const
+
+const BC7_ANCHOR3A = [
+  3, 3, 15, 15, 8, 3, 15, 15, 8, 8, 6, 6, 6, 5, 3, 3, 3, 3, 8, 15, 3, 3, 6, 10, 5, 8, 8, 6, 8, 5, 15, 15, 8, 15, 3, 5,
+  6, 10, 8, 15, 15, 3, 15, 5, 15, 15, 15, 15, 3, 15, 5, 5, 5, 8, 5, 10, 5, 10, 8, 13, 15, 12, 3, 3
+] as const
+
+const BC7_ANCHOR3B = [
+  15, 8, 8, 3, 15, 15, 3, 8, 15, 15, 15, 15, 15, 15, 15, 8, 15, 8, 15, 3, 15, 8, 15, 8, 3, 15, 6, 10, 15, 15, 10, 8,
+  15, 3, 15, 10, 10, 8, 9, 10, 6, 15, 8, 15, 3, 6, 6, 8, 15, 3, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 3, 15, 15, 8
+] as const
+
+interface Bc7ModeSpec {
+  ns: number
+  pb: number
+  rb: number
+  isb: number
+  cb: number
+  ab: number
+  epb: number
+  spb: number
+  ib: number
+  ib2: number
+}
+
+const BC7_MODES: readonly Bc7ModeSpec[] = [
+  { ns: 3, pb: 4, rb: 0, isb: 0, cb: 4, ab: 0, epb: 1, spb: 0, ib: 3, ib2: 0 }, // Mode 0
+  { ns: 2, pb: 6, rb: 0, isb: 0, cb: 6, ab: 0, epb: 0, spb: 1, ib: 3, ib2: 0 }, // Mode 1
+  { ns: 3, pb: 6, rb: 0, isb: 0, cb: 5, ab: 0, epb: 0, spb: 0, ib: 2, ib2: 0 }, // Mode 2
+  { ns: 2, pb: 6, rb: 0, isb: 0, cb: 7, ab: 0, epb: 1, spb: 0, ib: 2, ib2: 0 }, // Mode 3
+  { ns: 1, pb: 0, rb: 2, isb: 1, cb: 5, ab: 6, epb: 0, spb: 0, ib: 2, ib2: 3 }, // Mode 4
+  { ns: 1, pb: 0, rb: 2, isb: 0, cb: 7, ab: 8, epb: 0, spb: 0, ib: 2, ib2: 2 }, // Mode 5
+  { ns: 1, pb: 0, rb: 0, isb: 0, cb: 7, ab: 7, epb: 1, spb: 0, ib: 4, ib2: 0 }, // Mode 6
+  { ns: 2, pb: 6, rb: 0, isb: 0, cb: 5, ab: 5, epb: 1, spb: 0, ib: 2, ib2: 0 } // Mode 7
+]
+
+function unquantizeBc7(val: number, bits: number): number {
+  if (bits >= 8) return val & 0xff
+  const shifted = val << (8 - bits)
+  return (shifted | (shifted >> bits)) & 0xff
+}
+
+function bc7SubsetOf(ns: number, part: number, idx: number): number {
+  if (ns === 1) return 0
+  if (ns === 2) return (BC7_PART2_PACKED[part] >>> idx) & 1
+  return (BC7_PART3_PACKED[part] >>> (idx * 2)) & 3
+}
+
+function isBc7Anchor(ns: number, part: number, idx: number): boolean {
+  if (idx === 0) return true
+  if (ns === 2) return idx === BC7_ANCHOR2[part]
+  if (ns === 3) return idx === BC7_ANCHOR3A[part] || idx === BC7_ANCHOR3B[part]
+  return false
+}
+
+/** 解码单个 16 字节 BC7 块 → 64 字节 RGBA8（4×4 像素行主序）。 */
+export function decodeBc7Block(src: Uint8Array, offset: number, dst: Uint8Array): void {
+  const b0 = src[offset]
+  if (b0 === 0) {
+    dst.fill(0)
+    return
+  }
+  let mode = 0
+  while (mode < 8 && ((b0 >>> mode) & 1) === 0) mode++
+  if (mode >= 8) {
+    dst.fill(0)
+    return
+  }
+  const m = BC7_MODES[mode]
+  let bitPos = mode + 1
+  const readBits = (w: number): number => {
+    let v = 0
+    for (let i = 0; i < w; i++) {
+      const byte = src[offset + (bitPos >> 3)]
+      if ((byte >>> (bitPos & 7)) & 1) v |= 1 << i
+      bitPos++
+    }
+    return v
+  }
+
+  const part = m.pb ? readBits(m.pb) : 0
+  const rot = m.rb ? readBits(m.rb) : 0
+  const idxSel = m.isb ? readBits(m.isb) : 0
+
+  const numEp = m.ns * 2
+  const rEp = new Uint8Array(numEp)
+  const gEp = new Uint8Array(numEp)
+  const bEp = new Uint8Array(numEp)
+  const aEp = new Uint8Array(numEp)
+
+  for (let i = 0; i < numEp; i++) rEp[i] = readBits(m.cb)
+  for (let i = 0; i < numEp; i++) gEp[i] = readBits(m.cb)
+  for (let i = 0; i < numEp; i++) bEp[i] = readBits(m.cb)
+  if (m.ab > 0) {
+    for (let i = 0; i < numEp; i++) aEp[i] = readBits(m.ab)
+  } else {
+    aEp.fill(255)
+  }
+
+  let cBits = m.cb
+  let aBits = m.ab
+  if (m.epb) {
+    for (let i = 0; i < numEp; i++) {
+      const p = readBits(1)
+      rEp[i] = (rEp[i] << 1) | p
+      gEp[i] = (gEp[i] << 1) | p
+      bEp[i] = (bEp[i] << 1) | p
+      if (m.ab > 0) aEp[i] = (aEp[i] << 1) | p
+    }
+    cBits++
+    if (m.ab > 0) aBits++
+  } else if (m.spb) {
+    for (let s = 0; s < m.ns; s++) {
+      const p = readBits(1)
+      for (let k = 0; k < 2; k++) {
+        const i = s * 2 + k
+        rEp[i] = (rEp[i] << 1) | p
+        gEp[i] = (gEp[i] << 1) | p
+        bEp[i] = (bEp[i] << 1) | p
+      }
+    }
+    cBits++
+  }
+
+  for (let i = 0; i < numEp; i++) {
+    rEp[i] = unquantizeBc7(rEp[i], cBits)
+    gEp[i] = unquantizeBc7(gEp[i], cBits)
+    bEp[i] = unquantizeBc7(bEp[i], cBits)
+    if (m.ab > 0) aEp[i] = unquantizeBc7(aEp[i], aBits)
+  }
+
+  const idx1 = new Uint8Array(16)
+  for (let i = 0; i < 16; i++) {
+    const w = isBc7Anchor(m.ns, part, i) ? m.ib - 1 : m.ib
+    idx1[i] = readBits(w)
+  }
+  const idx2 = m.ib2 > 0 ? new Uint8Array(16) : null
+  if (idx2) {
+    for (let i = 0; i < 16; i++) {
+      const w = i === 0 ? m.ib2 - 1 : m.ib2
+      idx2[i] = readBits(w)
+    }
+  }
+
+  const weightsFor = (bits: number): readonly number[] => (bits === 2 ? W2 : bits === 3 ? W3 : W4)
+  const wTable1 = weightsFor(m.ib)
+  const wTable2 = m.ib2 > 0 ? weightsFor(m.ib2) : wTable1
+
+  for (let i = 0; i < 16; i++) {
+    const sub = bc7SubsetOf(m.ns, part, i)
+    const e0 = sub * 2
+    const e1 = e0 + 1
+
+    const cw = idx2 && idxSel === 1 ? wTable2[idx2[i]] : wTable1[idx1[i]]
+    const aw = idx2 ? (idxSel === 1 ? wTable1[idx1[i]] : wTable2[idx2[i]]) : cw
+
+    let r = interp(rEp[e0], rEp[e1], cw)
+    let g = interp(gEp[e0], gEp[e1], cw)
+    let b = interp(bEp[e0], bEp[e1], cw)
+    let a = m.ab > 0 ? interp(aEp[e0], aEp[e1], aw) : 255
+
+    if (rot === 1) {
+      const t = r
+      r = a
+      a = t
+    } else if (rot === 2) {
+      const t = g
+      g = a
+      a = t
+    } else if (rot === 3) {
+      const t = b
+      b = a
+      a = t
+    }
+
+    const o = i * 4
+    dst[o] = r
+    dst[o + 1] = g
+    dst[o + 2] = b
+    dst[o + 3] = a
+  }
+}
+
+/** 解码 BC7 压缩表面字节为 RGBA8 图像。 */
+export function decodeBc7Surface(buf: Uint8Array, width: number, height: number, offset = 0): RgbaImage {
+  const bw = Math.max(1, Math.ceil(width / 4))
+  const bh = Math.max(1, Math.ceil(height / 4))
+  const data = new Uint8Array(width * height * 4)
+  const blk = new Uint8Array(64)
+
+  for (let by = 0; by < bh; by++) {
+    for (let bx = 0; bx < bw; bx++) {
+      const blkOff = offset + (by * bw + bx) * 16
+      decodeBc7Block(buf, blkOff, blk)
+      for (let py = 0; py < 4; py++) {
+        const y = by * 4 + py
+        if (y >= height) break
+        for (let px = 0; px < 4; px++) {
+          const x = bx * 4 + px
+          if (x >= width) break
+          const s = (py * 4 + px) * 4
+          const d = (y * width + x) * 4
+          data[d] = blk[s]
+          data[d + 1] = blk[s + 1]
+          data[d + 2] = blk[s + 2]
+          data[d + 3] = blk[s + 3]
+        }
+      }
+    }
+  }
+  return { width, height, data }
+}
+
+/** 解码 DX10 BC7 DDS 文件的 mip 0 为 RGBA8 图像（含 mipCount 元信息）。 */
+export function decodeDdsBc7Mip0(ddsBuf: Buffer): RgbaImage & { mipCount: number } {
+  if (ddsBuf.length < 148 || ddsBuf.toString('ascii', 0, 4) !== 'DDS ' || ddsBuf.toString('ascii', 84, 88) !== 'DX10') {
+    throw new Error('BC7 DDS 解码：不是合法的 DX10 DDS 文件')
+  }
+  const dxgi = ddsBuf.readUInt32LE(128)
+  if (dxgi !== 98 && dxgi !== 99) {
+    throw new Error(`BC7 DDS 解码：仅支持 BC7_UNORM(98/99)，实得 ${dxgi}`)
+  }
+  const height = ddsBuf.readUInt32LE(12)
+  const width = ddsBuf.readUInt32LE(16)
+  const mipCount = Math.max(1, ddsBuf.readUInt32LE(28))
+  const need = 148 + Math.ceil(width / 4) * Math.ceil(height / 4) * 16
+  if (ddsBuf.length < need) {
+    throw new Error(`BC7 DDS 解码：数据截断（需要 ${need} B，实得 ${ddsBuf.length} B）`)
+  }
+  return { ...decodeBc7Surface(ddsBuf, width, height, 148), mipCount }
+}
+
+/** 从原版 PoE2 `.dds.header` 推断尾部 mip 的起始级数（使重新编码的 `.dds.header` 字节结构完全一致）。 */
+export function readDdsHeaderTailStart(headerBuf: Buffer | null | undefined, totalMips: number): number | undefined {
+  if (!headerBuf || headerBuf.length < 156) return undefined
+  if (headerBuf.toString('ascii', 28, 32) !== 'DDS ') return undefined
+  const tailMips = headerBuf.readUInt32LE(28 + 28)
+  if (tailMips <= 0 || tailMips > totalMips) return undefined
+  return totalMips - tailMips
 }

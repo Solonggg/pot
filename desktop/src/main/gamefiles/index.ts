@@ -496,7 +496,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       atlasData ??= await readAtlasMarksData()
       return anyAtlasMarks(atlasData.affixes, config)
     },
-    async buildAtlasPlan(config: AtlasMarksConfig, indexFile: string | null) {
+    async buildAtlasPlan(config: AtlasMarksConfig, indexFile: string | null, overlay?: PatchPlan) {
       atlasData ??= await readAtlasMarksData()
       return buildAtlasPlan(config, atlasData, loadSettings().clientLang, {
         extract: (paths) => extractMapped(root, join(workDir, 'atlas-raw'), paths, indexFile ?? undefined),
@@ -506,7 +506,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
           writeFileSync(file, data)
           return file
         },
-        datSchema: loadDatSchema()
+        datSchema: loadDatSchema(),
+        overlay
       })
     },
     async buildFxPlan(

@@ -480,6 +480,66 @@ export const BUILTIN_FAVORITES: BuiltinFavorite[] = [
     }
   },
   {
+    key: 'tablet-expedition-verisium',
+    stage: 'endgame',
+    scene: 'tablet',
+    gameVersion: '1.0.0',
+    name: { cn: '探险维里西姆冲槽板（额外遗物/额外符文词缀/爆炸范围）', tw: '探險維里西姆衝槽板（額外遺物/額外符文詞綴/爆炸範圍）', en: 'Expedition Verisium & Explosive tablet' },
+    desc: {
+      cn: '探险碑牌 且（额外维里西姆遗物 / 遗物额外符文词缀 / 探险炸药范围 / 维里西姆掉落）',
+      tw: '探險碑牌 且（額外維里西姆遺物 / 遺物額外符文詞綴 / 探險炸藥範圍 / 維里西姆掉落）',
+      en: 'Expedition Tablet for Verisium Remnant chaining: extra Remnants, extra Runic Modifiers, Explosive AoE, or Verisium'
+    },
+    source: { cn: 'PoE2 1.0.0 探险词池', tw: 'PoE2 1.0.0 探險詞池', en: 'PoE2 1.0.0 Expedition pool' },
+    output: '"xped" "onal veri|runic mod|osive ar|sed veri"',
+    outputTw: '"探險碑牌" "維里西姆遺物|額外符文詞綴|探險炸藥的範圍|掉落的維里西姆"',
+    state: {
+      tablet: { types: ['Expedition Tablet'] },
+      groups: [
+        {
+          id: gid('tablet-expedition-verisium', 1),
+          mode: 'include',
+          affixes: [
+            { text: 'Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant' },
+            { text: 'Verisium Remnants have +#% chance to add an additional Runic Modifier in Map' },
+            { text: '#% increased Expedition Explosive Area of Effect in Map' },
+            { text: 'Monsters from Verisium Remnants drop #% increased Verisium' }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    key: 'expedition-logbook-high',
+    stage: 'endgame',
+    scene: 'general',
+    gameVersion: '1.0.0',
+    name: { cn: '探险日志高收益速筛（炸药范围/额外炸药/遗物/符文怪）', tw: '探險日誌高收益速篩（炸藥範圍/額外炸藥/遺物/符文怪）', en: 'Expedition Logbook: high-yield rolls' },
+    desc: {
+      cn: '仓库批量筛探险日志：爆炸范围 / 额外炸药 / 额外维里西姆遗物 / 复制符文怪物 / 符文怪物印记',
+      tw: '倉庫批次篩探險日誌：爆炸範圍 / 額外炸藥 / 額外維里西姆遺物 / 複製符文怪物 / 符文怪物印記',
+      en: 'Bulk-filter Expedition Logbooks for Explosive Radius/Count, extra Remnants, duplicated Runic Monsters, or Runic Markers'
+    },
+    source: { cn: 'PoE2 1.0.0 探险日志', tw: 'PoE2 1.0.0 探險日誌', en: 'PoE2 1.0.0 Expedition Logbooks' },
+    output: '"logb" "explos|remna|runic|dupli"',
+    outputTw: '"探險日誌" "炸藥|爆裂物|遺物|符文怪物|複製"'
+  },
+  {
+    key: 'expedition-logbook-boss',
+    stage: 'endgame',
+    scene: 'general',
+    gameVersion: '1.0.0',
+    name: { cn: '探险日志速刷头目与地下区域（含头目/欧罗什/乌特雷德）', tw: '探險日誌速刷頭目與地下區域（含頭目/歐羅什/烏特雷德）', en: 'Expedition Logbook: Bosses & underground' },
+    desc: {
+      cn: '专筛带探险头目或地下区域的日志，冲欧罗什 / 乌特雷德 / 沃拉娜 / 梅德韦与隐藏配方',
+      tw: '專篩帶探險頭目或地下區域的日誌，衝歐羅什 / 烏特雷德 / 沃拉娜 / 梅德偉與隱藏配方',
+      en: 'Highlight Logbooks containing Expedition Bosses (Olroth/Uhtred/Vorana/Medved) or underground areas'
+    },
+    source: { cn: 'PoE2 1.0.0 探险日志', tw: 'PoE2 1.0.0 探險日誌', en: 'PoE2 1.0.0 Expedition Logbooks' },
+    output: '"logb" "boss|underg|olroth|uhtred|vorana|medved"',
+    outputTw: '"探險日誌" "頭目|地下|歐羅什|烏特雷德|沃拉娜|梅德偉"'
+  },
+  {
     key: 'tablet-abyss',
     stage: 'endgame',
     scene: 'tablet',

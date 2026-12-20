@@ -9,6 +9,16 @@
  * author: wangjie
  */
 
+import {
+  countExpeditionPendingChanges,
+  DEFAULT_EXPEDITION_MARKS,
+  expeditionMarksEnabled,
+  normalizeExpeditionMarks,
+  type ExpeditionMarksConfig
+} from './expedition-marks'
+
+export * from './expedition-marks'
+
 /** 标记对象：换界石 / 碑牌（两者用不同的描述文件，分开标记）。 */
 export type MarkTarget = 'waystone' | 'tablet'
 
@@ -130,6 +140,8 @@ export interface AtlasMarksConfig {
   }
   /** 重点地图（区域 Id → 标记）：未完成时加光柱，提示框标题变色并显示备注。 */
   maps: Record<string, MapMark>
+  /** 探险纯原生提效补丁配置（石碑词缀/符文角标与未發現高亮/小地图与光柱/岛屿特性）。 */
+  expedition?: ExpeditionMarksConfig
 }
 
 /** 一张重点地图的标记。 */
@@ -146,7 +158,8 @@ export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
   custom: {},
   rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'A', notes: {} },
   style: { withLabel: true },
-  maps: {}
+  maps: {},
+  expedition: DEFAULT_EXPEDITION_MARKS
 }
 
 /** 旧持久化或缺字段时补齐默认值。 */
@@ -158,7 +171,8 @@ export function normalizeAtlasMarks(raw: Partial<AtlasMarksConfig> | null | unde
     custom: r.custom ?? {},
     rumour: { ...DEFAULT_ATLAS_MARKS.rumour, ...(r.rumour ?? {}) },
     style: { ...DEFAULT_ATLAS_MARKS.style, ...(r.style ?? {}) },
-    maps: r.maps ?? {}
+    maps: r.maps ?? {},
+    expedition: normalizeExpeditionMarks(r.expedition)
   }
 }
 
@@ -218,10 +232,12 @@ export function annotateRumourText(
   mapName: string,
   grade: RumourGrade,
   config: AtlasMarksConfig,
-  remark = ''
+  remark = '',
+  trait = ''
 ): { text: string; note: string; highlight: boolean } {
   const head = (config.rumour.showGrade ? grade : '') + (config.rumour.showMap ? mapName : '')
-  const note = [head, remark.trim()].filter(Boolean).join(' ')
+  const traitTag = config.expedition?.rumourShowTraits && trait.trim() ? `[${trait.trim()}]` : ''
+  const note = [head, traitTag, remark.trim()].filter(Boolean).join(' ')
   return {
     text: note ? `${text} ${note}` : text,
     note,
@@ -232,7 +248,13 @@ export function annotateRumourText(
 /** 是否需要注释岛屿传言。 */
 export function rumourEnabled(config: AtlasMarksConfig): boolean {
   const r = config.rumour
-  return r.showMap || r.showGrade || r.colorFrom !== null || Object.values(r.notes).some((n) => n.trim())
+  return (
+    r.showMap ||
+    r.showGrade ||
+    r.colorFrom !== null ||
+    !!config.expedition?.rumourShowTraits ||
+    Object.values(r.notes).some((n) => n.trim())
+  )
 }
 
 /** 是否有需要写入游戏的重点地图。 */
@@ -242,7 +264,12 @@ export function mapMarksEnabled(config: AtlasMarksConfig): boolean {
 
 /** 配置里是否有任何需要写入游戏的改动。 */
 export function anyAtlasMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfig): boolean {
-  return resolveMarks(affixes, config).length > 0 || rumourEnabled(config) || mapMarksEnabled(config)
+  return (
+    resolveMarks(affixes, config).length > 0 ||
+    rumourEnabled(config) ||
+    mapMarksEnabled(config) ||
+    expeditionMarksEnabled(normalizeExpeditionMarks(config.expedition))
+  )
 }
 
 /** 上次应用时实际写入游戏的内容：生效标记与各区域传言的生效评级。预设数据更新后据此判断是否需要重新应用。 */
@@ -299,5 +326,9 @@ export function countPendingChanges(
   for (const id of new Set([...Object.keys(current.maps), ...Object.keys(prevMaps)])) {
     if (JSON.stringify(current.maps[id] ?? null) !== JSON.stringify(prevMaps[id] ?? null)) n++
   }
+  n += countExpeditionPendingChanges(
+    normalizeExpeditionMarks(current.expedition),
+    base ? normalizeExpeditionMarks(base.expedition) : null
+  )
   return n
 }

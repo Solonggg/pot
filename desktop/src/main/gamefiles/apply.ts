@@ -86,8 +86,12 @@ export interface ApplyDeps {
   buildQolPlan(toggles: L10nToggles, indexFile: string | null, overlay: PatchPlan): Promise<PatchPlan>
   /** 异界标记是否有需要写入的改动（依赖 game.db 词缀池）。 */
   anyAtlas(config: AtlasMarksConfig | null): Promise<boolean>
-  /** 生成异界标记 plan（改描述文件与 endgamemaps，与其他域不重叠）；warnings 为非致命提示。 */
-  buildAtlasPlan(config: AtlasMarksConfig, indexFile: string | null): Promise<{ plan: PatchPlan; warnings: string[] }>
+  /** 生成异界标记 plan（改描述文件、endgamemaps、探险原生贴图与光柱）；warnings 为非致命提示。 */
+  buildAtlasPlan(
+    config: AtlasMarksConfig,
+    indexFile: string | null,
+    overlay?: PatchPlan
+  ): Promise<{ plan: PatchPlan; warnings: string[] }>
   /** 把合并后的 plan 写回游戏（sidecar.apply），返回成功替换数。 */
   writePlan(plan: PatchPlan): Promise<number>
   /** 首次应用时备份原始 index（复用首个干净基线）。plan 内路径与 bundle 名入 meta。 */
@@ -245,9 +249,9 @@ async function buildMergedPlan(eff: EffectiveOptions, deps: ApplyDeps, warnings:
   ])
   let merged = mergePlans(l10nPlan, fxPlan)
 
-  // 异界标记只改描述文件与 endgamemaps，与物价注入 / 特效 / qol 的文件不重叠，直接并入。
+  // 异界标记（含探险原生增强）：传入 merged 作为 overlay，令探险特殊遗物 .ao 光柱可与 fx 声音剥离复合。
   if (eff.atlas && (await deps.anyAtlas(eff.atlas))) {
-    const atlas = await deps.buildAtlasPlan(eff.atlas, indexFile)
+    const atlas = await deps.buildAtlasPlan(eff.atlas, indexFile, merged)
     warnings.push(...atlas.warnings)
     merged = mergePlans(merged, atlas.plan)
   }

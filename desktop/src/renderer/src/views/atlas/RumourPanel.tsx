@@ -5,7 +5,7 @@
  */
 import { useState } from 'react'
 import type { AtlasMarksConfig, ExpeditionRumour, RumourGrade } from '@shared/atlas-marks'
-import { RUMOUR_GRADES, rumourGrade } from '@shared/atlas-marks'
+import { islandTraitText, RUMOUR_GRADES, rumourGrade } from '@shared/atlas-marks'
 import type { DisplayLang } from '../../modifier/match'
 import { Select } from '../../components/Select'
 import { useT } from '../../i18n'
@@ -32,7 +32,8 @@ export function RumourPanel({
     if (grade && rumourGrade(r, config)[0] !== grade) return false
     if (!q) return true
     const note = config.rumour.notes[r.areaId] ?? ''
-    return [r.rumour.cn, r.rumour.tw, r.rumour.en, r.map.cn, r.map.tw, r.map.en, r.alias, note].some((s) =>
+    const trait = islandTraitText(r.areaId, lang)
+    return [r.rumour.cn, r.rumour.tw, r.rumour.en, r.map.cn, r.map.tw, r.map.en, r.alias, note, trait].some((s) =>
       s.toLowerCase().includes(q)
     )
   })
@@ -92,6 +93,7 @@ export function RumourPanel({
           {rows.map((r) => {
             const g = rumourGrade(r, config)
             const map = pick(r.map, lang)
+            const trait = islandTraitText(r.areaId, lang)
             return (
               <tr key={r.areaId}>
                 <td className="num">
@@ -103,7 +105,14 @@ export function RumourPanel({
                   />
                 </td>
                 <td>{pick(r.rumour, lang)}</td>
-                <td className="map-name">{map}</td>
+                <td className="map-name">
+                  <span>{map}</span>
+                  {trait && (
+                    <span className={`atlas-tag${config.expedition?.rumourShowTraits ? ' preset' : ' muted'} exp-trait-tag`}>
+                      {trait}
+                    </span>
+                  )}
+                </td>
                 <td className="rumour-note">
                   <input
                     className="input"
