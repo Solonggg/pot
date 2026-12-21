@@ -6,7 +6,7 @@ import { registerFilterIpc } from './filter'
 import { registerBuildsIpc } from './builds'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc, sync as pricesSync } from './prices'
-import { registerSettingsIpc, loadSettings } from './settings'
+import { registerSettingsIpc } from './settings'
 import { registerGameIpc } from './game'
 import { registerGameDataIpc, ensureGameData } from './gamedata'
 import { registerGamefilesIpc, warmFxCache } from './gamefiles'
@@ -41,7 +41,7 @@ function createMainWindow(): BrowserWindow {
     frame: false,
     icon: iconPath,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : undefined,
-    backgroundColor: loadSettings().theme === 'light' ? '#E9E8E4' : '#17130E',
+    backgroundColor: '#F2F4F7',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

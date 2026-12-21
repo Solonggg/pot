@@ -1,84 +1,86 @@
-/* 应用骨架：布局规格见 doc/standards/ui-design.md */
+/* 应用骨架（极简单一浅色工坊布局）：44px 顶部标题栏 + 188px 轻盈侧栏 + 独立滚动主区 */
 .app-shell {
   width: 100vw;
   height: 100vh;
   min-width: 1120px;
   display: grid;
-  grid-template-columns: 198px 1fr;
-  grid-template-rows: 42px 1fr;
+  grid-template-columns: 188px 1fr;
+  grid-template-rows: 44px 1fr;
 }
 
-/* ===== 标题栏 ===== */
+/* ===== 顶部标题栏 ===== */
 .titlebar {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--gold-line);
+  border-bottom: 1px solid var(--border);
   background: var(--titlebar-bg);
   -webkit-app-region: drag;
   user-select: none;
 }
 .brand-mark {
-  width: 198px;
+  width: 188px;
   height: 100%;
   display: flex;
   align-items: center;
   padding: 0 16px;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--border-soft);
 }
 .brand-name {
-  font: 600 15px var(--font-display);
-  letter-spacing: 0.12em;
-  /* 官网签名渐变金字：clip 后填充透明，text-shadow 透出成辉光（官网同款叠法） */
-  background: var(--gold-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 12px color-mix(in srgb, var(--gold-glow) 35%, transparent);
+  font: 700 15px var(--font-display);
+  letter-spacing: 0.1em;
+  color: var(--gold-bright);
 }
-/* 联盟选择（迁入标题栏）：无边框透明触发器，衬线金字 */
 .titlebar-league {
   -webkit-app-region: no-drag;
-  padding: 0 16px;
+  padding: 0 14px;
 }
 .titlebar-league .ui-select-trigger {
-  border: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-ctl);
   background-color: transparent;
-  min-height: 0;
-  padding: 0;
+  min-height: 28px;
+  padding: 2px 10px;
   font-size: 13px;
-  color: var(--gold-bright);
-  font-family: var(--font-display);
-  letter-spacing: 0.03em;
+  font-weight: 600;
+  color: var(--fg);
+}
+.titlebar-league .ui-select-trigger:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border-soft);
 }
 .titlebar-league .ui-select-pop {
-  min-width: 170px;
+  min-width: 180px;
 }
-/* 弹性空白：把语言切换推向右侧，保持可拖拽 */
 .titlebar-spacer {
   flex: 1;
 }
-/* 语言切换（迁入标题栏）：与联盟选择同款下拉，弹层右对齐 */
 .titlebar-lang {
   -webkit-app-region: no-drag;
   display: flex;
   align-items: center;
   height: 100%;
-  padding: 0 14px;
+  padding: 0 12px;
 }
 .titlebar-lang .ui-select-trigger {
-  border: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-ctl);
   background-color: transparent;
-  min-height: 0;
-  padding: 0;
-  font-size: 13px;
-  color: var(--gold-bright);
-  gap: 8px;
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-2);
+  gap: 6px;
+}
+.titlebar-lang .ui-select-trigger:hover {
+  background-color: var(--surface-hover);
+  color: var(--fg);
 }
 .titlebar-lang .ui-select-pop {
   left: auto;
-  right: -14px;
-  min-width: 140px;
+  right: 0;
+  min-width: 136px;
 }
 .window-actions {
   height: 100%;
@@ -86,10 +88,11 @@
   -webkit-app-region: no-drag;
 }
 .window-actions button {
-  width: 46px;
+  width: 44px;
   border: 0;
   background: transparent;
-  color: var(--faint);
+  color: var(--muted);
+  transition: background 0.12s var(--ease), color 0.12s var(--ease);
 }
 .window-actions button:hover {
   background: var(--surface-hover);
@@ -97,99 +100,99 @@
 }
 .window-actions .close:hover {
   background: var(--danger);
-  color: var(--fg);
+  color: #ffffff;
 }
 
-/* ===== 侧边导航 ===== */
+/* ===== 左侧边栏（现代圆角胶囊导航，去竖向光条与字影） ===== */
 .sidebar {
   grid-row: 2 / 3;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   background: var(--sidebar-bg);
+  padding: 8px 0 0;
+}
+.nav-group {
+  padding: 0 8px;
 }
 .sidebar-label {
-  padding: 18px 16px 8px;
+  padding: 12px 10px 6px;
   color: var(--faint);
-  font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
+}
+.nav-group:first-child .sidebar-label {
+  padding-top: 4px;
 }
 .nav-button {
   position: relative;
   width: 100%;
-  height: 44px;
+  height: 36px;
   border: 0;
+  border-radius: var(--radius-ctl);
   background: transparent;
   color: var(--fg-2);
-  font-family: var(--font-display);
-  letter-spacing: 0.02em;
+  font-size: 13px;
+  font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 0 14px;
+  gap: 10px;
+  padding: 0 10px;
+  margin-bottom: 2px;
   text-align: left;
-  transition:
-    background 0.12s,
-    color 0.12s;
+  transition: background 0.12s var(--ease), color 0.12s var(--ease);
 }
 .nav-button svg {
-  width: 17px;
-  height: 17px;
-  stroke-width: 1.6;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+  color: var(--muted);
   flex: none;
-  transition: filter 0.15s;
+  transition: color 0.12s var(--ease);
 }
 .nav-button:hover {
-  background: color-mix(in srgb, var(--gold) 5%, transparent);
+  background: var(--surface-hover);
   color: var(--fg);
+}
+.nav-button:hover svg {
+  color: var(--fg-2);
 }
 .nav-button.active {
   color: var(--gold-bright);
-  /* 官网 side-nav active 同款文字辉光 */
-  text-shadow: 0 0 4px var(--gold-glow);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 20%, transparent), transparent 75%);
-}
-.nav-button.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 2px;
-  /* 官网激活金线：两端渐隐、中心泛白（官网为横线 border-image，此处竖排等价） */
-  background: linear-gradient(180deg, transparent, var(--gold) 25%, #fff 50%, var(--gold) 75%, transparent);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 60%, transparent);
+  font-weight: 600;
+  background: var(--gold-soft);
 }
 .nav-button.active svg {
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--gold) 50%, transparent));
+  color: var(--gold);
 }
 .nav-count {
   margin-left: auto;
   min-width: 22px;
   padding: 1px 6px;
-  border: 1px solid var(--gold-line);
+  border: 1px solid var(--border);
   color: var(--muted);
   text-align: center;
   font: 10px var(--font-mono);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--well) 30%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
 }
 .sidebar-foot {
   margin-top: auto;
-  padding: 13px 14px;
+  padding: 8px;
   border-top: 1px solid var(--border-soft);
 }
+.sidebar-foot .nav-button {
+  margin-bottom: 0;
+}
+
 .state-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--success);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--success) 70%, transparent);
   flex: none;
 }
-
 .status-inline {
   display: flex;
   align-items: center;
@@ -197,60 +200,75 @@
   white-space: nowrap;
 }
 
-/* ===== 主区 ===== */
+/* ===== 主内容区 ===== */
 .main {
   grid-column: 2;
   min-width: 0;
   min-height: 0;
   position: relative;
   overflow: hidden;
+  background: var(--bg);
 }
 .view {
   width: 100%;
   height: 100%;
   overflow: auto;
-  /* 始终预留滚动条宽度：各视图宽度一致，内容水平中点不随滚动条增减跳动 */
   scrollbar-gutter: stable;
 }
 
-/* macOS 红绿灯避让（hiddenInset 红绿灯占左上 ~70px） */
-body.darwin .brand-mark { padding-left: 84px; }
-
-/* 设置入口在侧栏底部独立区：底边不留 padding，按钮贴住状态栏分界线 */
-.sidebar-foot { padding: 0; }
-.sidebar-foot .nav-button { border-top: 1px solid var(--border-soft); }
+/* macOS 红绿灯避让 */
+body.darwin .brand-mark {
+  padding-left: 84px;
+}
 
 /* 搜索历史 */
-.history-list { padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad); display: grid; gap: var(--block-gap); align-content: start; }
-.history-row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 11px 14px; }
-.history-row:hover { border-color: var(--gold-dim); }
-.history-main { flex: 1; min-width: 0; }
-.history-summary { color: var(--fg); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.history-meta { margin-top: 3px; color: var(--faint); font-size: 11px; }
-.history-actions { display: flex; align-items: center; gap: 6px; flex: none; }
-
-.state-tag { border: 1px solid var(--gold-line); border-radius: 2px; color: var(--gold); padding: 1px 7px; font-size: 11px; letter-spacing: 0.06em; }
-
-/* ===== 浅色主题：选中态与强调加强（2026-09-27 画布评审「浅色 · 加强方案」）=====
-   白底上金色辉光与细边线都显得淡：选中项改为加底色、加粗文字、加粗边线，去掉辉光。 */
-:root[data-theme='light'] .sidebar-label { color: var(--muted); }
-:root[data-theme='light'] .nav-button.active {
-  font-weight: 600;
-  text-shadow: none;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 20%, transparent), color-mix(in srgb, var(--gold) 4%, transparent) 80%);
+.history-list {
+  padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad);
+  display: grid;
+  gap: var(--block-gap);
+  align-content: start;
 }
-:root[data-theme='light'] .nav-button.active::before { width: 3px; background: var(--gold); box-shadow: none; }
-:root[data-theme='light'] .nav-button.active svg { filter: none; }
-:root[data-theme='light'] .tabs button.active { font-weight: 600; }
-:root[data-theme='light'] .tabs button.active::after { height: 3px; box-shadow: none; }
-:root[data-theme='light'] .chip[aria-pressed='true'],
-:root[data-theme='light'] .chip.active {
-  font-weight: 600;
-  background: color-mix(in srgb, var(--gold) 20%, transparent);
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  padding: 12px 14px;
 }
-:root[data-theme='light'] .btn:not(.primary) { border-color: var(--border); }
-:root[data-theme='light'] .btn.primary { color: #fffaf0; text-shadow: none; }
-:root[data-theme='light'] .input,
-:root[data-theme='light'] select,
-:root[data-theme='light'] .ui-select-trigger { border-color: #bdb7ab; }
-:root[data-theme='light'] .regex-panel h4 { color: var(--fg); }
+.history-row:hover {
+  border-color: var(--gold-dim);
+}
+.history-main {
+  flex: 1;
+  min-width: 0;
+}
+.history-summary {
+  color: var(--fg);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.history-meta {
+  margin-top: 3px;
+  color: var(--faint);
+  font-size: 11px;
+}
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.state-tag {
+  border: 1px solid var(--gold-line);
+  border-radius: 4px;
+  color: var(--gold-bright);
+  background: var(--gold-soft);
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 500;
+}

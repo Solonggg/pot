@@ -1,4 +1,4 @@
-/* 技能库视图：单栏 + 多列自适应网格（图标 + 名称），悬浮弹游戏内宝石 tooltip */
+/* 技能库视图：极简纯白卡片网格，悬浮保留 PoE 原版深色宝石 tooltip */
 .skills-layout {
   height: 100%;
   display: flex;
@@ -7,26 +7,21 @@
   min-height: 0;
 }
 .skills-search {
-  width: 240px;
+  width: 248px;
 }
-/* 工具栏第二行：属性 chip 行，独占一行、横向 wrap */
 .skills-attr-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: var(--block-gap);
 }
-/* 属性 chip 复用全局 .chip 基座；选中走金色系（金色纪律：不上红绿蓝） */
 .skills-attr-filters .chip {
   cursor: pointer;
-  transition: border-color 0.12s, color 0.12s;
 }
-/* chip 激活态（金色系）见全局 .chip[aria-pressed='true']（controls.css） */
-
 .skills-stats {
   margin-left: auto;
-  color: var(--faint);
-  font-size: 12px;
+  color: var(--muted);
+  font: 12px var(--font-mono);
 }
 
 .skills-grid {
@@ -34,33 +29,37 @@
   min-height: 0;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(204px, 1fr));
+  gap: 8px;
   align-content: start;
-  padding-right: 2px;
+  padding-right: 4px;
+  padding-bottom: 12px;
 }
 .skills-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--border-soft);
-  border-radius: 3px;
-  background: var(--surface-2);
+  gap: 9px;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
   cursor: default;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--fg-2);
+  transition: border-color 0.12s var(--ease), box-shadow 0.12s var(--ease), color 0.12s var(--ease);
 }
 .skills-cell:hover {
   border-color: var(--gold-line);
   color: var(--fg);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 .skills-icon {
   flex: 0 0 auto;
   width: 26px;
   height: 26px;
   object-fit: contain;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 .skills-name {
   flex: 1;
@@ -70,26 +69,23 @@
 }
 .skills-empty {
   grid-column: 1 / -1;
-  padding: 16px;
+  padding: 24px 16px;
   text-align: center;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
-/* 属性分组标题行：撑满整行，金色小标题 + 底部细线 */
 .skills-group-title {
   grid-column: 1 / -1;
-  margin-top: 8px;
+  margin-top: 10px;
   padding: 4px 2px 6px;
   border-bottom: 1px solid var(--border);
-  color: var(--gold);
-  font: 600 12px var(--font-display);
-  letter-spacing: 0.06em;
+  color: var(--fg);
+  font: 600 12.5px var(--font-display);
 }
 .skills-group-title:first-child {
   margin-top: 0;
 }
-/* 分组标题内条数：淡色等宽小字，避免括号在三语下的排版差异 */
 .skills-group-count {
   margin-left: 7px;
   color: var(--faint);

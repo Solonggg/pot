@@ -1,7 +1,9 @@
-/* 设计 token：现行规范见 doc/standards/ui-design.md，禁止散落硬编码颜色
-   金色系/文字色 2026-07-05 起对齐官网 pathofexile2.com（Ancients 页）提取值 */
+/* 全局设计 Token（单一浅色极简工坊主题：素石浅灰画布 + 纯白卡片 + 克制深古铜强调）。
+   游戏还原区（物品/技能/通货 tooltip、模拟做装卡片、游戏内 HUD 与示意图）在下方局部作用域
+   独立保留 PoE2 原版深色变量与游戏字体，确保玩家肌肉记忆不受影响。
+   author: wangjie */
 
-/* Cinzel（OFL 许可）：官网 --font-titles 同款 Trajan 风衬线，latin 子集可变字重 400-900 */
+/* 游戏 tooltip 专用内嵌字体（仅用于 .poe-tt / .game-shot 等游戏还原域） */
 @font-face {
   font-family: 'Cinzel';
   font-style: normal;
@@ -9,14 +11,6 @@
   font-display: swap;
   src: url('../assets/fonts/cinzel-latin.woff2') format('woff2');
 }
-
-/* Fontin（exljbris 免费许可）：官网正文/按钮同款（bodyFont 首选 FontinRegular），
-   也是 PoE 游戏内 UI 字体；仅覆盖拉丁字形，CJK 由 Noto Serif SC Variable 兜住。
-   三面统一 ascent/descent-override 重标定基线：原生 hhea（87.9%/26.8%）基线过低，
-   致 Noto 兜底的中文在小控件（22px chip 等）内偏高约 1px；覆写后中文归中、拉丁收敛
-   ±0.5px，和保持 1.147em 不变故无布局位移（2026-07-12 实测定稿）。
-   unicode-range 排除 ≤(U+2264)/≥(U+2265)：Fontin 内是空白字形（不缺形故不回退），
-   排除后交给 Noto Serif SC 兜底，正则工具阈值标签等处可见（2026-07-16） */
 @font-face {
   font-family: 'Fontin';
   font-style: normal;
@@ -47,10 +41,6 @@
   descent-override: 16.5%;
   unicode-range: U+0000-2263, U+2266-10FFFF;
 }
-
-/* Fontin SmallCaps（exljbris 免费许可，与项目内 Fontin 同源）：PoE2 游戏内 tooltip
-   名称行/词缀行专用小型大写字形（官方 web 版 fontin-smallcaps-webfont.woff 原件）；
-   拉丁子集，CJK 仍由 Noto Serif SC Variable 兜底。用于 --font-smallcaps。 */
 @font-face {
   font-family: 'FontinSmallCaps';
   font-style: normal;
@@ -59,63 +49,134 @@
   src: url('../assets/fonts/fontin-smallcaps-webfont.woff') format('woff');
 }
 
-/* 深色主题（默认；2026-09-27 画布评审整体提亮为「暖炭」：底色、文字、金色、边框各亮一档）。同一组变量也声明在浅色主题下的游戏还原区（物品 tooltip、做装物品卡片与 tip），
-   这些区域模拟游戏画面，任何主题下都保持深色；浅色主题见下方 [data-theme='light'] 块。 */
-:root,
-:root[data-theme='light'] :is(.poe-tt, .cs2-card, .cs2-tip, .nav-hud, .craft-hud-surface, .game-shot) {
-  /* 原生控件（select 弹出菜单/滚动条等）跟随暗色，macOS 弹出菜单尤其依赖此声明 */
+/* ===== 全局唯一桌面主题（素石极简浅色工坊） ===== */
+:root {
+  color-scheme: light;
+  /* 画布与表面层级 */
+  --bg-deep: #f2f4f7;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-hover: #f1f3f6;
+  --tooltip-bg: rgba(14, 12, 10, 0.95);
+  /* 品牌主强调（克制深古铜琥珀，保留 PoE 辨识度但彻底去厚重渐变） */
+  --gold: #9a6118;
+  --gold-bright: #7a4b0e;
+  --gold-dim: #b5823b;
+  --gold-line: #decba8;
+  --gold-soft: rgba(154, 97, 24, 0.09);
+  --gold-gradient: linear-gradient(180deg, #9a6118, #7a4b0e);
+  --gold-glow: #9a6118;
+  /* 边线 */
+  --border: #e2e5eb;
+  --border-soft: #eceef2;
+  /* 高对比文字阶梯 */
+  --fg: #111827;
+  --fg-2: #374151;
+  --muted: #6b7280;
+  --faint: #9ca3af;
+  /* 功能语义色 */
+  --success: #15803d;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --danger-text: #b91c1c;
+  /* PoE 稀有度（浅底高可读版） */
+  --rarity-normal: #52525b;
+  --rarity-magic: #3b4cca;
+  --rarity-rare: #946c00;
+  --rarity-unique: #b45309;
+  --mod-blue: #3b4cca;
+  /* 做装领域语义色（浅底高可读版） */
+  --craft-prefix: #be336a;
+  --craft-prefix-line: rgba(190, 51, 106, 0.38);
+  --craft-prefix-bg: rgba(190, 51, 106, 0.08);
+  --craft-suffix: #2563eb;
+  --craft-suffix-line: rgba(37, 99, 235, 0.38);
+  --craft-suffix-bg: rgba(37, 99, 235, 0.08);
+  --craft-ess: #0e7490;
+  --craft-ess-bright: #0c5f76;
+  --craft-ess-line: #7dd3e0;
+  --craft-ess-bg: rgba(14, 116, 144, 0.1);
+  --craft-des: #3f7a20;
+  --craft-des-bright: #326418;
+  --craft-des-line: #a3cf88;
+  --craft-des-bg: rgba(63, 122, 32, 0.1);
+  --affix-fracture: #8f6218;
+  --affix-fracture-line: #d6bc8a;
+  --affix-desecrate: #7c3aed;
+  --affix-desecrate-line: #c4b5fd;
+  --affix-essence: #15803d;
+  --affix-essence-line: #86efac;
+  --affix-crafted-line: #a5b4fc;
+  /* 控件与浮层表面 */
+  --field-bg: #ffffff;
+  --chip-bg: #ffffff;
+  --well: rgba(15, 23, 42, 0.08);
+  --lift: rgba(15, 23, 42, 0.12);
+  --shadow: rgba(15, 23, 42, 0.14);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --btn-bg: #ffffff;
+  --btn-bg-hover: #f3f4f6;
+  --btn-primary-bg: #9a6118;
+  --btn-primary-bg-hover: #7a4b0e;
+  --btn-primary-line: #7a4b0e;
+  --titlebar-bg: #ffffff;
+  --sidebar-bg: #f9fafb;
+  --popover-bg: #ffffff;
+  --toast-bg: #111827;
+  --drawer-bg: #ffffff;
+  --backdrop: rgba(15, 23, 42, 0.34);
+  --scrollbar-thumb: #d1d5db;
+  --on-gold: #ffffff;
+  /* 清晰现代无衬线字体栈（彻底告别小字发虚的宋体；游戏还原区下方独立覆盖回 Fontin/Noto Serif） */
+  --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-smallcaps: 'FontinSmallCaps', 'Noto Serif SC Variable', 'Songti SC', Georgia, serif;
+  --font-mono: 'SFMono-Regular', 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  /* 控件尺寸与页面骨架间距 */
+  --radius-ctl: 6px;
+  --radius-card: 8px;
+  --radius-pill: 999px;
+  --control-h: 30px;
+  --seg-h: 28px;
+  --fs-ctl: 13px;
+  --fs-chip: 11px;
+  --page-pad: 16px;
+  --page-pad-r: 7px;
+  --block-gap: 10px;
+}
+
+/* ===== 游戏还原域局部深色变量（物品/技能/通货 tooltip、做装游戏卡、游戏内悬浮 HUD 与示意图） ===== */
+:is(.poe-tt, .cs2-card, .cs2-tip, .nav-hud, .craft-hud-surface, .game-shot, .hud-root) {
   color-scheme: dark;
-  /* 暖黑基底 */
   --bg-deep: #17130e;
   --bg: #1d1913;
   --surface: #26211a;
   --surface-2: #2d2720;
   --surface-hover: #362f26;
-  --tooltip-bg: rgba(9, 7, 5, 0.94);
-  /* 金属金体系（官网提取：沙金 #ac9563 / hover 亮金 #ffe08a / 暗金 #815f2d） */
+  --tooltip-bg: rgba(9, 7, 5, 0.95);
   --gold: #c4a86f;
   --gold-bright: #ffe49c;
   --gold-dim: #9c7c45;
   --gold-line: #5f4d31;
   --border: #463c2e;
   --border-soft: #3a3228;
-  /* 官网签名渐变金（标题/激活态文字用 background-clip: text）与辉光色 */
-  --gold-gradient: linear-gradient(180deg, #bcb641, #fff4b4 72%, #fff9d7);
-  --gold-glow: #cdbf98;
-  /* 文字（官网：正文羊皮纸 #f1e4c2 / 次级金 #b9ad85）。
-     muted/faint 在暖灰褐同色相内提亮，保证 vs --surface(#17130d) 可读对比：
-     muted #8a847a ≈5.0:1（说明/hint 正文），faint #767065 ≈3.8:1（弱化 id/次要提示）。 */
   --fg: #f7eed7;
   --fg-2: #d4c7a0;
   --muted: #aaa293;
   --faint: #928a7b;
-  /* 功能色 */
   --success: #6fa877;
   --warn: #c08a3e;
   --danger: #a8423c;
-  /* PoE 物品稀有度标准色（与游戏内 tooltip 一致，玩家肌肉记忆，禁改） */
+  --danger-text: #d98a85;
   --rarity-normal: #c8c8c8;
   --rarity-magic: #8888ff;
   --rarity-rare: #ffff77;
   --rarity-unique: #af6025;
   --mod-blue: #8888ff;
-  /* 做装领域色（craftsim 专用语义，禁止挪作普通 UI 配色）。
-     前缀/后缀强调贯穿列头、目标分组、步骤侧标；精华=青、渎灵=绿为 UI 强调
-     （T 阶按钮、可信度标），来源徽标（badge/tag）还原游戏内词缀标签观感。 */
-  --craft-prefix: #e87aa6;
-  --craft-prefix-line: rgba(232, 122, 166, 0.55);
-  --craft-prefix-bg: rgba(232, 122, 166, 0.1);
-  --craft-suffix: #5b93e0;
-  --craft-suffix-line: rgba(91, 147, 224, 0.55);
-  --craft-suffix-bg: rgba(91, 147, 224, 0.1);
-  --craft-ess: #3bc4d4;
   --craft-ess-bright: #76dbe8;
-  --craft-ess-line: #2b7d87;
-  --craft-ess-bg: rgba(59, 196, 212, 0.2);
-  --craft-des: #79b14d;
   --craft-des-bright: #9bd06d;
-  --craft-des-line: #4d6f32;
-  --craft-des-bg: rgba(121, 177, 77, 0.2);
   --affix-fracture: #caa15a;
   --affix-fracture-line: #6b5a2f;
   --affix-desecrate: #b18cd6;
@@ -123,120 +184,12 @@
   --affix-essence: #7fb88f;
   --affix-essence-line: #3d6b4a;
   --affix-crafted-line: #3a3f6b;
-  /* 主题相关的表面与控件底（原各视图硬编码，2026-09-27 为浅色主题收拢为变量）。
-     --well / --lift / --shadow 是配色基准，视图用 color-mix(in srgb, var(--well) N%, transparent) 取不同深浅。 */
-  --field-bg: rgba(0, 0, 0, 0.22);
-  --chip-bg: rgba(0, 0, 0, 0.18);
-  --well: #000;
-  --lift: #fff;
-  --shadow: #000;
-  --btn-bg: linear-gradient(180deg, #332b20, #2a2319);
-  --btn-bg-hover: linear-gradient(180deg, #3d3426, #31291e);
-  --btn-primary-bg: linear-gradient(180deg, #ddb672, #b08646 52%, #ac9563);
-  --btn-primary-bg-hover: linear-gradient(180deg, #ebd094, #c59b56 52%, #bfa670);
-  --btn-primary-line: #5e4a23;
-  --titlebar-bg: linear-gradient(180deg, #221c14, #1b1610);
-  --sidebar-bg: linear-gradient(180deg, #1f1a13, #19150f);
-  --popover-bg: #221d16;
-  --toast-bg: #241e17;
-  --drawer-bg: linear-gradient(180deg, #241e16, #1d1812);
-  --backdrop: rgba(10, 8, 5, 0.62);
-  --scrollbar-thumb: #4a4033;
-  --on-gold: #1a1206;
-  --danger-text: #d98a85;
-  /* 字体栈全部以内嵌字体打头，系统字体仅作最终回退（对齐官网：标题 OptimusPrinceps≈Cinzel，
-     正文 Fontin）；CJK 统一由内嵌 Noto Serif SC Variable 承接，摆脱 SimSun/雅黑渲染差异。 */
-  --font-display: 'Cinzel', 'Noto Serif SC Variable', 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
-  --font-body: 'Fontin', 'Noto Serif SC Variable', 'Songti SC', 'SimSun', Georgia, serif;
-  /* PoE2 tooltip 名称/词缀专用小型大写栈；CJK 回退与正文栈一致（游戏简中同为宋体系衬线） */
-  --font-smallcaps: 'FontinSmallCaps', 'Noto Serif SC Variable', 'Songti SC', 'SimSun', Georgia, serif;
-  /* 等宽栈无官网对应物（官网无 mono），保留系统等宽：数字/路径/ID 需要等宽对齐，Fontin 非等宽 */
-  --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  /* 控件尺寸 token（2026-07-12 搜索/过滤工具条统一）：全 app 控件层走这几档，
-     视图 css 不再散落硬编码。语义见 doc/standards/ui-design.md「搜索/过滤工具条」章。 */
-  --radius-ctl: 3px; /* 输入框/按钮/分段按钮/tab 圆角 */
-  --radius-pill: 12px; /* chip 胶囊圆角 */
-  --control-h: 28px; /* 控件（输入框/图标钮/快捷零）最小高度 */
-  --seg-h: 26px; /* 一级分类分段按钮高度（2026-07-12 二次裁决：克制小于输入框，明显大于二级 chip） */
-  --fs-ctl: 13px; /* 控件文字 */
-  --fs-chip: 11px; /* chip 文字 */
-  /* 页面骨架间距（2026-09-27 全应用统一）：页面四周留白 12px，区块（面板、卡片、分栏、工具栏与内容）之间 6px。
-     .view 以 scrollbar-gutter: stable 在右侧预留 9px 滚动条宽度，右内边距取 3px，视觉上四边一致。 */
-  --page-pad: 12px;
-  --page-pad-r: 3px;
-  --block-gap: 6px;
-}
-
-/* 浅色主题（设置 → 外观；2026-09-27 画布方案 B「纸白中性」）：白色表面、中性灰字，古铜只做强调。
-   稀有度与做装领域色在浅底上换同色系深色版，保证可读；游戏还原区仍用上方深色原色。 */
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg-deep: #e9e8e4;
-  --bg: #f2f1ee;
-  --surface: #ffffff;
-  --surface-2: #f6f5f2;
-  --surface-hover: #eeede9;
-  --gold: #8a5a12;
-  --gold-bright: #6a4108;
-  --gold-dim: #a8783a;
-  --gold-line: #c9b48a;
-  --border: #cbc6bb;
-  --border-soft: #dfdad0;
-  --gold-gradient: linear-gradient(180deg, #9c6a1e, #6a4108);
-  --gold-glow: #8a5a12;
-  --fg: #15130f;
-  --fg-2: #37322b;
-  --muted: #544f47;
-  --faint: #6c665d;
-  --success: #3f7a48;
-  --warn: #93601f;
-  --danger: #9b3530;
-  --rarity-normal: #5f5f5f;
-  --rarity-magic: #4b4bc8;
-  --rarity-rare: #857000;
-  --rarity-unique: #9a521c;
-  --mod-blue: #4b4bc8;
-  --craft-prefix: #b83d72;
-  --craft-prefix-line: rgba(184, 61, 114, 0.5);
-  --craft-prefix-bg: rgba(184, 61, 114, 0.08);
-  --craft-suffix: #2f64b0;
-  --craft-suffix-line: rgba(47, 100, 176, 0.5);
-  --craft-suffix-bg: rgba(47, 100, 176, 0.08);
-  --craft-ess: #1b8390;
-  --craft-ess-bright: #146d78;
-  --craft-ess-line: #7cc3cc;
-  --craft-ess-bg: rgba(27, 131, 144, 0.12);
-  --craft-des: #4b7a26;
-  --craft-des-bright: #3c6620;
-  --craft-des-line: #a3c586;
-  --craft-des-bg: rgba(75, 122, 38, 0.12);
-  --affix-fracture: #8a6a2a;
-  --affix-fracture-line: #cdb98a;
-  --affix-desecrate: #7a4fa8;
-  --affix-desecrate-line: #c9b3e0;
-  --affix-essence: #3c7a4f;
-  --affix-essence-line: #a5cdb0;
-  --affix-crafted-line: #b0b4e0;
-  --field-bg: #ffffff;
-  --chip-bg: #ffffff;
-  --well: rgba(60, 50, 30, 0.25);
-  --lift: rgba(60, 50, 30, 0.5);
-  --shadow: rgba(60, 45, 20, 0.3);
-  --btn-bg: linear-gradient(180deg, #ffffff, #f1f0ec);
-  --btn-bg-hover: linear-gradient(180deg, #f6f5f2, #e9e7e2);
-  --btn-primary-bg: linear-gradient(180deg, #9c6a1e, #7a4e0e);
-  --btn-primary-bg-hover: linear-gradient(180deg, #a8762a, #86581a);
-  --btn-primary-line: #5c3a08;
-  --titlebar-bg: #fbfaf8;
-  --sidebar-bg: #f4f2ee;
-  --popover-bg: #ffffff;
-  --toast-bg: #ffffff;
-  --drawer-bg: #ffffff;
-  --backdrop: rgba(40, 35, 25, 0.3);
-  --scrollbar-thumb: #cfcac0;
-  --on-gold: #ffffff;
-  --danger-text: #9b3530;
+  --field-bg: rgba(0, 0, 0, 0.25);
+  --well: #000000;
+  --lift: #ffffff;
+  --shadow: #000000;
+  --font-display: 'Cinzel', 'Noto Serif SC Variable', 'Songti SC', Georgia, serif;
+  --font-body: 'Fontin', 'Noto Serif SC Variable', 'Songti SC', Georgia, serif;
 }
 
 * {
@@ -253,20 +206,8 @@ body,
 body {
   color: var(--fg);
   font: 13px/1.5 var(--font-body);
-  background:
-    radial-gradient(1100px 500px at 50% -10%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 60%),
-    radial-gradient(900px 600px at 85% 110%, rgba(120, 50, 30, 0.05), transparent 55%),
-    var(--bg-deep);
-}
-/* 噪点层：固定、不可交互，只为质感 */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0.35;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background: var(--bg-deep);
+  -webkit-font-smoothing: antialiased;
 }
 button,
 input,
@@ -278,21 +219,21 @@ textarea {
 button {
   cursor: pointer;
 }
-/* 下拉框全局统一：去原生外观 + 金色雪佛龙箭头；各视图只允许微调尺寸/底色（用 background-color，
-   background 简写会冲掉箭头图）。.ui-select-trigger 是自绘 Select 组件的触发钮，与 select 同貌 */
+
+/* 下拉框全局统一 */
 select,
 .ui-select-trigger {
   appearance: none;
-  min-height: 28px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 4px 26px 4px 9px;
+  min-height: var(--control-h);
+  border: 1px solid #d5d9e2;
+  border-radius: var(--radius-ctl);
+  padding: 4px 28px 4px 10px;
   background-color: var(--field-bg);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ac9563' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 8px center;
+  background-position: right 9px center;
   cursor: pointer;
-  transition: border-color 0.12s;
+  transition: border-color 0.14s var(--ease), background-color 0.14s var(--ease);
 }
 select:hover,
 .ui-select-trigger:hover {
@@ -303,25 +244,23 @@ select:disabled,
   opacity: 0.45;
   cursor: not-allowed;
 }
-/* 弹出菜单项跟随暗色（Chromium 支持 option 背景色） */
 select option,
 select optgroup {
-  background: var(--surface-2);
+  background: var(--surface);
   color: var(--fg);
 }
-/* 自绘 Select 组件：弹层与词缀建议浮层（.suggestions）同一视觉 */
+
+/* 自绘 Select 组件 */
 .ui-select {
   position: relative;
 }
 .ui-select-trigger {
   width: 100%;
   text-align: left;
-  /* caret 用真实 DOM 元素，标签与 caret 分居两端；padding-right 让位给系统 background-image chevron 时的 26px 由 flex 布局取代 */
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-right: 9px;
-  /* 覆盖全局 select 的 background-image chevron：自绘 Select 用 DOM caret，避免双箭头 */
+  padding-right: 10px;
   background-image: none;
 }
 .ui-select-label {
@@ -331,18 +270,17 @@ select optgroup {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* 下拉 caret：CSS 三角（不引图标库），金色，展开时翻转，与文本输入框明确区分 */
 .ui-select-caret {
   flex: 0 0 auto;
   width: 0;
   height: 0;
   border-left: 4px solid transparent;
   border-right: 4px solid transparent;
-  border-top: 5px solid var(--gold-dim);
-  transition: transform 0.12s, border-top-color 0.12s;
+  border-top: 5px solid var(--muted);
+  transition: transform 0.14s var(--ease), border-top-color 0.14s var(--ease);
 }
 .ui-select-trigger:hover .ui-select-caret {
-  border-top-color: var(--gold-bright);
+  border-top-color: var(--gold);
 }
 .ui-select-caret[data-open] {
   transform: rotate(180deg);
@@ -353,32 +291,35 @@ select optgroup {
   min-width: 100%;
   width: max-content;
   max-width: 320px;
-  top: calc(100% + 3px);
+  top: calc(100% + 4px);
   z-index: 30;
   margin: 0;
-  padding: 3px;
+  padding: 4px;
   list-style: none;
-  border: 1px solid var(--gold-line);
-  border-radius: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   background: var(--popover-bg);
-  box-shadow: 0 16px 36px color-mix(in srgb, var(--shadow) 60%, transparent);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
   max-height: 260px;
   overflow: auto;
 }
 .ui-select-pop li {
-  padding: 5px 9px;
-  border-radius: 2px;
+  padding: 6px 10px;
+  border-radius: 5px;
   cursor: pointer;
   color: var(--fg-2);
   white-space: nowrap;
 }
 .ui-select-pop li[data-active] {
-  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  background: var(--surface-hover);
   color: var(--fg);
 }
 .ui-select-pop li[aria-selected='true'] {
   color: var(--gold-bright);
+  font-weight: 600;
+  background: var(--gold-soft);
 }
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
@@ -387,7 +328,7 @@ a:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 50%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 32%, transparent);
   position: relative;
   z-index: 2;
 }
@@ -404,11 +345,14 @@ summary:focus-visible,
 }
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border: 2px solid var(--bg-deep);
-  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--gold-dim);
+  background: #9ca3af;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 @media (prefers-reduced-motion: reduce) {

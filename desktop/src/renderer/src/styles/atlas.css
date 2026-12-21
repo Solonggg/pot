@@ -11,14 +11,14 @@
 .atlas-add { position: relative; display: flex; gap: 6px; flex: none; }
 .atlas-add .input { width: 260px; }
 
-/* 标记表（表头与行沿用 .modifier-table 的写法） */
+/* 标记表 */
 .mark-table { width: 100%; border-collapse: collapse; border-bottom: 1px solid var(--border); }
-.mark-table th { background: var(--surface-2); color: var(--muted); font: 600 12px var(--font-display); letter-spacing: 0.04em;
-  text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-.mark-table td { padding: 7px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; font-size: 13px; }
+.mark-table th { background: var(--surface-2); color: var(--muted); font: 600 11.5px var(--font-display);
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.mark-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; font-size: 12.5px; }
 .mark-table tr:last-child td { border-bottom: 0; }
-.mark-table tr.is-marked td { background: color-mix(in srgb, var(--gold) 7%, transparent); }
-.mark-table tr.group-row td { background: var(--surface-2); color: var(--muted); font-size: 11px; letter-spacing: 0.04em; padding: 5px 10px; }
+.mark-table tr.is-marked td { background: var(--gold-soft); }
+.mark-table tr.group-row td { background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 600; padding: 6px 10px; }
 .mark-table .affix { color: var(--fg); }
 .mark-table .num { width: 1%; white-space: nowrap; }
 .mark-table .cond { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
@@ -31,21 +31,19 @@
 .map-rest { gap: 6px; }
 .mark-table .rumour-note .input { width: 100%; }
 .mark-empty { padding: 18px 10px; text-align: center; color: var(--faint); font-size: 12px; }
-.atlas-tag { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 2px; padding: 0 6px;
-  font-size: 11px; line-height: 18px; color: var(--fg-2); white-space: nowrap; }
+.atlas-tag { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 4px; padding: 0 7px;
+  font-size: 11px; line-height: 19px; color: var(--fg-2); background: var(--surface-2); white-space: nowrap; }
 .mark-table .affix .atlas-tag { margin-left: 6px; }
 .atlas-tag.muted { color: var(--faint); }
-.atlas-tag.preset { color: var(--gold); border-color: var(--gold-dim); }
-:root[data-theme='light'] .atlas-tag.preset { color: var(--gold-bright); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); }
-:root[data-theme='light'] .mark-table th { color: var(--fg-2); background: #efece6; }
+.atlas-tag.preset { color: var(--gold-bright); border-color: var(--gold-line); background: var(--gold-soft); }
 .atlas-count { margin-top: 10px; color: var(--faint); font-size: 11px; }
 
 .rumour-filter { display: flex; align-items: center; gap: 10px; }
 .rumour-filter .input { width: 240px; }
 
-/* 游戏内效果示意：模拟游戏画面，任何主题下都保持深色与游戏原色 */
-.game-shot { --mark-high: rgb(77, 255, 106); border: 1px solid #3a2f1c; background: var(--tooltip-bg);
-  box-shadow: 0 6px 24px color-mix(in srgb, var(--shadow) 60%, transparent); font-family: var(--font-smallcaps); }
+/* 游戏内效果示意：模拟游戏画面，独立保留深色与游戏原色 */
+.game-shot { --mark-high: rgb(77, 255, 106); border: 1px solid #3a2f1c; border-radius: var(--radius-ctl); overflow: hidden; background: var(--tooltip-bg);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16); font-family: var(--font-smallcaps); }
 .game-shot .gs-head { text-align: center; padding: 6px 10px 5px; border-bottom: 1px solid #5a4424;
   background: linear-gradient(180deg, #3a2a14, #1e150b); color: var(--poe-magic); font-size: 15px; line-height: 1.3; }
 .game-shot .gs-head.normal { color: var(--poe-normal); }
@@ -55,7 +53,7 @@
 .game-shot .gs-sep { height: 1px; margin: 6px 20px; background: linear-gradient(90deg, transparent, #7a5c2e, transparent); }
 .game-shot .gs-mod { color: var(--poe-magic); }
 .game-shot .gs-mod.hi { color: var(--mark-high); }
-.game-dialog { border: 1px solid #5a4424; background: #1b150d; box-shadow: 0 6px 24px color-mix(in srgb, var(--shadow) 60%, transparent);
+.game-dialog { border: 1px solid #5a4424; border-radius: var(--radius-ctl); overflow: hidden; background: #1b150d; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
   font-family: var(--font-smallcaps); }
 .game-dialog .gd-title { text-align: center; padding: 8px; color: #e6d7b0; font-size: 16px; background: linear-gradient(180deg, #3a2a14, #22190e);
   border-bottom: 1px solid #5a4424; }
@@ -63,7 +61,7 @@
 .game-dialog .gd-opt { text-align: center; padding: 5px 4px; color: #2a2014; font-size: 13px; border-bottom: 1px solid rgba(90, 68, 36, 0.25); }
 .game-dialog .gd-opt.head { background: #9fb3b0; color: #1e2a28; border-radius: 2px; }
 /* 异界地图提示框：重点地图标题「★地图名 备注」用【高價】词缀的亮绿 */
-.game-map { border: 1px solid #3a2f1c; background: var(--tooltip-bg); font-family: var(--font-display); text-align: center; }
+.game-map { border: 1px solid #3a2f1c; border-radius: var(--radius-ctl); overflow: hidden; background: var(--tooltip-bg); font-family: var(--font-display); text-align: center; }
 .game-map .gm-head { padding: 7px 10px; color: #d9c9a3; font-size: 15px; background: linear-gradient(180deg, #2b2116, #1a140d); }
 .game-map .gm-head.hi { color: rgb(77, 255, 106); }
 /* 高评级：羊皮纸浅底上使用高对比深绿（原亮绿在 #e8dcbf 上对比度仅 1.1:1 不可读） */

@@ -1,4 +1,4 @@
-/* 热门 Build 视图：严格复用 tokens.css / controls.css 现行语义变量，暗/亮双主题自适应。 */
+/* 热门 Build 视图：素石极简浅色工坊风格，天赋树星盘局部保留深色画布。 */
 
 .builds-page {
   display: flex;
@@ -117,17 +117,18 @@
   gap: 7px;
   width: 100%;
   text-align: left;
-  padding: 9px 11px;
-  border-radius: var(--radius-ctl);
-  border: 1px solid var(--border-soft);
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
   color: var(--fg);
   cursor: pointer;
-  transition: border-color 120ms var(--ease), background 120ms var(--ease);
+  transition: border-color 120ms var(--ease), background 120ms var(--ease), box-shadow 120ms var(--ease);
 }
 .bd-card:hover {
-  border-color: var(--border);
-  background: var(--surface-hover);
+  border-color: #cfd5df;
+  background: var(--surface-2);
 }
 .bd-card:focus-visible {
   outline: 2px solid var(--gold);
@@ -135,7 +136,8 @@
 }
 .bd-card.is-selected {
   border-color: var(--gold);
-  background: color-mix(in srgb, var(--gold) 11%, var(--surface));
+  background: var(--gold-soft);
+  box-shadow: inset 3px 0 0 var(--gold), var(--card-shadow);
 }
 
 .bd-card-top {
@@ -265,82 +267,82 @@
   white-space: nowrap;
 }
 
-/* 徽标系统（基于 tokens.css 现行功能色，亮暗双主题可读） */
+/* 徽标系统 */
 .bd-badge {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
-  border-radius: 3px;
+  padding: 1px 7px;
+  border-radius: 4px;
   font-size: 11px;
   font-weight: 500;
   border: 1px solid transparent;
 }
 .bd-badge--tr-direct {
-  background: color-mix(in srgb, var(--success) 15%, transparent);
-  border-color: color-mix(in srgb, var(--success) 42%, transparent);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  border-color: color-mix(in srgb, var(--success) 32%, transparent);
   color: var(--success);
 }
 .bd-badge--tr-pivot {
-  background: color-mix(in srgb, var(--warn) 15%, transparent);
-  border-color: color-mix(in srgb, var(--warn) 44%, transparent);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 34%, transparent);
   color: var(--warn);
 }
 .bd-badge--tr-endgame_only {
-  background: color-mix(in srgb, var(--danger) 16%, transparent);
-  border-color: color-mix(in srgb, var(--danger) 48%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 34%, transparent);
   color: var(--danger-text);
 }
 .bd-badge--gold {
-  background: color-mix(in srgb, var(--gold) 16%, transparent);
-  border-color: color-mix(in srgb, var(--gold) 44%, transparent);
-  color: var(--gold);
+  background: var(--gold-soft);
+  border-color: var(--gold-line);
+  color: var(--gold-bright);
 }
 
 .bd-ninja-pill {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
-  border-radius: 3px;
+  padding: 1px 7px;
+  border-radius: 4px;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-  background: color-mix(in srgb, var(--gold) 12%, var(--field-bg));
+  background: var(--gold-soft);
   border: 1px solid var(--gold-line);
-  color: var(--fg);
+  color: var(--gold-bright);
 }
 
 .bd-status-pill {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
-  border-radius: 3px;
+  padding: 1px 7px;
+  border-radius: 4px;
   font-size: 11px;
   border: 1px solid var(--border);
   color: var(--fg-2);
 }
 .bd-status--active {
   color: var(--success);
-  border-color: color-mix(in srgb, var(--success) 42%, var(--border));
-  background: color-mix(in srgb, var(--success) 10%, transparent);
+  border-color: color-mix(in srgb, var(--success) 32%, var(--border));
+  background: color-mix(in srgb, var(--success) 8%, transparent);
 }
 .bd-status--needs_update {
   color: var(--warn);
-  border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
-  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 36%, var(--border));
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
 }
 .bd-status--archived {
   color: var(--muted);
-  background: var(--field-bg);
+  background: var(--surface-2);
 }
 
 .bd-micro-tag {
   display: inline-flex;
   align-items: center;
-  padding: 0 5px;
-  border-radius: 3px;
+  padding: 0 6px;
+  border-radius: 4px;
   font-size: 10.5px;
   font-weight: 600;
   border: 1px solid var(--border);
-  background: var(--chip-bg);
+  background: var(--surface-2);
   color: var(--fg-2);
 }
 
@@ -348,9 +350,9 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 3px;
+  border-radius: 4px;
   font-size: 11.5px;
-  background: var(--field-bg);
+  background: var(--surface-2);
   border: 1px solid var(--border-soft);
   color: var(--fg-2);
 }
@@ -372,11 +374,12 @@
 .bd-hero {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 12px 14px;
-  border-radius: var(--radius-ctl);
-  border: 1px solid var(--border-soft);
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 
 .bd-hero-top {
@@ -445,9 +448,9 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  padding: 8px 10px;
+  padding: 9px 12px;
   border-radius: var(--radius-ctl);
-  background: var(--field-bg);
+  background: var(--surface-2);
   border: 1px solid var(--border-soft);
 }
 
@@ -490,30 +493,31 @@
 }
 
 .bd-transition-banner {
-  padding: 7px 11px;
+  padding: 8px 12px;
   border-radius: var(--radius-ctl);
   font-size: 12.5px;
   line-height: 1.45;
   border: 1px solid var(--border);
-  background: var(--field-bg);
+  background: var(--surface-2);
   color: var(--fg);
 }
 .bd-transition-banner--endgame_only {
-  background: color-mix(in srgb, var(--danger) 14%, var(--field-bg));
-  border-color: color-mix(in srgb, var(--danger) 48%, var(--border));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--danger) 32%, var(--border));
   color: var(--danger-text);
 }
 .bd-transition-banner--pivot {
-  background: color-mix(in srgb, var(--warn) 12%, var(--field-bg));
-  border-color: color-mix(in srgb, var(--warn) 44%, var(--border));
+  background: color-mix(in srgb, var(--warn) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--warn) 34%, var(--border));
 }
 
 /* Season Patch Delta 卡 */
 .bd-delta-card {
-  padding: 11px 13px;
-  border-radius: var(--radius-ctl);
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--gold-line);
-  background: color-mix(in srgb, var(--gold) 8%, var(--surface));
+  background: color-mix(in srgb, var(--gold) 5%, var(--surface));
+  box-shadow: var(--card-shadow);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -601,10 +605,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: var(--radius-ctl);
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
   font-size: 12px;
 }
 .bd-cost-label {
@@ -629,10 +634,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 12px;
-  border-radius: var(--radius-ctl);
-  border: 1px solid var(--border-soft);
+  padding: 10px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .bd-stage-notes {
   margin: 0;
@@ -643,13 +649,14 @@
 
 /* 详情通用分区 */
 .bd-section {
-  padding: 11px 13px;
-  border-radius: var(--radius-ctl);
-  border: 1px solid var(--border-soft);
+  padding: 13px 15px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 .bd-section-title {
   margin: 0;
@@ -677,9 +684,9 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border-radius: var(--radius-ctl);
-  background: var(--field-bg);
+  background: var(--surface-2);
   border: 1px solid var(--border-soft);
 }
 .bd-skill-label {
@@ -755,10 +762,10 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 9px 11px;
+  padding: 10px 12px;
   border-radius: var(--radius-ctl);
   border: 1px solid var(--border-soft);
-  background: var(--field-bg);
+  background: var(--surface-2);
 }
 .bd-slot-card--unique {
   border-left: 3px solid var(--rarity-unique);
@@ -946,12 +953,12 @@
   flex-wrap: wrap;
 }
 .bd-avoid-chip {
-  padding: 3px 8px;
-  border-radius: 3px;
+  padding: 3px 9px;
+  border-radius: 4px;
   font-size: 12px;
-  background: color-mix(in srgb, var(--danger) 12%, var(--field-bg));
-  border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
-  color: var(--fg);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+  color: var(--danger-text);
 }
 
 .bd-check-list {
@@ -996,10 +1003,11 @@
 }
 .bd-modal {
   width: min(520px, 100%);
-  padding: 18px 20px;
-  border-radius: var(--radius-ctl);
+  padding: 20px 22px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--popover-bg);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16);
   color: var(--fg);
   display: flex;
   flex-direction: column;
@@ -1087,8 +1095,8 @@
   width: 100%;
   height: 272px;
   padding: 0;
-  border-radius: 5px;
-  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-card);
+  border: 1px solid #3c3226;
   background: #0c0a08;
   overflow: hidden;
   cursor: pointer;

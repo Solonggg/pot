@@ -1,4 +1,4 @@
-/* 实时物价视图：poe2scout 通货 / 暗金行情表 */
+/* 实时物价视图：极简现代金融行情看板（素石浅色工坊风格） */
 .prices-layout {
   height: 100%;
   display: flex;
@@ -6,13 +6,10 @@
   padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad);
   min-height: 0;
 }
-/* 顶部通货/暗金物品切换（一级）→ 全局 PageTabs，搜索框与「立即同步」放在页签行右侧；
-   搜索框 → 全局 .input（240px 宽，模板内联 style）；
-   横排分类条（二级：全部/通货/碎片/符文…）→ 全局 .chip 小标签，容器 .prices-cats 仅保留 wrap 布局 */
 .prices-cats {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   margin-bottom: var(--block-gap);
 }
 
@@ -20,13 +17,13 @@
   flex: 1;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
   min-height: 0;
 }
-/* 加载骨架：行形与数据表一致，静态占位无动画 */
 .prices-skeleton {
-  padding: 10px 12px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -34,19 +31,20 @@
 .prices-skel-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .skel {
   display: inline-block;
   height: 14px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--border) 55%, transparent);
+  border-radius: 4px;
+  background: var(--border-soft);
 }
-.skel-icon { width: 22px; height: 22px; border-radius: 4px; }
+.skel-icon { width: 24px; height: 24px; border-radius: 6px; }
 .skel-name { flex: 1; max-width: 320px; }
 .skel-num { width: 72px; margin-left: auto; }
 .skel-num + .skel-num { margin-left: 24px; }
 .skel-num.short { width: 46px; }
+
 .prices-table {
   width: 100%;
   border-collapse: collapse;
@@ -57,12 +55,11 @@
   top: 0;
   z-index: 1;
   background: var(--surface-2);
-  color: var(--gold);
-  /* 表头标题层：换 display 衬线（数据格里的数字/价格仍走 --font-mono，见 .price-cur/.price-qty/.trend） */
-  font: 600 12px var(--font-display);
-  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
   text-align: left;
-  padding: 9px 16px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border);
 }
 .prices-table th.num,
@@ -71,13 +68,16 @@
 }
 .prices-table tbody tr {
   border-bottom: 1px solid var(--border-soft);
-  transition: background 0.1s;
+  transition: background 0.1s var(--ease);
+}
+.prices-table tbody tr:last-child {
+  border-bottom: 0;
 }
 .prices-table tbody tr:hover {
-  background: color-mix(in srgb, var(--gold) 5%, transparent);
+  background: var(--surface-hover);
 }
 .prices-table td {
-  padding: 8px 16px;
+  padding: 10px 16px;
   color: var(--fg-2);
   white-space: nowrap;
 }
@@ -96,43 +96,56 @@
   display: flex;
   flex-direction: column;
   color: var(--fg);
+  font-weight: 500;
 }
 .price-base {
   color: var(--muted);
   font-size: 11px;
+  font-weight: 400;
   font-style: normal;
 }
-/* 「全部」合并视图的分类标签：名称右侧小字描边框，弱化不抢眼 */
 .price-cat {
   flex: none;
-  margin-left: 2px;
-  padding: 0 5px;
-  border: 1px solid var(--border-soft);
-  border-radius: 2px;
-  color: var(--faint);
+  margin-left: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--muted);
   font-size: 10px;
+  font-weight: 500;
   font-style: normal;
   line-height: 16px;
 }
 .price-cur {
-  color: var(--gold-bright);
-  font: 600 13px var(--font-mono);
+  color: var(--fg);
+  font: 700 13px var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .price-qty {
-  color: var(--faint);
+  color: var(--muted);
   font: 12px var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .trend {
-  font: 600 12px var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font: 600 11px var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .trend.up {
   color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
 }
 .trend.down {
   color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 .trend.flat {
   color: var(--faint);
+  background: var(--surface-2);
 }
 
 .prices-foot {
@@ -140,36 +153,28 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 4px 0;
+  padding: 10px 4px 0;
   color: var(--muted);
-  font-size: 11px;
-  /* 空态/错误态内容不满一屏时钉在视图底部，来源标签不悬空 */
+  font-size: 12px;
   margin-top: auto;
 }
-/* 左段计数：占位撑开两端，让分页控件居中 */
-.prices-foot-count {
-  flex: 1;
-}
-.prices-source {
-  flex: 1;
-  text-align: right;
-  color: var(--faint);
-}
+.prices-foot-count { flex: 1; }
+.prices-source { flex: 1; text-align: right; color: var(--faint); }
 .prices-notice {
-  margin: 0 4px 8px;
-  padding: 7px 11px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
   border: 1px solid var(--gold-line);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--gold) 6%, transparent);
+  border-radius: var(--radius-ctl);
+  background: var(--gold-soft);
   color: var(--fg-2);
   font-size: 12px;
 }
 
-/* 套利与异动雷达：复用 .prices-table 与 .chip，仅补合成路径排版与分隔符 */
+/* 套利与异动雷达 */
 .prices-cats-sep {
   width: 1px;
   align-self: stretch;
-  margin: 2px 4px;
+  margin: 3px 4px;
   background: var(--border);
 }
 .arb-pair {
@@ -182,6 +187,7 @@
   align-items: center;
   gap: 6px;
   color: var(--fg);
+  font-weight: 500;
 }
 .arb-side img {
   width: 24px;
@@ -190,7 +196,7 @@
   flex: none;
 }
 .arb-mult {
-  color: var(--gold);
+  color: var(--gold-bright);
   font: 600 12px var(--font-mono);
 }
 .arb-arrow {
@@ -199,11 +205,11 @@
 }
 .prices-table td.arb-profit-pos {
   color: var(--success);
-  font: 600 13px var(--font-mono);
+  font: 700 13px var(--font-mono);
 }
 .prices-table td.arb-profit-neg {
   color: var(--danger);
-  font: 600 13px var(--font-mono);
+  font: 700 13px var(--font-mono);
 }
 .prices-table td.arb-profit-flat {
   color: var(--muted);

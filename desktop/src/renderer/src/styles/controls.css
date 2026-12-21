@@ -1,15 +1,7 @@
-/* 全局控件层：跨视图复用的搜索 / 过滤 / 按钮基类。
-   新增控件先来这里找，不要在各视图 css 里再造同类样式。
-   尺寸一律走 tokens.css 的 --radius-* / --control-h / --fs-*；视觉参数照搬 market/items/skills 现状。
-   三控件语义边界（见 doc/standards/ui-design.md「搜索/过滤工具条」章；2026-07-12 二次裁决：按分类层级分）：
-     .tabs    = 页面级分区导航（切换整页内容）
-     .seg-btn = 一级分类（页面主分类切换，单选，紧凑按钮）
-     .chip    = 二级分类（一级之下的细分/条件，单选或多选皆可）+ 可删标签，明显小于一级按钮
-   视觉层级硬性要求：同页出现时一级按钮 > 二级标签，大小对比必须和谐。
+/* 全局基础控件（极简现代浅色工坊风格，无厚重渐变与装饰折角）
+   层级：PageTabs（页签）> .seg-btn（分段切换）> .chip（二级胶囊标签）
    author: wangjie */
 
-/* ---- 复选框 ---- */
-/* 全局基线：勾选走金色，杜绝系统默认蓝破坏金色纪律。各视图只允许调整尺寸，不再各自声明 accent-color */
 input[type='checkbox'] {
   accent-color: var(--gold);
 }
@@ -18,19 +10,22 @@ input[type='checkbox'] {
 .input {
   width: 100%;
   min-height: var(--control-h);
-  border: 1px solid var(--border);
+  border: 1px solid #d5d9e2;
   border-radius: var(--radius-ctl);
   background: var(--field-bg);
-  padding: 5px 9px;
+  padding: 5px 10px;
   color: var(--fg);
-  transition: border-color 0.12s;
+  transition: border-color 0.14s var(--ease), box-shadow 0.14s var(--ease);
 }
 .select {
   width: 100%;
 }
 .input:hover,
 .select:hover {
-  border-color: var(--gold-dim);
+  border-color: #b8becb;
+}
+.input:focus {
+  border-color: var(--gold);
 }
 .input::placeholder {
   color: var(--faint);
@@ -38,46 +33,55 @@ input[type='checkbox'] {
 
 /* ---- 按钮 ---- */
 .btn {
-  min-height: 32px;
-  border: 1px solid var(--gold-line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  border: 1px solid #d5d9e2;
   border-radius: var(--radius-ctl);
   background: var(--btn-bg);
   color: var(--fg-2);
-  padding: 6px 13px;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
+  font-weight: 500;
+  padding: 5px 13px;
+  transition: border-color 0.12s var(--ease), color 0.12s var(--ease), background 0.12s var(--ease);
 }
 .btn:hover {
-  border-color: var(--gold-dim);
+  border-color: #bfc5d2;
   color: var(--fg);
   background: var(--btn-bg-hover);
 }
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(0.5px);
 }
-/* 主按钮：深色文字（--bg-deep）压在金色渐变上，全高度对比 ≥4.5:1（下缘抬到 --gold #ac9563，
-   最暗处中段 #b08646 对深字仍 ≈6:1）。上/中段浅金 tokens 无贴近值，保留硬编码。 */
 .btn.primary {
   background: var(--btn-primary-bg);
   border-color: var(--btn-primary-line);
-  color: var(--bg-deep);
+  color: var(--on-gold);
   font-weight: 600;
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--shadow) 25%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.5), 0 1px 4px color-mix(in srgb, var(--shadow) 50%, transparent);
+  box-shadow: 0 1px 2px rgba(122, 75, 14, 0.2);
 }
 .btn.primary:hover {
   background: var(--btn-primary-bg-hover);
+  border-color: var(--btn-primary-bg-hover);
+  color: var(--on-gold);
 }
 .btn.ghost {
   background: transparent;
+  border-color: transparent;
+}
+.btn.ghost:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-soft);
 }
 .btn.small {
   min-height: 26px;
-  padding: 3px 9px;
+  padding: 3px 10px;
   font-size: 12px;
 }
-/* .sm：收编自 gamefiles（特效页操作条紧凑按钮）；与 .small 同为轻量档，度量略异保留两者 */
 .btn.sm {
-  padding: 4px 10px;
+  min-height: 26px;
+  padding: 3px 10px;
   font-size: 12px;
 }
 .btn:disabled {
@@ -93,139 +97,159 @@ input[type='checkbox'] {
   place-items: center;
   border: 1px solid var(--border);
   border-radius: var(--radius-ctl);
-  background: transparent;
+  background: var(--surface);
   color: var(--muted);
+  transition: border-color 0.12s var(--ease), color 0.12s var(--ease), background 0.12s var(--ease);
 }
 .icon-btn:hover {
   color: var(--fg);
   border-color: var(--gold-dim);
+  background: var(--surface-hover);
 }
 
-/* ---- 分段按钮（一级分类，单选）：质感照搬 items/skills 现状——暗金渐变底，
-   hover 提亮，选中态金色系边/字 + 更亮渐变。激活兼容 [aria-pressed] 与 .active 两种写法。
-   尺寸克制（--seg-h 26px / padding 4px 12px / 12px）：作页面主分类切换，需明显大于二级 chip
-   但小于输入框；不引用 --control-h（那是输入框档）。（2026-07-12 二次裁决） ---- */
+/* ---- 分段按钮（一级分类切换） ---- */
 .seg-group {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 .seg-btn {
   min-height: var(--seg-h);
   padding: 4px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-ctl);
-  background: var(--btn-bg);
+  background: var(--surface);
   color: var(--muted);
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
+  transition: border-color 0.12s var(--ease), color 0.12s var(--ease), background 0.12s var(--ease);
 }
 .seg-btn:hover {
-  border-color: var(--gold-line);
+  border-color: #c8cdd8;
   color: var(--fg);
+  background: var(--surface-hover);
 }
 .seg-btn[aria-pressed='true'],
 .seg-btn.active {
-  border-color: var(--gold-dim);
-  color: var(--gold);
-  background: var(--btn-bg-hover);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  font-weight: 600;
+  background: var(--gold-soft);
 }
 
-/* 通用空态/提示块（PricesView / PatchesView 共用） */
+/* 通用空态/提示块 */
 .empty-note {
-  padding: 28px 16px;
+  padding: 32px 16px;
   text-align: center;
   color: var(--muted);
   font-size: 13px;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 
-/* ---- 下划线 tab（页面级分区导航）：0 圆角、仅底线，激活金字 + ::after 金色下划线 + glow ---- */
+/* ---- 页面级页签（简洁现代下划线，无发光与厚重底光） ---- */
 .tabs {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   border-bottom: 1px solid var(--border);
 }
-/* 只作用于页签项（直接子项），页签行右侧 .page-tabs-extra 里的 .btn / .input 不受影响 */
 .tabs > button {
-  min-height: 36px;
+  min-height: 38px;
   border: 0;
   background: transparent;
   color: var(--muted);
-  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 14px;
   position: relative;
-  font-family: var(--font-display);
-  letter-spacing: 0.03em;
+  transition: color 0.12s var(--ease), background 0.12s var(--ease);
 }
 .tabs > button:hover {
   color: var(--fg);
 }
 .tabs > button.active {
   color: var(--gold-bright);
+  font-weight: 600;
 }
 .tabs > button.active::after {
   content: '';
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 6px;
+  right: 6px;
   bottom: -1px;
   height: 2px;
+  border-radius: 2px 2px 0 0;
   background: var(--gold);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 60%, transparent);
 }
-/* 页面第一层页签（PageTabs，同异界）：带 22px 游戏图标；与下方内容隔一个区块间距；窄窗自动换行防溢出 */
-.page-tabs { flex-wrap: wrap; row-gap: 4px; margin-bottom: var(--block-gap); border-bottom: 0; }
-/* 底光：不画整行底线，未选中无标记；选中项自下而上一层淡金光晕 + 底部 2px 金线，hover 更淡的光晕 */
+.page-tabs {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  margin-bottom: var(--block-gap);
+  border-bottom: 1px solid var(--border);
+}
 .page-tabs > button {
-  border-radius: 4px 4px 0 0;
-  transition: background 0.12s, color 0.12s;
-}
-.page-tabs > button::after,
-.page-tabs > button.active::after {
-  content: none;
+  border-radius: 6px 6px 0 0;
 }
 .page-tabs > button:hover {
-  background: linear-gradient(to top, color-mix(in srgb, var(--gold) 9%, transparent), transparent 75%);
+  background: var(--surface-hover);
 }
 .page-tabs > button.active {
-  background: linear-gradient(to top, color-mix(in srgb, var(--gold) 22%, transparent), transparent 90%);
-  box-shadow: inset 0 -2px 0 var(--gold);
+  background: transparent;
 }
-.page-tabs-extra { margin-left: auto; display: flex; align-items: center; gap: 8px; padding-bottom: 4px; }
-.tabs button.tab-icon { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }
-.tabs button.tab-icon img { width: 22px; height: 22px; object-fit: contain; }
+.page-tabs-extra {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 5px;
+}
+.tabs button.tab-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+.tabs button.tab-icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
 
-/* ---- chip（二级分类：单选/多选皆可 / 可删标签）：激活态上提至基类，
-   兼容各视图 [aria-pressed] 与 .active 两种写法（单选场景如词缀库基底沿用 .active 作测试钩子）---- */
+/* ---- 二级胶囊标签 chip ---- */
 .chip-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 .chip {
-  min-height: 22px;
+  min-height: 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--chip-bg);
   color: var(--fg-2);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 9px;
-  /* line-height:1 消除中文字形基线偏移，配合 inline-flex 居中让文字真正垂直居中于标签 */
-  line-height: 1;
+  gap: 5px;
+  padding: 2px 10px;
+  line-height: 1.2;
   font-size: var(--fs-chip);
+  font-weight: 500;
+  transition: border-color 0.12s var(--ease), background 0.12s var(--ease), color 0.12s var(--ease);
+}
+.chip:hover {
+  border-color: #c8cdd8;
+  background: var(--surface-hover);
+  color: var(--fg);
 }
 .chip[aria-pressed='true'],
 .chip.active {
   color: var(--gold-bright);
+  font-weight: 600;
   border-color: var(--gold);
-  /* 选中态加底色，只靠边线颜色时选中与未选中不易区分（2026-09-27 配色评审） */
-  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  background: var(--gold-soft);
 }
 .chip button {
   border: 0;
@@ -237,64 +261,64 @@ input[type='checkbox'] {
   color: var(--danger);
 }
 
-/* ---- 条件字段行 / 区间 / 快捷零（做条件面板复用）---- */
+/* ---- 条件字段行 / 区间 / 快捷零 ---- */
 .field-row {
   display: grid;
-  grid-template-columns: 88px 1fr;
-  gap: 8px;
+  grid-template-columns: 92px 1fr;
+  gap: 10px;
   align-items: center;
 }
 .field-row label {
   color: var(--fg-2);
   font-size: 12px;
+  font-weight: 500;
 }
 .range-row {
   display: grid;
   grid-template-columns: 1fr 18px 1fr;
-  gap: 5px;
+  gap: 6px;
   align-items: center;
 }
 .range-row span {
   color: var(--faint);
   text-align: center;
 }
-/* 属性需求行「0」快捷（免该属性需求）：range-row 追加 26px 列，toggle 金色 active */
 .range-row.has-zero {
-  grid-template-columns: 1fr 18px 1fr 26px;
+  grid-template-columns: 1fr 18px 1fr 28px;
 }
 .quick-zero {
   min-height: var(--control-h);
   border: 1px solid var(--border);
   border-radius: var(--radius-ctl);
-  background: color-mix(in srgb, var(--well) 24%, transparent);
+  background: var(--surface-2);
   color: var(--muted);
   font: 600 11px var(--font-mono);
   cursor: pointer;
   transition: border-color 0.12s, color 0.12s, background 0.12s;
 }
 .quick-zero:hover {
-  border-color: var(--gold-line);
+  border-color: var(--gold-dim);
   color: var(--fg);
 }
 .quick-zero.active {
   border-color: var(--gold);
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  background: var(--gold-soft);
   color: var(--gold-bright);
 }
 
-/* ---- 折叠过滤分区（手风琴）---- */
+/* ---- 折叠过滤分区 ---- */
 details.filter-section {
   border: 1px solid var(--border);
-  border-radius: var(--radius-ctl);
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--card-shadow);
   transition: border-color 0.15s;
 }
 details.filter-section[open] {
-  border-color: var(--gold-line);
-  background: var(--surface-2);
+  border-color: #d5d9e2;
 }
 .filter-section summary {
-  min-height: 28px;
+  min-height: 34px;
   list-style: none;
   display: flex;
   align-items: center;
@@ -302,8 +326,8 @@ details.filter-section[open] {
   padding: 0 12px;
   color: var(--fg-2);
   cursor: pointer;
-  font: 600 13px var(--font-display);
-  letter-spacing: 0.03em;
+  font-size: 13px;
+  font-weight: 600;
   user-select: none;
 }
 .filter-section summary::-webkit-details-marker {
@@ -314,8 +338,8 @@ details.filter-section[open] {
   width: 6px;
   height: 6px;
   flex: none;
-  border-right: 1.5px solid var(--gold-dim);
-  border-bottom: 1.5px solid var(--gold-dim);
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
   transform: rotate(-45deg);
   transition: transform 0.15s;
 }
@@ -326,24 +350,21 @@ details.filter-section[open] {
 .filter-section[open] summary {
   color: var(--fg);
 }
-/* 字段密集化：range 型两个一行（1fr 1fr），options 型（.full）独占整行 */
 .filter-body {
-  padding: 6px 8px 8px;
+  padding: 8px 10px 10px;
   border-top: 1px solid var(--border-soft);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px 8px;
+  gap: 6px 10px;
 }
 .filter-body .field-row.full {
   grid-column: 1 / -1;
 }
-/* 两栏密集布局下 label 列压窄，让 min/max 有足够宽度 */
 .filter-body .field-row {
-  grid-template-columns: 72px 1fr;
+  grid-template-columns: 74px 1fr;
 }
 
 /* ---- 输入联想浮层 ---- */
-/* 输入框外层作为浮层的定位基准 */
 .affix-input-wrap {
   position: relative;
 }
@@ -351,11 +372,12 @@ details.filter-section[open] {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100% + 3px);
-  z-index: 8;
-  border: 1px solid var(--gold-line);
+  top: calc(100% + 4px);
+  z-index: 20;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   background: var(--popover-bg);
-  box-shadow: 0 16px 36px color-mix(in srgb, var(--shadow) 60%, transparent);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
   max-height: 280px;
   overflow: auto;
 }
@@ -364,7 +386,7 @@ details.filter-section[open] {
   border: 0;
   border-bottom: 1px solid var(--border-soft);
   background: transparent;
-  padding: 8px 10px;
+  padding: 8px 12px;
   text-align: left;
   display: block;
 }
@@ -373,9 +395,8 @@ details.filter-section[open] {
 }
 .suggestion:hover,
 .suggestion.hover {
-  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  background: var(--surface-hover);
 }
-/* 词缀联想行：主文一行，英文原文或档位信息一行 */
 .suggestion-main {
   display: block;
   color: var(--fg);
@@ -385,9 +406,9 @@ details.filter-section[open] {
   color: var(--warn);
   font-size: 10px;
   margin-left: 6px;
-  border: 1px solid var(--warn);
-  border-radius: 2px;
-  padding: 0 3px;
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+  border-radius: 3px;
+  padding: 0 4px;
 }
 .suggestion-en {
   display: block;
@@ -396,49 +417,16 @@ details.filter-section[open] {
   margin-top: 2px;
 }
 
-/* ---- 角饰面板（顶部操作条等复用）---- */
+/* ---- 简洁卡片容器（原 .ornate 去除旧四边折角，保持极简纯白卡） ---- */
 .ornate {
   position: relative;
-  border: 1px solid var(--gold-line);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 4%, transparent), transparent 80px), var(--surface);
-}
-.ornate::before,
-.ornate::after,
-.ornate > .corner::before,
-.ornate > .corner::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-}
-.ornate::before {
-  top: -1px;
-  left: -1px;
-  border-top: 2px solid var(--gold);
-  border-left: 2px solid var(--gold);
-}
-.ornate::after {
-  top: -1px;
-  right: -1px;
-  border-top: 2px solid var(--gold);
-  border-right: 2px solid var(--gold);
-}
-.ornate > .corner::before {
-  bottom: -1px;
-  left: -1px;
-  border-bottom: 2px solid var(--gold);
-  border-left: 2px solid var(--gold);
-}
-.ornate > .corner::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 2px solid var(--gold);
-  border-right: 2px solid var(--gold);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 
-/* ---- 金色开关滑块 Switch（替代复选框；设置 / 汉化 / 特效三页共用） ----
-   轨道/滑块取金色系 token，无饱和红绿蓝；组件见 components/Switch.tsx。 */
+/* ---- 现代开关滑块 Switch ---- */
 .switch-row {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -448,6 +436,7 @@ details.filter-section[open] {
 .switch-text strong {
   display: block;
   font-size: 13px;
+  font-weight: 600;
   color: var(--fg);
 }
 .switch-text span {
@@ -458,20 +447,20 @@ details.filter-section[open] {
 .switch {
   position: relative;
   flex: none;
-  width: 40px;
+  width: 38px;
   height: 22px;
   padding: 0;
-  border: 1px solid var(--gold-line);
+  border: 1px solid #d1d5db;
   border-radius: 999px;
-  background: var(--surface-2);
+  background: #e5e7eb;
   cursor: pointer;
   transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 .switch:hover {
-  border-color: var(--gold-dim);
+  border-color: #9ca3af;
 }
 .switch.on {
-  background: var(--gold-dim);
+  background: var(--gold);
   border-color: var(--gold);
 }
 .switch:disabled {
@@ -485,24 +474,24 @@ details.filter-section[open] {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--muted);
-  transition: transform 0.15s var(--ease), background 0.15s var(--ease);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+  transition: transform 0.15s var(--ease);
 }
 .switch.on .switch-thumb {
-  transform: translateX(18px);
-  background: var(--gold-bright);
+  transform: translateX(16px);
 }
 
-/* ---- 词缀分组徽标（正则工具联想项共用） ---- */
+/* ---- 词缀分组徽标 ---- */
 .type-tag {
   display: inline-block;
   border: 1px solid var(--gold-line);
-  border-radius: 2px;
-  color: var(--gold);
-  padding: 0 5px;
+  border-radius: 4px;
+  color: var(--gold-bright);
+  padding: 0 6px;
   font-size: 10px;
-  letter-spacing: 0.04em;
+  font-weight: 600;
   margin-right: 6px;
   vertical-align: 1px;
-  background: color-mix(in srgb, var(--gold) 6%, transparent);
+  background: var(--gold-soft);
 }

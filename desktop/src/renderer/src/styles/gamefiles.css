@@ -5,7 +5,7 @@
   min-height: 100%;
   padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad);
   display: grid;
-  grid-template-columns: minmax(420px, 560px);
+  grid-template-columns: minmax(520px, 720px);
   gap: var(--block-gap);
   align-content: start;
   justify-content: start;
@@ -43,29 +43,32 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--gold-line);
-  border-radius: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
   color: var(--fg-2);
-  padding: 2px 9px;
+  padding: 2px 10px;
   font-size: 12px;
-  letter-spacing: 0.04em;
+  font-weight: 500;
 }
 .gp-badge .state-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--muted);
 }
 .gp-badge.on {
-  color: var(--gold);
-  border-color: var(--gold-dim);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 32%, var(--border));
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
 }
 .gp-badge.on .state-dot {
   background: var(--success);
 }
 .gp-badge.warn {
   color: var(--warn);
-  border-color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 38%, var(--border));
+  background: color-mix(in srgb, var(--warn) 8%, var(--surface));
 }
 .gp-badge.warn .state-dot {
   background: var(--warn);
@@ -182,9 +185,9 @@
 }
 .gp-font-custom {
   margin-top: 8px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: var(--radius-ctl);
   background: var(--surface-2);
   display: flex;
   align-items: center;
@@ -233,8 +236,7 @@
 }
 .gp-card-head h3 {
   margin: 0;
-  font: 600 16px var(--font-display);
-  letter-spacing: 0.04em;
+  font: 600 15px var(--font-display);
   color: var(--fg);
 }
 .gp-hud-title-row {
@@ -283,11 +285,11 @@
 .gp-stage-dot {
   width: 100%;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
   background: var(--border);
 }
 .gp-stage.active .gp-stage-dot {
-  background: var(--gold-gradient);
+  background: var(--gold);
 }
 .gp-stage.active .gp-stage-name {
   color: var(--gold);
@@ -368,40 +370,44 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   border: 1px solid var(--border-soft);
-  border-radius: 3px;
+  border-radius: var(--radius-ctl);
   background: var(--surface-2);
   cursor: pointer;
   font-size: 12px;
   color: var(--fg-2);
+  transition: border-color 0.12s var(--ease), background-color 0.12s var(--ease), color 0.12s var(--ease);
 }
 .fx-skill-cell:hover {
   border-color: var(--gold-line);
+  background: var(--surface);
+  color: var(--fg);
 }
 .fx-skill-cell.on {
   color: var(--fg);
-  border-color: var(--gold-dim);
-  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border-color: var(--gold);
+  background: var(--gold-soft);
 }
 .fx-skill-cell input[type='checkbox'] {
   flex: 0 0 auto;
   width: 14px;
   height: 14px;
   cursor: pointer;
+  accent-color: var(--gold);
 }
 .fx-skill-icon {
   flex: 0 0 auto;
   width: 24px;
   height: 24px;
   object-fit: contain;
-  border-radius: 2px;
+  border-radius: 4px;
 }
-/* 无图标占位：同尺寸暗色方块，保持网格对齐。 */
+/* 无图标占位：浅灰圆角方块，保持网格对齐。 */
 .fx-skill-icon-empty {
   display: inline-block;
-  background: color-mix(in srgb, var(--well) 35%, transparent);
-  border: 1px solid var(--border-soft);
+  background: var(--border-soft);
+  border: 1px solid var(--border);
 }
 .fx-skill-name {
   flex: 1;
@@ -494,11 +500,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--gold-line);
-  border-radius: 4px;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow) 45%, transparent);
+  padding: 12px 14px;
+  background: var(--popover-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 .fx-dims-pop-title {
   font-size: 12px;

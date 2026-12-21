@@ -48,12 +48,9 @@ const initialView = ((): ViewKey => {
 const langParam = new URLSearchParams(window.location.search).get('lang')
 const initialLang: DisplayLang = langParam === 'tw' || langParam === 'en' ? langParam : 'cn'
 
-/** 界面主题：?theme= 参数（截图/显式）优先，否则跟随 settings.theme；写在 <html data-theme>，缺省即深色 */
-const themeParam = new URLSearchParams(window.location.search).get('theme')
-function applyTheme(theme: AppSettings['theme']): void {
-  const tMode = themeParam === 'light' || themeParam === 'dark' ? themeParam : theme
-  if (tMode === 'light') document.documentElement.dataset.theme = 'light'
-  else delete document.documentElement.dataset.theme
+/** 桌面端采用单一浅色极简主题，清理历史残留 data-theme 属性。 */
+function applyTheme(): void {
+  delete document.documentElement.dataset.theme
 }
 
 export interface SyncProgressState {
@@ -219,7 +216,7 @@ export const useAppStore = create<AppState>((set, get) => {
           const nextLang = langParam ? initialLang : s.displayLang || 'cn'
           const nextSettings = { ...s, defaultLeague }
           set({ settings: nextSettings, league: defaultLeague, lang: nextLang })
-          applyTheme(s.theme)
+          applyTheme()
           // 旧联盟已下线时同步写回设置并通知后台物价切换，避免主进程仍沿用失效联盟
           if (validIds.size > 0 && defaultLeague !== storedLeague) {
             void window.pot.settings.save(nextSettings).catch(() => {})
@@ -263,7 +260,7 @@ export const useAppStore = create<AppState>((set, get) => {
       const nextLang = langParam ? initialLang : saved.displayLang || get().lang
       const nextLeague = saved.defaultLeague || get().league
       set({ settings: saved, lang: nextLang, league: nextLeague })
-      applyTheme(saved.theme)
+      applyTheme()
       if (nextLeague && nextLeague !== prevLeague) {
         window.pot.prices.leagueChanged(nextLeague)
       }
