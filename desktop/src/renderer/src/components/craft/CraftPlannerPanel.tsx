@@ -484,12 +484,6 @@ export function CraftPlannerPanel({
             {/* 主干操作步骤 */}
             <div className="cs2-subhead">
               <span>{t('craftsim.planner.stepsTitle', lang)}</span>
-              <span>
-                {t('craftsim.planner.metaStats', lang, {
-                  states: activeStrat.stats.statesExpanded,
-                  ms: activeStrat.stats.solveMs
-                })}
-              </span>
             </div>
             <div className="cs2-steps-list">
               {activeStrat.steps.map((st) => (
@@ -515,7 +509,6 @@ export function CraftPlannerPanel({
                       ))}
                     </div>
                   )}
-                  <div className="cs2-step-note">{st.onMissNote}</div>
                 </div>
               ))}
             </div>

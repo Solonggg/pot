@@ -61,7 +61,6 @@ export function PriceRebalancePanel({
   return (
     <section className="regex-panel">
       <h4>{t('filter.price.title')}</h4>
-      <p className="flt-price-desc">{t('filter.price.desc')}</p>
       <label className="flt-check">
         <input type="checkbox" checked={keepManual} onChange={(e) => onKeepManualChange(e.target.checked)} />
         <span>{t('filter.price.keepManual')}</span>

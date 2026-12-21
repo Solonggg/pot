@@ -78,13 +78,16 @@ struct SettingsScreen: View {
     @ViewBuilder private var manifestUpdateRow: some View {
         let up = store.dataUpdater
         let canInstall = up.checkResult?.hasUpdate == true && up.checkResult?.schemaCompatible == true
+        let status = manifestStatusText(up)
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(store.t("ios.settings.data.updateTitle")).font(.system(size: 15)).foregroundStyle(Palette.fg)
-                Text(manifestStatusText(up))
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(up.error != nil || (up.checkResult?.hasUpdate == true && up.checkResult?.schemaCompatible == false) ? Palette.dangerText : Palette.muted)
-                    .lineLimit(2)
+                if let status {
+                    Text(status)
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(up.error != nil || (up.checkResult?.hasUpdate == true && up.checkResult?.schemaCompatible == false) ? Palette.dangerText : Palette.muted)
+                        .lineLimit(2)
+                }
             }
             Spacer(minLength: 8)
             if up.checking || up.updating {
@@ -119,7 +122,7 @@ struct SettingsScreen: View {
         .padding(.horizontal, 14).padding(.vertical, 10)
     }
 
-    private func manifestStatusText(_ up: DataUpdater) -> String {
+    private func manifestStatusText(_ up: DataUpdater) -> String? {
         if up.updating {
             if let p = up.progress, p.contains("/") {
                 return store.t("ios.settings.data.updatingAssets", ["progress": p])
@@ -138,19 +141,15 @@ struct SettingsScreen: View {
             }
             return store.t("ios.settings.data.upToDate")
         }
-        return store.t("ios.settings.data.updateHint")
+        return nil
     }
 
     /// 官网账号：未登录点了打开登录页；已登录显示账号名与退出
     @ViewBuilder private var accountRow: some View {
-        let subtitle = { (key: String) in Text(store.t(key)).font(.system(size: 12.5)).foregroundStyle(Palette.faint).lineLimit(2) }
         if let name = store.trade.accountName {
             HStack(spacing: 10) {
                 Circle().fill(Palette.success).frame(width: 8, height: 8)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(store.t("ios.settings.tradeAccount") + " · " + name).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
-                    subtitle("ios.settings.tradeLoggedHint")
-                }
+                Text(store.t("ios.settings.tradeAccount") + " · " + name).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
                 Spacer(minLength: 8)
                 Button { Task { await store.trade.logout() } } label: {
                     Text(store.t("ios.settings.tradeLogout")).font(.system(size: 14)).foregroundStyle(Palette.dangerText)
@@ -158,19 +157,16 @@ struct SettingsScreen: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 14).padding(.vertical, 8)
+            .padding(.horizontal, 14).frame(minHeight: 50)
         } else {
             Button { store.tradeLoginShown = true } label: {
                 HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(store.t("ios.settings.tradeAccount")).font(.system(size: 15)).foregroundStyle(Palette.fg)
-                        subtitle("ios.settings.tradeLoginHint")
-                    }
+                    Text(store.t("ios.settings.tradeAccount")).font(.system(size: 15)).foregroundStyle(Palette.fg)
                     Spacer(minLength: 8)
                     Text(store.t("ios.settings.tradeLogin")).font(.system(size: 14)).foregroundStyle(Palette.gold).fixedSize()
                     chevron
                 }
-                .padding(.horizontal, 14).padding(.vertical, 8).contentShape(Rectangle())
+                .padding(.horizontal, 14).frame(height: 50).contentShape(Rectangle())
             }
             .buttonStyle(RowPressStyle())
         }
@@ -182,8 +178,6 @@ struct SettingsScreen: View {
             Text(store.t("ios.settings.defensePref")).font(.system(size: 15)).foregroundStyle(Palette.fg)
             @Bindable var market = store.market
             DefensePicker(selection: $market.defensePref)
-            Text(store.t("ios.settings.defensePrefHint")).font(.system(size: 12.5)).foregroundStyle(Palette.faint)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
     }

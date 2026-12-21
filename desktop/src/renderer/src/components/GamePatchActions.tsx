@@ -30,8 +30,7 @@ export function GamePatchActions({
   result,
   canRestore,
   onApply,
-  onRestore,
-  restoreHint
+  onRestore
 }: {
   disabled: boolean
   busy: boolean
@@ -42,8 +41,6 @@ export function GamePatchActions({
   onApply(): void
   /** 可选：传入才渲染「还原」按钮。还原按域进行（只撤本页补丁，另一页保留）。 */
   onRestore?: () => void
-  /** 还原按钮下方的说明小字（各页自述本页还原语义）。 */
-  restoreHint?: string
 }): JSX.Element {
   const t = useT()
   const activeIdx = progress ? stages.indexOf(progress.stage) : -1
@@ -60,8 +57,6 @@ export function GamePatchActions({
           </button>
         )}
       </div>
-      {/* 还原语义提示（muted 色遵金色纪律）。 */}
-      {onRestore && restoreHint && <div className="gp-restore-hint">{restoreHint}</div>}
 
       {progress && (
         <div className="gp-progress" role="progressbar" aria-label={t('gamefiles.progress.label')}>

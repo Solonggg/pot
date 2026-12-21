@@ -53,13 +53,6 @@ struct CraftItemCard: View {
                 }
             }
 
-            if item.rarity == .normal && item.sockets.isEmpty {
-                Hairline().padding(.vertical, 12)
-                Text(store.t("ios.craft.emptyHint"))
-                    .font(.system(size: 13))
-                    .foregroundStyle(Palette.faint)
-            }
-
             if item.rarity != .normal {
                 Hairline().padding(.vertical, 12)
                 VStack(alignment: .leading, spacing: 14) {

@@ -28,7 +28,7 @@ iOS 端测试：`cd ios && scripts/test.sh`
 
 - 游戏内容数据进入 `shared/data/game.db`；新表同步更新 `check:data`。
 - IPC 契约集中在 `desktop/src/shared/ipc.ts`；renderer 不直接使用 Node API。
-- UI 改动遵守 `doc/standards/ui-design.md`，复用 tokens、controls 和现有组件。
+- UI 改动遵守 `doc/standards/ui-design.md`，复用 tokens、controls 和现有组件；页面元素用简洁自明的命名，非必要不添加补充说明或实现思路文案。
 - 汉化与特效应用先恢复基线、合并计划、一次写回独立 Pot bundle。
 - 官网、交易站和 poe2db 的证据职责不得混淆，详见工程规范。
 - 修改只覆盖当前任务，保留用户已有工作区改动。

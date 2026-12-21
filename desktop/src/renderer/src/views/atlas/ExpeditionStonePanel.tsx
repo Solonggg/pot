@@ -79,7 +79,6 @@ export function ExpeditionStonePanel({
         <div className="atlas-panel-head">
           <h4>{t('atlasMarks.exp.stone.title')}</h4>
           <div className="exp-head-actions">
-            <span className="atlas-tag preset">{t('atlasMarks.exp.zeroOverlay')}</span>
             <button
               type="button"
               className="btn small"
@@ -100,59 +99,36 @@ export function ExpeditionStonePanel({
         </div>
 
         <div className="exp-switches">
-          <div className="exp-switch-item">
-            <Switch
-              checked={st.runeTextTiles}
-              label={t('atlasMarks.exp.stone.runeTextTiles')}
-              onChange={(v) => updateStone({ runeTextTiles: v })}
-            />
-            <p className="exp-hint">{t('atlasMarks.exp.stone.runeTextTilesHint')}</p>
-          </div>
-
-          <div className="exp-switch-item">
-            <Switch
-              checked={st.inlineRuneEffects}
-              label={t('atlasMarks.exp.stone.inlineRuneEffects')}
-              onChange={(v) => updateStone({ inlineRuneEffects: v })}
-            />
-            <p className="exp-hint">{t('atlasMarks.exp.stone.inlineRuneEffectsHint')}</p>
-          </div>
-
-          <div className="exp-switch-item">
-            <Switch
-              checked={st.enhanceRunePopups}
-              label={t('atlasMarks.exp.stone.enhanceRunePopups')}
-              onChange={(v) => updateStone({ enhanceRunePopups: v })}
-            />
-            <p className="exp-hint">{t('atlasMarks.exp.stone.enhanceRunePopupsHint')}</p>
-          </div>
-
-          <div className="exp-switch-item">
-            <Switch
-              checked={st.highlightPropagation}
-              label={t('atlasMarks.exp.stone.highlightPropagation')}
-              onChange={(v) => updateStone({ highlightPropagation: v })}
-            />
-            <p className="exp-hint">{t('atlasMarks.exp.stone.highlightPropagationHint')}</p>
-          </div>
-
-          <div className="exp-switch-item">
-            <Switch
-              checked={st.alertEnemyBarRunes}
-              label={t('atlasMarks.exp.stone.alertEnemyBarRunes')}
-              onChange={(v) => updateStone({ alertEnemyBarRunes: v })}
-            />
-            <p className="exp-hint">{t('atlasMarks.exp.stone.alertEnemyBarRunesHint')}</p>
-          </div>
-
-          <div className="exp-switch-item">
-            <Switch
-              checked={st.highlightUndiscovered}
-              label={t('atlasMarks.exp.stone.undiscovered')}
-              onChange={(v) => updateStone({ highlightUndiscovered: v })}
-            />
-            <p className="exp-hint">{t('atlasMarks.exp.stone.undiscoveredHint')}</p>
-          </div>
+          <Switch
+            checked={st.runeTextTiles}
+            label={t('atlasMarks.exp.stone.runeTextTiles')}
+            onChange={(v) => updateStone({ runeTextTiles: v })}
+          />
+          <Switch
+            checked={st.inlineRuneEffects}
+            label={t('atlasMarks.exp.stone.inlineRuneEffects')}
+            onChange={(v) => updateStone({ inlineRuneEffects: v })}
+          />
+          <Switch
+            checked={st.enhanceRunePopups}
+            label={t('atlasMarks.exp.stone.enhanceRunePopups')}
+            onChange={(v) => updateStone({ enhanceRunePopups: v })}
+          />
+          <Switch
+            checked={st.highlightPropagation}
+            label={t('atlasMarks.exp.stone.highlightPropagation')}
+            onChange={(v) => updateStone({ highlightPropagation: v })}
+          />
+          <Switch
+            checked={st.alertEnemyBarRunes}
+            label={t('atlasMarks.exp.stone.alertEnemyBarRunes')}
+            onChange={(v) => updateStone({ alertEnemyBarRunes: v })}
+          />
+          <Switch
+            checked={st.highlightUndiscovered}
+            label={t('atlasMarks.exp.stone.undiscovered')}
+            onChange={(v) => updateStone({ highlightUndiscovered: v })}
+          />
         </div>
 
         <details className="exp-rune-ref">
@@ -196,22 +172,16 @@ export function ExpeditionStonePanel({
           <h4>{t('atlasMarks.exp.minimap.title')}</h4>
         </div>
         <div className="exp-switches">
-          <div className="exp-switch-item">
-            <Switch
-              checked={mm.boostIcons}
-              label={t('atlasMarks.exp.minimap.boostIcons')}
-              onChange={(v) => updateMinimap({ boostIcons: v })}
-            />
-            <p className="exp-hint">{t('atlasMarks.exp.minimap.boostIconsHint')}</p>
-          </div>
-          <div className="exp-switch-item">
-            <Switch
-              checked={mm.specialBeams}
-              label={t('atlasMarks.exp.minimap.specialBeams')}
-              onChange={(v) => updateMinimap({ specialBeams: v })}
-            />
-            <p className="exp-hint">{t('atlasMarks.exp.minimap.specialBeamsHint')}</p>
-          </div>
+          <Switch
+            checked={mm.boostIcons}
+            label={t('atlasMarks.exp.minimap.boostIcons')}
+            onChange={(v) => updateMinimap({ boostIcons: v })}
+          />
+          <Switch
+            checked={mm.specialBeams}
+            label={t('atlasMarks.exp.minimap.specialBeams')}
+            onChange={(v) => updateMinimap({ specialBeams: v })}
+          />
         </div>
       </section>
     </>

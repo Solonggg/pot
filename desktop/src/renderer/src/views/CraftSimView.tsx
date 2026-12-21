@@ -542,7 +542,7 @@ export function CraftSimView({
               className={`cs2-have-btn${fracturedKey === info.key ? ' active' : ''}`}
               onClick={(e) => { stop(e); toggleFractured(info) }}
               data-action="toggle-fractured"
-              title="标记为已分裂锁定词缀（混沌/湮灭不损毁）"
+              title={lang === 'en' ? 'Fractured' : '分裂锁定'}
             >
               {lang === 'en' ? 'Frac' : '分裂'}
             </button>

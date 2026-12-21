@@ -436,7 +436,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const groupPanel = (
     <div className="regex-panel">
       <h4>{t('regex.group.title', lang)}</h4>
-      <div className="hint">{t('regex.group.hint', lang)}</div>
       <GroupEditor
         lang={lang}
         groups={groups}
@@ -470,7 +469,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const previewPanel = (
     <div className="regex-panel regex-preview">
       <h4>{t('regex.previewTitle', lang)}</h4>
-      <div className="hint">{t('regex.previewHint', lang)}</div>
       <textarea value={previewText} onChange={(e) => setPreviewText(e.target.value)} placeholder={t('regex.previewPlaceholder', lang)} />
       {preview && (
         <>
@@ -501,7 +499,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const vendorPanel = (
     <div className="regex-panel regex-vendor">
       <h4>{t('regex.vendor.title', lang)}</h4>
-      <div className="hint">{t('regex.vendor.hint', lang)}</div>
       <div className="rv-group">
         <span className="rv-label">{t('regex.vendor.category', lang)}</span>
         <div className="rv-chips">
@@ -564,7 +561,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     <>
       <div className="regex-panel regex-vendor">
         <h4>{t('regex.ws.title', lang)}</h4>
-        <div className="hint">{t('regex.ws.hint', lang)}</div>
         <div className="rv-nums rv-nums-4">
           {WS_NUM_FIELDS.map(([field, value]) => (
             <label key={field} className="rv-num">
@@ -593,10 +589,7 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
           </div>
         </div>
         <div className="rv-group">
-          <span className="rv-label">
-            {t('regex.ws.revives', lang)}
-            <span className="rv-label-hint">{t('regex.ws.revivesHint', lang)}</span>
-          </span>
+          <span className="rv-label">{t('regex.ws.revives', lang)}</span>
           <div className="rv-range">
             <input className="input" type="number" min={0} max={6} value={waystone.revives?.min ?? ''} onChange={(e) => setWsRange('revives', 'min', e.target.value)} data-ws="revivesMin" />
             <span className="rv-range-sep">—</span>
@@ -685,7 +678,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const tabletPanel = (
     <div className="regex-panel regex-vendor">
       <h4>{t('regex.tb.title', lang)}</h4>
-      <div className="hint">{t('regex.tb.hint', lang)}</div>
       <div className="rv-group">
         <span className="rv-label">{t('regex.tb.types', lang)}</span>
         <div className="rv-chips">
@@ -753,7 +745,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const relicPanel = (
     <div className="regex-panel regex-vendor">
       <h4>{t('regex.rl.title', lang)}</h4>
-      <div className="hint">{t('regex.rl.hint', lang)}</div>
       <div className="rv-chips">
         <button type="button" className={`rv-chip${relicCats.length === 0 ? ' active' : ''}`} onClick={() => setRelicCats([])}>
           {t('regex.rl.all', lang)}
@@ -788,20 +779,16 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
           <span className="regex-preset-name">{f.name[lang] ?? f.name.cn}</span>
           <span className="regex-preset-len">{out.length} / {GAME_SEARCH_LIMIT}</span>
         </div>
-        <div className="regex-preset-desc">
-          {f.desc[lang] ?? f.desc.cn} · {t('regex.fav.source', lang)}：{f.source[lang] ?? f.source.cn}
-        </div>
+        <div className="regex-preset-desc">{f.desc[lang] ?? f.desc.cn}</div>
         <div className="regex-preset-out">{out}</div>
         <div className="regex-preset-actions">
           <button className="btn small primary" onClick={() => copy(out, `builtin:${f.key}`)}>
             {copiedKey === `builtin:${f.key}` ? t('item.copied', lang) : t('regex.copy', lang)}
           </button>
-          {f.state ? (
+          {f.state && (
             <button className="btn small" onClick={() => loadBuiltin(f)}>
               {t('regex.fav.loadEdit', lang)}
             </button>
-          ) : (
-            <span className="fav-copy-only">{t('regex.fav.copyOnly', lang)}</span>
           )}
           <button className="btn small" onClick={() => saveBuiltinAsMine(f)}>
             {t('regex.fav.saveAsMine', lang)}
@@ -816,9 +803,7 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div className="fav-group-title">
         {t('regex.fav.builtin', lang)}
         <span className="fav-count">{filteredBuiltins.length} / {BUILTIN_FAVORITES.length}</span>
-        <span className="fav-note">
-          {t('regex.fav.builtinNote', lang)} · {t(clientLang === 'en' ? 'regex.clientEn' : 'regex.clientTw', lang)}
-        </span>
+        <span className="fav-note">{t(clientLang === 'en' ? 'regex.clientEn' : 'regex.clientTw', lang)}</span>
       </div>
       <div className="fav-toolbar">
         <div className="seg-group" role="group" aria-label={t('regex.fav.stageAria', lang)}>
@@ -862,7 +847,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
             <div key={st} className="fav-stage-block">
               <div className="fav-stage-head">
                 <span className="fav-stage-title">{t(`regex.fav.stage.${st}`, lang)}</span>
-                <span className="fav-stage-sub">{t(`regex.fav.stageDesc.${st}`, lang)}</span>
                 <span className="fav-count">{stageItems.length}</span>
               </div>
               <div className="regex-preset-list">{stageItems.map(renderBuiltinCard)}</div>
@@ -957,8 +941,10 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
 
           <aside className="regex-panel regex-output-panel ornate">
             <span className="corner" />
-            <h4>{t('regex.outputTitle', lang)}</h4>
-            <div className="regex-client-note">{t('regex.clientNote', lang, { lang: t(clientLang === 'en' ? 'regex.clientEn' : 'regex.clientTw', lang) })}</div>
+            <div className="regex-output-head">
+              <h4>{t('regex.outputTitle', lang)}</h4>
+              <span className="regex-client-tag">{t(clientLang === 'en' ? 'regex.clientEn' : 'regex.clientTw', lang)}</span>
+            </div>
             <div className={`regex-output${compose.output ? '' : ' empty'}`}>{compose.output || t('regex.outputEmpty', lang)}</div>
 
             {compose.usages.length > 0 && (

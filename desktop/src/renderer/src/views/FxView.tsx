@@ -482,7 +482,6 @@ export function FxView({
           <div className="gp-card-head">
             <h3>{t('fxView.dims.title')}</h3>
           </div>
-          <p>{t('fxView.dims.desc')}</p>
           <div className="gp-toggles">
             {DIM_ROWS.map((d) => (
               <Switch
@@ -491,7 +490,6 @@ export function FxView({
                 disabled={gp.busy}
                 onChange={() => toggleGlobalDim(d)}
                 label={t(`fxView.dims.${d}`)}
-                hint={t(`fxView.dims.${d}.hint`)}
               />
             ))}
           </div>
@@ -506,7 +504,6 @@ export function FxView({
             onApply={onApplySkills}
             onRestore={onRestore}
             canRestore={canRestore}
-            restoreHint={t('fxView.restoreHint')}
           />
         </section>
 
@@ -530,7 +527,6 @@ export function FxView({
             })}
           </span>
         </div>
-        <p>{t('fxView.skills.desc')}</p>
 
         <div className="fx-skill-toolbar">
           <input

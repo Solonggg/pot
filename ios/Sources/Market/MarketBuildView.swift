@@ -335,7 +335,7 @@ struct MarketBuildView: View {
         }
         .padding(.horizontal, 16).padding(.top, 12)
         card {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
                 switch kind {
                 case .free:
                     DefensePicker(selection: Binding(get: { draft.defense ?? [] }, set: { v in edit { $0.defense = v.isEmpty ? nil : v } }))
@@ -345,23 +345,9 @@ struct MarketBuildView: View {
                     PotSegment(options: options, selection: Binding(get: { draft.defense?.joined(separator: "+") ?? "any" },
                                                                     set: { v in edit { $0.defense = v == "any" ? nil : v.components(separatedBy: "+") } }))
                 }
-                Text(defenseHint(kind, names: names, pref: pref)).font(.system(size: 12.5)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
         }
-    }
-
-    private func defenseHint(_ kind: MarketDefenseKind, names: [String: String], pref: String) -> String {
-        guard let d = draft.defense else {
-            if kind == .shield, !store.market.defensePref.isEmpty, !marketShieldDefenses.contains(store.market.defensePref) {
-                return store.t("ios.market.shieldNoMatch", ["v": pref])
-            }
-            return store.t("ios.market.defenseAny")
-        }
-        let on = d.compactMap { names[$0] }.joined(separator: "+")
-        let off = ["ar", "ev", "es"].filter { !d.contains($0) }.compactMap { names[$0] }.joined(separator: "、")
-        return store.t("ios.market.defenseOnly", ["on": on, "off": off])
     }
 
     private func rangeRow(_ def: MarketRangeDef) -> some View {
@@ -808,7 +794,7 @@ struct MarketStatPickerSheet: View {
                         Image(systemName: "line.3.horizontal.decrease")
                             .font(.system(size: 12))
                             .foregroundStyle(Palette.gold)
-                        Text(store.t("ios.market.pickClassForMods"))
+                        Text(store.t("ios.market.pickClass"))
                             .font(.system(size: 12.5))
                             .foregroundStyle(Palette.fg2)
                         Spacer(minLength: 4)

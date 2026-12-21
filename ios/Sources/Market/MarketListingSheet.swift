@@ -153,9 +153,6 @@ struct MarketListingSheet: View {
                 .disabled(traveled != nil)
                 if let travelError {
                     Text(travelError).font(.system(size: 12)).foregroundStyle(Palette.dangerText)
-                } else {
-                    Text(store.t(traveled == true ? "ios.market.hideoutSentHint" : "ios.market.hideoutHint"))
-                        .font(.system(size: 12)).foregroundStyle(Palette.faint)
                 }
             }
             .confirmationDialog(store.t("ios.market.needLogin"), isPresented: $askLogin, titleVisibility: .visible) {

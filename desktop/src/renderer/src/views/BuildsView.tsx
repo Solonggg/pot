@@ -1243,7 +1243,6 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
         >
           <div className="bd-modal">
             <h3 className="bd-modal-title">{tr('builds.import.title')}</h3>
-            <p className="bd-modal-hint">{tr('builds.import.hint')}</p>
 
             <label className="bd-field">
               <span>{tr('builds.import.nameLabel')}</span>

@@ -76,7 +76,7 @@ export function CraftHud(): JSX.Element {
         badge: targets.length > 0 ? '待解析' : '就绪',
         progress: targets.length > 0 ? `0/${targets.length}` : '',
         main: session?.defaultNextAction || '等待解析装备',
-        sub: session?.defaultNextMeta || '悬停装备 Ctrl+C → 按快捷键立即判定',
+        sub: session?.defaultNextMeta || '',
         lines: targets.map(
           (tg): HudAffixLine => ({
             side: tg.gen,
@@ -179,7 +179,7 @@ export function CraftHud(): JSX.Element {
           </button>
         </div>
         <div className="cw-hud-banner-main">{evaluation.main}</div>
-        <div className="cw-hud-banner-sub">{evaluation.sub}</div>
+        {evaluation.sub && <div className="cw-hud-banner-sub">{evaluation.sub}</div>}
       </div>
 
       <div className="cw-hud-lines">
@@ -188,13 +188,13 @@ export function CraftHud(): JSX.Element {
             <div className="cw-hud-step">
               <span className="cw-hud-step-n">1</span>
               <span>
-                游戏内悬停装备按 <kbd>Ctrl+C</kbd>
+                <kbd>Ctrl+C</kbd> 复制装备
               </span>
             </div>
             <div className="cw-hud-step">
               <span className="cw-hud-step-n">2</span>
               <span>
-                按 <kbd>{triggerLabel}</kbd> 判定出货 / 歪货
+                <kbd>{triggerLabel}</kbd> 解析
               </span>
             </div>
           </div>

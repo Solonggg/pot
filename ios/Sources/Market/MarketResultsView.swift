@@ -77,12 +77,6 @@ struct MarketResultsView: View {
                 LazyVStack(spacing: 0) {
                     summary
                     controls
-                    Text(store.t("ios.market.sortTip"))
-                        .font(.system(size: 12.5)).foregroundStyle(Palette.fg2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(Palette.goldTint, in: RoundedRectangle(cornerRadius: 8))
-                        .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 10)
                     ForEach(session.results) { r in
                         MarketListingCard(result: r, classCode: classCode, session: session,
                                           onSort: { key in rerun { await session.resort(store.tradeApi, key: key) } },

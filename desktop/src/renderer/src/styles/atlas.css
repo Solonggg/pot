@@ -100,8 +100,6 @@
 .exp-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
 .exp-switches { display: grid; gap: 10px; }
-.exp-switch-item { display: grid; gap: 3px; }
-.exp-hint { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
 
 /* 33 枚符文大白话折叠速查 */
 .exp-rune-ref { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-soft); }

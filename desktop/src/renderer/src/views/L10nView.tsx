@@ -151,11 +151,6 @@ export function L10nView({
               disabled={gp.busy}
               onChange={(v) => commit({ ...opts, [k]: v })}
               label={t(`l10nView.toggle.${k}.title`)}
-              hint={
-                k === 'campaignRewards' || k === 'minimapIconsBoost'
-                  ? t(`l10nView.toggle.${k}.hint`)
-                  : undefined
-              }
             />
           ))}
         </div>
@@ -208,8 +203,6 @@ export function L10nView({
             ))}
           </div>
         </div>
-
-        {fontCfg.preset === 'semibold' && <p className="gp-font-hint">{t('l10nView.qol.font.semiboldHint')}</p>}
 
         {fontCfg.preset === 'custom' && (
           <div className="gp-font-custom">
@@ -302,14 +295,11 @@ export function L10nView({
           </button>
         </div>
 
-        <p className="gp-font-hint">{t('l10nView.hud.desc')}</p>
-
         <div className="gp-hud-controls">
           <Switch
             checked={hud?.clickThrough ?? false}
             onChange={(v) => void window.pot?.nav?.setOptions({ clickThrough: v }).then(setHud)}
             label={t('l10nView.hud.clickThrough')}
-            hint={t('l10nView.hud.clickThroughHint')}
           />
 
           <div className="switch-row">

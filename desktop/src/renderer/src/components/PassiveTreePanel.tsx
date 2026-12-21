@@ -1938,16 +1938,13 @@ export function PassiveTreeModal({
             </div>
           </div>
 
-          <div className="bd-tree-hint-bar">
-            <span>{tr('builds.passive.tapHint')}</span>
-            {mode === 'main' && ascendancyId && <span className="bd-tree-hint-sep">·</span>}
-            {mode === 'main' && ascendancyId && <span>{tr('builds.passive.clickMedallion')}</span>}
-            {newlyAddedSet.size > 0 && (
+          {newlyAddedSet.size > 0 && (
+            <div className="bd-tree-hint-bar">
               <span className="bd-legend-item">
                 <i className="bd-dot bd-dot--new" />+{newlyAddedSet.size} {tr('builds.passive.newInStage')}
               </span>
-            )}
-          </div>
+            </div>
+          )}
 
           {hoveredNode && tooltipStyle && (
             <div className="bd-pt-tooltip" style={tooltipStyle} role="tooltip">

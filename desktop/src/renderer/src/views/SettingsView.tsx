@@ -86,7 +86,6 @@ function GameCard({
   return (
     <section className="settings-card">
       <h3>{t('settings.section.game')}</h3>
-      <p>{t('settings.game.desc')}</p>
       <div className="setting-form">
         <div className="game-path-row">
           <input
@@ -228,14 +227,11 @@ function AppSettingsCard({
             ]}
           />
         </div>
-        {/* 后台自动同步物价：Switch 滑块（金色纪律） */}
         <Switch
           checked={settings.autoSyncPrices}
           onChange={(next) => onSaveSettings({ ...settings, autoSyncPrices: next })}
           label={t('settings.prices.autoSync')}
-          hint={t('settings.prices.autoSyncHint')}
         />
-        {/* 同步频率小时数（1-24，默认 3）：注入 PricesSync 的检查间隔。关闭自动同步时置灰不可编辑 */}
         <div className={`field-row${settings.autoSyncPrices ? '' : ' disabled'}`}>
           <label>{t('settings.app.syncHours')}</label>
           <div className="sync-hours-field">
@@ -250,7 +246,6 @@ function AppSettingsCard({
               onChange={(e) => setHoursInput(e.target.value)}
               onBlur={commitHours}
             />
-            <span className="sync-hours-hint">{t('settings.app.syncHoursHint')}</span>
           </div>
         </div>
       </div>
@@ -342,7 +337,7 @@ function DataSyncCard(): JSX.Element {
         </span>
       )
     }
-    return <span>{syncAt.manifest ? `${t('settings.sync.lastLabel')} ${relativeTime(syncAt.manifest, t)}` : t('settings.sync.manifestHint')}</span>
+    return <span>{syncAt.manifest ? `${t('settings.sync.lastLabel')} ${relativeTime(syncAt.manifest, t)}` : t('settings.sync.never')}</span>
   }
 
   return (
@@ -353,7 +348,6 @@ function DataSyncCard(): JSX.Element {
           {allRunning ? t('settings.sync.allRunning') : t('settings.sync.all')}
         </button>
       </div>
-      <p>{t('settings.sync.desc')}</p>
       <div className="sync-list">
         {/* GitHub Manifest 整包手动热更新（含异界/物品/技能/词缀全库 + 差量新图标） */}
         <div className="sync-row">

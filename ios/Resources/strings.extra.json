@@ -124,11 +124,6 @@
   "tw": "資料包熱更新",
   "en": "Data pack update"
  },
- "ios.settings.data.updateHint": {
-  "cn": "从 GitHub 手动拉取最新游戏数据与图标",
-  "tw": "從 GitHub 手動拉取最新遊戲資料與圖示",
-  "en": "Fetch latest game.db and new icons from GitHub"
- },
  "ios.settings.data.check": {
   "cn": "检查更新",
   "tw": "檢查更新",
@@ -744,11 +739,6 @@
   "tw": "返回當季驗證庫",
   "en": "Back to Season"
  },
- "ios.builds.standardBanner": {
-  "cn": "当前为常驻经典库（跨赛季底稿）· 点右上角返回当季",
-  "tw": "目前為常駐經典庫（跨賽季底稿）· 點右上角返回當季",
-  "en": "Viewing Standard Library · tap top-right for Season"
- },
  "ios.builds.scope.all": {
   "cn": "全部",
   "tw": "全部",
@@ -965,9 +955,9 @@
   "en": "Modifiers"
  },
  "ios.market.groupTotals": {
-  "cn": "合计属性（先选物品类别可搜词缀）",
-  "tw": "合計屬性（先選物品類別可搜詞綴）",
-  "en": "Totals (pick an item class to search modifiers)"
+  "cn": "合计属性",
+  "tw": "合計屬性",
+  "en": "Totals"
  },
  "ios.market.addCond": {
   "cn": "添加词缀条件",
@@ -1239,21 +1229,6 @@
   "tw": "防禦偏好：{v}",
   "en": "Preference: {v}"
  },
- "ios.market.defenseAny": {
-  "cn": "都不选：不限防御类型",
-  "tw": "都不選：不限防禦類型",
-  "en": "None selected: any defence type"
- },
- "ios.market.defenseOnly": {
-  "cn": "只看带 {on} 的底材，排除带 {off} 的（含三防底材）",
-  "tw": "只看帶 {on} 的基底，排除帶 {off} 的（含三防基底）",
-  "en": "Only bases with {on}; excludes any with {off} (incl. triple-defence bases)"
- },
- "ios.market.shieldNoMatch": {
-  "cn": "盾牌没有「{v}」这种底材，按偏好对不上，默认不限",
-  "tw": "盾牌沒有「{v}」這種基底，與偏好對不上，預設不限",
-  "en": "No shield base has {v}, so this defaults to any"
- },
  "ios.market.yes": {
   "cn": "是",
   "tw": "是",
@@ -1399,16 +1374,6 @@
   "tw": "已請求傳送",
   "en": "Travel requested"
  },
- "ios.market.hideoutHint": {
-  "cn": "电脑上角色在线时，点了直接传送到卖家藏身处",
-  "tw": "電腦上角色在線時，點了直接傳送到賣家藏身處",
-  "en": "With your character online, this sends it to the seller's hideout"
- },
- "ios.market.hideoutSentHint": {
-  "cn": "切到游戏里，在卖家的商人页买下紫框物品",
-  "tw": "切到遊戲裡，在賣家的商人頁買下紫框物品",
-  "en": "Switch to the game and buy the item with the purple border"
- },
  "ios.market.needLogin": {
   "cn": "请先登录官网",
   "tw": "請先登入官網",
@@ -1449,25 +1414,10 @@
   "tw": "登出",
   "en": "Log Out"
  },
- "ios.settings.tradeLoginHint": {
-  "cn": "登录后，即刻购买的物品可在手机上一键前往藏身处",
-  "tw": "登入後，即刻購買的物品可在手機上一鍵前往藏身處",
-  "en": "Log in to travel to a seller's hideout from your phone"
- },
- "ios.settings.tradeLoggedHint": {
-  "cn": "登录状态只保存在本机，只发往 pathofexile.com",
-  "tw": "登入狀態只保存在本機，只發往 pathofexile.com",
-  "en": "Session stays on this device and is only sent to pathofexile.com"
- },
  "ios.settings.defensePref": {
   "cn": "防御偏好",
   "tw": "防禦偏好",
   "en": "Defence Preference"
- },
- "ios.settings.defensePrefHint": {
-  "cn": "搜胸甲、头盔、手套、鞋子、盾牌时，默认只看勾选的防御类型并排除其他防御，每次搜索时可以临时改；都不选则不限。",
-  "tw": "搜胸甲、頭盔、手套、鞋子、盾牌時，預設只看勾選的防禦類型並排除其他防禦，每次搜尋時可以臨時改；都不選則不限。",
-  "en": "When searching body armour, helmets, gloves, boots or shields, only the ticked defence types are shown and others are excluded; change it per search. Tick none for any."
  },
  "ios.settings.section.general": {
   "cn": "通用",
@@ -1488,11 +1438,6 @@
   "cn": "说明",
   "tw": "說明",
   "en": "Notes"
- },
- "ios.market.sortTip": {
-  "cn": "点上方属性排序，或长按词缀、基础属性、价格排序",
-  "tw": "點上方屬性排序，或長按詞綴、基礎屬性、價格排序",
-  "en": "Tap a property above, or long-press a modifier, stat, or price to sort"
  },
  "ios.market.st.mirrored": {
   "cn": "已复制",
@@ -1729,11 +1674,6 @@
   "tw": "切換分類",
   "en": "Change"
  },
- "ios.market.pickClassForMods": {
-  "cn": "先选择物品分类，即可浏览该分类专属词缀",
-  "tw": "先選擇物品分類，即可瀏覽該分類專屬詞綴",
-  "en": "Pick an item class to browse its modifiers"
- },
  "ios.market.filterModsPrompt": {
   "cn": "搜词缀名或拼音首字母",
   "tw": "搜詞綴名或拼音首字母",
@@ -1758,11 +1698,6 @@
   "cn": "添加词缀",
   "tw": "新增詞綴",
   "en": "Add Mod"
- },
- "ios.craft.emptyHint": {
-  "cn": "点击下方基础通货开始做装，或点右上角手动添加底子词缀",
-  "tw": "點擊下方基礎通貨開始做裝，或點右上角手動新增基底詞綴",
-  "en": "Tap an orb below to craft, or add base modifiers above"
  },
  "ios.craft.editAffix": {
   "cn": "编辑词缀",

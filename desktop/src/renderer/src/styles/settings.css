@@ -30,7 +30,7 @@
   padding: 18px 20px;
 }
 .settings-card h3 {
-  margin: 0 0 4px;
+  margin: 0 0 12px;
   font: 600 15px var(--font-display);
   color: var(--fg);
 }
@@ -44,7 +44,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 4px;
+  margin-bottom: 12px;
 }
 .settings-card-head h3 {
   margin: 0;
@@ -102,10 +102,6 @@
 .sync-hours-input {
   width: 72px;
   text-align: center;
-}
-.sync-hours-hint {
-  color: var(--muted);
-  font-size: 12px;
 }
 
 /* 数据同步域列表 */
