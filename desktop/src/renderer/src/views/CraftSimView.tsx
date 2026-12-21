@@ -241,7 +241,7 @@ export function CraftSimView({
     }
   }, [])
 
-  // 复用本地 poe2scout 通货价缓存（零额外网络请求）
+  // 复用本地 poe.ninja 通货价缓存（零额外网络请求）
   useEffect(() => {
     let alive = true
     const api = window.pot?.prices

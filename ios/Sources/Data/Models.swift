@@ -95,12 +95,14 @@ struct CurrencyDetail: Codable, Hashable {
     let nameCn, nameTw, variant: String?
     let en: CurrencyTooltip
     let cn, tw: CurrencyTooltip?
+    var icon: String? = nil
 }
 
 struct UniqueDetail: Codable, Hashable {
     let base: String?
     let en: UniqueTooltip
     let cn, tw: UniqueTooltip?
+    var icon: String? = nil
 }
 
 struct UniqueEntry: Codable, Hashable {

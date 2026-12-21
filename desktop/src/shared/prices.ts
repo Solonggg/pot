@@ -1,6 +1,6 @@
 /**
- * 实时物价（poe2scout 第三方价格聚合）领域类型与展示纯函数
- * 数据源：poe2scout 公开 API（api.poe2scout.com）（GET，只读），与官方 Trade 直连链路相互独立
+ * 实时物价（poe.ninja PoE2 行情聚合）领域类型与展示纯函数
+ * 数据源：poe.ninja PoE2 公开接口（exchange 通货交易所 + stash 暗金市集）（GET，只读），与官方 Trade 直连链路相互独立
  * author: wangjie
  */
 
@@ -15,7 +15,7 @@ export interface PriceCategory {
   kind: PriceKind
 }
 
-/** poe2scout 联盟（含 1 神圣石折合多少崇高石，供价格换算） */
+/** poe.ninja 联盟（含 1 神圣石折合多少崇高石，供价格换算） */
 export interface PriceLeague {
   value: string
   isCurrent: boolean
@@ -68,8 +68,8 @@ export interface PricesCache {
   data: Record<string, PriceEntry[]>
 }
 
-/** prices-cache.json 当前结构版本（结构不兼容变更或补源口径升级时递增，旧缓存视为缺失重新同步） */
-export const PRICES_CACHE_VERSION = 2
+/** prices-cache.json 当前结构版本（结构不兼容变更或数据源切换时递增，旧缓存视为缺失重新同步） */
+export const PRICES_CACHE_VERSION = 3
 
 /** 后台同步间隔下限：4 小时 */
 export const SYNC_INTERVAL_MS = 4 * 60 * 60 * 1000
@@ -89,8 +89,7 @@ function priceLeagueRank(league: PriceLeague): number {
 }
 
 /**
- * 过滤已结束的历史赛季，并按「当前赛季（SC → HC）→ Standard → Hardcore」排序。
- * poe2scout 会长期保留全部已结束旧联盟且顺序不固定；新赛季开启时旧联盟已合入 Standard/Hardcore，
+ * 过滤已结束/非主流联盟（如 Early Access），并按「当前赛季（SC → HC）→ Standard → Hardcore」排序。
  * 只保留当前赛季与永久联盟（全被过滤时兜底保留原列表，避免异常数据导致列表为空）。
  */
 export function normalizePriceLeagues(leagues: PriceLeague[]): PriceLeague[] {
@@ -125,29 +124,26 @@ export interface PricesError {
 }
 
 /** 通货分类三语名（缺失回退缓存 label / apiId）。
-    简中以分类实际内容的官方译名为准（对照 game.db currency 三语表核实）：
-    ultimatum 内容为灵核（poe2db 类别行：灵核 / 靈魂核心）、idol 为雕像（雕像 / 魔偶）、vaultkeys 为「宝库钥匙」（官方物名）、incursion 为穿越机制假说、
-    verisium 为星耀矿石系锻材（poe2db 无 Verisium 独立中文类名，按主体内容命名）。
-    繁中用游戏简繁对应词；英文用 poe2scout 官方分类词（ApiId 对应自然拼写）。 */
+    简中/繁中以游戏官方译名为准；英文对齐 poe.ninja PoE2 分类名。 */
 export const CURRENCY_CATEGORY_LABELS: Record<string, { cn: string; tw: string; en: string }> = {
   currency: { cn: '通货', tw: '通貨', en: 'Currency' },
+  conquerors: { cn: '征服者', tw: '征服者', en: 'Conquerors' },
   fragments: { cn: '碎片', tw: '碎片', en: 'Fragments' },
   runes: { cn: '符文', tw: '符文', en: 'Runes' },
   essences: { cn: '精华', tw: '精華', en: 'Essences' },
-  ultimatum: { cn: '灵核', tw: '靈魂核心', en: 'Ultimatum' },
+  ultimatum: { cn: '灵核', tw: '靈魂核心', en: 'Soul Cores' },
   expedition: { cn: '探险', tw: '探險', en: 'Expedition' },
-  ritual: { cn: '仪式', tw: '儀式', en: 'Ritual' },
-  vaultkeys: { cn: '宝库钥匙', tw: '寶庫鑰匙', en: 'Vault Keys' },
+  ritual: { cn: '仪式', tw: '儀式', en: 'Omens' },
   breach: { cn: '裂隙', tw: '裂隙', en: 'Breach' },
   abyss: { cn: '深渊', tw: '深淵', en: 'Abyss' },
   uncutgems: { cn: '未切割宝石', tw: '未切割寶石', en: 'Uncut Gems' },
-  lineagesupportgems: { cn: '血脉辅助宝石', tw: '血脈輔助寶石', en: 'Lineage Support Gems' },
+  lineagesupportgems: { cn: '血脉辅助宝石', tw: '血脈輔助寶石', en: 'Lineage Gems' },
   delirium: { cn: '谵妄', tw: '譫妄', en: 'Delirium' },
-  incursion: { cn: '穿越', tw: '穿越', en: 'Incursion' },
-  idol: { cn: '雕像', tw: '魔偶', en: 'Idol' },
+  idol: { cn: '雕像', tw: '魔偶', en: 'Idols' },
   verisium: { cn: '星耀矿石', tw: '星耀礦石', en: 'Verisium' },
+  vaultkeys: { cn: '宝库钥匙', tw: '寶庫鑰匙', en: 'Vault Keys' },
+  incursion: { cn: '穿越', tw: '穿越', en: 'Incursion' },
   vaal: { cn: '瓦尔', tw: '瓦爾', en: 'Vaal' },
-  conquerors: { cn: '征服者', tw: '征服者', en: 'Conquerors' },
   forgemarks: { cn: '征服者', tw: '征服者', en: 'Conquerors' }
 }
 
@@ -185,15 +181,17 @@ export const CURRENCY_HOTFIX_ALIASES: readonly {
   }
 ]
 
-/** 暗金分类三语名 */
+/** 暗金分类三语名（对齐 poe.ninja PoE2 8 大暗金分类，保留 map 兼容键） */
 export const UNIQUE_CATEGORY_LABELS: Record<string, { cn: string; tw: string; en: string }> = {
-  accessory: { cn: '饰品', tw: '飾品', en: 'Accessory' },
+  weapon: { cn: '武器', tw: '武器', en: 'Weapons' },
   armour: { cn: '护甲', tw: '護甲', en: 'Armour' },
-  flask: { cn: '药剂', tw: '藥劑', en: 'Flask' },
-  jewel: { cn: '珠宝', tw: '珠寶', en: 'Jewel' },
-  map: { cn: '地图', tw: '地圖', en: 'Map' },
-  weapon: { cn: '武器', tw: '武器', en: 'Weapon' },
-  sanctum: { cn: '圣域', tw: '聖域', en: 'Sanctum' }
+  accessory: { cn: '饰品', tw: '飾品', en: 'Accessories' },
+  flask: { cn: '药剂', tw: '藥劑', en: 'Flasks' },
+  charm: { cn: '咒符', tw: '護符', en: 'Charms' },
+  jewel: { cn: '珠宝', tw: '珠寶', en: 'Jewels' },
+  sanctum: { cn: '圣域', tw: '聖域', en: 'Relics' },
+  tablet: { cn: '碑牌', tw: '碑牌', en: 'Tablets' },
+  map: { cn: '地图', tw: '地圖', en: 'Map' }
 }
 
 /** 分类显示名：命中本地三语表取当前语言（改名即时生效，不受缓存 meta 里旧 label 影响），

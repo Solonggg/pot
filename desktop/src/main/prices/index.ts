@@ -16,7 +16,6 @@ import {
   type PriceSnapshot
 } from '@shared/prices'
 import { PricesClient } from './client'
-import { ensureSupplementCategories, NINJA_EXTRA_CATEGORY_ID } from './ninja'
 import { PricesSync, readCache, writeCache } from './sync'
 import { loadSettings } from '../settings'
 import { withGameDb } from '../gamedata/sqlite'
@@ -63,7 +62,7 @@ async function readCurrencyDetails(): Promise<CurrencyDetails> {
         const map: CurrencyDetails = {}
         for (const r of dbRows(
           db,
-          `SELECT i.name_en, d.stack_max, i.name_cn, i.name_tw, d.variant, d.tt_en, d.tt_cn, d.tt_tw
+          `SELECT i.name_en, d.stack_max, i.name_cn, i.name_tw, d.variant, d.tt_en, d.tt_cn, d.tt_tw, i.icon
            FROM item_currency_detail d JOIN item i ON i.id = d.item_id`
         )) {
           const d: CurrencyDetail = { en: JSON.parse(str(r[5])) }
@@ -73,6 +72,7 @@ async function readCurrencyDetails(): Promise<CurrencyDetails> {
           if (r[4] != null) d.variant = str(r[4]) as CurrencyDetail['variant']
           if (r[6] != null) d.cn = JSON.parse(str(r[6]))
           if (r[7] != null) d.tw = JSON.parse(str(r[7]))
+          if (r[8] != null && str(r[8])) d.icon = str(r[8])
           map[str(r[0])] = d
         }
         // PoE2 1.0 热修更名通货（Sanguar Resin/Thread/Oil）在 game.db 未重采前复用旧名 tooltip 并填入现行三语名
@@ -111,13 +111,14 @@ async function readUniqueDetails(): Promise<UniqueDetails> {
         const map: UniqueDetails = {}
         for (const r of dbRows(
           db,
-          `SELECT i.name_en, u.base_en, u.tt_en, u.tt_cn, u.tt_tw
+          `SELECT i.name_en, u.base_en, u.tt_en, u.tt_cn, u.tt_tw, i.icon
            FROM item_unique_detail u JOIN item i ON i.id = u.item_id AND i.kind = 'unique'`
         )) {
           const d: UniqueDetail = { en: JSON.parse(str(r[2])) }
           if (r[1] != null) d.base = str(r[1])
           if (r[3] != null) d.cn = JSON.parse(str(r[3]))
           if (r[4] != null) d.tw = JSON.parse(str(r[4]))
+          if (r[5] != null && str(r[5])) d.icon = str(r[5])
           map[str(r[0])] = d
         }
         return map
@@ -152,12 +153,9 @@ async function listWithCache(league: string, kind: PriceKind, category: string):
   if (cache && cache.league === league && cache.data[key]) {
     return { entries: cache.data[key], fromCache: true, fetchedAt: cache.syncedAt, syncedAt: cache.syncedAt }
   }
-  // 缓存缺失/联盟不符/缺该分类：网络拉一次（poe2scout 未收录的新赛季补充类直走 poe.ninja）
+  // 缓存缺失/联盟不符/缺该分类：网络拉一次
   const divinePrice = cache?.meta.leagues.find((l) => l.value === league)?.divinePrice ?? 0
-  const snap =
-    kind === 'currency' && category === NINJA_EXTRA_CATEGORY_ID
-      ? await client.listNinjaCategory(league, category, divinePrice)
-      : await client.list(league, kind, category)
+  const snap = await client.list(league, kind, category, false, divinePrice)
   // 命中同联盟缓存则并入该键（保留全量最新一份），落盘。
   // 写前重读合并：并发拉不同分类时各自持独立快照，直接整份覆盖会丢掉对方刚写入的键
   if (cache && cache.league === league) {
@@ -178,10 +176,8 @@ function serializePricesErr(err: unknown): Error {
 export function registerPricesIpc(): void {
   ipcMain.handle(IPC.pricesMeta, async () => {
     try {
-      // 有缓存优先返回缓存 meta（免二次网络），否则实时拉并补齐新赛季补充分类
-      const cached = readCache()
-      if (cached?.meta) return cached.meta
-      return ensureSupplementCategories(await client.meta(loadSettings().defaultLeague))
+      // 有缓存优先返回缓存 meta（免二次网络），否则实时拉
+      return readCache()?.meta ?? (await client.meta(loadSettings().defaultLeague))
     } catch (err) {
       throw serializePricesErr(err)
     }

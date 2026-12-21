@@ -1,6 +1,6 @@
 /**
  * 实时物价后台全量同步器（§28）：
- * - 全量同步 = 当前全局联盟下全部 kind×category（串行 + 类间小延迟限流友好，单飞防并发）；
+ * - 全量同步 = 当前全局联盟下全部 kind×category（4 路小并发分批 + 批间小延迟限流友好，单飞防并发）；
  * - 持久化 userData/prices-cache.json（writeJsonAtomic），始终保留最新一份全量；
  * - 调度：app ready 首判（缺失/超 4h 立即异步同步）+ 30min tick（elapsed ≥ 4h 触发）；
  * - 全局联盟变更时对新联盟立即触发一次同步。
@@ -23,10 +23,11 @@ import {
 } from '@shared/prices'
 import { readJson, writeJsonAtomic } from '../lib/storage'
 import type { PricesClient } from './client'
-import { mergeNinjaSupplement } from './ninja'
 
-/** 类间延迟（ms）：串行拉取时类目之间等待，限流友好 */
-const CATEGORY_DELAY_MS = 300
+/** 批间延迟（ms）：4 路小并发分批拉取时批间等待，兼顾速度与限流友好 */
+const CATEGORY_DELAY_MS = 100
+/** 单批并发数：23 个分类约 6 批完成（~4s），既避免长耗时也对 poe.ninja 友好 */
+const SYNC_BATCH_SIZE = 4
 /** 定时检查节拍（ms）：30 分钟一次，内部按 elapsed ≥ 4h 判定是否触发 */
 const TICK_MS = 30 * 60 * 1000
 
@@ -118,53 +119,37 @@ export class PricesSync {
 
   private async doSync(league: string): Promise<PricesCache> {
     const meta: PriceMeta = await this.client.meta(league)
-    // 若传入联盟不在 poe2scout 联盟表，回退当前联盟（Value 精确匹配，未命中取 IsCurrent）
+    // 若传入联盟不在 poe.ninja 联盟表，回退当前联盟（value 精确匹配，未命中取 isCurrent）
     const target =
       meta.leagues.find((l) => l.value === league)?.value ??
       meta.leagues.find((l) => l.isCurrent)?.value ??
       meta.leagues[0]?.value ??
       league
+    const divinePrice = meta.leagues.find((l) => l.value === target)?.divinePrice ?? 0
 
     const prev = readCache()
     // 同联盟增量兜底：单类失败时保留上次有效缓存，不把已有物价清成空白
     const data: Record<string, PriceEntry[]> = prev && prev.league === target ? { ...prev.data } : {}
     let succeeded = 0
     let attempted = 0
-    const kinds: { kind: PriceKind; cats: string[] }[] = [
-      { kind: 'currency', cats: meta.currency.map((c) => c.apiId) },
-      { kind: 'unique', cats: meta.unique.map((c) => c.apiId) }
+    const tasks: { kind: PriceKind; cat: string }[] = [
+      ...meta.currency.map((c) => ({ kind: 'currency' as const, cat: c.apiId })),
+      ...meta.unique.map((c) => ({ kind: 'unique' as const, cat: c.apiId }))
     ]
-    for (const { kind, cats } of kinds) {
-      for (const cat of cats) {
-        attempted++
-        if (this.categoryDelayMs > 0) await sleep(this.categoryDelayMs)
-        try {
-          const snap = await this.client.list(target, kind, cat, true)
-          data[cacheKey(kind, cat)] = snap.entries
+    for (let i = 0; i < tasks.length; i += SYNC_BATCH_SIZE) {
+      if (i > 0 && this.categoryDelayMs > 0) await sleep(this.categoryDelayMs)
+      const batch = tasks.slice(i, i + SYNC_BATCH_SIZE)
+      attempted += batch.length
+      const settled = await Promise.allSettled(
+        batch.map((t) => this.client.list(target, t.kind, t.cat, true, divinePrice))
+      )
+      settled.forEach((res, idx) => {
+        if (res.status === 'fulfilled') {
+          const t = batch[idx]
+          data[cacheKey(t.kind, t.cat)] = res.value.entries
           succeeded++
-        } catch {
-          // 单类失败不中断全量，并保留同联盟既有缓存条目
         }
-      }
-    }
-
-    // poe.ninja PoE2 Exchange 补充同步：只增不覆、全局按英文名去重，补齐 poe2scout 漏收的新赛季通货
-    // （如 1.0 Conquerors 的 Forgemarks / Bloodvials / 新碎片 / 新灵核 / 新血脉辅助宝石）。
-    let finalMeta: PriceMeta = meta
-    let finalData: Record<string, PriceEntry[]> = data
-    if (typeof this.client.supplementCurrency === 'function') {
-      try {
-        const divinePrice = meta.leagues.find((l) => l.value === target)?.divinePrice ?? 0
-        const batches = await this.client.supplementCurrency(target, divinePrice)
-        if (batches.length > 0) {
-          const merged = mergeNinjaSupplement(finalMeta, finalData, batches)
-          finalMeta = merged.meta
-          finalData = merged.data
-          if (merged.addedCount > 0) succeeded++
-        }
-      } catch {
-        // poe.ninja 不可达时静默降级，不影响 poe2scout 主数据落盘
-      }
+      })
     }
 
     // 全部类目都失败时绝不覆盖旧缓存或刷新 syncedAt
@@ -176,8 +161,8 @@ export class PricesSync {
       version: PRICES_CACHE_VERSION,
       league: target,
       syncedAt: new Date().toISOString(),
-      meta: finalMeta,
-      data: finalData
+      meta,
+      data
     }
     writeCache(cache)
     return cache

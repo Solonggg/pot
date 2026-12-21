@@ -234,9 +234,17 @@ struct PricesScreen: View {
         .frame(height: 58)
     }
 
+    private func localIcon(for entry: PriceEntry) -> String? {
+        unique ? uniqueDetails[entry.name]?.icon : currencyDetails[detailKey(entry.name)]?.icon
+    }
+
     private func row(_ r: Row) -> some View {
         HStack(spacing: 12) {
-            RemoteIcon(url: r.entry.iconUrl, size: 32)
+            if let path = localIcon(for: r.entry) {
+                BundleImage(path: path, size: 32)
+            } else {
+                RemoteIcon(url: r.entry.iconUrl, size: 32)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(r.name)
                     .font(.system(size: 15, weight: .medium))
@@ -340,15 +348,15 @@ struct PricesScreen: View {
         let card: TooltipCard
         if unique {
             let d = uniqueDetails[e.name]
-            card = TooltipCard(name: r.name, base: r.base, icon: nil, remoteIcon: e.iconUrl, style: .unique,
+            card = TooltipCard(name: r.name, base: r.base, icon: d?.icon, remoteIcon: d?.icon == nil ? e.iconUrl : nil, style: .unique,
                                lines: d.map { pickLines($0.en.lines, $0.cn?.lines, $0.tw?.lines) } ?? [])
         } else {
             let d = currencyDetails[detailKey(e.name)]
-            card = TooltipCard(name: r.name, base: nil, icon: nil, remoteIcon: e.iconUrl, style: d?.variant == "gem" ? .gem : .currency,
+            card = TooltipCard(name: r.name, base: nil, icon: d?.icon, remoteIcon: d?.icon == nil ? e.iconUrl : nil, style: d?.variant == "gem" ? .gem : .currency,
                                lines: d.map { pickLines($0.en.lines, $0.cn?.lines, $0.tw?.lines) } ?? [])
         }
-        let value = league.value, live = live
-        store.present { PriceDetail(live: live, id: r.id, opened: e, card: card, league: value) }
+        let value = league.value, live = live, isUnique = unique
+        store.present { PriceDetail(live: live, id: r.id, opened: e, card: card, league: value, isUnique: isUnique) }
     }
 
     private func retry() {
@@ -413,7 +421,7 @@ struct PricesScreen: View {
         error = nil
         partialFailed = 0
 
-        // 限制同时联网并发数为 3，避免 17 路突发触发 poe2scout 限流或弱网大面积超时
+        // 限制同时联网并发数为 3，避免多路突发触发 poe.ninja 限流或弱网大面积超时
         let maxConcurrent = 3
         var ordered = Array<Result<PriceSnapshot, any Error>?>(repeating: nil, count: targets.count)
         var nextIdx = 0
@@ -539,6 +547,7 @@ private struct PriceDetail: View {
     let opened: PriceEntry
     let card: TooltipCard
     let league: String
+    let isUnique: Bool
 
     private var entry: PriceEntry { live.entries[id] ?? opened }
     private var divinePrice: Double { live.divinePrice }
@@ -551,7 +560,7 @@ private struct PriceDetail: View {
                     stat(store.t("ios.prices.current"), formatPrice(entry.currentPrice, divinePrice), Palette.goldBright)
                     stat(store.t("prices.th.trend7d"), trend.map(trendLabel) ?? "—",
                          trend.map { $0 > 0.5 ? Palette.success : $0 < -0.5 ? Palette.dangerText : Palette.fg } ?? Palette.muted)
-                    stat(store.t("prices.th.vol24h"), entry.quantity.map(grouped) ?? "—", Palette.fg)
+                    stat(store.t(isUnique ? "prices.th.listings" : "prices.th.vol24h"), entry.quantity.map(grouped) ?? "—", Palette.fg)
                 }
                 Text(convertLine)
                     .font(.system(size: 11.5).monospacedDigit())

@@ -3,22 +3,22 @@
  * 两个分支：
  *  - `i/<b64url>`：官方 CDN 图标（货币 / 行情）首次访问时下载到 userData/icon-cache，
  *    之后离线读本地文件，渲染进程不再直接引用网络链接。白名单 web.poecdn.com（官方 CDN）、
- *    cdn.poe2db.tw（技能宝石图床）与 assets.poe.ninja（poe.ninja 补充行情图标），防协议被滥用拉取任意地址。
+ *    cdn.poe2db.tw（技能宝石图床）与 assets.poe.ninja（poe.ninja 行情图标），防协议被滥用拉取任意地址。
  *  - `r/<name>`：随包分发的本地素材（shared/assets/）。name 为裸文件名或
  *    一级分类子目录路径 `<dir>/<file>`（dir ∈ {skill-icons, hover-art, ui, ui-kit, item-icons, unique-icons}）；直接读盘
  *    返回，不走网络。技能/宝石图标、UI 头框/分隔线素材均由此分支承载。
  * author: wangjie
  */
-import { app, protocol } from 'electron'
+import { app, net, protocol } from 'electron'
 import { createHash } from 'crypto'
 import { join } from 'path'
 import { existsSync, mkdirSync } from 'fs'
 import { readFile, rename, writeFile } from 'fs/promises'
-import { fetchWithTimeout } from '../lib/http'
+import { DEFAULT_TIMEOUT_MS } from '../lib/http'
 import { sharedPath } from '../lib/paths'
 
 export const ICON_SCHEME = 'pot-icon'
-// 严格锚定 https + 主机名：官方 CDN、poe2db 图床与 poe.ninja 补充通货图床。
+// 严格锚定 https + 主机名：官方 CDN、poe2db 图床与 poe.ninja 行情图床。
 const ALLOW = /^https:\/\/(web\.poecdn\.com|cdn\.poe2db\.tw|assets\.poe\.ninja)\//
 
 const cacheDir = (): string => join(app.getPath('userData'), 'icon-cache')
@@ -105,13 +105,20 @@ async function fetchAndCacheCdn(url: string, file: string): Promise<{ buf: Buffe
   const existing = cdnInFlight.get(url)
   if (existing) return existing
   const p = (async () => {
-    const res = await fetchWithTimeout(url)
-    if (!res.ok) return null
-    const buf = Buffer.from(await res.arrayBuffer())
-    const tmp = `${file}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`
-    await writeFile(tmp, buf)
-    await rename(tmp, file)
-    return { buf, contentType: res.headers.get('content-type') ?? sniffImageContentType(buf) }
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), DEFAULT_TIMEOUT_MS)
+    try {
+      // 走 Electron net.fetch：复用系统代理与 Chromium TLS 栈，避免 web.poecdn.com 在部分网络直连超时/重置
+      const res = await net.fetch(url, { signal: ctrl.signal })
+      if (!res.ok) return null
+      const buf = Buffer.from(await res.arrayBuffer())
+      const tmp = `${file}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`
+      await writeFile(tmp, buf)
+      await rename(tmp, file)
+      return { buf, contentType: res.headers.get('content-type') ?? sniffImageContentType(buf) }
+    } finally {
+      clearTimeout(timer)
+    }
   })().finally(() => {
     cdnInFlight.delete(url)
   })

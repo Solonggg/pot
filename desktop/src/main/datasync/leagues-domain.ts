@@ -4,7 +4,7 @@
  * 联盟数据在应用内有两个来源，本域一次同步两侧，避免「标题栏能选新联盟但物价查不到」：
  *   1. 官方 trade2 /data/leagues（EN）→ game.db `league` 表 → modifier.leagues
  *      → 标题栏联盟下拉 / 设置默认联盟 / 交易搜索与收藏历史记录的联盟名；
- *   2. poe2scout /poe2/Leagues → prices 缓存内嵌 meta.leagues（含 isCurrent 与 divinePrice）
+ *   2. poe.ninja /poe2/api/data/index-state → prices 缓存内嵌 meta.leagues（含 isCurrent 与 divinePrice）
  *      → 物价页联盟解析、做装成本换算、汉化价格注入的神圣石折价。
  *
  * 写库只动 `league` 一张表（DELETE + 按官方顺序回灌），不 DROP 词库其它表——本域与 modifier 域

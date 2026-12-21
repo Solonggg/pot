@@ -161,7 +161,7 @@ final class GameDataApi: @unchecked Sendable {
     /// 物价详情用的传奇表，键为英文名，由 S6 派生。
     func uniqueDetails() throws -> [String: UniqueDetail] {
         try cached("uniqueDetails") {
-            Dictionary(try uniqueEntries().map { ($0.nameEn, UniqueDetail(base: $0.base, en: $0.en, cn: $0.cn, tw: $0.tw)) },
+            Dictionary(try uniqueEntries().map { ($0.nameEn, UniqueDetail(base: $0.base, en: $0.en, cn: $0.cn, tw: $0.tw, icon: $0.icon)) },
                        uniquingKeysWith: { $1 })
         }
     }
@@ -171,17 +171,18 @@ final class GameDataApi: @unchecked Sendable {
         try cached("currencyDetails") {
             var out: [String: CurrencyDetail] = [:]
             for r in try db.rows("""
-                SELECT i.name_en, d.stack_max, i.name_cn, i.name_tw, d.variant, d.tt_en, d.tt_cn, d.tt_tw
+                SELECT i.name_en, d.stack_max, i.name_cn, i.name_tw, d.variant, d.tt_en, d.tt_cn, d.tt_tw, i.icon
                 FROM item_currency_detail d JOIN item i ON i.id = d.item_id
                 """) {
+                let icon = r[8].flatMap { $0.isEmpty ? nil : $0 }
                 out[r[0] ?? ""] = CurrencyDetail(stackMax: r[1].flatMap { Int($0) }, nameCn: r[2], nameTw: r[3], variant: r[4],
                                                  en: try json(r[5] ?? ""), cn: try r[6].map { try json($0) },
-                                                 tw: try r[7].map { try json($0) })
+                                                 tw: try r[7].map { try json($0) }, icon: icon)
             }
             for a in currencyHotfixAliases where out[a.en] == nil {
                 if let old = out[a.legacyEn] {
                     out[a.en] = CurrencyDetail(stackMax: old.stackMax, nameCn: a.cn, nameTw: a.tw, variant: old.variant,
-                                               en: old.en, cn: old.cn, tw: old.tw)
+                                               en: old.en, cn: old.cn, tw: old.tw, icon: old.icon)
                 }
             }
             return out

@@ -278,7 +278,7 @@ export interface BuildsCatalog {
   passiveTree: PassiveTreeData
 }
 
-/** 实时暗金物价映射（来自本地 poe2scout 缓存，按小写 nameEn 索引） */
+/** 实时暗金物价映射（来自本地 poe.ninja 缓存，按小写 nameEn 索引） */
 export interface BuildUniquePriceEntry {
   nameEn: string
   priceEx: number

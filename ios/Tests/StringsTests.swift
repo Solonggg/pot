@@ -36,7 +36,7 @@ struct StringsTests {
         #expect(Strings.t("ios.mods.ilvlRange", .en, ["min": "1", "max": "82"]) == "Item level 1~82")
         #expect(Strings.t("ios.prices.syncProgress", .cn, ["done": "3", "total": "20"]) == "同步中 3/20")
         #expect(Strings.t("prices.leagueFellBack", .tw, ["global": "A", "league": "B"])
-            == "poe2scout 無「A」聯盟行情，已回退至當前聯盟「B」。")
+            == "poe.ninja 無「A」聯盟行情，已回退至當前聯盟「B」。")
         // 缺的变量保留占位，多给的变量忽略
         #expect(Strings.t("ios.mods.ilvlRange", .cn, ["min": "1", "extra": "x"]) == "物品等级 1~{max}")
     }

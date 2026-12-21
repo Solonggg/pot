@@ -1,5 +1,5 @@
 /**
- * 热门 Build 实时暗金造价计算纯函数（对接 poe2scout 缓存行情）
+ * 热门 Build 实时暗金造价计算纯函数（对接 poe.ninja 缓存行情）
  * author: wangjie
  */
 import type {

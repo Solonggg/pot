@@ -1,13 +1,13 @@
 /**
- * 实时物价条目三语显示名（§28）：poe2scout 英文名/基底 → 当前语言显示名。
+ * 实时物价条目三语显示名（§28）：poe.ninja 英文名/基底 → 当前语言显示名。
  *
  * 匹配链（纯查表，与 renderer 既有显示口径一致，精确 en 匹配）：
  *   en → currency_alias（currencyName，人工/官方源优先）
- *      → currency_detail 本地化名（nameCn/nameTw，poe2db 页；补 poe2scout 别名缺失）
+ *      → currency_detail 本地化名（nameCn/nameTw，poe2db 页；补行情别名缺失）
  *      → item.name_en（暗金名 displayItemName）
  *      → item.type_en（基底名 displayItemType）
  *      → miss 回退 en
- * 未切割宝石 poe2scout 名带 " (Level N)" 后缀：基名走整条链，命中后拼本地化后缀
+ * 未切割宝石行情名带 " (Level N)" 后缀：基名走整条链，命中后拼本地化后缀
  *   （cn " (N级)" / tw " (N級)"）；基名 miss 则整体回退英文原文。
  * 基底名（暗金 baseType）走「currency_alias → item.type_en → 回退」链。
  *

@@ -14,7 +14,7 @@ import {
   type PriceKind,
   type PriceLeague
 } from '@shared/prices'
-import { mapCurrency, mapUnique } from '@main/prices/client'
+import { NINJA_CURRENCY_CATEGORIES, NINJA_UNIQUE_CATEGORIES } from '@main/prices/client'
 import { EXPORT, privateFns, readScout, writeFixture, type Case } from './fixture'
 
 type T = (key: string, vars?: Record<string, string | number>) => unknown
@@ -31,8 +31,21 @@ const PRICE_EDGES = [
 ]
 const DIVINE = 487.41760280757535
 
+interface RawLegacyItem {
+  Text?: string
+  Name?: string
+  CurrentPrice?: number
+  PriceLogs?: ({ Price?: number } | null)[]
+}
 interface RawPage<T> {
   Items: T[]
+}
+const toLegacyEntry = (it: RawLegacyItem): { name: string; currentPrice: number; history: number[] } => {
+  const history = (it.PriceLogs ?? [])
+    .filter((l): l is { Price: number } => !!l && typeof l.Price === 'number')
+    .map((l) => l.Price)
+    .reverse()
+  return { name: it.Name || it.Text || '', currentPrice: it.CurrentPrice ?? history[history.length - 1] ?? 0, history }
 }
 
 describe.runIf(EXPORT)('iOS 比对样例 prices-logic', () => {
@@ -48,20 +61,19 @@ describe.runIf(EXPORT)('iOS 比对样例 prices-logic', () => {
     const add = (name: string, input: unknown, output: unknown): void => {
       cases.push({ name, input, output })
     }
-    const cats = readScout<{ CurrencyCategories: { ApiId: string }[]; UniqueCategories: { ApiId: string }[] }>('categories.json')!
     const leaguesRaw = readScout<{ Value: string; IsCurrent: boolean; DivinePrice?: number }[]>('leagues.json')!
     const currency = ['currency-currency.json', 'currency-uncutgems.json'].flatMap((f) =>
-      readScout<RawPage<Parameters<typeof mapCurrency>[0]>>(f)!.Items.map(mapCurrency)
+      readScout<RawPage<RawLegacyItem>>(f)!.Items.map(toLegacyEntry)
     )
-    const uniques = readScout<RawPage<Parameters<typeof mapUnique>[0]>>('unique-weapon.json')!.Items.map(mapUnique)
+    const uniques = readScout<RawPage<RawLegacyItem>>('unique-weapon.json')!.Items.map(toLegacyEntry)
     const entries = [...currency, ...uniques]
 
     // P7 分类三语名：接口分类 + 本地表全部键 + 未知分类（有/无缓存 label）+ 大类错配
     const catInputs: [PriceKind, string, string?][] = [
-      ...new Set([...cats.CurrencyCategories.map((c) => c.ApiId), ...Object.keys(CURRENCY_CATEGORY_LABELS)])
+      ...new Set([...NINJA_CURRENCY_CATEGORIES.map((c) => c.apiId), ...Object.keys(CURRENCY_CATEGORY_LABELS)])
     ].map((id) => ['currency', id] as [PriceKind, string])
     catInputs.push(
-      ...[...new Set([...cats.UniqueCategories.map((c) => c.ApiId), ...Object.keys(UNIQUE_CATEGORY_LABELS)])].map(
+      ...[...new Set([...NINJA_UNIQUE_CATEGORIES.map((c) => c.apiId), ...Object.keys(UNIQUE_CATEGORY_LABELS)])].map(
         (id) => ['unique', id] as [PriceKind, string]
       ),
       ['currency', 'currency', 'Cached Label'],

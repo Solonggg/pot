@@ -1,6 +1,6 @@
 /**
  * 做装求解器实时物价解析器（纯函数，无 I/O）：
- * 消费 poe2scout 本地行情快照 + 内置合理兜底价 + 用户自定义覆写 + 底材重置成本，
+ * 消费 poe.ninja 本地行情快照 + 内置合理兜底价 + 用户自定义覆写 + 底材重置成本，
  * 为任意 MdpCostItem[] 精确核算单次动作成本（ex）。
  *
  * author: wangjie
@@ -17,11 +17,11 @@ export interface CraftPriceTable {
   baseCostEx: number
   /** 半成品止损回血残值（ex，命中 ≥1 条核心词后若后续歪词选择止损挂市集可回收的估值，默认 0） */
   salvageValueEx?: number
-  /** 物价来源：live=poe2scout 实时缓存，fallback=离线参考价 */
+  /** 物价来源：live=poe.ninja 实时缓存，fallback=离线参考价 */
   source: 'live' | 'fallback'
 }
 
-/** 离线参考单价（ex，无 poe2scout 缓存时的保守兜底，避免全 0 失真）。 */
+/** 离线参考单价（ex，无 poe.ninja 缓存时的保守兜底，避免全 0 失真）。 */
 export const DEFAULT_CURRENCY_PRICES_EX: Readonly<Record<string, number>> = {
   'orb of transmutation': 0.05,
   'greater orb of transmutation': 0.4,
@@ -92,7 +92,7 @@ export function normCurrencyName(name: string): string {
   return name.trim().toLowerCase()
 }
 
-/** 根据 poe2scout 条目 + 兜底价 + 用户覆写构建 CraftPriceTable。 */
+/** 根据 poe.ninja 条目 + 兜底价 + 用户覆写构建 CraftPriceTable。 */
 export function buildCraftPriceTable(opts: {
   entries?: readonly PriceEntry[]
   divinePrice?: number

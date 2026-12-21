@@ -35,10 +35,15 @@ export function formatPrice(priceInExalted: number, divinePrice: number): string
   return ex > 0 ? `${ex}E` : ''
 }
 
-/** 从缓存取某 kind 的全部条目（合并 meta 注册分类与 data 中同前缀全部键；同名取价格更高者以防重复，
-    如 Grand Spectrum 多变体取最高价）。 */
+/** 是否为符文锻造/师匠特殊变体底材（poe.ninja 会与常规底材拆行报价）。 */
+const RUNE_VARIANT_BASE_RE = /^Rune(?:forged|mastered)\s+/i
+
+/** 从缓存取某 kind 的全部条目（合并 meta 注册分类与 data 中同前缀全部键）。
+ *  - 同名多变体时取价格更高者（如 Grand Spectrum 蓝/红/绿珠宝取最高价，避免误卖高价变体）；
+ *  - 暗金同名同时存在常规底材与 Runeforged/Runemastered 特殊底材时，优先取常规底材报价，
+ *    避免因极少数 Runemastered 高价单导致普通同名暗金在 Words.Text 中被误标高价。 */
 function entriesOf(cache: PricesCache, kind: 'currency' | 'unique'): PriceEntry[] {
-  const out = new Map<string, PriceEntry>()
+  const byName = new Map<string, PriceEntry[]>()
   const visitedKeys = new Set<string>()
   const consume = (key: string): void => {
     if (visitedKeys.has(key)) return
@@ -46,8 +51,12 @@ function entriesOf(cache: PricesCache, kind: 'currency' | 'unique'): PriceEntry[
     const list = cache.data[key]
     if (!list) return
     for (const e of list) {
-      const prev = out.get(e.name)
-      if (!prev || e.currentPrice > prev.currentPrice) out.set(e.name, e)
+      let arr = byName.get(e.name)
+      if (!arr) {
+        arr = []
+        byName.set(e.name, arr)
+      }
+      arr.push(e)
     }
   }
   for (const cat of cache.meta[kind]) consume(cacheKey(kind, cat.apiId))
@@ -55,7 +64,20 @@ function entriesOf(cache: PricesCache, kind: 'currency' | 'unique'): PriceEntry[
   for (const key of Object.keys(cache.data)) {
     if (key.startsWith(prefix)) consume(key)
   }
-  return [...out.values()]
+  const out: PriceEntry[] = []
+  for (const group of byName.values()) {
+    let candidates = group
+    if (kind === 'unique' && group.length > 1) {
+      const standard = group.filter((e) => !RUNE_VARIANT_BASE_RE.test(e.baseType ?? ''))
+      if (standard.length > 0) candidates = standard
+    }
+    let best = candidates[0]
+    for (let i = 1; i < candidates.length; i++) {
+      if (candidates[i].currentPrice > best.currentPrice) best = candidates[i]
+    }
+    out.push(best)
+  }
+  return out
 }
 
 /** 从缓存取全部通货条目（合并各 currency 分类；同名取价格更高者以防重复）。 */

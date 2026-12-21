@@ -9,7 +9,7 @@ import type { MdpAction, MdpActionKind } from '../actions'
 import type { MdpContext, Transition } from '../transition'
 import type { CraftRoutePools, TargetAffixSpec } from '../../types'
 
-/** 成本清单一项:通货英文名(与 poe2scout 物价条目 Text 一致) × 期望使用数量 */
+/** 成本清单一项:通货英文名(与 poe.ninja 物价条目名称一致) × 期望使用数量 */
 export interface MdpCostItem {
   currency: string
   /** 期望使用数量(亵渎=期望揭示轮数,预知=期望轮数,其余=1) */

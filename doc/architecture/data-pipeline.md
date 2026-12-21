@@ -13,7 +13,7 @@
 
 ```mermaid
 flowchart LR
-  E["官方客户端 / trade2 / poe2db / poe2scout"] --> P["desktop/pipeline/ 构建管线"]
+  E["官方客户端 / trade2 / poe2db / poe.ninja"] --> P["desktop/pipeline/ 构建管线"]
   P --> DB["shared/data/game.db"]
   DB --> M["main / sql.js"]
   M --> L["shared/gamedb/load.ts"]
@@ -132,7 +132,7 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 - `items`
 
 `leagues` 是赛季轮换用的轻量域：抓官方 trade2 `/data/leagues` 只重写 `league` 一张表，
-同时刷新物价缓存内嵌的 `meta`（poe2scout 联盟含 `isCurrent` 与 `divinePrice`），
+同时刷新物价缓存内嵌的 `meta`（poe.ninja 联盟含 `isCurrent` 与 `divinePrice`），
 使标题栏联盟下拉与物价换算同时拿到新赛季；物价站不可用时不影响官方联盟表写入。
 
 ### 2. 双端 GitHub Manifest 手动热更新（推荐用于大版本全量更新）

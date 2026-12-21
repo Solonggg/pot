@@ -1,11 +1,10 @@
-// 物价缓存与同步：用例对照桌面 test/main/prices/sync.test.ts 与 main/prices/index.ts 的 listWithCache；假 URLProtocol + 临时目录，不联网不落真盘。
+// 物价缓存与同步单测（poe.ninja）：假 URLProtocol + 临时目录，不联网不落真盘。
 // author: wangjie
 import Foundation
 import Testing
 @testable import Pot
 
-private let leaguesJSON = #"[{"Value":"Runes of Aldur","IsCurrent":true,"DivinePrice":1000},{"Value":"Standard","IsCurrent":false,"DivinePrice":500}]"#
-private let categoriesJSON = #"{"CurrencyCategories":[{"ApiId":"currency"}],"UniqueCategories":[{"ApiId":"accessory"}]}"#
+private let indexStateJSON = #"{"economyLeagues":[{"name":"Conquerors of Wraeclast","hardcore":false,"indexed":true,"isPrivate":false},{"name":"Standard","hardcore":false,"indexed":false,"isPrivate":false}]}"#
 
 extension PricesNetworkTests {
     @MainActor
@@ -16,17 +15,19 @@ extension PricesNetworkTests {
         init() { Stub.route { _ in .failure(URLError(.notConnectedToInternet)) } }
         deinit { try? FileManager.default.removeItem(at: dir) }
 
-        /// 假 poe2scout：两个联盟，通货 currency 与暗金 accessory 各一类、每类一条；failing 里的分类回 503
-        private func fakeScout(failing: Set<String> = []) {
+        /// 假 poe.ninja：index-state 返回两个联盟；exchange 与 stash overview 各返回一条，failing 里的 type 回 503
+        private func fakeNinja(failing: Set<String> = []) {
             Stub.route { request in
-                if request.url?.host == "poe.ninja" { return .success(.init(status: 404)) }
                 let url = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)!
-                if url.path.hasSuffix("/Leagues") { return .success(.init(body: Data(leaguesJSON.utf8))) }
-                if url.path.hasSuffix("/Categories") { return .success(.init(body: Data(categoriesJSON.utf8))) }
-                let cat = url.queryItems?.first { $0.name == "Category" }?.value ?? ""
-                if failing.contains(cat) { return .success(.init(status: 503)) }
-                let item = #"{"ApiId":"x","UniqueItemId":1,"Text":"X","Name":"X","IconUrl":"","CategoryApiId":"\#(cat)","CurrentPrice":1}"#
-                return .success(.init(body: Data(#"{"Items":[\#(item)]}"#.utf8)))
+                if url.path.hasSuffix("/index-state") { return .success(.init(body: Data(indexStateJSON.utf8))) }
+                let type = url.queryItems?.first { $0.name == "type" }?.value ?? ""
+                if failing.contains(type) { return .success(.init(status: 503)) }
+                if url.path.contains("/exchange/") {
+                    let body = #"{"core":{"primary":"divine","rates":{"exalted":300}},"items":[{"id":"x","name":"X","image":""}],"lines":[{"id":"x","primaryValue":1}]}"#
+                    return .success(.init(body: Data(body.utf8)))
+                }
+                let body = #"{"core":{"primary":"divine","rates":{"exalted":320}},"lines":[{"id":1,"name":"U","baseType":"Belt","icon":"","primaryValue":2,"listingCount":10}]}"#
+                return .success(.init(body: Data(body.utf8)))
             }
         }
 
@@ -37,51 +38,43 @@ extension PricesNetworkTests {
                               categoryDelay: .zero)
         }
 
-        /// 直接写一份缓存：league 联盟，keys 各一条
         @discardableResult
         private func writeCache(_ league: String, keys: [String], version: Int = pricesCacheVersion) throws -> PricesCache {
             let entry = PriceEntry(id: "c", name: "C", baseType: nil, iconUrl: "", category: "currency", currentPrice: 2, quantity: nil, history: [])
             let cache = PricesCache(version: version, league: league, syncedAt: Date().ISO8601Format(.init(includingFractionalSeconds: true)),
-                                    meta: PriceMeta(leagues: [PriceLeague(value: league, isCurrent: true, divinePrice: 1)], currency: [], unique: []),
+                                    meta: PriceMeta(leagues: [PriceLeague(value: league, isCurrent: true, divinePrice: 300)], currency: [], unique: []),
                                     data: Dictionary(uniqueKeysWithValues: keys.map { ($0, [entry]) }))
             try cache.write(to: cacheURL)
             return cache
         }
 
-        private var metaCalls: Int { Stub.urls.filter { $0.hasSuffix("/Leagues") }.count }
-        /// 分类请求记为「联盟|Currencies 或 Uniques|分类」
-        private var listCalls: [String] {
-            Stub.requests.compactMap { request in
-                let url = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)!
-                guard url.path.hasSuffix("/ByCategory") else { return nil }
-                let parts = request.url!.pathComponents
-                return "\(parts[3])|\(parts[4])|\(url.queryItems?.first { $0.name == "Category" }?.value ?? "")"
-            }
-        }
+        private var metaCalls: Int { Stub.urls.filter { $0.contains("/index-state") }.count }
 
         // MARK: syncAll
 
-        @Test("syncAll：全量拉取每个 kind×category 并落盘（含 syncedAt / league）")
+        @Test("syncAll：全量拉取 15 通货 + 8 暗金并落盘，暗金复用统一神圣石汇率")
         func syncAllWritesCache() async throws {
-            fakeScout()
-            let cache = try await makeSync("Runes of Aldur").syncAll().value
-            #expect(listCalls == ["Runes of Aldur|Currencies|currency", "Runes of Aldur|Uniques|accessory"])
-            #expect(cache.league == "Runes of Aldur")
-            #expect(cache.data["currency|currency"]?.count == 1 && cache.data["unique|accessory"]?.count == 1)
+            fakeNinja()
+            let cache = try await makeSync("Conquerors of Wraeclast").syncAll().value
+            #expect(cache.league == "Conquerors of Wraeclast")
+            #expect(cache.meta.currency.count == 15 && cache.meta.unique.count == 8)
+            #expect(cache.data["currency|conquerors"]?.count == 1)
+            // 暗金 primaryValue=2 × 统一神圣汇率 300（不采用 stash 自带的 320）
+            #expect(cache.data["unique|accessory"]?.first?.currentPrice == 600)
             #expect(!cache.syncedAt.isEmpty)
             #expect(PricesCache.read(from: cacheURL) == cache)
         }
 
-        @Test("syncAll：联盟不在 poe2scout 联盟表 → 回退 IsCurrent 联盟")
+        @Test("syncAll：联盟不在 poe.ninja 联盟表 → 回退当前赛季联盟")
         func syncAllFallsBackToCurrent() async throws {
-            fakeScout()
+            fakeNinja()
             let cache = try await makeSync("不存在的联盟").syncAll().value
-            #expect(cache.league == "Runes of Aldur")
+            #expect(cache.league == "Conquerors of Wraeclast")
         }
 
-        @Test("syncAll：单飞，并发调用复用同一在途任务（meta 只拉一次）")
+        @Test("syncAll：单飞，并发调用复用同一在途任务（index-state 只拉一次）")
         func syncAllSingleFlight() async throws {
-            fakeScout()
+            fakeNinja()
             let sync = makeSync()
             let a = sync.syncAll(), b = sync.syncAll()
             #expect(a == b)
@@ -93,13 +86,12 @@ extension PricesNetworkTests {
 
         @Test("syncAll：单类失败留空、不中断")
         func syncAllSkipsFailedCategory() async throws {
-            fakeScout(failing: ["currency"])
+            fakeNinja(failing: ["Forgemarks"])
             let cache = try await makeSync().syncAll().value
-            #expect(listCalls.count == 2)
-            #expect(cache.data["currency|currency"] == nil && cache.data["unique|accessory"]?.count == 1)
+            #expect(cache.data["currency|conquerors"] == nil && cache.data["unique|accessory"]?.count == 1)
         }
 
-        // MARK: 缓存优先读取（listWithCache）
+        // MARK: 缓存优先读取
 
         @Test("list：同联盟缓存有该键 → 返回缓存（断网也可用）")
         func listFromCacheOffline() async throws {
@@ -112,7 +104,7 @@ extension PricesNetworkTests {
         @Test("list：缺键 → 联网补拉并写回同联盟缓存")
         func listFillsMissingKey() async throws {
             let cache = try writeCache("Standard", keys: ["currency|currency"])
-            fakeScout()
+            fakeNinja()
             let snap = try await makeSync().list(league: "Standard", kind: .unique, category: "accessory")
             #expect(!snap.fromCache && snap.syncedAt == cache.syncedAt && snap.entries.count == 1)
             let saved = try #require(PricesCache.read(from: cacheURL))
@@ -122,8 +114,8 @@ extension PricesNetworkTests {
 
         @Test("list：缓存联盟不符 → 联网拉取，不写缓存")
         func listOtherLeague() async throws {
-            let cache = try writeCache("Runes of Aldur", keys: ["currency|currency"])
-            fakeScout()
+            let cache = try writeCache("Conquerors of Wraeclast", keys: ["currency|currency"])
+            fakeNinja()
             let snap = try await makeSync().list(league: "Standard", kind: .currency, category: "currency")
             #expect(!snap.fromCache && snap.syncedAt == nil)
             #expect(PricesCache.read(from: cacheURL) == cache)
@@ -138,18 +130,18 @@ extension PricesNetworkTests {
             guard case .network = error else { Issue.record("应为 network：\(String(describing: error))"); return }
         }
 
-        @Test("meta：有缓存用缓存，无缓存按设置联盟联网取")
+        @Test("meta：有缓存用缓存，无缓存联网取")
         func metaCacheFirst() async throws {
-            fakeScout()
+            fakeNinja()
             let online = try await makeSync("Standard").meta()
-            #expect(online.leagues.count == 2 && Stub.urls.last?.contains("/Leagues/Standard/Items/Categories") == true)
+            #expect(online.leagues.count == 2 && Stub.urls.contains { $0.contains("/index-state") })
             let cache = try writeCache("Standard", keys: [])
             #expect(try await makeSync(offline: true).meta() == cache.meta)
         }
 
         @Test("syncStatus：无缓存为空，同步后返回时刻与联盟")
         func syncStatusReadsCache() async throws {
-            fakeScout()
+            fakeNinja()
             let sync = makeSync()
             #expect(sync.syncStatus() == (nil, nil))
             let cache = try await sync.syncAll().value
@@ -163,25 +155,25 @@ extension PricesNetworkTests {
             #expect(makeSync().syncStatus() == (nil, nil))
         }
 
-        @Test("读取桌面写出的缓存（quantity 为 null、无 baseType）")
+        @Test("读取桌面写出的 v3 缓存")
         func readsDesktopCache() throws {
-            let json = #"{"version":2,"league":"Standard","syncedAt":"2026-09-22T08:00:00.000Z","meta":{"leagues":[{"value":"Standard","isCurrent":false,"divinePrice":500}],"currency":[{"apiId":"currency","label":"Currency","kind":"currency"}],"unique":[]},"data":{"currency|currency":[{"id":"divine","name":"Divine Orb","iconUrl":"https://web.poecdn.com/a.png","category":"currency","currentPrice":487.4,"quantity":null,"history":[480,487.4]}]}}"#
+            let json = #"{"version":3,"league":"Standard","syncedAt":"2026-12-21T08:00:00.000Z","meta":{"leagues":[{"value":"Standard","isCurrent":false,"divinePrice":300}],"currency":[{"apiId":"currency","label":"Currency","kind":"currency"}],"unique":[]},"data":{"currency|currency":[{"id":"divine","name":"Divine Orb","iconUrl":"https://assets.poe.ninja/a.webp","category":"currency","currentPrice":300,"quantity":100,"history":[290,300]}]}}"#
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try Data(json.utf8).write(to: cacheURL)
             let cache = try #require(PricesCache.read(from: cacheURL))
             #expect(cache.data["currency|currency"]?.first == PriceEntry(id: "divine", name: "Divine Orb", baseType: nil,
-                iconUrl: "https://web.poecdn.com/a.png", category: "currency", currentPrice: 487.4, quantity: nil, history: [480, 487.4]))
+                iconUrl: "https://assets.poe.ninja/a.webp", category: "currency", currentPrice: 300, quantity: 100, history: [290, 300]))
         }
 
         @Test("读取历史缓存：自动过滤旧赛季并按新赛季优先排序；若缓存本身属于已下线旧赛季则返回 nil")
         func filtersEndedLeaguesFromLegacyCache() throws {
-            let activeJSON = #"{"version":2,"league":"Conquerors of Wraeclast","syncedAt":"2026-12-14T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Hardcore","isCurrent":false,"divinePrice":80},{"value":"HC Conquerors of Wraeclast","isCurrent":true,"divinePrice":120},{"value":"Standard","isCurrent":false,"divinePrice":157},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":260}],"currency":[],"unique":[]},"data":{}}"#
+            let activeJSON = #"{"version":3,"league":"Conquerors of Wraeclast","syncedAt":"2026-12-21T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Hardcore","isCurrent":false,"divinePrice":80},{"value":"HC Conquerors of Wraeclast","isCurrent":true,"divinePrice":120},{"value":"Standard","isCurrent":false,"divinePrice":157},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":297}],"currency":[],"unique":[]},"data":{}}"#
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try Data(activeJSON.utf8).write(to: cacheURL)
             let active = try #require(PricesCache.read(from: cacheURL))
             #expect(active.meta.leagues.map(\.value) == ["Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore"])
 
-            let endedJSON = #"{"version":2,"league":"Forbidden Rites","syncedAt":"2026-12-14T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":260},{"value":"Standard","isCurrent":false,"divinePrice":157}],"currency":[],"unique":[]},"data":{}}"#
+            let endedJSON = #"{"version":3,"league":"Forbidden Rites","syncedAt":"2026-12-21T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":297},{"value":"Standard","isCurrent":false,"divinePrice":157}],"currency":[],"unique":[]},"data":{}}"#
             try Data(endedJSON.utf8).write(to: cacheURL)
             #expect(PricesCache.read(from: cacheURL) == nil)
         }
@@ -190,8 +182,7 @@ extension PricesNetworkTests {
         func offlineLaunchArgument() async {
             UserDefaults.standard.set(true, forKey: "pot.offline")
             defer { UserDefaults.standard.removeObject(forKey: "pot.offline") }
-            // 开关生效时假网络被换掉，不生效时假网络会正常返回，两种情况都不联网
-            fakeScout()
+            fakeNinja()
             let api = PricesApi(protocols: [Stub.self])
             let error = await #expect(throws: PricesError.self) { try await api.meta(preferLeague: nil) }
             guard case .network = error else { Issue.record("应为 network：\(String(describing: error))"); return }

@@ -37,21 +37,23 @@ function snap(price: number): PriceSnapshot {
   }
 }
 
-/** 假 client：记录调用，list 立即返回 */
-function fakeClient(): { client: PricesClient; listCalls: string[]; metaCalls: number } {
+/** 假 client：记录调用与透传的 leagueDivinePrice，list 立即返回 */
+function fakeClient(): { client: PricesClient; listCalls: string[]; listDivineArgs: (number | undefined)[]; metaCalls: number } {
   const listCalls: string[] = []
+  const listDivineArgs: (number | undefined)[] = []
   const state = { metaCalls: 0 }
   const client = {
     meta: vi.fn(async () => {
       state.metaCalls++
       return META
     }),
-    list: vi.fn(async (league: string, kind: string, cat: string) => {
+    list: vi.fn(async (league: string, kind: string, cat: string, _bypass?: boolean, divinePrice?: number) => {
       listCalls.push(`${league}|${kind}|${cat}`)
+      listDivineArgs.push(divinePrice)
       return snap(1)
     })
   } as unknown as PricesClient
-  return { client, listCalls, get metaCalls() { return state.metaCalls } }
+  return { client, listCalls, listDivineArgs, get metaCalls() { return state.metaCalls } }
 }
 
 afterEach(() => {
@@ -100,11 +102,12 @@ describe('PricesSync.syncAll', () => {
     expect(readCache()?.league).toBe('Runes of Aldur')
   })
 
-  it('联盟不在 poe2scout 联盟表 → 回退 IsCurrent 联盟', async () => {
-    const { client } = fakeClient()
+  it('联盟不在 poe.ninja 联盟表 → 回退 IsCurrent 联盟，并把目标联盟神圣石汇率透传给 list', async () => {
+    const { client, listDivineArgs } = fakeClient()
     const sync = new PricesSync(client, () => '不存在的联盟', () => true, () => SYNC_INTERVAL_MS, 0)
     const cache = await sync.syncAll()
     expect(cache.league).toBe('Runes of Aldur') // IsCurrent 回退
+    expect(listDivineArgs).toEqual([1000, 1000])
   })
 
   it('单飞：并发调用复用同一在途 promise（meta 只拉一次）', async () => {
@@ -113,33 +116,6 @@ describe('PricesSync.syncAll', () => {
     const [a, b] = await Promise.all([sync.syncAll(), sync.syncAll()])
     expect(a).toBe(b) // 同一 promise 结果
     expect(fc.metaCalls).toBe(1)
-  })
-
-  it('合并 poe.ninja 补充批次：追加新赛季 conquerors 分类与漏收通货并落盘', async () => {
-    const fc = fakeClient()
-    ;(fc.client as unknown as { supplementCurrency: unknown }).supplementCurrency = vi.fn(async () => [
-      {
-        categoryApiId: 'conquerors',
-        entries: [
-          { id: 'ninja:eternal-gold', name: 'Eternal Gold', iconUrl: '', category: 'conquerors', currentPrice: 4200, quantity: 50, history: [] }
-        ]
-      }
-    ])
-    const sync = new PricesSync(fc.client, () => 'Runes of Aldur', () => true, () => SYNC_INTERVAL_MS, 0)
-    const cache = await sync.syncAll()
-    expect(cache.meta.currency.map((c) => c.apiId)).toContain('conquerors')
-    expect(cache.data['currency|conquerors'].map((e) => e.name)).toEqual(['Eternal Gold'])
-    expect(readCache()?.data['currency|conquerors'][0]?.name).toBe('Eternal Gold')
-  })
-
-  it('poe.ninja 补充失败时静默降级，仍正常落盘 poe2scout 数据', async () => {
-    const fc = fakeClient()
-    ;(fc.client as unknown as { supplementCurrency: unknown }).supplementCurrency = vi.fn(async () => {
-      throw new Error('ninja down')
-    })
-    const sync = new PricesSync(fc.client, () => 'Runes of Aldur', () => true, () => SYNC_INTERVAL_MS, 0)
-    const cache = await sync.syncAll()
-    expect(cache.data['currency|currency']).toHaveLength(1)
   })
 })
 

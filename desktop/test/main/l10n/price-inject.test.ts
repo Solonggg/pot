@@ -63,10 +63,11 @@ function fakeCache(): PricesCache {
     }
   }
 }
-function entry(name: string, price: number) {
+function entry(name: string, price: number, baseType?: string) {
   return {
     id: name,
     name,
+    baseType,
     iconUrl: '',
     category: 'currency',
     currentPrice: price,
@@ -121,10 +122,19 @@ describe('uniqueEntries / buildUniquePriceSuffixMap', () => {
     const names = uniqueEntries(fakeCache()).map((e) => e.name).sort()
     expect(names).toEqual(['Grand Spectrum', 'Headhunter'])
   })
-  it('暗金英文名 → 价格后缀', () => {
-    const m = buildUniquePriceSuffixMap(fakeCache())
+  it('暗金英文名 → 价格后缀（同名同时含 Runemastered/Runeforged 变体时优先常规底材，避免普通暗金被误标高价）', () => {
+    const cache = fakeCache()
+    cache.data['unique|accessory'].push(
+      entry('Waistgate', 100, 'Runemastered Heavy Belt'),
+      entry('Waistgate', 1, 'Heavy Belt'),
+      entry("Brutus' Lead Sprinkler", 300, 'Runeforged Morning Star'),
+      entry("Brutus' Lead Sprinkler", 93, 'Morning Star')
+    )
+    const m = buildUniquePriceSuffixMap(cache)
     expect(m.get('Headhunter')).toBe('450D')
     expect(m.get('Grand Spectrum')).toBe('9.0D') // 900/100，多变体取最高
+    expect(m.get('Waistgate')).toBe('1E') // 优先常规底材 Heavy Belt，不被 Runemastered 1.0D 污染
+    expect(m.get("Brutus' Lead Sprinkler")).toBe('93E') // 优先常规底材 Morning Star
     expect(m.get('Chaos Orb')).toBeUndefined() // 通货不进暗金映射
   })
 })

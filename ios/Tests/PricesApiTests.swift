@@ -1,4 +1,4 @@
-// 物价请求比对：逐条读 fixtures/ios/prices-api.json（P1–P6，桌面 client.ts 与 shared/prices.ts 算出的期望），网络用假 URLProtocol，不联网。
+// poe.ninja 行情请求与映射单测：假 URLProtocol，不联网。
 // author: wangjie
 import Foundation
 import Synchronization
@@ -49,140 +49,98 @@ extension PricesNetworkTests {
             }
         }
     }
-
-    /// 样例单条：同一文件里各函数的输入输出形状不同，先存原始 JSON，用时再解码
-    struct JSONCase: Sendable, CustomTestStringConvertible {
-        let name: String
-        let rawInput, rawOutput: Data
-        var testDescription: String { name }
-
-        func input<T: Decodable>(_: T.Type) throws -> T { try JSONDecoder().decode(T.self, from: rawInput) }
-        func output<T: Decodable>(_: T.Type) throws -> T { try JSONDecoder().decode(T.self, from: rawOutput) }
-        /// 输入的某个字段转回 JSON
-        func field(_ key: String) throws -> Data? {
-            let dict = try JSONSerialization.jsonObject(with: rawInput) as! [String: Any]
-            return try dict[key].map { try JSONSerialization.data(withJSONObject: $0, options: .fragmentsAllowed) }
-        }
-
-        static func all() throws -> [JSONCase] {
-            let root = try JSONSerialization.jsonObject(with: FixtureLoader.data("ios/prices-api.json")) as! [String: Any]
-            return try (root["cases"] as! [[String: Any]]).map {
-                try JSONCase(name: $0["name"] as! String,
-                             rawInput: JSONSerialization.data(withJSONObject: $0["input"]!, options: .fragmentsAllowed),
-                             rawOutput: JSONSerialization.data(withJSONObject: $0["output"]!, options: .fragmentsAllowed))
-            }
-        }
-
-        /// 名称以「前缀 + 空格」开头的用例
-        static func load(_ prefix: String) throws -> [JSONCase] { try all().filter { $0.name.hasPrefix(prefix + " ") } }
-    }
 }
 
 extension PricesNetworkTests {
     @MainActor
     struct PricesApiTests {
-        private struct FileRef: Decodable { let file: String; let index: Int }
-        private struct Page<Item: Decodable>: Decodable { let Items: [Item] }
-        private struct Logs: Decodable { let PriceLogs: [RawLog?]? }
-        private struct Expected: Decodable { let meta: PriceMeta?; let urls: [String]; let ids: [String]? }
-        private struct ErrorOut: Decodable { let code, message: String }
-        private struct KeyIn: Decodable { let kind: PriceKind; let category: String }
-        private struct ListIn: Decodable { let league: String; let kind: PriceKind; let category: String }
-
-        /// 输入是 { file, index } 时取 poe2scout 样例第 index 条，否则输入本身就是原始条目
-        private func item<T: Decodable>(_ c: JSONCase, as _: T.Type) throws -> T {
-            guard let ref = try? c.input(FileRef.self) else { return try c.input(T.self) }
-            return try JSONDecoder().decode(Page<T>.self, from: FixtureLoader.data("poe2scout/\(ref.file)")).Items[ref.index]
-        }
-
-        /// 样例文件或内联 JSON 作为响应体
-        private func body(_ c: JSONCase, file: String, inline: String) throws -> Data {
-            if let name = try c.field(file) {
-                return try FixtureLoader.data("poe2scout/\(JSONDecoder().decode(String.self, from: name))")
+        @Test func mapsExchangeOverviewAndSparkline() throws {
+            let json = #"""
+            {
+              "core": { "primary": "divine", "rates": { "exalted": 300, "chaos": 25 } },
+              "items": [
+                { "id": "eternal-gold", "name": "Eternal Gold", "image": "https://assets.poe.ninja/gold.webp" },
+                { "id": "bloodvial-of-komaki", "name": "Bloodvial of Komaki", "image": "https://assets.poe.ninja/k.webp" }
+              ],
+              "lines": [
+                { "id": "bloodvial-of-komaki", "primaryValue": 0.78, "volumePrimaryValue": 1560, "sparkline": { "totalChange": 25, "data": [10, 25] } },
+                { "id": "eternal-gold", "primaryValue": 4.2, "volumePrimaryValue": 420, "sparkline": { "totalChange": -20, "data": [-10, -20] } }
+              ]
             }
-            return try #require(try c.field(inline))
+            """#
+            let raw = try JSONDecoder().decode(RawNinjaExchangeOverview.self, from: Data(json.utf8))
+            let entries = mapExchangeOverview(raw, categoryApiId: "conquerors")
+            #expect(entries.map(\.name) == ["Eternal Gold", "Bloodvial of Komaki"])
+            #expect(abs(entries[0].currentPrice - 1260) < 0.001)
+            #expect(entries[0].quantity == 100)
+            #expect(abs((trendPct(entries[0].history) ?? 0) - (-20)) < 0.01)
+            #expect(entries[1].quantity == 2000)
+            #expect(abs((trendPct(entries[1].history) ?? 0) - 25) < 0.01)
         }
 
-        @Test func fixtureLoaded() throws {
-            let names = try JSONCase.all().map { $0.name.split(separator: " ")[0] }
-            #expect(names.count == 602)
-            for prefix in ["toHistory", "mapCurrency", "mapUnique", "meta", "list", "error", "cacheKey"] {
-                #expect(names.contains(Substring(prefix)), "缺少 \(prefix) 用例")
+        @Test func mapsUniqueOverviewWithCanonicalDivineRate() throws {
+            let json = #"""
+            {
+              "core": { "primary": "divine", "rates": { "exalted": 323.1 } },
+              "lines": [
+                {
+                  "id": 527,
+                  "name": "Headhunter",
+                  "baseType": "Heavy Belt",
+                  "icon": "https://web.poecdn.com/hh.png",
+                  "primaryValue": 360,
+                  "listingCount": 250,
+                  "sparkLine": { "totalChange": 20, "data": [0, 10, 20] }
+                }
+              ]
             }
+            """#
+            let raw = try JSONDecoder().decode(RawNinjaUniqueOverview.self, from: Data(json.utf8))
+            let entries = mapUniqueOverview(raw, categoryApiId: "accessory", leagueDivinePrice: 297)
+            #expect(entries.count == 1)
+            #expect(entries[0].id == "527")
+            #expect(entries[0].baseType == "Heavy Belt")
+            #expect(entries[0].quantity == 250)
+            // 使用当季统一神圣石汇率 297，避免 stash 旧汇率导致神圣价虚高
+            #expect(abs(entries[0].currentPrice - 360 * 297) < 0.001)
+            #expect(abs((trendPct(entries[0].history) ?? 0) - 20) < 0.01)
         }
 
-        @Test(arguments: try JSONCase.load("toHistory"))
-        func toHistoryMatches(_ c: JSONCase) throws {
-            let logs: [RawLog?]?
-            if (try? c.input(FileRef.self)) != nil { logs = try item(c, as: Logs.self).PriceLogs } else { logs = try c.input([RawLog?]?.self) }
-            #expect(try toHistory(logs) == c.output([Double].self))
-        }
-
-        @Test(arguments: try JSONCase.load("mapCurrency"))
-        func mapCurrencyMatches(_ c: JSONCase) throws {
-            #expect(try mapCurrency(item(c, as: RawCurrency.self)) == c.output(PriceEntry.self))
-        }
-
-        @Test(arguments: try JSONCase.load("mapUnique"))
-        func mapUniqueMatches(_ c: JSONCase) throws {
-            #expect(try mapUnique(item(c, as: RawUnique.self)) == c.output(PriceEntry.self))
-        }
-
-        @Test(arguments: try JSONCase.load("meta"))
-        func metaMatches(_ c: JSONCase) async throws {
-            let leagues = try body(c, file: "leaguesFile", inline: "leagues")
-            let cats = try body(c, file: "categoriesFile", inline: "categories")
-            Stub.route { .success(.init(body: $0.url!.path.hasSuffix("/Leagues") ? leagues : cats)) }
-            let prefer = try c.field("preferLeague").map { try JSONDecoder().decode(String.self, from: $0) }
-            let meta = try await PricesApi(protocols: [Stub.self]).meta(preferLeague: prefer)
-            let expected = try c.output(Expected.self)
-            #expect(meta == expected.meta)
-            #expect(Stub.urls == expected.urls)
-            #expect(Stub.requests.allSatisfy { $0.value(forHTTPHeaderField: "User-Agent") == "Pot/0.1 (contact: qq723201931@gmail.com)" })
-        }
-
-        @Test(arguments: try JSONCase.load("list"))
-        func listMatches(_ c: JSONCase) async throws {
-            let data = try body(c, file: "file", inline: "body")
-            Stub.route { _ in .success(.init(body: data)) }
-            let input = try c.input(ListIn.self)
-            let snap = try await PricesApi(protocols: [Stub.self]).list(league: input.league, kind: input.kind, category: input.category)
-            let expected = try c.output(Expected.self)
-            #expect(snap.entries.map(\.id) == expected.ids)
-            #expect(Stub.urls == expected.urls)
-            #expect(!snap.fromCache)
-        }
-
-        @Test(arguments: try JSONCase.load("error"))
-        func errorMatches(_ c: JSONCase) async throws {
-            let replies: [String: Result<Stub.Reply, URLError>] = [
-                "HTTP 503": .success(.init(status: 503)),
-                "HTTP 404": .success(.init(status: 404)),
-                "非 JSON 响应": .success(.init(type: "text/html", body: Data("<html></html>".utf8))),
-                "网络错误": .failure(URLError(.cannotFindHost, userInfo: [NSLocalizedDescriptionKey: "getaddrinfo ENOTFOUND api.poe2scout.com"])),
-                "请求超时": .failure(URLError(.timedOut))
-            ]
-            let reply = try #require(replies[c.input(String.self)])
-            Stub.route { _ in reply }
-            let error = await #expect(throws: PricesError.self) { try await PricesApi(protocols: [Stub.self]).meta(preferLeague: nil) }
-            let expected = try c.output(ErrorOut.self)
-            #expect(error == (expected.code == "HTTP" ? .http(expected.message) : .network(expected.message)))
-        }
-
-        @Test(arguments: try JSONCase.load("cacheKey"))
-        func cacheKeyMatches(_ c: JSONCase) throws {
-            let input = try c.input(KeyIn.self)
-            #expect(try cacheKey(input.kind, input.category) == c.output(String.self))
+        @Test func metaFetchesIndexStateAndCurrencyRate() async throws {
+            let indexJSON = #"{"economyLeagues":[{"name":"Conquerors of Wraeclast","hardcore":false,"indexed":true,"isPrivate":false},{"name":"HC Conquerors of Wraeclast","hardcore":true,"indexed":false,"isPrivate":false},{"name":"Standard","hardcore":false,"indexed":false,"isPrivate":false},{"name":"Early Access","hardcore":false,"indexed":false,"isPrivate":false}]}"#
+            let curJSON = #"{"core":{"primary":"divine","rates":{"exalted":297}},"items":[{"id":"divine","name":"Divine Orb"}],"lines":[{"id":"divine","primaryValue":1}]}"#
+            Stub.route { req in
+                if req.url!.path.hasSuffix("/index-state") { return .success(.init(body: Data(indexJSON.utf8))) }
+                return .success(.init(body: Data(curJSON.utf8)))
+            }
+            let api = PricesApi(protocols: [Stub.self])
+            let meta = try await api.meta(preferLeague: "Conquerors of Wraeclast")
+            #expect(meta.leagues.map(\.value) == ["Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard"])
+            #expect(meta.leagues[0].divinePrice == 297)
+            #expect(meta.currency.count == 15)
+            #expect(meta.unique.count == 8)
+            #expect(Stub.requests.allSatisfy { $0.value(forHTTPHeaderField: "User-Agent") == userAgent })
         }
 
         @Test func listReusesWithinTenMinutes() async throws {
-            Stub.route { _ in .success(.init(body: Data(#"{"Items":[{"ApiId":"a","Text":"A","IconUrl":"","CategoryApiId":"x","CurrentPrice":1}]}"#.utf8))) }
+            let curJSON = #"{"core":{"primary":"divine","rates":{"exalted":300}},"items":[{"id":"a","name":"A"}],"lines":[{"id":"a","primaryValue":1}]}"#
+            Stub.route { _ in .success(.init(body: Data(curJSON.utf8))) }
             let api = PricesApi(protocols: [Stub.self])
-            let first = try await api.list(league: "Standard", kind: .currency, category: "x")
-            let second = try await api.list(league: "Standard", kind: .currency, category: "x")
+            let first = try await api.list(league: "Standard", kind: .currency, category: "currency")
+            let second = try await api.list(league: "Standard", kind: .currency, category: "currency")
             #expect(!first.fromCache && second.fromCache)
             #expect(second.entries == first.entries && second.fetchedAt == first.fetchedAt)
             #expect(Stub.requests.count == 1)
+        }
+
+        @Test func normalizesHttpAndNetworkErrors() async {
+            Stub.route { _ in .success(.init(status: 503)) }
+            let err503 = await #expect(throws: PricesError.self) { try await PricesApi(protocols: [Stub.self]).meta(preferLeague: nil) }
+            #expect(err503 == .http("poe.ninja 返回 503"))
+
+            Stub.route { _ in .success(.init(type: "text/html", body: Data("<html></html>".utf8))) }
+            let errHtml = await #expect(throws: PricesError.self) { try await PricesApi(protocols: [Stub.self]).meta(preferLeague: nil) }
+            #expect(errHtml == .http("poe.ninja 返回非 JSON 响应（接口地址可能已变更）：/poe2/api/data/index-state"))
         }
     }
 }

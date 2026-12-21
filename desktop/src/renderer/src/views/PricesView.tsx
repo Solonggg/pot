@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Pager } from '../components/Pager'
-import { iconSrc } from '../lib/icon'
+import { fxAssetSrc, iconSrc } from '../lib/icon'
 import {
   getPricesCurrencyDetails,
   getPricesUniqueDetails,
@@ -88,7 +88,7 @@ function parseErr(err: unknown, fallback: string): string {
 }
 
 /**
- * 全局联盟 → poe2scout 联盟解析（§28）：Value 精确匹配；未命中回退 IsCurrent 联盟并标记 fellBack。
+ * 全局联盟 → poe.ninja 联盟解析（§28）：Value 精确匹配；未命中回退 IsCurrent 联盟并标记 fellBack。
  * meta 未就绪返回空值。
  */
 function resolveLeague(meta: Meta | null, globalLeague: string): { value: string; fellBack: boolean } {
@@ -125,7 +125,7 @@ function pickUnique(detail: UniqueDetail, lang: DisplayLang): UniqueTooltip {
   return detail.en
 }
 
-/** 详情查找键归一化：去未切割宝石 poe2scout 名的 " (Level N)" 后缀，对齐 currency_detail popup 基名键。 */
+/** 详情查找键归一化：去未切割宝石行情名的 " (Level N)" 后缀，对齐 currency_detail popup 基名键。 */
 function detailKey(name: string): string {
   return name.replace(/ \(Level \d+\)$/, '')
 }
@@ -143,7 +143,7 @@ function renderDetailLine(line: Line, i: number, sepVariant: PoeVariant): JSX.El
   )
 }
 
-/** 实时物价：poe2scout 通货 / 暗金行情，当前价 + 7 天趋势；联盟随全局设置，三语物品名 */
+/** 实时物价：poe.ninja 通货 / 暗金行情，当前价 + 7 天趋势；联盟随全局设置，三语物品名 */
 export function PricesView(): JSX.Element {
   const t = useT()
   const lang = useAppStore((s) => s.lang)
@@ -385,6 +385,14 @@ export function PricesView(): JSX.Element {
     setHover(null)
   }
 
+  /** 条目图标：优先随包本地图标（0ms / 离线可用），缺失时回退远程 CDN 缓存协议 */
+  const resolveEntryIcon = (entry: PriceEntry, isUnique: boolean): string | undefined => {
+    const local = isUnique
+      ? uniqueDetails[entry.name]?.icon
+      : currencyDetails[detailKey(entry.name)]?.icon
+    return local ? fxAssetSrc(local) : iconSrc(entry.iconUrl)
+  }
+
   const syncLabel = syncedAt ? relativeTime(syncedAt, t) : ''
 
   return (
@@ -512,7 +520,7 @@ export function PricesView(): JSX.Element {
                       onMouseLeave={onRowLeave}
                     >
                       <td className="price-name">
-                        <img src={iconSrc(mover.entry.iconUrl)} alt="" loading="lazy" />
+                        <img src={resolveEntryIcon(mover.entry, false)} alt="" loading="lazy" />
                         <span>{name}</span>
                         <i className="price-cat">{categoryLabel('currency', mover.entry.category, lang)}</i>
                       </td>
@@ -560,7 +568,7 @@ export function PricesView(): JSX.Element {
                             onMouseLeave={onRowLeave}
                           >
                             <span className="arb-mult">{op.recipe.inputCount}×</span>
-                            <img src={iconSrc(op.input.iconUrl)} alt="" loading="lazy" />
+                            <img src={resolveEntryIcon(op.input, false)} alt="" loading="lazy" />
                             <span>{inName}</span>
                           </span>
                           <span className="arb-arrow">→</span>
@@ -569,7 +577,7 @@ export function PricesView(): JSX.Element {
                             onMouseEnter={(ev) => onRowEnter(op.output, outName, undefined, ev.currentTarget)}
                             onMouseLeave={onRowLeave}
                           >
-                            <img src={iconSrc(op.output.iconUrl)} alt="" loading="lazy" />
+                            <img src={resolveEntryIcon(op.output, false)} alt="" loading="lazy" />
                             <span>{outName}</span>
                           </span>
                           <i className="price-cat">{t(`prices.radar.cat.${op.recipe.category}`)}</i>
@@ -602,7 +610,7 @@ export function PricesView(): JSX.Element {
                 <th>{t('prices.th.name')}</th>
                 <th className="num">{t('prices.th.current')}</th>
                 <th className="num">{t('prices.th.trend7d')}</th>
-                <th className="num">{t('prices.th.vol24h')}</th>
+                <th className="num">{t(fetchKind === 'unique' ? 'prices.th.listings' : 'prices.th.vol24h')}</th>
               </tr>
             </thead>
             <tbody>
@@ -615,7 +623,7 @@ export function PricesView(): JSX.Element {
                     onMouseLeave={onRowLeave}
                   >
                     <td className="price-name">
-                      <img src={iconSrc(e.iconUrl)} alt="" loading="lazy" />
+                      <img src={resolveEntryIcon(e, fetchKind === 'unique')} alt="" loading="lazy" />
                       <span>
                         {name}
                         {base && <i className="price-base">{base}</i>}
@@ -668,7 +676,7 @@ export function PricesView(): JSX.Element {
         (() => {
           // 命中详情表 → 按 lines 渲染（去大图标，仿游戏内）；未命中 → 现价大图兜底。
           // 通货用通货详情表 + 通货分隔线；暗金用暗金详情表 + 暗金分隔线。
-          // 通货键做后缀归一（未切割宝石 poe2scout 名带 " (Level N)"，详情键为基名）。
+          // 通货键做后缀归一（未切割宝石行情名带 " (Level N)"，详情键为基名）。
           const curDetail =
             hover.variant === 'currency' ? currencyDetails[detailKey(hover.entry.name)] : undefined
           const tt: CurrencyTooltip | UniqueTooltip | undefined =
@@ -699,7 +707,7 @@ export function PricesView(): JSX.Element {
                 hover.variant === 'unique' && hover.base ? [hover.name, hover.base] : [hover.name]
               }
               headTag={gemHeadTag}
-              headIcon={isGem ? iconSrc(hover.entry.iconUrl) : undefined}
+              headIcon={isGem ? resolveEntryIcon(hover.entry, false) : undefined}
               anchor={hover.anchor}
               recalcKey={`${hover.variant}-${hover.entry.id}-${tt ? 1 : 0}`}
             >
@@ -711,7 +719,7 @@ export function PricesView(): JSX.Element {
               ) : (
                 <>
                   {/* 无详情：物品大图 + 现价行（数据未命中时的兜底视图）。 */}
-                  <img className="poe-tt-cur-icon" src={iconSrc(hover.entry.iconUrl)} alt="" />
+                  <img className="poe-tt-cur-icon" src={resolveEntryIcon(hover.entry, hover.variant === 'unique')} alt="" />
                   {priceRow}
                 </>
               )}

@@ -266,7 +266,7 @@ export interface PotApi {
     sound(pack: string, file: string): Promise<string | null>
     /** 预览指定阶段的生成 .filter 文本与校验告警 */
     preview(profile: ProfileId, config?: ItemFilterConfig): Promise<FilterPreviewResult>
-    /** 基于本地 poe2scout 实时物价缓存重排全部可交易分档组 */
+    /** 基于本地 poe.ninja 实时物价缓存重排全部可交易分档组 */
     rebalanceByPrices(keepManual?: boolean): Promise<FilterRebalanceResult>
   }
   /** 应用内数据同步（modifier 词库 / craft 做装 / gamedetails 技能通货暗金详情；prices/patches 走各自既有通道） */

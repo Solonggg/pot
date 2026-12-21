@@ -1,7 +1,7 @@
 /**
  * 热门 Build 主进程服务：
  *   - 个人收藏 / 进度勾选 / 个人导入库读写（userData/builds-user.json）
- *   - 本地 poe2scout 缓存实时暗金物价索引（零网络延迟）
+ *   - 本地 poe.ninja 缓存实时暗金物价索引（零网络延迟）
  *   - PoB2 / pobb.in 分享码解码（URL-safe Base64 + zlib.inflateSync + XML 解析 + game.db 名称绑定）
  *   - PoE2 1.0.0 游戏内 BuildPlanner/*.build JSON 导出
  *   - poe.ninja 天梯过滤页外部打开（严格域名白名单）
@@ -67,7 +67,7 @@ export function saveUserState(next: BuildUserState): BuildUserState {
   return normalized
 }
 
-/** 从本地 poe2scout 全量物价缓存组装暗金名 → 崇高石价格索引 */
+/** 从本地 poe.ninja 全量物价缓存组装暗金名 → 崇高石价格索引 */
 export function loadUniquePriceIndex(requestedLeague?: string): BuildPriceIndex {
   const cache = readPricesCache()
   if (!cache) {
@@ -77,6 +77,8 @@ export function loadUniquePriceIndex(requestedLeague?: string): BuildPriceIndex 
   const leagueMeta = cache.meta?.leagues?.find((l) => l.value === league) ?? cache.meta?.leagues?.[0]
   const divinePrice = leagueMeta?.divinePrice ?? 0
   const byNameLower: BuildPriceIndex['byNameLower'] = {}
+  const runeVariantByKey = new Map<string, boolean>()
+  const isRuneVariant = (base?: string): boolean => !!base && /^Rune(?:forged|mastered)\s+/i.test(base)
 
   for (const [k, entries] of Object.entries(cache.data ?? {})) {
     if (!k.startsWith('unique|')) continue
@@ -84,14 +86,21 @@ export function loadUniquePriceIndex(requestedLeague?: string): BuildPriceIndex 
       if (!e?.name || !Number.isFinite(e.currentPrice) || e.currentPrice <= 0) continue
       const key = e.name.toLowerCase()
       const prev = byNameLower[key]
-      // 若同名多分类存在，保留挂单量更大或价格更合理的条目
-      if (!prev || (e.quantity ?? 0) > (prev.quantity ?? 0)) {
+      const nextIsRune = isRuneVariant(e.baseType)
+      const prevIsRune = runeVariantByKey.get(key) ?? false
+      // 同名多变体存在时：优先普通底材（避开 Runeforged/Runemastered 稀缺高价），同级别保留挂单量更大者
+      const preferNext =
+        !prev ||
+        (prevIsRune && !nextIsRune) ||
+        (prevIsRune === nextIsRune && (e.quantity ?? 0) > (prev.quantity ?? 0))
+      if (preferNext) {
         byNameLower[key] = {
           nameEn: e.name,
           priceEx: e.currentPrice,
           quantity: e.quantity ?? null,
           history: Array.isArray(e.history) ? e.history : []
         }
+        runeVariantByKey.set(key, nextIsRune)
       }
     }
   }

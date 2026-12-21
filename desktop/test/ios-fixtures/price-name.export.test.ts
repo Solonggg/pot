@@ -12,7 +12,6 @@ import { currencyName, initCraft, itemSearchKey } from '@/modifier/craft'
 import { itemRows } from '@/modifier/data'
 import { displayItemName, displayItemType, type ItemRow } from '@/modifier/items'
 import { displayPriceName, displayPriceBase, priceSearchMatches } from '@/lib/price-name'
-import { mapCurrency, mapUnique } from '@main/prices/client'
 import type { CurrencyDetails } from '@shared/gamefiles'
 import type { PriceEntry } from '@shared/prices'
 import { initRenderer } from '../helpers/game-data'
@@ -42,11 +41,16 @@ describe.runIf(EXPORT)('iOS 比对样例 price-name', () => {
       fullDetails[String(en)] = d as never
     }
 
-    // 物价条目：poe2scout 通货两页 + 暗金三页
-    const page = <T,>(f: string): T[] => readScout<{ Items: T[] }>(f)?.Items ?? []
-    const entries: PriceEntry[] = [
-      ...['currency-currency.json', 'currency-uncutgems.json'].flatMap((f) => page<Parameters<typeof mapCurrency>[0]>(f).map(mapCurrency)),
-      ...['unique-weapon.json', 'unique-accessory.json', 'unique-armour.json'].flatMap((f) => page<Parameters<typeof mapUnique>[0]>(f).map(mapUnique))
+    // 物价条目：历史样例通货两页 + 暗金三页（仅取英文名与基底名测试本地化匹配链）
+    interface RawSample { Text?: string; Name?: string; ItemMetadata?: { base_type?: string } }
+    const page = (f: string): RawSample[] => readScout<{ Items: RawSample[] }>(f)?.Items ?? []
+    const entries: Pick<PriceEntry, 'name' | 'baseType'>[] = [
+      ...['currency-currency.json', 'currency-uncutgems.json'].flatMap((f) =>
+        page(f).map((it) => ({ name: it.Text ?? '' }))
+      ),
+      ...['unique-weapon.json', 'unique-accessory.json', 'unique-armour.json'].flatMap((f) =>
+        page(f).map((it) => ({ name: it.Name || it.Text || '', baseType: it.ItemMetadata?.base_type }))
+      )
     ]
     const priceNames = uniq([
       ...entries.map((e) => e.name),

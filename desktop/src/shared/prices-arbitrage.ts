@@ -1,5 +1,5 @@
 /**
- * 通货套利与 7 日异动雷达纯计算模块（零网络请求，完全复用 poe2scout 行情缓存）。
+ * 通货套利与 7 日异动雷达纯计算模块（零网络请求，完全复用 poe.ninja 行情缓存）。
  *
  * 收录的配方均为 PoE2 1.0.0 100% 确定性合成 / 重铸台 3 合 1 升阶（无随机赌博配方）：
  *   1. combine：碎片 / 裂片满堆叠直合（以 1.0.0 game.db tooltip 为准）
@@ -15,10 +15,10 @@ export type ArbitrageCategory = 'combine' | 'rune' | 'emotion'
 export interface ArbitrageRecipe {
   id: string
   category: ArbitrageCategory
-  /** 原料英文原名（对齐 poe2scout PriceEntry.name） */
+  /** 原料英文原名（对齐 PriceEntry.name） */
   inputName: string
   inputCount: number
-  /** 成品英文原名（对齐 poe2scout PriceEntry.name） */
+  /** 成品英文原名（对齐 PriceEntry.name） */
   outputName: string
   outputCount: number
 }
@@ -158,7 +158,7 @@ const RUNE_RECIPES: ArbitrageRecipe[] = BASE_RUNES.flatMap((base) => [
 
 /**
  * PoE2 1.0.0 液化情感 10 阶重铸台 3:1 链（对照 1.0.0 baseitemtypes.datc64 DistilledEmotion1..10）。
- * 同步生成常规链与远古（Time-Lost）链；仅当上下阶均在 poe2scout 行情中有报价时展示。
+ * 同步生成常规链与远古（Time-Lost）链；仅当上下阶均在行情中有报价时展示。
  */
 const LIQUID_EMOTION_LADDER = [
   'Diluted Liquid Ire',

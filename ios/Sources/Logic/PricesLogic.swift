@@ -5,23 +5,23 @@ import Foundation
 /// 通货分类三语名（桌面 CURRENCY_CATEGORY_LABELS）。
 let currencyCategoryLabels: [String: (cn: String, tw: String, en: String)] = [
     "currency": ("通货", "通貨", "Currency"),
+    "conquerors": ("征服者", "征服者", "Conquerors"),
     "fragments": ("碎片", "碎片", "Fragments"),
     "runes": ("符文", "符文", "Runes"),
     "essences": ("精华", "精華", "Essences"),
-    "ultimatum": ("灵核", "靈魂核心", "Ultimatum"),
+    "ultimatum": ("灵核", "靈魂核心", "Soul Cores"),
     "expedition": ("探险", "探險", "Expedition"),
-    "ritual": ("仪式", "儀式", "Ritual"),
-    "vaultkeys": ("宝库钥匙", "寶庫鑰匙", "Vault Keys"),
+    "ritual": ("仪式", "儀式", "Omens"),
     "breach": ("裂隙", "裂隙", "Breach"),
     "abyss": ("深渊", "深淵", "Abyss"),
     "uncutgems": ("未切割宝石", "未切割寶石", "Uncut Gems"),
-    "lineagesupportgems": ("血脉辅助宝石", "血脈輔助寶石", "Lineage Support Gems"),
+    "lineagesupportgems": ("血脉辅助宝石", "血脈輔助寶石", "Lineage Gems"),
     "delirium": ("谵妄", "譫妄", "Delirium"),
-    "incursion": ("穿越", "穿越", "Incursion"),
-    "idol": ("雕像", "魔偶", "Idol"),
+    "idol": ("雕像", "魔偶", "Idols"),
     "verisium": ("星耀矿石", "星耀礦石", "Verisium"),
+    "vaultkeys": ("宝库钥匙", "寶庫鑰匙", "Vault Keys"),
+    "incursion": ("穿越", "穿越", "Incursion"),
     "vaal": ("瓦尔", "瓦爾", "Vaal"),
-    "conquerors": ("征服者", "征服者", "Conquerors"),
     "forgemarks": ("征服者", "征服者", "Conquerors"),
 ]
 
@@ -35,15 +35,17 @@ let currencyHotfixAliases: [(en: String, legacyEn: String, cn: String, tw: Strin
      "血兽油脂|血獸油脂|xsyz|腥红银锭|腥紅銀錠|xhyd|赤红之银|chzy|crimson silver"),
 ]
 
-/// 暗金分类三语名（桌面 UNIQUE_CATEGORY_LABELS）。
+/// 暗金分类三语名（桌面 UNIQUE_CATEGORY_LABELS，对齐 poe.ninja 8 类 + 历史兼容 map）。
 let uniqueCategoryLabels: [String: (cn: String, tw: String, en: String)] = [
-    "accessory": ("饰品", "飾品", "Accessory"),
+    "weapon": ("武器", "武器", "Weapons"),
     "armour": ("护甲", "護甲", "Armour"),
-    "flask": ("药剂", "藥劑", "Flask"),
-    "jewel": ("珠宝", "珠寶", "Jewel"),
+    "accessory": ("饰品", "飾品", "Accessories"),
+    "flask": ("药剂", "藥劑", "Flasks"),
+    "charm": ("咒符", "護符", "Charms"),
+    "jewel": ("珠宝", "珠寶", "Jewels"),
+    "sanctum": ("圣域", "聖域", "Relics"),
+    "tablet": ("碑牌", "碑牌", "Tablets"),
     "map": ("地图", "地圖", "Map"),
-    "weapon": ("武器", "武器", "Weapon"),
-    "sanctum": ("圣域", "聖域", "Sanctum"),
 ]
 
 /// 分类显示名：命中本地三语表取当前语言，未命中回退缓存 label，最后 apiId。

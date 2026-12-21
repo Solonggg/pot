@@ -1,7 +1,7 @@
 /**
  * 模拟做装右侧「自动做装规划与成本核算 + 交互试做沙盒」面板：
  *   - 赛季通货插件条（Core / 精华 / 预兆 / 深渊 / 分裂 / 镶嵌 / 探险合金 / 谵妄液化情感可独立插拔）；
- *   - 自动消费 poe2scout 实时物价（零额外网络请求，离线回退参考价 + 支持底材价与单价手动覆写）；
+ *   - 自动消费 poe.ninja 实时物价（零额外网络请求，离线回退参考价 + 支持底材价与单价手动覆写）；
  *   - 异步调用界限化最优求解器，产出 3 套差异化方案（期望最低 / 低波动稳健 / 经济亲民）、P50/P90 分位数、
  *     分支步骤与通货期望消耗明细；
  *   - 交互试做沙盒：从底材按真实权重掷骰，实时高亮求解器对当前物品的「推荐下一步」。
@@ -98,7 +98,7 @@ export function CraftPlannerPanel({
   const [activeStratIdx, setActiveStratIdx] = useState(0)
   const [sandbox, setSandbox] = useState<SandboxSession>(() => createSandboxSession(startState, targets))
 
-  // 拉取本地已缓存的 poe2scout 当前联盟通货价（复用 PricesView 缓存，无额外配置）
+  // 拉取本地已缓存的 poe.ninja 当前联盟通货价（复用 PricesView 缓存，无额外配置）
   useEffect(() => {
     let alive = true
     const api = window.pot?.prices

@@ -24,7 +24,7 @@
 
 | 联动方向 | 桌面端入口 | iOS 端入口 |
 |---|---|---|
-| **实时暗金估价** | `desktop/src/shared/builds/cost.ts` 读取本地 `poe2scout` 缓存按阶段汇总必需/可选暗金 ex/div | `PricesSync.cachedUniquePrices()` + `BuildsLogic.computeStageUniqueCost` |
+| **实时暗金估价** | `desktop/src/shared/builds/cost.ts` 读取本地 `poe.ninja` 缓存按阶段汇总必需/可选暗金 ex/div | `PricesSync.cachedUniquePrices()` + `BuildsLogic.computeStageUniqueCost` |
 | **模拟做装** | 黄装槽点击「模拟做装」写入 `useAppStore.pendingCraftBridge` 预填 `CraftSimView`（`builds.test.ts` 校验 100% 可求解） | 黄装槽与暗金槽均支持「查市集最低价」通过 `store.openMarket(MarketQuery)` 跳国际服市集 |
 | **正则工具** | 开荒淘货 / 避坑地图词缀点击写入 `useAppStore.pendingRegexBridge` 预填 `RegexToolView` 对应场景 | — |
 | **物品过滤器** | 一键写入 `settings.itemFilter.rules['build-gear']` 与 `['build-uniques']` 并定位 `FilterView` | — |

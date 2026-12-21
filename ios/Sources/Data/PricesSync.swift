@@ -18,7 +18,7 @@ final class PricesSync {
 
     /// settings：读当前设置（联盟）；categoryDelay：类间间隔，测试传 0
     init(api: PricesApi, cacheURL: URL = PricesCache.defaultURL, settings: @escaping () -> AppSettings,
-         categoryDelay: Duration = .milliseconds(300)) {
+         categoryDelay: Duration = .milliseconds(100)) {
         self.api = api
         self.cacheURL = cacheURL
         self.settings = settings
@@ -33,7 +33,7 @@ final class PricesSync {
         let cached = PricesCache.read(from: cacheURL)
         if let cached, prefer.isEmpty || cached.league == prefer { return cached.meta }
         do {
-            return ensureSupplementCategories(try await api.meta(preferLeague: prefer))
+            return try await api.meta(preferLeague: prefer)
         } catch {
             if let cached { return cached.meta }
             throw error
@@ -48,12 +48,7 @@ final class PricesSync {
             return PriceSnapshot(entries: entries, fromCache: true, fetchedAt: cache.syncedAt, syncedAt: cache.syncedAt)
         }
         let divinePrice = cache?.meta.leagues.first(where: { $0.value == league })?.divinePrice ?? 0
-        let snap: PriceSnapshot
-        if kind == .currency, category == ninjaExtraCategoryId {
-            snap = await api.listNinjaCategory(league: league, category: category, divinePrice: divinePrice)
-        } else {
-            snap = try await api.list(league: league, kind: kind, category: category)
-        }
+        let snap = try await api.list(league: league, kind: kind, category: category, leagueDivinePrice: divinePrice)
         guard var base = cache, base.league == league else { return snap }
         // 写前重读：并发拉不同分类时各持旧快照，整份覆盖会丢掉对方刚写入的键
         if let latest = PricesCache.read(from: cacheURL), latest.league == league { base = latest }
@@ -74,13 +69,22 @@ final class PricesSync {
         let divRate = leagueMeta?.divinePrice ?? 0
         var byName: [String: Double] = [:]
         var qtyByName: [String: Int] = [:]
+        var runeVariantByName: [String: Bool] = [:]
+        func isRuneVariant(_ base: String?) -> Bool {
+            guard let b = base?.lowercased() else { return false }
+            return b.hasPrefix("runeforged ") || b.hasPrefix("runemastered ")
+        }
         for (k, entries) in cache.data where k.hasPrefix("unique|") {
             for e in entries where e.currentPrice > 0 {
                 let key = e.name.lowercased()
                 let qty = e.quantity ?? 0
-                if byName[key] == nil || qty > (qtyByName[key] ?? -1) {
+                let nextRune = isRuneVariant(e.baseType)
+                let prevRune = runeVariantByName[key] ?? false
+                let preferNext = byName[key] == nil || (prevRune && !nextRune) || (prevRune == nextRune && qty > (qtyByName[key] ?? -1))
+                if preferNext {
                     byName[key] = e.currentPrice
                     qtyByName[key] = qty
+                    runeVariantByName[key] = nextRune
                 }
             }
         }
@@ -135,6 +139,7 @@ final class PricesSync {
         // 联盟不在接口联盟表时回退：精确匹配 → IsCurrent → 首个
         let target = meta.leagues.first { $0.value == league }?.value
             ?? meta.leagues.first { $0.isCurrent }?.value ?? meta.leagues.first?.value ?? league
+        let divinePrice = meta.leagues.first(where: { $0.value == target })?.divinePrice ?? 0
         let cats = meta.currency + meta.unique
         let prevCache = PricesCache.read(from: cacheURL)
         let prevData = prevCache?.league == target ? prevCache?.data : nil
@@ -146,7 +151,8 @@ final class PricesSync {
             if categoryDelay > .zero { try? await Task.sleep(for: categoryDelay) }
             let key = cacheKey(cat.kind, cat.apiId)
             do {
-                let snap = try await api.list(league: target, kind: cat.kind, category: cat.apiId, bypassMemo: true)
+                let snap = try await api.list(league: target, kind: cat.kind, category: cat.apiId,
+                                              bypassMemo: true, leagueDivinePrice: divinePrice)
                 data[key] = snap.entries
                 succeeded += 1
             } catch {
@@ -155,19 +161,12 @@ final class PricesSync {
             }
             progress = (i + 1, cats.count)
         }
-        // poe.ninja Exchange 补充同步：只增不覆、全局按英文名去重，补齐 poe2scout 漏收的新赛季通货
-        let divinePrice = meta.leagues.first(where: { $0.value == target })?.divinePrice ?? 0
-        let ninjaBatches = await api.supplementCurrency(league: target, divinePrice: divinePrice)
-        let merged = ninjaBatches.isEmpty
-            ? (meta: meta, data: data, addedCount: 0)
-            : mergeNinjaSupplement(meta: meta, data: data, batches: ninjaBatches)
-        if merged.addedCount > 0 { succeeded += 1 }
         if !cats.isEmpty, succeeded == 0 {
             throw lastError ?? PricesError.network("物价同步失败")
         }
         let cache = PricesCache(version: pricesCacheVersion, league: target,
                                 syncedAt: Date().ISO8601Format(.init(includingFractionalSeconds: true)),
-                                meta: merged.meta, data: merged.data)
+                                meta: meta, data: data)
         try cache.write(to: cacheURL)
         return cache
     }

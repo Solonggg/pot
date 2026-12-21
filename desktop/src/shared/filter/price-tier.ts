@@ -1,5 +1,5 @@
 /**
- * 过滤器分档组按实时物价（poe2scout 缓存）动态重排（纯函数，无 I/O）。
+ * 过滤器分档组按实时物价（poe.ninja 缓存）动态重排（纯函数，无 I/O）。
  * - 通货 / 玩法通货 / 血脉宝石 / 符文 / 碎片 / 碑牌：按条目名匹配（含 Precursor Tablet 别名映射）。
  * - 传奇按底材（uniq-base）：同一底材有多个传奇时取最高价，避免低价暗金拉低昂贵底材档位。
  * - 默认保留用户手动调整过的条目（keepManual = true）；无价格条目的物品维持原档位不降级。
@@ -19,7 +19,7 @@ import { RULES } from './rules'
 
 const PRECURSOR_TABLET_RE = /^(.+)\s+Precursor Tablet$/i
 
-/** poe2scout 名称标准化为 PoE2 1.0.0 过滤器 BaseType。 */
+/** 行情名称标准化为 PoE2 1.0.0 过滤器 BaseType。 */
 export function normalizeScoutItemName(name: string): string {
   const trimmed = name.trim()
   const m = PRECURSOR_TABLET_RE.exec(trimmed)
@@ -81,7 +81,7 @@ function cleanOverride(ov: RuleOverride): RuleOverride | null {
 }
 
 /**
- * 基于 poe2scout 缓存计算所有分档组规则的新分档，返回新配置与明细变更列表。
+ * 基于 poe.ninja 缓存计算所有分档组规则的新分档，返回新配置与明细变更列表。
  * 不修改传入的 config 对象。
  */
 export function rebalanceFilterByPrices(

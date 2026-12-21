@@ -2,7 +2,7 @@
  * 热门 Build 视图：
  *   - 三轨切换：当季验证（Season · 含 poe.ninja 天梯占比与 Patch Delta）/ 常驻经典（Standard 原型库）/ 我的收藏与 PoB2 导入；
  *   - 双阶段结构：开荒起手（Starter）vs 后期低配（Budget）vs 巅峰毕业（BiS），明确衔接类型（直通/转型/纯后期）；
- *   - 实时暗金估价（对接本地 poe2scout 缓存，自动合计必需/可选暗金 ex/div）；
+ *   - 实时暗金估价（对接本地 poe.ninja 缓存，自动合计必需/可选暗金 ex/div）；
  *   - 全模块生态联动：黄装「模拟做装」、开荒/避坑「正则工具」、底材「过滤器高亮」、游戏内 `.build` 导出、PoB2/pobb.in 导入、poe.ninja 外链；
  *   - 复用 GemTooltip / UniqueHoverTooltip 原生游戏风格三语悬浮窗。
  * author: wangjie

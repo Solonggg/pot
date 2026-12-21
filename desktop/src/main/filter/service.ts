@@ -205,7 +205,7 @@ export async function preview(profile: ProfileId, configOverride?: ItemFilterCon
   }
 }
 
-/** 基于本地 poe2scout 实时物价缓存计算各分档组新档位。 */
+/** 基于本地 poe.ninja 实时物价缓存计算各分档组新档位。 */
 export function rebalanceByPrices(keepManual = true): FilterRebalanceResult {
   const cache = readPricesCache()
   if (!cache) return { ok: false, error: 'no-prices' }

@@ -1,7 +1,7 @@
 /**
  * 通货单步规则 —— 动作成本分解(方法论 §6.3:边权 = 实时物价 × 期望使用量)。
  * 薄壳分发:各通货的「具体通货×期望数量」清单(含变体/预兆/精髓/骨头/预知等)搬入 behaviors/*;
- * 本文件按 kind 取 behavior.costItems,供 UI 按 poe2scout 实时价求和与"该步要买什么"展示。
+ * 本文件按 kind 取 behavior.costItems,供 UI 按 poe.ninja 实时价求和与"该步要买什么"展示。
  * author: wangjie
  */
 import type { MdpAction } from './actions'

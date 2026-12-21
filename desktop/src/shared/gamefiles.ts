@@ -393,12 +393,14 @@ export interface CurrencyTooltip {
 export interface CurrencyDetail {
   /** 堆叠上限（管线产出；正文行已内嵌堆叠展示，此字段供备用）。 */
   stackMax?: number
-  /** poe2db 简中页显示名（供显示名链补全 poe2scout 别名缺失的条目）。 */
+  /** poe2db 简中页显示名（供显示名链补全行情别名缺失的条目）。 */
   nameCn?: string
   /** poe2db 繁中页显示名（同上）。 */
   nameTw?: string
   /** 条目形态：'gem' 为血脉辅助宝石（GemPopup，头框走宝石条）；通货与未切割宝石缺省。 */
   variant?: 'gem'
+  /** 随包本地图标相对路径（item-icons/*.webp，来自 game.db item.icon）。 */
+  icon?: string
   en: CurrencyTooltip
   cn?: CurrencyTooltip
   tw?: CurrencyTooltip
@@ -416,6 +418,8 @@ export interface UniqueTooltip {
 export interface UniqueDetail {
   /** 基底名（us 页 typeLine，如 Slim Mace；供头框第二行展示）。 */
   base?: string
+  /** 随包本地图标相对路径（unique-icons/*.webp，来自 game.db item.icon）。 */
+  icon?: string
   en: UniqueTooltip
   cn?: UniqueTooltip
   tw?: UniqueTooltip

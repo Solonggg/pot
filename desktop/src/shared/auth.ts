@@ -53,7 +53,7 @@ export interface AppSettings {
   /** 界面主题（缺省 dark）；物品 tooltip 等游戏还原区任何主题下都保持深色 */
   theme?: AppTheme
   translator: TranslatorTool
-  /** 后台自动同步物价（默认 true）：冷启动/超同步间隔自动全量同步 poe2scout 行情；关闭则仅手动同步 */
+  /** 后台自动同步物价（默认 true）：冷启动/超同步间隔自动全量同步 poe.ninja 行情；关闭则仅手动同步 */
   autoSyncPrices: boolean
   /** 后台自动同步频率（小时，默认 3，范围 1-24）：距上次全量同步超过此时长即触发下一轮 */
   priceSyncHours: number
