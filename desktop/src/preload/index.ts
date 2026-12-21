@@ -96,6 +96,24 @@ const api: PotApi = {
     importPob: (input, customName) => ipcRenderer.invoke(IPC.buildsImportPob, input, customName),
     exportIngame: (file, opts) => ipcRenderer.invoke(IPC.buildsExportIngame, file, opts),
     openExternal: (url) => ipcRenderer.invoke(IPC.buildsOpenExternal, url)
+  },
+  workshop: {
+    state: () => ipcRenderer.invoke(IPC.workshopState),
+    saveState: (state) => ipcRenderer.invoke(IPC.workshopSaveState, state),
+    fetchTradePrice: (req, divinePriceEx) => ipcRenderer.invoke(IPC.workshopFetchTradePrice, req, divinePriceEx),
+    openTradeUrl: (url) => ipcRenderer.invoke(IPC.workshopOpenTradeUrl, url),
+    hudStatus: () => ipcRenderer.invoke(IPC.workshopHudStatus),
+    hudOpen: (session) => ipcRenderer.invoke(IPC.workshopHudOpen, session),
+    hudClose: () => ipcRenderer.invoke(IPC.workshopHudClose),
+    hudToggle: (session) => ipcRenderer.invoke(IPC.workshopHudToggle, session),
+    hudSetSession: (session) => ipcRenderer.invoke(IPC.workshopHudSetSession, session),
+    hudSetPrefs: (patch) => ipcRenderer.invoke(IPC.workshopHudSetPrefs, patch),
+    readClipboard: () => ipcRenderer.invoke(IPC.workshopReadClipboard),
+    onHudState: (cb) => {
+      const handler = (_e: unknown, st: unknown): void => cb(st as never)
+      ipcRenderer.on(IPC.workshopHudState, handler)
+      return () => ipcRenderer.removeListener(IPC.workshopHudState, handler)
+    }
   }
 }
 

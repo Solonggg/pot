@@ -228,7 +228,7 @@ export default function App(): JSX.Element {
           {view === 'mods' && <ModsView lang={lang} />}
           {view === 'skills' && <SkillsView />}
           {view === 'items' && <ItemsView />}
-          {view === 'craftsim' && <CraftSimView lang={lang} />}
+          {view === 'craftsim' && <CraftSimView lang={lang} initialTab="radar" />}
           {view === 'filter' && <FilterView />}
           {view === 'atlas' && <AtlasMarksView lang={lang} settings={settings} onSaveSettings={saveSettings} />}
           {view === 'regex' && <RegexToolView lang={lang} />}

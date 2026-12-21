@@ -63,7 +63,19 @@ export const IPC = {
   buildsPrices: 'builds:prices',
   buildsImportPob: 'builds:importPob',
   buildsExportIngame: 'builds:exportIngame',
-  buildsOpenExternal: 'builds:openExternal'
+  buildsOpenExternal: 'builds:openExternal',
+  workshopState: 'workshop:state',
+  workshopSaveState: 'workshop:saveState',
+  workshopFetchTradePrice: 'workshop:fetchTradePrice',
+  workshopOpenTradeUrl: 'workshop:openTradeUrl',
+  workshopHudStatus: 'workshop:hudStatus',
+  workshopHudOpen: 'workshop:hudOpen',
+  workshopHudClose: 'workshop:hudClose',
+  workshopHudToggle: 'workshop:hudToggle',
+  workshopHudSetSession: 'workshop:hudSetSession',
+  workshopHudSetPrefs: 'workshop:hudSetPrefs',
+  workshopReadClipboard: 'workshop:readClipboard',
+  workshopHudState: 'workshop:hudState'
 } as const
 
 /** 图内开荒导航 HUD 状态快照（main 推送给主窗口与 HUD 浮窗）。 */
@@ -159,6 +171,14 @@ import type {
   PobImportResult,
   PoE2BuildFile
 } from './builds/types'
+import type {
+  CraftHudPrefs,
+  CraftHudSession,
+  CraftHudStateSnapshot,
+  WorkshopPersistedState,
+  WorkshopTradePriceResult
+} from './workshop'
+import type { TradeQueryRequest } from './craft-solver/workshop/trade-query'
 import type {
   FilterCatalogItem,
   FilterPreviewResult,
@@ -282,5 +302,20 @@ export interface PotApi {
     importPob(input: string, customName?: string): Promise<PobImportResult>
     exportIngame(file: PoE2BuildFile, opts?: { slug?: string; askPath?: boolean }): Promise<BuildExportResult>
     openExternal(url: string): Promise<{ ok: boolean; error?: string }>
+  }
+  /** 做装工坊：实盘账本、估价记忆、双向官方 trade2 查价、独立实操做装 HUD 与剪贴板单次读取 */
+  workshop: {
+    state(): Promise<WorkshopPersistedState>
+    saveState(state: WorkshopPersistedState): Promise<WorkshopPersistedState>
+    fetchTradePrice(req: TradeQueryRequest, divinePriceEx: number): Promise<WorkshopTradePriceResult>
+    openTradeUrl(url: string): Promise<{ ok: boolean; error?: string }>
+    hudStatus(): Promise<CraftHudStateSnapshot>
+    hudOpen(session?: CraftHudSession): Promise<CraftHudStateSnapshot>
+    hudClose(): Promise<CraftHudStateSnapshot>
+    hudToggle(session?: CraftHudSession): Promise<CraftHudStateSnapshot>
+    hudSetSession(session: CraftHudSession): Promise<CraftHudStateSnapshot>
+    hudSetPrefs(patch: Partial<CraftHudPrefs>): Promise<CraftHudStateSnapshot>
+    readClipboard(): Promise<{ text: string; scannedAt: string }>
+    onHudState(cb: (state: CraftHudStateSnapshot) => void): () => void
   }
 }

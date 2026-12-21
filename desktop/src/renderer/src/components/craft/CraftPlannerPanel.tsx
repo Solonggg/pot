@@ -23,6 +23,7 @@ import {
   planCraftingStrategies,
   recommendNextAction,
   restartSandboxBase,
+  suggestCostDowngrades,
   toAbstract,
   undoSandboxStep,
   type CraftItemState,
@@ -56,7 +57,12 @@ export function CraftPlannerPanel({
   targets,
   pools,
   legal,
-  autoSolve = false
+  autoSolve = false,
+  initialBaseCostEx,
+  initialSellPriceEx,
+  initialSalvageValueEx,
+  onDowngradeTarget,
+  onLaunchHud
 }: {
   lang: DisplayLang
   startState: CraftItemState
@@ -64,11 +70,25 @@ export function CraftPlannerPanel({
   pools: CraftRoutePools | null
   legal: boolean
   autoSolve?: boolean
+  initialBaseCostEx?: number
+  initialSellPriceEx?: number
+  initialSalvageValueEx?: number
+  onDowngradeTarget?: (targetId: string, nextTier: number) => void
+  onLaunchHud?: (opts: {
+    defaultNextAction: string
+    defaultNextMeta: string
+    baseCostEx: number
+    sellPriceEx: number
+    salvageValueEx: number
+    divinePrice: number
+  }) => void
 }): JSX.Element {
   const globalLeague = useAppStore((s) => s.league)
   const [liveEntries, setLiveEntries] = useState<PriceEntry[]>([])
   const [divinePrice, setDivinePrice] = useState<number>(250)
-  const [baseCostEx, setBaseCostEx] = useState<number>(5)
+  const [baseCostEx, setBaseCostEx] = useState<number>(initialBaseCostEx ?? 5)
+  const [sellPriceEx, setSellPriceEx] = useState<number>(initialSellPriceEx ?? 0)
+  const [salvageValueEx, setSalvageValueEx] = useState<number>(initialSalvageValueEx ?? 0)
   const [overrides, setOverrides] = useState<Record<string, number>>({})
   const [showOverrides, setShowOverrides] = useState(false)
   const [enabledPacks, setEnabledPacks] = useState<CraftPluginPackId[]>(() => [...DEFAULT_ENABLED_PACKS])
@@ -119,9 +139,19 @@ export function CraftPlannerPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputKey])
 
+  useEffect(() => {
+    if (typeof initialBaseCostEx === 'number' && Number.isFinite(initialBaseCostEx)) setBaseCostEx(initialBaseCostEx)
+  }, [initialBaseCostEx])
+  useEffect(() => {
+    if (typeof initialSellPriceEx === 'number' && Number.isFinite(initialSellPriceEx)) setSellPriceEx(initialSellPriceEx)
+  }, [initialSellPriceEx])
+  useEffect(() => {
+    if (typeof initialSalvageValueEx === 'number' && Number.isFinite(initialSalvageValueEx)) setSalvageValueEx(initialSalvageValueEx)
+  }, [initialSalvageValueEx])
+
   const priceTable = useMemo(
-    () => buildCraftPriceTable({ entries: liveEntries, divinePrice, baseCostEx, overrides }),
-    [liveEntries, divinePrice, baseCostEx, overrides]
+    () => buildCraftPriceTable({ entries: liveEntries, divinePrice, baseCostEx, salvageValueEx, overrides }),
+    [liveEntries, divinePrice, baseCostEx, salvageValueEx, overrides]
   )
 
   const togglePack = (id: CraftPluginPackId): void => {
@@ -170,6 +200,19 @@ export function CraftPlannerPanel({
 
   const activeStrat = bundle?.strategies[activeStratIdx] ?? bundle?.strategies[0]
   const packSet = useMemo(() => new Set<CraftPluginPackId>(enabledPacks), [enabledPacks])
+
+  const downgrades = useMemo(() => {
+    if (!pools || !activeStrat?.reachable || !onDowngradeTarget) return []
+    return suggestCostDowngrades({
+      startState,
+      targets,
+      pools,
+      priceTable,
+      current: activeStrat,
+      enabledPacks,
+      maxSuggestions: 1
+    })
+  }, [pools, activeStrat, onDowngradeTarget, startState, targets, priceTable, enabledPacks])
 
   const sandboxRec = useMemo(
     () => (pools ? recommendNextAction(sandbox.item, targets, pools, activeStrat) : undefined),
@@ -236,7 +279,7 @@ export function CraftPlannerPanel({
         </div>
       </div>
 
-      {/* 底材价 + 单价覆写 + 计算触发 */}
+      {/* 底材价 + 卖价/止损残值 + 单价覆写 + 计算触发 */}
       <div className="cs2-cost-controls">
         <label className="cs2-base-cost-label">
           <span>{t('craftsim.planner.baseCost', lang)}</span>
@@ -247,6 +290,28 @@ export function CraftPlannerPanel({
             step={1}
             value={baseCostEx}
             onChange={(e) => setBaseCostEx(Math.max(0, Number(e.target.value) || 0))}
+          />
+        </label>
+        <label className="cs2-base-cost-label">
+          <span>{t('workshop.sellShort', lang)}</span>
+          <input
+            className="input cs2-base-cost-input"
+            type="number"
+            min={0}
+            step={10}
+            value={sellPriceEx}
+            onChange={(e) => setSellPriceEx(Math.max(0, Number(e.target.value) || 0))}
+          />
+        </label>
+        <label className="cs2-base-cost-label">
+          <span>{t('workshop.salvageShort', lang)}</span>
+          <input
+            className="input cs2-base-cost-input"
+            type="number"
+            min={0}
+            step={5}
+            value={salvageValueEx}
+            onChange={(e) => setSalvageValueEx(Math.max(0, Number(e.target.value) || 0))}
           />
         </label>
         <button
@@ -340,6 +405,28 @@ export function CraftPlannerPanel({
               ))}
             </div>
 
+            {/* 成本降维防爆建议（单行醒目提示） */}
+            {downgrades.length > 0 && onDowngradeTarget && (
+              <div className="cw-downgrade-bar" data-testid="downgrade-bar">
+                <span>
+                  {t('workshop.downgradeHint', lang, {
+                    label: downgrades[0].label,
+                    from: downgrades[0].fromTier,
+                    to: downgrades[0].toTier,
+                    cost: downgrades[0].costDropPct,
+                    p90: Math.max(0, downgrades[0].p90DropPct)
+                  })}
+                </span>
+                <button
+                  type="button"
+                  className="btn sm primary"
+                  onClick={() => onDowngradeTarget(downgrades[0].targetId, downgrades[0].toTier)}
+                >
+                  {t('workshop.applyDowngrade', lang)}
+                </button>
+              </div>
+            )}
+
             {/* 核心成本与稳定性指标 */}
             <div className="cs2-kpi-strip">
               <div className="cs2-kpi-box">
@@ -354,15 +441,45 @@ export function CraftPlannerPanel({
                 <span>{t('craftsim.planner.kpiP90', lang)}</span>
                 <b>{fmt(activeStrat.p90CostEx)}</b>
               </div>
-              <div className="cs2-kpi-box">
-                <span>{t('craftsim.planner.kpiSteps', lang)}</span>
-                <b>{activeStrat.expectedSteps.toFixed(1)}</b>
-              </div>
+              {sellPriceEx > 0 ? (
+                <div className="cs2-kpi-box">
+                  <span>{t('workshop.col.profit', lang)}</span>
+                  <b className={sellPriceEx - activeStrat.expectedCostEx >= 0 ? 'cw-pos' : 'cw-neg'}>
+                    {sellPriceEx - activeStrat.expectedCostEx >= 0 ? '+' : ''}
+                    {fmt(sellPriceEx - activeStrat.expectedCostEx)}
+                  </b>
+                </div>
+              ) : (
+                <div className="cs2-kpi-box">
+                  <span>{t('craftsim.planner.kpiSteps', lang)}</span>
+                  <b>{activeStrat.expectedSteps.toFixed(1)}</b>
+                </div>
+              )}
               <div className="cs2-kpi-box">
                 <span>{t('craftsim.planner.kpiRestarts', lang)}</span>
                 <b>{activeStrat.expectedRestarts.toFixed(1)}</b>
               </div>
             </div>
+
+            {onLaunchHud && (
+              <button
+                type="button"
+                className="btn primary cw-launch-hud-btn"
+                onClick={() => {
+                  const s0 = activeStrat.steps[0]
+                  onLaunchHud({
+                    defaultNextAction: s0?.actionLabel ?? '',
+                    defaultNextMeta: s0 ? `${Math.round(s0.progressProb * 100)}% · ${Math.round(s0.stepCostEx)} ex` : '',
+                    baseCostEx,
+                    sellPriceEx,
+                    salvageValueEx,
+                    divinePrice
+                  })
+                }}
+              >
+                {t('workshop.launchHud', lang)}
+              </button>
+            )}
 
             {/* 主干操作步骤 */}
             <div className="cs2-subhead">

@@ -649,6 +649,15 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
   const N = nodes.length
   const { targets, priceTable } = input
   const baseCost = priceTable.baseCostEx
+  const rawSalvage = Math.max(0, priceTable.salvageValueEx ?? 0)
+  // 命中 ≥1 条核心词的半成品在止损重开时可按残值回血；为防数值退化，单次净重置成本保底不低于底材 10%
+  const resetCostForNode = (idx: number): number => {
+    if (rawSalvage <= 0) return baseCost
+    const hits = hitCount(nodes[idx].state)
+    if (hits < 1) return baseCost
+    const cappedSalvage = Math.min(rawSalvage, baseCost * 0.9)
+    return Math.max(baseCost * 0.1, baseCost - cappedSalvage)
+  }
 
   if (nodes[startIdx].goal) {
     return {
@@ -722,13 +731,13 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
         let nr: number
         let ns: number
         if (!chosen) {
-          nc = baseCost
+          nc = resetCostForNode(i)
           nq = 0
           nr = 1
           ns = 0
         } else {
           const stepRisk = includeRisk ? riskWeight * (1 - chosen.progressProb) : 0
-          nc = chosen.costEx + stepRisk + chosen.restartProb * baseCost
+          nc = chosen.costEx + stepRisk + chosen.restartProb * resetCostForNode(i)
           nq = 0
           nr = chosen.restartProb
           ns = 1
@@ -773,11 +782,11 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
 
   let vStart = 1e14
   for (let outer = 0; outer < 10; outer++) {
-    const restartVal = baseCost + vStart
     for (let inner = 0; inner < 24; inner++) {
       let maxRelDelta = 0
       for (let oi = 0; oi < nonGoalOrder.length; oi++) {
         const i = nonGoalOrder[oi]
+        const restartVal = resetCostForNode(i) + vStart
         let bestQ = i === startIdx ? INF : restartVal
         let bestA: CompiledAction | null = null
         const acts = nodes[i].actions
@@ -902,7 +911,7 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
         if (nodes[curI].goal) break
         const chosen = bestAct[curI]
         if (!chosen) {
-          cost += baseCost
+          cost += resetCostForNode(curI)
           curI = startIdx
           continue
         }
@@ -920,7 +929,7 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
           }
         }
         if (!jumped) {
-          cost += baseCost
+          cost += resetCostForNode(curI)
           curI = startIdx
         }
       }
@@ -963,7 +972,10 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
         stepCostEx: baseCost,
         progressProb: 0,
         finishProb: 0,
-        onMissNote: `当前状态补救成本高于底材价（${baseCost} ex），建议直接换新底材重来`
+        onMissNote:
+          rawSalvage > 0 && hitCount(node.state) >= 1
+            ? `补救成本高于换底净成本（底材 ${baseCost} - 残值 ${Math.min(rawSalvage, baseCost * 0.9).toFixed(0)} ex），建议挂市集止损重来`
+            : `当前状态补救成本高于底材价（${baseCost} ex），建议直接换新底材重来`
       })
       break
     }

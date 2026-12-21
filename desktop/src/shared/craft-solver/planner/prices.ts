@@ -15,6 +15,8 @@ export interface CraftPriceTable {
   divinePrice: number
   /** 废掉后重买一块干净底材的成本（ex），用于求解器计算「重开边」的最优止损点 */
   baseCostEx: number
+  /** 半成品止损回血残值（ex，命中 ≥1 条核心词后若后续歪词选择止损挂市集可回收的估值，默认 0） */
+  salvageValueEx?: number
   /** 物价来源：live=poe2scout 实时缓存，fallback=离线参考价 */
   source: 'live' | 'fallback'
 }
@@ -95,6 +97,7 @@ export function buildCraftPriceTable(opts: {
   entries?: readonly PriceEntry[]
   divinePrice?: number
   baseCostEx?: number
+  salvageValueEx?: number
   overrides?: Readonly<Record<string, number>>
 }): CraftPriceTable {
   const prices: Record<string, number> = { ...DEFAULT_CURRENCY_PRICES_EX }
@@ -124,11 +127,16 @@ export function buildCraftPriceTable(opts: {
     typeof opts.baseCostEx === 'number' && Number.isFinite(opts.baseCostEx) && opts.baseCostEx >= 0
       ? opts.baseCostEx
       : 5
+  const salvageValueEx =
+    typeof opts.salvageValueEx === 'number' && Number.isFinite(opts.salvageValueEx) && opts.salvageValueEx > 0
+      ? opts.salvageValueEx
+      : 0
 
   return {
     prices,
     divinePrice,
     baseCostEx,
+    salvageValueEx,
     source: liveHits > 0 ? 'live' : 'fallback'
   }
 }

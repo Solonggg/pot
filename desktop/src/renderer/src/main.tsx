@@ -8,11 +8,16 @@
 import { initGameData } from './modifier/init'
 
 async function main(): Promise<void> {
-  // 图内开荒导航置顶浮窗（?mode=hud）：独立轻量入口
+  // 图内开荒导航置顶浮窗（?mode=hud）与实操做装置顶浮窗（?mode=craft-hud）
   const mode = new URLSearchParams(window.location.search).get('mode')
   if (mode === 'hud') {
     const { bootstrapHud } = await import('./hud/bootstrap')
     bootstrapHud()
+    return
+  }
+  if (mode === 'craft-hud') {
+    const { bootstrapCraftHud } = await import('./hud/craft-bootstrap')
+    await bootstrapCraftHud()
     return
   }
   try {

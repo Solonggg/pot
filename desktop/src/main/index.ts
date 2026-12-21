@@ -13,13 +13,15 @@ import { registerGamefilesIpc, warmFxCache } from './gamefiles'
 import { registerDataSyncIpc } from './datasync'
 import { registerIconScheme, registerIconProtocol } from './icons'
 import { registerNavIpc, reconfigureNavHud, openNavHud, closeNavHud, disposeNavHud } from './nav/hud-window'
+import { registerCraftWorkshopIpc, openCraftHud, closeCraftHud, disposeCraftWorkshop } from './craft-workshop'
 
 // scheme 必须在 app ready 前声明
 registerIconScheme()
 
-/** 开发静默截图模式：POT_SHOT=输出路径 [POT_SHOT_VIEW=视图] [POT_SHOT_HUD=1] 离屏渲染截图后退出，不弹窗 */
+/** 开发静默截图模式：POT_SHOT=输出路径 [POT_SHOT_VIEW=视图] [POT_SHOT_HUD=1] [POT_SHOT_CRAFT_HUD=1] 离屏渲染截图后退出，不弹窗 */
 const SHOT_PATH = process.env['POT_SHOT']
 const SHOT_HUD = process.env['POT_SHOT_HUD'] === '1'
+const SHOT_CRAFT_HUD = process.env['POT_SHOT_CRAFT_HUD'] === '1'
 let mainWindow: BrowserWindow | null = null
 
 function createMainWindow(): BrowserWindow {
@@ -71,6 +73,7 @@ function createMainWindow(): BrowserWindow {
   win.on('closed', () => {
     mainWindow = null
     closeNavHud()
+    closeCraftHud()
     if (process.platform !== 'darwin') app.quit()
   })
 
@@ -108,6 +111,7 @@ app.whenReady().then(() => {
   registerGameDataIpc()
   registerGamefilesIpc()
   registerNavIpc()
+  registerCraftWorkshopIpc()
   // 空闲预热 fx 缓存：用户首开特效屏蔽/技能库前主缓存已就绪，省掉首开两次全量开库
   warmFxCache()
   registerDataSyncIpc()
@@ -119,6 +123,8 @@ app.whenReady().then(() => {
   pricesSync.schedule()
   if (SHOT_PATH && SHOT_HUD) {
     openNavHud(SHOT_PATH)
+  } else if (SHOT_PATH && SHOT_CRAFT_HUD) {
+    openCraftHud(undefined, SHOT_PATH)
   } else {
     mainWindow = createMainWindow()
   }
@@ -137,6 +143,7 @@ app.whenReady().then(() => {
 
   app.on('will-quit', () => {
     disposeNavHud()
+    disposeCraftWorkshop()
   })
 })
 

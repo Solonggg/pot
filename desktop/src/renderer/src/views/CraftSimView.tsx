@@ -25,7 +25,21 @@ import type {
 import type { Gen, SolEssence, SolMod, SolSocket } from '@shared/craft-solver/index'
 import { t } from '../i18n'
 import { useAppStore } from '../store'
+import type { PriceEntry } from '@shared/prices'
+import {
+  DEFAULT_WORKSHOP_STATE,
+  type CraftHudPrefs,
+  type CraftHudSession,
+  type CraftHudStateSnapshot,
+  type CraftLedgerEntry,
+  type WorkshopPersistedState,
+  type WorkshopPriceOverride
+} from '@shared/workshop'
+import { PageTabs } from '../components/PageTabs'
 import { CraftPlannerPanel } from '../components/craft/CraftPlannerPanel'
+import { CraftProfitRadarTab, type CustomizeRecipePayload } from '../components/craft/CraftProfitRadarTab'
+import { CraftHudLedgerTab } from '../components/craft/CraftHudLedgerTab'
+import { buildHudSessionFromTargets } from '../lib/craft-pools'
 
 // 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
 function reTierMods(mods: CraftMod[]): CraftMod[] {
@@ -169,7 +183,146 @@ const VariantShort = ({ category, lang }: { category: string | null; lang: Displ
   return label ? <span className="cs2-variant-short">{label}</span> : null
 }
 
-export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
+export type CraftWorkshopTab = 'radar' | 'custom' | 'hud'
+
+export function CraftSimView({
+  lang,
+  initialTab = 'custom'
+}: {
+  lang: DisplayLang
+  initialTab?: CraftWorkshopTab
+}): JSX.Element {
+  const urlParams = new URLSearchParams(window.location.search)
+  const ctabParam = urlParams.get('ctab') as CraftWorkshopTab | null
+  const hasDemoParam = !!urlParams.get('craftDemo')
+  const [activeTab, setActiveTab] = useState<CraftWorkshopTab>(() => {
+    if (ctabParam === 'radar' || ctabParam === 'custom' || ctabParam === 'hud') return ctabParam
+    if (hasDemoParam) return 'custom'
+    return initialTab
+  })
+
+  const globalLeague = useAppStore((s) => s.league)
+  const [liveEntries, setLiveEntries] = useState<PriceEntry[]>([])
+  const [divinePrice, setDivinePrice] = useState<number>(250)
+  const [workshopState, setWorkshopState] = useState<WorkshopPersistedState>(() => ({
+    ...DEFAULT_WORKSHOP_STATE,
+    hudPrefs: { ...DEFAULT_WORKSHOP_STATE.hudPrefs }
+  }))
+  const [hudSnap, setHudSnap] = useState<CraftHudStateSnapshot | null>(null)
+  const [customCostPreset, setCustomCostPreset] = useState<{
+    baseCostEx?: number
+    sellPriceEx?: number
+    salvageValueEx?: number
+  }>({})
+
+  // 加载持久化账本 / 估价记忆 / HUD 偏好与实时 HUD 状态广播
+  useEffect(() => {
+    let alive = true
+    const wApi = window.pot?.workshop
+    if (!wApi) return
+    wApi
+      .state()
+      .then((s) => {
+        if (alive && s) setWorkshopState(s)
+      })
+      .catch(() => {})
+    wApi
+      .hudStatus()
+      .then((st) => {
+        if (alive && st) setHudSnap(st)
+      })
+      .catch(() => {})
+    const off = wApi.onHudState((st) => {
+      if (alive) setHudSnap(st)
+    })
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
+
+  // 复用本地 poe2scout 通货价缓存（零额外网络请求）
+  useEffect(() => {
+    let alive = true
+    const api = window.pot?.prices
+    if (!api?.meta || !api?.list) return
+    api
+      .meta()
+      .then(async (meta) => {
+        if (!alive || !meta?.leagues?.length) return
+        const lg = meta.leagues.find((l) => l.value === globalLeague) ?? meta.leagues.find((l) => l.isCurrent) ?? meta.leagues[0]
+        if (!lg) return
+        if (lg.divinePrice > 0) setDivinePrice(lg.divinePrice)
+        const cats = (meta.currency ?? []).map((c) => c.apiId)
+        if (!cats.length) return
+        const snaps = await Promise.allSettled(cats.map((c) => api.list(lg.value, 'currency', c)))
+        if (!alive) return
+        const merged = snaps.flatMap((r) => (r.status === 'fulfilled' ? r.value.entries : []))
+        if (merged.length) setLiveEntries(merged)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [globalLeague])
+
+  const persistWorkshop = (next: WorkshopPersistedState): void => {
+    setWorkshopState(next)
+    void window.pot?.workshop?.saveState(next).catch(() => {})
+  }
+
+  const handleSavePriceOverride = (recipeId: string, patch: Partial<WorkshopPriceOverride>): void => {
+    const prev = workshopState.priceMemory[recipeId]
+    const merged: WorkshopPriceOverride = {
+      ...prev,
+      ...patch,
+      baseDiv: { ...(prev?.baseDiv ?? {}), ...(patch.baseDiv ?? {}) },
+      updatedAt: new Date().toISOString()
+    }
+    persistWorkshop({
+      ...workshopState,
+      priceMemory: { ...workshopState.priceMemory, [recipeId]: merged }
+    })
+  }
+
+  const handleUpdateHudPrefs = (patch: Partial<CraftHudPrefs>): void => {
+    const nextPrefs = { ...workshopState.hudPrefs, ...patch }
+    persistWorkshop({ ...workshopState, hudPrefs: nextPrefs })
+    void window.pot?.workshop?.hudSetPrefs(patch).catch(() => {})
+  }
+
+  const handleLaunchHudSession = (session: CraftHudSession): void => {
+    setActiveTab('hud')
+    setHudSnap((prev) => ({
+      open: prev?.open ?? false,
+      lang,
+      prefs: workshopState.hudPrefs,
+      session,
+      lastClipboardText: prev?.lastClipboardText ?? null,
+      lastScanAt: prev?.lastScanAt ?? null
+    }))
+    void window.pot?.workshop?.hudSetSession(session).catch(() => {})
+  }
+
+  const handleToggleHudWindow = (): void => {
+    const wApi = window.pot?.workshop
+    if (!wApi) return
+    void wApi.hudToggle(hudSnap?.session ?? undefined).then(setHudSnap).catch(() => {})
+  }
+
+  const handleAddLedger = (entry: Omit<CraftLedgerEntry, 'id' | 'createdAt'>): void => {
+    const item: CraftLedgerEntry = {
+      ...entry,
+      id: `cl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: new Date().toISOString()
+    }
+    persistWorkshop({ ...workshopState, ledger: [item, ...workshopState.ledger] })
+  }
+
+  const handleRemoveLedger = (id: string): void => {
+    persistWorkshop({ ...workshopState, ledger: workshopState.ledger.filter((x) => x.id !== id) })
+  }
+
   // 热更新换库后若旧 persisted.code 已不存在（如 1.0.0 拆掉旧 Shield），自动重置避免停在空白态
   const initValid = persisted.code && craftClassByCode.has(persisted.code)
   const [code, setCode] = useState<string | null>(initValid ? persisted.code : null)
@@ -197,6 +350,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       setFracturedKey(null)
       setTagFilter(new Set())
       setCollapsed(true)
+      setActiveTab('custom')
     }
     clearCraftBridge()
   }, [pendingCraftBridge, clearCraftBridge])
@@ -413,8 +567,65 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     )
   }
 
+  const handleCustomizeFromRadar = (p: CustomizeRecipePayload): void => {
+    if (!craftClassByCode.has(p.baseCode)) return
+    setCode(p.baseCode)
+    setCategory(p.category)
+    setIlvl(p.itemLevel)
+    setTargetKeys([...p.targetKeys])
+    setRowTier({ ...p.rowTier })
+    setExistingKeys(p.existingKey ? [p.existingKey] : [])
+    setFracturedKey(p.fracturedKey)
+    setTagFilter(new Set())
+    setCollapsed(true)
+    setCustomCostPreset({
+      baseCostEx: p.baseCostEx,
+      sellPriceEx: p.sellPriceEx,
+      salvageValueEx: p.salvageValueEx
+    })
+    setAutoSolveDemo(true)
+    setActiveTab('custom')
+  }
+
   return (
-    <div className="cs2-layout cs2-layout-2">
+    <div className="cw-page">
+      <PageTabs<CraftWorkshopTab>
+        ariaLabel={t('workshop.tabsLabel', lang)}
+        value={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          { key: 'radar', label: t('workshop.tab.radar', lang) },
+          { key: 'custom', label: t('workshop.tab.custom', lang) },
+          { key: 'hud', label: t('workshop.tab.hud', lang) }
+        ]}
+      />
+
+      {activeTab === 'radar' ? (
+        <CraftProfitRadarTab
+          lang={lang}
+          liveEntries={liveEntries}
+          divinePrice={divinePrice}
+          priceMemory={workshopState.priceMemory}
+          onSavePriceOverride={handleSavePriceOverride}
+          onCustomize={handleCustomizeFromRadar}
+          onLaunchHud={handleLaunchHudSession}
+        />
+      ) : activeTab === 'hud' ? (
+        <CraftHudLedgerTab
+          lang={lang}
+          hudOpen={!!hudSnap?.open}
+          prefs={workshopState.hudPrefs}
+          session={hudSnap?.session ?? null}
+          ledger={workshopState.ledger}
+          lastClipboardText={hudSnap?.lastClipboardText ?? null}
+          onToggleHud={handleToggleHudWindow}
+          onUpdatePrefs={handleUpdateHudPrefs}
+          onScanNow={() => void window.pot?.workshop?.readClipboard().catch(() => {})}
+          onAddLedger={handleAddLedger}
+          onRemoveLedger={handleRemoveLedger}
+        />
+      ) : (
+        <div className="cs2-layout cs2-layout-2">
       <div className="cs2-pick">
         <div className={`regex-panel cs2-setup${collapsed ? ' collapsed' : ''}`}>
           {/* 折叠/展开角按钮两态常驻同一枚绝对定位元素（不跳位）；仅文字/aria/data-action 随态切换 */}
@@ -544,8 +755,33 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           pools={pools}
           legal={(!feasibility || feasibility.legal) && exclusionReasons.length === 0}
           autoSolve={autoSolveDemo}
+          initialBaseCostEx={customCostPreset.baseCostEx}
+          initialSellPriceEx={customCostPreset.sellPriceEx}
+          initialSalvageValueEx={customCostPreset.salvageValueEx}
+          onDowngradeTarget={(targetId, nextTier) => {
+            setRowTier((m) => ({ ...m, [targetId]: nextTier }))
+          }}
+          onLaunchHud={({ defaultNextAction, defaultNextMeta, baseCostEx, sellPriceEx, salvageValueEx, divinePrice: dp }) => {
+            if (!sel) return
+            const session = buildHudSessionFromTargets({
+              recipeName: `${labelOf(sel.code)} · ilvl ${ilvl}`,
+              baseCode: sel.code,
+              armourCat: category,
+              itemLevel: ilvl,
+              divinePrice: dp,
+              baseCostEx,
+              sellPriceEx,
+              salvageValueEx,
+              targets,
+              defaultNextAction,
+              defaultNextMeta
+            })
+            handleLaunchHudSession(session)
+          }}
         />
       </div>
+    </div>
+      )}
     </div>
   )
 }
