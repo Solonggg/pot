@@ -124,18 +124,23 @@ export function CraftProfitRadarTab({
     })
   }, [recipesWithDemand, priceMemory, dp, lang, priceSig])
 
-  // 真实 Electron 渲染层分帧异步求解（每次仅算 1 条并让出主线程，切页首帧 <16ms 零卡顿）；
-  // jsdom 单测同步落盘以保证确定性断言。
+  // 真实 Electron 渲染层分帧异步求解：先等双帧完成首屏绘制再起算，每条间让出 20ms 保持点击与滚动零卡顿；
+  // 优先算当前筛选阶段与轻配方（early → late → mirror），首屏很快出结果；jsdom 单测同步落盘以保证确定性断言。
   useEffect(() => {
     if (IS_JSDOM || !pricesReady) return
-    // 优先计算当前筛选阶段内的条目，让视口立即呈现结果
-    const ordered = [
-      ...recipeInputs.filter((x) => stage === 'all' || x.recipe.stage === stage),
-      ...recipeInputs.filter((x) => stage !== 'all' && x.recipe.stage !== stage)
-    ].filter((x) => !radarSolveCache.has(x.cacheKey))
+    const stageRank = (s: WorkshopStage): number => (s === 'early' ? 0 : s === 'late' ? 1 : 2)
+    const ordered = [...recipeInputs]
+      .filter((x) => !radarSolveCache.has(x.cacheKey))
+      .sort((a, b) => {
+        const aMatch = stage === 'all' || a.recipe.stage === stage ? 0 : 1
+        const bMatch = stage === 'all' || b.recipe.stage === stage ? 0 : 1
+        return aMatch - bMatch || stageRank(a.recipe.stage) - stageRank(b.recipe.stage)
+      })
     if (!ordered.length) return
 
     let alive = true
+    let raf1 = 0
+    let raf2 = 0
     let timer: ReturnType<typeof setTimeout> | null = null
     let idx = 0
 
@@ -169,13 +174,19 @@ export function CraftProfitRadarTab({
         if (alive) setSolveTick((n) => n + 1)
       }
       if (alive && idx < ordered.length) {
-        timer = setTimeout(step, 0)
+        timer = setTimeout(step, 20)
       }
     }
 
-    timer = setTimeout(step, 0)
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        if (alive) timer = setTimeout(step, 16)
+      })
+    })
     return () => {
       alive = false
+      cancelAnimationFrame(raf1)
+      cancelAnimationFrame(raf2)
       if (timer) clearTimeout(timer)
     }
   }, [recipeInputs, pricesReady, stage, lang, basePriceTable])

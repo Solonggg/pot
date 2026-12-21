@@ -73,11 +73,11 @@
 .flt-price-summary { margin-top: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.5; color: var(--fg-2); border: 1px solid var(--border); background: var(--surface-2); border-radius: var(--radius-ctl); }
 
 /* 过滤器代码预览弹窗 */
-.flt-modal-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: var(--backdrop); }
-.flt-modal { width: min(920px, 100%); max-height: calc(100vh - 72px); display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: 0 20px 48px rgba(15, 23, 42, 0.18); }
-.flt-modal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
+.flt-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 52px 24px 24px; background: var(--backdrop); -webkit-app-region: no-drag; }
+.flt-modal { width: min(920px, 100%); max-height: calc(100vh - 80px); display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); box-shadow: 0 20px 48px rgba(15, 23, 42, 0.18); overflow: hidden; }
+.flt-modal-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
 .flt-modal-head h4 { margin: 0; color: var(--fg); font-size: 15px; }
 .flt-modal-actions { display: flex; align-items: center; gap: 6px; }
-.flt-modal-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); }
-.flt-modal-warn { padding: 6px 10px; font-size: 12px; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 8%, transparent); border-radius: var(--radius-ctl); }
-.flt-modal-code { margin: 0; flex: 1 1 auto; min-height: 280px; overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-ctl); background: var(--surface-2); color: var(--fg); font: 12px/1.55 var(--font-mono); white-space: pre; tab-size: 2; }
+.flt-modal-meta { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); }
+.flt-modal-warn { flex: none; padding: 6px 10px; font-size: 12px; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 8%, transparent); border-radius: var(--radius-ctl); }
+.flt-modal-code { margin: 0; flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-ctl); background: var(--surface-2); color: var(--fg); font: 12px/1.55 var(--font-mono); white-space: pre; tab-size: 2; }

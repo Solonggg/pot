@@ -292,4 +292,41 @@ describe('做装工坊盈利雷达数学与回归检验', () => {
     })
     expect(Array.isArray(suggestions)).toBe(true)
   })
+
+  it('长循环断裂底分位数回归：mirror-bow-6t1 的 P90 不得因蒙特卡洛步数截断而低于期望成本', () => {
+    const recipe = WORKSHOP_RECIPE_TEMPLATES.find((r) => r.id === 'mirror-bow-6t1')!
+    const built = buildCraftClassPools(recipe.baseCode, recipe.armourCat)!
+    const { targets, anchor } = resolveWorkshopRecipeTargets(recipe, built.cls, 'cn')
+    const dp = 297
+    const pt = buildCraftPriceTable({
+      divinePrice: dp,
+      overrides: {
+        'perfect exalted orb': 647,
+        'perfect chaos orb': 835,
+        'orb of annulment': 113,
+        'omen of light': 4740,
+        'omen of sinistral annulment': 1452,
+        'omen of dextral annulment': 1520
+      }
+    })
+    const { starts } = evaluateThreeStarts({
+      baseCode: recipe.baseCode,
+      itemLevel: recipe.itemLevel,
+      targets,
+      pools: built.pools,
+      basePriceTable: pt,
+      baseCostsEx: baseCostsExFromDiv(recipe.defaultBaseDiv, dp),
+      sellPriceEx: recipe.defaultSellDiv * dp,
+      salvageValueEx: recipe.defaultSalvageDiv * dp,
+      anchorTarget: anchor,
+      maxStates: 900
+    })
+
+    for (const kind of ['white', 'blue', 'fracture'] as const) {
+      const st = starts[kind]
+      if (!st.reachable || !Number.isFinite(st.expectedCostEx)) continue
+      expect(st.p90CostEx).toBeGreaterThanOrEqual(st.p50CostEx)
+      expect(st.p90CostEx).toBeGreaterThanOrEqual(st.expectedCostEx * 0.95)
+    }
+  })
 })

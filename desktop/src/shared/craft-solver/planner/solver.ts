@@ -901,11 +901,15 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
     .filter((r) => r.expectedCount > 1e-6)
     .sort((a, b) => b.expectedCostEx - a.expectedCostEx)
 
-  // 快速分位数（P50 / P90）：高成功概率直接 600 轮采样，极低成功概率用精确几何更新分位数公式
+  // 快速分位数（P50 / P90）：
+  // 1) 短流程高成功概率（pSuccess >= 0.04 且 expectedSteps <= 200）：600 轮蒙特卡洛采样（2500 步上限 ≥ 12.5×期望步数，截断率 < 0.001%）；
+  // 2) 极低成功概率重开流（pSuccess < 0.04）：精确几何重开次数分位数；
+  // 3) 长循环高成功概率（如断裂底高阶长回路 expectedSteps > 200）：固定步数采样会提前截断导致 P90 < 期望，
+  //    按无记忆几何/指数等待分布解析计算（中位数 ≈ ln2 · E，P90 ≈ ln10 · E），零额外耗时。
   const rng = makeRng(startKey ^ (mode.length * 0x9e3779b1))
   let p50CostEx = expectedCostEx
   let p90CostEx = expectedCostEx * 2.2
-  if (pSuccess >= 0.04) {
+  if (pSuccess >= 0.04 && expectedSteps <= 200) {
     const samples: number[] = []
     for (let trial = 0; trial < 600; trial++) {
       let curI = startIdx
@@ -941,13 +945,16 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
     samples.sort((a, b) => a - b)
     p50CostEx = samples[Math.floor(samples.length * 0.5)] ?? expectedCostEx
     p90CostEx = samples[Math.floor(samples.length * 0.9)] ?? expectedCostEx * 2
-  } else {
+  } else if (pSuccess < 0.04) {
     // 几何重开次数分位数（log1p(-pSuccess) 避免小 pSuccess 下浮点精度损失）
     const logFail = Math.log1p(-Math.min(0.999999, pSuccess))
     const k50 = Math.max(1, Math.ceil(Math.log(0.5) / logFail))
     const k90 = Math.max(1, Math.ceil(Math.log(0.1) / logFail))
     p50CostEx = baseCost + k50 * finalEval.cAttempt
     p90CostEx = baseCost + k90 * finalEval.cAttempt
+  } else {
+    p50CostEx = baseCost + Math.LN2 * expectedCraftOnlyEx
+    p90CostEx = baseCost + Math.LN10 * expectedCraftOnlyEx
   }
 
   const ratio = p90CostEx / Math.max(1, expectedCostEx)
