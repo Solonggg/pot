@@ -35,17 +35,25 @@ export function formatPrice(priceInExalted: number, divinePrice: number): string
   return ex > 0 ? `${ex}E` : ''
 }
 
-/** 从缓存取某 kind 的全部条目（合并各分类；同名取价格更高者以防重复，
+/** 从缓存取某 kind 的全部条目（合并 meta 注册分类与 data 中同前缀全部键；同名取价格更高者以防重复，
     如 Grand Spectrum 多变体取最高价）。 */
 function entriesOf(cache: PricesCache, kind: 'currency' | 'unique'): PriceEntry[] {
   const out = new Map<string, PriceEntry>()
-  for (const cat of cache.meta[kind]) {
-    const list = cache.data[cacheKey(kind, cat.apiId)]
-    if (!list) continue
+  const visitedKeys = new Set<string>()
+  const consume = (key: string): void => {
+    if (visitedKeys.has(key)) return
+    visitedKeys.add(key)
+    const list = cache.data[key]
+    if (!list) return
     for (const e of list) {
       const prev = out.get(e.name)
       if (!prev || e.currentPrice > prev.currentPrice) out.set(e.name, e)
     }
+  }
+  for (const cat of cache.meta[kind]) consume(cacheKey(kind, cat.apiId))
+  const prefix = `${kind}|`
+  for (const key of Object.keys(cache.data)) {
+    if (key.startsWith(prefix)) consume(key)
   }
   return [...out.values()]
 }

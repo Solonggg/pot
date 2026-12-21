@@ -8,6 +8,7 @@
  * author: wangjie
  */
 import type { ModStatRow } from '../modifier'
+import { CURRENCY_HOTFIX_ALIASES } from '../prices'
 import type { AtlasMarkAffix, AtlasMarksData, ExpeditionRumour, RumourGrade, TabletKind, AtlasMap } from '../atlas-marks'
 import type {
   BuildArchetype,
@@ -335,6 +336,9 @@ function loadCraft(db: SqlJsDatabase, meta: Record<string, string>): CraftData {
   ]) {
     currencyAlias[s(r[0])] = { cn: sn(r[1]), tw: sn(r[2]) }
   }
+  for (const a of CURRENCY_HOTFIX_ALIASES) {
+    if (!(a.en in currencyAlias)) currencyAlias[a.en] = { cn: a.cn, tw: a.tw }
+  }
 
   // 通货游戏内表述三语：从 item_currency_detail 的 tt JSON（poe2db 采集的游戏内 tooltip）
   // mod 行派生。原 currency_effect 表已删除——其物品键内容与 tt mod 行同源重复，
@@ -375,6 +379,9 @@ function loadCraft(db: SqlJsDatabase, meta: Record<string, string>): CraftData {
     const en = s(r[0])
     const prev = itemSearchKeys[en]
     itemSearchKeys[en] = prev ? [...new Set([...prev.split('|'), ...s(r[1]).split('|')])].join('|') : s(r[1])
+  }
+  for (const a of CURRENCY_HOTFIX_ALIASES) {
+    if (!(a.en in itemSearchKeys)) itemSearchKeys[a.en] = a.searchKey
   }
 
   // modifier_weight（原 craft_weight 改名）：展开回 { base: { gen: { tmplKey: [T1,T2,...] } } }

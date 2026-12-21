@@ -71,7 +71,7 @@ const tw: Record<string, string> = {
   // —— 系統說明 ——
   'settings.system.version': '應用版本',
   'settings.system.sourcesTitle': '資料來源',
-  'settings.system.sourcesDesc': 'poe2db · poe2scout · pathofexile2.com',
+  'settings.system.sourcesDesc': 'poe2db · poe2scout · poe.ninja · pathofexile2.com',
   'settings.system.disclaimerTitle': '免責聲明',
   'settings.system.disclaimerDesc': '非官方工具，與 Grinding Gear Games 無關。',
   'settings.game.defaultLeague': '默認聯盟',
@@ -109,7 +109,7 @@ const tw: Record<string, string> = {
   'prices.th.trend7d': '7 天',
   'prices.th.vol24h': '24h 成交',
   'prices.footCount': '{n} 項',
-  'prices.source': 'poe2scout',
+  'prices.source': 'poe2scout · poe.ninja',
   'prices.leagueFellBack': 'poe2scout 無「{global}」聯盟行情，已回退至當前聯盟「{league}」。',
   'prices.sync.now': '立即同步',
   'prices.sync.syncing': '同步中…',

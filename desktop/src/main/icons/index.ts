@@ -2,8 +2,8 @@
  * 图标本地缓存协议 pot-icon://
  * 两个分支：
  *  - `i/<b64url>`：官方 CDN 图标（货币 / 行情）首次访问时下载到 userData/icon-cache，
- *    之后离线读本地文件，渲染进程不再直接引用网络链接。白名单 web.poecdn.com（货币/行情）
- *    与 cdn.poe2db.tw（历史技能宝石图床），防协议被滥用拉取任意地址。
+ *    之后离线读本地文件，渲染进程不再直接引用网络链接。白名单 web.poecdn.com（官方 CDN）、
+ *    cdn.poe2db.tw（技能宝石图床）与 assets.poe.ninja（poe.ninja 补充行情图标），防协议被滥用拉取任意地址。
  *  - `r/<name>`：随包分发的本地素材（shared/assets/）。name 为裸文件名或
  *    一级分类子目录路径 `<dir>/<file>`（dir ∈ {skill-icons, hover-art, ui, ui-kit, item-icons, unique-icons}）；直接读盘
  *    返回，不走网络。技能/宝石图标、UI 头框/分隔线素材均由此分支承载。
@@ -18,8 +18,8 @@ import { fetchWithTimeout } from '../lib/http'
 import { sharedPath } from '../lib/paths'
 
 export const ICON_SCHEME = 'pot-icon'
-// 严格锚定 https + 主机名，两源分别为官方 CDN 与 poe2db 技能宝石图床。
-const ALLOW = /^https:\/\/(web\.poecdn\.com|cdn\.poe2db\.tw)\//
+// 严格锚定 https + 主机名：官方 CDN、poe2db 图床与 poe.ninja 补充通货图床。
+const ALLOW = /^https:\/\/(web\.poecdn\.com|cdn\.poe2db\.tw|assets\.poe\.ninja)\//
 
 const cacheDir = (): string => join(app.getPath('userData'), 'icon-cache')
 

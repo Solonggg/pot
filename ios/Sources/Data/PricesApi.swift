@@ -4,7 +4,142 @@ import Foundation
 import os
 
 private let base = "https://api.poe2scout.com"
+private let ninjaBase = "https://poe.ninja/poe2/api/economy/exchange/current/overview"
 private let realm = "poe2"
+
+/// poe.ninja PoE2 Exchange 分类与 POT 通货分类 ApiId 映射（同桌面 main/prices/ninja.ts）。
+let ninjaExchangeCategories: [(ninjaType: String, categoryApiId: String)] = [
+    ("Currency", "currency"),
+    ("Fragments", "fragments"),
+    ("Runes", "runes"),
+    ("Essences", "essences"),
+    ("SoulCores", "ultimatum"),
+    ("Expedition", "expedition"),
+    ("Ritual", "ritual"),
+    ("Delirium", "delirium"),
+    ("Breach", "breach"),
+    ("Abyss", "abyss"),
+    ("Idols", "idol"),
+    ("UncutGems", "uncutgems"),
+    ("LineageSupportGems", "lineagesupportgems"),
+    ("Verisium", "verisium"),
+    ("Forgemarks", "conquerors"),
+]
+
+let ninjaExtraCategoryId = "conquerors"
+
+struct RawNinjaItem: Decodable {
+    let id: String
+    let name: String
+    let image: String?
+}
+
+struct RawNinjaSparkline: Decodable {
+    let totalChange: Double?
+    let data: [Double?]?
+}
+
+struct RawNinjaLine: Decodable {
+    let id: String
+    let primaryValue: Double?
+    let volumePrimaryValue: Double?
+    let sparkline: RawNinjaSparkline?
+}
+
+struct RawNinjaOverview: Decodable {
+    struct Core: Decodable {
+        let primary: String?
+        let rates: [String: Double]?
+        let items: [RawNinjaItem]?
+    }
+    let core: Core?
+    let lines: [RawNinjaLine]?
+    let items: [RawNinjaItem]?
+}
+
+func mapNinjaOverview(_ raw: RawNinjaOverview, categoryApiId: String, fallbackDivinePrice: Double = 0) -> [PriceEntry] {
+    let exPerPrimary: Double
+    if raw.core?.primary == "exalted" {
+        exPerPrimary = 1
+    } else if let r = raw.core?.rates?["exalted"], r.isFinite, r > 0 {
+        exPerPrimary = r
+    } else if raw.core?.primary == "divine", fallbackDivinePrice.isFinite, fallbackDivinePrice > 0 {
+        exPerPrimary = fallbackDivinePrice
+    } else {
+        return []
+    }
+    var itemsById: [String: RawNinjaItem] = [:]
+    for it in raw.core?.items ?? [] { itemsById[it.id] = it }
+    for it in raw.items ?? [] { itemsById[it.id] = it }
+    var out: [PriceEntry] = []
+    for line in raw.lines ?? [] {
+        guard let pv = line.primaryValue, pv.isFinite, pv > 0,
+              let item = itemsById[line.id], !item.name.isEmpty else { continue }
+        let price = pv * exPerPrimary
+        guard price.isFinite, price > 0 else { continue }
+        let qty: Int?
+        if let vol = line.volumePrimaryValue, vol.isFinite, vol >= 0 {
+            qty = Int((vol / pv).rounded())
+        } else {
+            qty = nil
+        }
+        var history: [Double] = []
+        if let sp = line.sparkline {
+            let pts = (sp.data ?? []).compactMap { $0 }.filter(\.isFinite)
+            if let endPct = (sp.totalChange?.isFinite == true ? sp.totalChange : pts.last),
+               1 + endPct / 100 > 0.001 {
+                let basePrice = price / (1 + endPct / 100)
+                if basePrice.isFinite && basePrice > 0 {
+                    history = pts.isEmpty ? [basePrice, price] : [basePrice] + pts.map { max(0, basePrice * (1 + $0 / 100)) }
+                }
+            }
+        }
+        out.append(PriceEntry(id: "ninja:\(line.id)", name: item.name, baseType: nil,
+                              iconUrl: item.image ?? "", category: categoryApiId,
+                              currentPrice: price, quantity: qty, history: history))
+    }
+    return out.sorted { $0.currentPrice > $1.currentPrice }
+}
+
+func ensureSupplementCategories(_ meta: PriceMeta) -> PriceMeta {
+    if meta.currency.contains(where: { $0.apiId == "conquerors" || $0.apiId == "forgemarks" }) { return meta }
+    let extra = PriceCategory(apiId: ninjaExtraCategoryId, label: categoryLabel(.currency, ninjaExtraCategoryId, .en), kind: .currency)
+    return PriceMeta(leagues: meta.leagues, currency: meta.currency + [extra], unique: meta.unique)
+}
+
+func mergeNinjaSupplement(meta: PriceMeta, data: [String: [PriceEntry]],
+                          batches: [(categoryApiId: String, entries: [PriceEntry])]) -> (meta: PriceMeta, data: [String: [PriceEntry]], addedCount: Int) {
+    var nextCurrency = meta.currency
+    var nextData = data
+    var seen = Set<String>()
+    for (k, list) in nextData where k.hasPrefix("currency|") {
+        for e in list where e.currentPrice > 0 {
+            seen.insert(e.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
+        }
+    }
+    let hasScoutForgemarks = nextCurrency.contains(where: { $0.apiId == "forgemarks" })
+        && !nextCurrency.contains(where: { $0.apiId == "conquerors" })
+    var added = 0
+    for batch in batches where !batch.entries.isEmpty {
+        let targetCat = (batch.categoryApiId == "conquerors" && hasScoutForgemarks) ? "forgemarks" : batch.categoryApiId
+        var fresh: [PriceEntry] = []
+        for e in batch.entries where e.currentPrice > 0 {
+            let key = e.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            guard !key.isEmpty, seen.insert(key).inserted else { continue }
+            fresh.append(e.category == targetCat ? e : PriceEntry(
+                id: e.id, name: e.name, baseType: e.baseType, iconUrl: e.iconUrl,
+                category: targetCat, currentPrice: e.currentPrice, quantity: e.quantity, history: e.history))
+        }
+        guard !fresh.isEmpty else { continue }
+        if !nextCurrency.contains(where: { $0.apiId == targetCat }) {
+            nextCurrency.append(PriceCategory(apiId: targetCat, label: categoryLabel(.currency, targetCat, .en), kind: .currency))
+        }
+        let ck = cacheKey(.currency, targetCat)
+        nextData[ck] = ((nextData[ck] ?? []) + fresh).sorted { $0.currentPrice > $1.currentPrice }
+        added += fresh.count
+    }
+    return (PriceMeta(leagues: meta.leagues, currency: nextCurrency, unique: meta.unique), nextData, added)
+}
 /// 请求头 User-Agent，与桌面一致；交易站请求同用
 let userAgent = "Pot/0.1 (contact: qq723201931@gmail.com)"
 private let perPage = 250
@@ -187,6 +322,41 @@ final class PricesApi {
         memo = memo.filter { now.timeIntervalSince($0.value.at) < memoTTL }
         memo[key] = (now, snapshot)
         return snapshot
+    }
+
+    /// 拉取单个 poe.ninja Exchange 分类；任意网络或解析失败返回空数组，不中断主链路
+    func fetchNinjaCategory(league: String, ninjaType: String, categoryApiId: String, fallbackDivinePrice: Double = 0) async -> [PriceEntry] {
+        guard let url = URL(string: "\(ninjaBase)?league=\(encode(league))&type=\(encode(ninjaType))") else { return [] }
+        var request = URLRequest(url: url, timeoutInterval: 15)
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+              http.value(forHTTPHeaderField: "Content-Type")?.localizedCaseInsensitiveContains("json") == true,
+              let raw = try? JSONDecoder().decode(RawNinjaOverview.self, from: data) else { return [] }
+        return mapNinjaOverview(raw, categoryApiId: categoryApiId, fallbackDivinePrice: fallbackDivinePrice)
+    }
+
+    /// 拉取全部 15 个 poe.ninja Exchange 补充分类（供 syncAll 全局去重合入）
+    func supplementCurrency(league: String, divinePrice: Double = 0) async -> [(categoryApiId: String, entries: [PriceEntry])] {
+        var batches: [(categoryApiId: String, entries: [PriceEntry])] = []
+        for cat in ninjaExchangeCategories {
+            let entries = await fetchNinjaCategory(league: league, ninjaType: cat.ninjaType,
+                                                   categoryApiId: cat.categoryApiId, fallbackDivinePrice: divinePrice)
+            if !entries.isEmpty { batches.append((cat.categoryApiId, entries)) }
+        }
+        return batches
+    }
+
+    /// 按需直拉 poe.ninja 单类行情（供冷缓存访问 conquerors 分类）
+    func listNinjaCategory(league: String, category: String, divinePrice: Double = 0) async -> PriceSnapshot {
+        let ninjaType = category == "forgemarks"
+            ? "Forgemarks"
+            : ninjaExchangeCategories.first(where: { $0.categoryApiId == category })?.ninjaType
+        let entries = ninjaType != nil
+            ? await fetchNinjaCategory(league: league, ninjaType: ninjaType!, categoryApiId: category, fallbackDivinePrice: divinePrice)
+            : []
+        return PriceSnapshot(entries: entries, fromCache: false,
+                             fetchedAt: Date().ISO8601Format(.init(includingFractionalSeconds: true)), syncedAt: nil)
     }
 }
 

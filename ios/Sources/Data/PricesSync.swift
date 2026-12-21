@@ -33,7 +33,7 @@ final class PricesSync {
         let cached = PricesCache.read(from: cacheURL)
         if let cached, prefer.isEmpty || cached.league == prefer { return cached.meta }
         do {
-            return try await api.meta(preferLeague: prefer)
+            return ensureSupplementCategories(try await api.meta(preferLeague: prefer))
         } catch {
             if let cached { return cached.meta }
             throw error
@@ -47,7 +47,13 @@ final class PricesSync {
         if let cache, cache.league == league, let entries = cache.data[key] {
             return PriceSnapshot(entries: entries, fromCache: true, fetchedAt: cache.syncedAt, syncedAt: cache.syncedAt)
         }
-        let snap = try await api.list(league: league, kind: kind, category: category)
+        let divinePrice = cache?.meta.leagues.first(where: { $0.value == league })?.divinePrice ?? 0
+        let snap: PriceSnapshot
+        if kind == .currency, category == ninjaExtraCategoryId {
+            snap = await api.listNinjaCategory(league: league, category: category, divinePrice: divinePrice)
+        } else {
+            snap = try await api.list(league: league, kind: kind, category: category)
+        }
         guard var base = cache, base.league == league else { return snap }
         // 写前重读：并发拉不同分类时各持旧快照，整份覆盖会丢掉对方刚写入的键
         if let latest = PricesCache.read(from: cacheURL), latest.league == league { base = latest }
@@ -149,11 +155,19 @@ final class PricesSync {
             }
             progress = (i + 1, cats.count)
         }
+        // poe.ninja Exchange 补充同步：只增不覆、全局按英文名去重，补齐 poe2scout 漏收的新赛季通货
+        let divinePrice = meta.leagues.first(where: { $0.value == target })?.divinePrice ?? 0
+        let ninjaBatches = await api.supplementCurrency(league: target, divinePrice: divinePrice)
+        let merged = ninjaBatches.isEmpty
+            ? (meta: meta, data: data, addedCount: 0)
+            : mergeNinjaSupplement(meta: meta, data: data, batches: ninjaBatches)
+        if merged.addedCount > 0 { succeeded += 1 }
         if !cats.isEmpty, succeeded == 0 {
             throw lastError ?? PricesError.network("物价同步失败")
         }
         let cache = PricesCache(version: pricesCacheVersion, league: target,
-                                syncedAt: Date().ISO8601Format(.init(includingFractionalSeconds: true)), meta: meta, data: data)
+                                syncedAt: Date().ISO8601Format(.init(includingFractionalSeconds: true)),
+                                meta: merged.meta, data: merged.data)
         try cache.write(to: cacheURL)
         return cache
     }

@@ -9,8 +9,14 @@
 import { ipcMain } from 'electron'
 import { IPC } from '@shared/ipc'
 import type { CurrencyDetail, CurrencyDetails, UniqueDetail, UniqueDetails } from '@shared/gamefiles'
-import { cacheKey, type PriceKind, type PriceSnapshot } from '@shared/prices'
+import {
+  CURRENCY_HOTFIX_ALIASES,
+  cacheKey,
+  type PriceKind,
+  type PriceSnapshot
+} from '@shared/prices'
 import { PricesClient } from './client'
+import { ensureSupplementCategories, NINJA_EXTRA_CATEGORY_ID } from './ninja'
 import { PricesSync, readCache, writeCache } from './sync'
 import { loadSettings } from '../settings'
 import { withGameDb } from '../gamedata/sqlite'
@@ -68,6 +74,14 @@ async function readCurrencyDetails(): Promise<CurrencyDetails> {
           if (r[6] != null) d.cn = JSON.parse(str(r[6]))
           if (r[7] != null) d.tw = JSON.parse(str(r[7]))
           map[str(r[0])] = d
+        }
+        // PoE2 1.0 热修更名通货（Sanguar Resin/Thread/Oil）在 game.db 未重采前复用旧名 tooltip 并填入现行三语名
+        for (const a of CURRENCY_HOTFIX_ALIASES) {
+          if (a.en in map) continue
+          const legacy = map[a.legacyEn]
+          if (legacy) {
+            map[a.en] = { ...legacy, nameCn: a.cn, nameTw: a.tw }
+          }
         }
         return map
       })
@@ -138,8 +152,12 @@ async function listWithCache(league: string, kind: PriceKind, category: string):
   if (cache && cache.league === league && cache.data[key]) {
     return { entries: cache.data[key], fromCache: true, fetchedAt: cache.syncedAt, syncedAt: cache.syncedAt }
   }
-  // 缓存缺失/联盟不符/缺该分类：网络拉一次
-  const snap = await client.list(league, kind, category)
+  // 缓存缺失/联盟不符/缺该分类：网络拉一次（poe2scout 未收录的新赛季补充类直走 poe.ninja）
+  const divinePrice = cache?.meta.leagues.find((l) => l.value === league)?.divinePrice ?? 0
+  const snap =
+    kind === 'currency' && category === NINJA_EXTRA_CATEGORY_ID
+      ? await client.listNinjaCategory(league, category, divinePrice)
+      : await client.list(league, kind, category)
   // 命中同联盟缓存则并入该键（保留全量最新一份），落盘。
   // 写前重读合并：并发拉不同分类时各自持独立快照，直接整份覆盖会丢掉对方刚写入的键
   if (cache && cache.league === league) {
@@ -160,8 +178,10 @@ function serializePricesErr(err: unknown): Error {
 export function registerPricesIpc(): void {
   ipcMain.handle(IPC.pricesMeta, async () => {
     try {
-      // 有缓存优先返回缓存 meta（免二次网络），否则实时拉
-      return readCache()?.meta ?? (await client.meta(loadSettings().defaultLeague))
+      // 有缓存优先返回缓存 meta（免二次网络），否则实时拉并补齐新赛季补充分类
+      const cached = readCache()
+      if (cached?.meta) return cached.meta
+      return ensureSupplementCategories(await client.meta(loadSettings().defaultLeague))
     } catch (err) {
       throw serializePricesErr(err)
     }

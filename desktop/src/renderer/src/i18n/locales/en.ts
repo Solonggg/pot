@@ -85,7 +85,7 @@ const en: Record<string, string> = {
   // —— About ——
   'settings.system.version': 'App version',
   'settings.system.sourcesTitle': 'Data sources',
-  'settings.system.sourcesDesc': 'poe2db · poe2scout · pathofexile2.com',
+  'settings.system.sourcesDesc': 'poe2db · poe2scout · poe.ninja · pathofexile2.com',
   'settings.system.disclaimerTitle': 'Disclaimer',
   'settings.system.disclaimerDesc': 'Unofficial tool; not affiliated with Grinding Gear Games.',
   'settings.game.defaultLeague': 'Default league',
@@ -151,7 +151,7 @@ const en: Record<string, string> = {
   'prices.th.trend7d': '7-day',
   'prices.th.vol24h': '24h vol',
   'prices.footCount': '{n} items',
-  'prices.source': 'poe2scout',
+  'prices.source': 'poe2scout · poe.ninja',
   'prices.leagueFellBack': 'poe2scout has no prices for “{global}”; fell back to current league “{league}”.',
   'prices.sync.now': 'Sync now',
   'prices.sync.syncing': 'Syncing…',

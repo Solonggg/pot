@@ -21,6 +21,18 @@ let currencyCategoryLabels: [String: (cn: String, tw: String, en: String)] = [
     "idol": ("雕像", "魔偶", "Idol"),
     "verisium": ("星耀矿石", "星耀礦石", "Verisium"),
     "vaal": ("瓦尔", "瓦爾", "Vaal"),
+    "conquerors": ("征服者", "征服者", "Conquerors"),
+    "forgemarks": ("征服者", "征服者", "Conquerors"),
+]
+
+/// PoE2 1.0 热修更名通货的兜底三语与旧名映射（同桌面 CURRENCY_HOTFIX_ALIASES）。
+let currencyHotfixAliases: [(en: String, legacyEn: String, cn: String, tw: String, searchKey: String)] = [
+    ("Sanguar Resin", "Crimson Copper", "血兽树脂", "腥紅銅錠",
+     "血兽树脂|血獸樹脂|xssz|腥红铜锭|腥紅銅錠|xhtd|赤红之铜|chzt|crimson copper"),
+    ("Sanguar Thread", "Crimson Leather", "血兽丝线", "腥紅皮革",
+     "血兽丝线|血獸絲線|xssx|腥红皮革|腥紅皮革|xhpg|赤红之革|chzg|crimson leather"),
+    ("Sanguar Oil", "Crimson Silver", "血兽油脂", "腥紅銀錠",
+     "血兽油脂|血獸油脂|xsyz|腥红银锭|腥紅銀錠|xhyd|赤红之银|chzy|crimson silver"),
 ]
 
 /// 暗金分类三语名（桌面 UNIQUE_CATEGORY_LABELS）。

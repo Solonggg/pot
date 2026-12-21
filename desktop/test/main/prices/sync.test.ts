@@ -114,6 +114,33 @@ describe('PricesSync.syncAll', () => {
     expect(a).toBe(b) // 同一 promise 结果
     expect(fc.metaCalls).toBe(1)
   })
+
+  it('合并 poe.ninja 补充批次：追加新赛季 conquerors 分类与漏收通货并落盘', async () => {
+    const fc = fakeClient()
+    ;(fc.client as unknown as { supplementCurrency: unknown }).supplementCurrency = vi.fn(async () => [
+      {
+        categoryApiId: 'conquerors',
+        entries: [
+          { id: 'ninja:eternal-gold', name: 'Eternal Gold', iconUrl: '', category: 'conquerors', currentPrice: 4200, quantity: 50, history: [] }
+        ]
+      }
+    ])
+    const sync = new PricesSync(fc.client, () => 'Runes of Aldur', () => true, () => SYNC_INTERVAL_MS, 0)
+    const cache = await sync.syncAll()
+    expect(cache.meta.currency.map((c) => c.apiId)).toContain('conquerors')
+    expect(cache.data['currency|conquerors'].map((e) => e.name)).toEqual(['Eternal Gold'])
+    expect(readCache()?.data['currency|conquerors'][0]?.name).toBe('Eternal Gold')
+  })
+
+  it('poe.ninja 补充失败时静默降级，仍正常落盘 poe2scout 数据', async () => {
+    const fc = fakeClient()
+    ;(fc.client as unknown as { supplementCurrency: unknown }).supplementCurrency = vi.fn(async () => {
+      throw new Error('ninja down')
+    })
+    const sync = new PricesSync(fc.client, () => 'Runes of Aldur', () => true, () => SYNC_INTERVAL_MS, 0)
+    const cache = await sync.syncAll()
+    expect(cache.data['currency|currency']).toHaveLength(1)
+  })
 })
 
 describe('PricesSync 调度', () => {

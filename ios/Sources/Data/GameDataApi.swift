@@ -178,6 +178,12 @@ final class GameDataApi: @unchecked Sendable {
                                                  en: try json(r[5] ?? ""), cn: try r[6].map { try json($0) },
                                                  tw: try r[7].map { try json($0) })
             }
+            for a in currencyHotfixAliases where out[a.en] == nil {
+                if let old = out[a.legacyEn] {
+                    out[a.en] = CurrencyDetail(stackMax: old.stackMax, nameCn: a.cn, nameTw: a.tw, variant: old.variant,
+                                               en: old.en, cn: old.cn, tw: old.tw)
+                }
+            }
             return out
         }
     }
@@ -195,6 +201,9 @@ final class GameDataApi: @unchecked Sendable {
                     """) {
                 out[r[0] ?? ""] = CurrencyAliasEntry(cn: r[1], tw: r[2])
             }
+            for a in currencyHotfixAliases where out[a.en] == nil {
+                out[a.en] = CurrencyAliasEntry(cn: a.cn, tw: a.tw)
+            }
             return out
         }
     }
@@ -209,6 +218,9 @@ final class GameDataApi: @unchecked Sendable {
                     var seen = Set<Substring>()
                     return (old.split(separator: "|") + key.split(separator: "|")).filter { seen.insert($0).inserted }.joined(separator: "|")
                 } ?? key
+            }
+            for a in currencyHotfixAliases where out[a.en] == nil {
+                out[a.en] = a.searchKey
             }
             return out
         }

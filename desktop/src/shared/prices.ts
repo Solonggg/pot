@@ -68,8 +68,8 @@ export interface PricesCache {
   data: Record<string, PriceEntry[]>
 }
 
-/** prices-cache.json 当前结构版本（结构不兼容变更时递增，旧缓存视为缺失重新同步） */
-export const PRICES_CACHE_VERSION = 1
+/** prices-cache.json 当前结构版本（结构不兼容变更或补源口径升级时递增，旧缓存视为缺失重新同步） */
+export const PRICES_CACHE_VERSION = 2
 
 /** 后台同步间隔下限：4 小时 */
 export const SYNC_INTERVAL_MS = 4 * 60 * 60 * 1000
@@ -146,8 +146,44 @@ export const CURRENCY_CATEGORY_LABELS: Record<string, { cn: string; tw: string; 
   incursion: { cn: '穿越', tw: '穿越', en: 'Incursion' },
   idol: { cn: '雕像', tw: '魔偶', en: 'Idol' },
   verisium: { cn: '星耀矿石', tw: '星耀礦石', en: 'Verisium' },
-  vaal: { cn: '瓦尔', tw: '瓦爾', en: 'Vaal' }
+  vaal: { cn: '瓦尔', tw: '瓦爾', en: 'Vaal' },
+  conquerors: { cn: '征服者', tw: '征服者', en: 'Conquerors' },
+  forgemarks: { cn: '征服者', tw: '征服者', en: 'Conquerors' }
 }
+
+/**
+ * PoE2 1.0 热修更名通货的兜底三语与旧名映射（game.db 尚未重采时用于补齐展示名、搜索与详情）。
+ * 若 game.db 后续已原生收录新英文名，消费方以库内条目为准，本表仅作缺失兜底。
+ */
+export const CURRENCY_HOTFIX_ALIASES: readonly {
+  en: string
+  legacyEn: string
+  cn: string
+  tw: string
+  searchKey: string
+}[] = [
+  {
+    en: 'Sanguar Resin',
+    legacyEn: 'Crimson Copper',
+    cn: '血兽树脂',
+    tw: '腥紅銅錠',
+    searchKey: '血兽树脂|血獸樹脂|xssz|腥红铜锭|腥紅銅錠|xhtd|赤红之铜|chzt|crimson copper'
+  },
+  {
+    en: 'Sanguar Thread',
+    legacyEn: 'Crimson Leather',
+    cn: '血兽丝线',
+    tw: '腥紅皮革',
+    searchKey: '血兽丝线|血獸絲線|xssx|腥红皮革|腥紅皮革|xhpg|赤红之革|chzg|crimson leather'
+  },
+  {
+    en: 'Sanguar Oil',
+    legacyEn: 'Crimson Silver',
+    cn: '血兽油脂',
+    tw: '腥紅銀錠',
+    searchKey: '血兽油脂|血獸油脂|xsyz|腥红银锭|腥紅銀錠|xhyd|赤红之银|chzy|crimson silver'
+  }
+]
 
 /** 暗金分类三语名 */
 export const UNIQUE_CATEGORY_LABELS: Record<string, { cn: string; tw: string; en: string }> = {

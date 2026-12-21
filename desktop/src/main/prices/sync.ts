@@ -23,6 +23,7 @@ import {
 } from '@shared/prices'
 import { readJson, writeJsonAtomic } from '../lib/storage'
 import type { PricesClient } from './client'
+import { mergeNinjaSupplement } from './ninja'
 
 /** 类间延迟（ms）：串行拉取时类目之间等待，限流友好 */
 const CATEGORY_DELAY_MS = 300
@@ -146,6 +147,26 @@ export class PricesSync {
         }
       }
     }
+
+    // poe.ninja PoE2 Exchange 补充同步：只增不覆、全局按英文名去重，补齐 poe2scout 漏收的新赛季通货
+    // （如 1.0 Conquerors 的 Forgemarks / Bloodvials / 新碎片 / 新灵核 / 新血脉辅助宝石）。
+    let finalMeta: PriceMeta = meta
+    let finalData: Record<string, PriceEntry[]> = data
+    if (typeof this.client.supplementCurrency === 'function') {
+      try {
+        const divinePrice = meta.leagues.find((l) => l.value === target)?.divinePrice ?? 0
+        const batches = await this.client.supplementCurrency(target, divinePrice)
+        if (batches.length > 0) {
+          const merged = mergeNinjaSupplement(finalMeta, finalData, batches)
+          finalMeta = merged.meta
+          finalData = merged.data
+          if (merged.addedCount > 0) succeeded++
+        }
+      } catch {
+        // poe.ninja 不可达时静默降级，不影响 poe2scout 主数据落盘
+      }
+    }
+
     // 全部类目都失败时绝不覆盖旧缓存或刷新 syncedAt
     if (attempted > 0 && succeeded === 0) {
       throw { code: 'NETWORK', message: '所有物价分类同步均失败，已保留原有缓存' }
@@ -155,8 +176,8 @@ export class PricesSync {
       version: PRICES_CACHE_VERSION,
       league: target,
       syncedAt: new Date().toISOString(),
-      meta,
-      data
+      meta: finalMeta,
+      data: finalData
     }
     writeCache(cache)
     return cache

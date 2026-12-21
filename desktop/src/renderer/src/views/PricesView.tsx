@@ -158,7 +158,7 @@ export function PricesView(): JSX.Element {
   })
   const [radarMode, setRadarMode] = useState<RadarMode>('all')
   const [onlyProfit, setOnlyProfit] = useState(false)
-  const [category, setCategory] = useState('')
+  const [category, setCategory] = useState(() => new URLSearchParams(window.location.search).get('pcat') ?? '')
   const [entries, setEntries] = useState<PriceEntry[]>([])
   const [syncedAt, setSyncedAt] = useState('')
   const [loading, setLoading] = useState(true)
@@ -240,8 +240,22 @@ export function PricesView(): JSX.Element {
           setError(parseErr(firstErr?.reason, t('prices.loadFail')))
           setEntries([])
         } else {
-          // 合并后统一按现价降序（各分类缓存本就降序，合并需重排）。
-          const merged = oks.flatMap((r) => r.value.entries).sort((a, b) => b.currentPrice - a.currentPrice)
+          // 合并后按名称去重（通货冷缓存多源并发兜底防重）并统一按现价降序。
+          const rawMerged = oks.flatMap((r) => r.value.entries)
+          const merged =
+            fetchKind === 'currency' && !effectiveCat
+              ? (() => {
+                  const seen = new Set<string>()
+                  const uniq: PriceEntry[] = []
+                  for (const e of rawMerged) {
+                    const k = e.name.trim().toLowerCase()
+                    if (seen.has(k)) continue
+                    seen.add(k)
+                    uniq.push(e)
+                  }
+                  return uniq.sort((a, b) => b.currentPrice - a.currentPrice)
+                })()
+              : rawMerged.sort((a, b) => b.currentPrice - a.currentPrice)
           setEntries(merged)
           // 该标签只反映全量同步时刻：仅取 syncedAt，不回退 fetchedAt，
           // 否则按需网络拉取的时刻会顶替全量同步时刻，导致底部时间频繁刷新。

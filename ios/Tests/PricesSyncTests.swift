@@ -19,6 +19,7 @@ extension PricesNetworkTests {
         /// 假 poe2scout：两个联盟，通货 currency 与暗金 accessory 各一类、每类一条；failing 里的分类回 503
         private func fakeScout(failing: Set<String> = []) {
             Stub.route { request in
+                if request.url?.host == "poe.ninja" { return .success(.init(status: 404)) }
                 let url = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)!
                 if url.path.hasSuffix("/Leagues") { return .success(.init(body: Data(leaguesJSON.utf8))) }
                 if url.path.hasSuffix("/Categories") { return .success(.init(body: Data(categoriesJSON.utf8))) }
@@ -164,7 +165,7 @@ extension PricesNetworkTests {
 
         @Test("读取桌面写出的缓存（quantity 为 null、无 baseType）")
         func readsDesktopCache() throws {
-            let json = #"{"version":1,"league":"Standard","syncedAt":"2026-09-22T08:00:00.000Z","meta":{"leagues":[{"value":"Standard","isCurrent":false,"divinePrice":500}],"currency":[{"apiId":"currency","label":"Currency","kind":"currency"}],"unique":[]},"data":{"currency|currency":[{"id":"divine","name":"Divine Orb","iconUrl":"https://web.poecdn.com/a.png","category":"currency","currentPrice":487.4,"quantity":null,"history":[480,487.4]}]}}"#
+            let json = #"{"version":2,"league":"Standard","syncedAt":"2026-09-22T08:00:00.000Z","meta":{"leagues":[{"value":"Standard","isCurrent":false,"divinePrice":500}],"currency":[{"apiId":"currency","label":"Currency","kind":"currency"}],"unique":[]},"data":{"currency|currency":[{"id":"divine","name":"Divine Orb","iconUrl":"https://web.poecdn.com/a.png","category":"currency","currentPrice":487.4,"quantity":null,"history":[480,487.4]}]}}"#
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try Data(json.utf8).write(to: cacheURL)
             let cache = try #require(PricesCache.read(from: cacheURL))
@@ -174,13 +175,13 @@ extension PricesNetworkTests {
 
         @Test("读取历史缓存：自动过滤旧赛季并按新赛季优先排序；若缓存本身属于已下线旧赛季则返回 nil")
         func filtersEndedLeaguesFromLegacyCache() throws {
-            let activeJSON = #"{"version":1,"league":"Conquerors of Wraeclast","syncedAt":"2026-12-14T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Hardcore","isCurrent":false,"divinePrice":80},{"value":"HC Conquerors of Wraeclast","isCurrent":true,"divinePrice":120},{"value":"Standard","isCurrent":false,"divinePrice":157},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":260}],"currency":[],"unique":[]},"data":{}}"#
+            let activeJSON = #"{"version":2,"league":"Conquerors of Wraeclast","syncedAt":"2026-12-14T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Hardcore","isCurrent":false,"divinePrice":80},{"value":"HC Conquerors of Wraeclast","isCurrent":true,"divinePrice":120},{"value":"Standard","isCurrent":false,"divinePrice":157},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":260}],"currency":[],"unique":[]},"data":{}}"#
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try Data(activeJSON.utf8).write(to: cacheURL)
             let active = try #require(PricesCache.read(from: cacheURL))
             #expect(active.meta.leagues.map(\.value) == ["Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore"])
 
-            let endedJSON = #"{"version":1,"league":"Forbidden Rites","syncedAt":"2026-12-14T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":260},{"value":"Standard","isCurrent":false,"divinePrice":157}],"currency":[],"unique":[]},"data":{}}"#
+            let endedJSON = #"{"version":2,"league":"Forbidden Rites","syncedAt":"2026-12-14T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":260},{"value":"Standard","isCurrent":false,"divinePrice":157}],"currency":[],"unique":[]},"data":{}}"#
             try Data(endedJSON.utf8).write(to: cacheURL)
             #expect(PricesCache.read(from: cacheURL) == nil)
         }

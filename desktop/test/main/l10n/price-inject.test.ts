@@ -93,12 +93,25 @@ describe('currencyEntries', () => {
 })
 
 describe('buildPriceSuffixMap', () => {
-  it('英文名 → 价格后缀', () => {
-    const m = buildPriceSuffixMap(fakeCache())
+  it('英文名 → 价格后缀（含新赛季 conquerors 补充分类与未在 meta 注册的通货桶）', () => {
+    const cache = fakeCache()
+    cache.meta.currency.push({ apiId: 'conquerors', label: 'Conquerors', kind: 'currency' })
+    cache.data['currency|conquerors'] = [
+      entry('Eternal Gold', 420),
+      entry('Bloodvial of Komaki', 78),
+      entry('Sanguar Oil', 33)
+    ]
+    // 兜底：即使 data 里出现 meta 未列出的 currency|* 键也能收录进物价补丁
+    cache.data['currency|extra_season'] = [entry("Silas' Hunger", 12500)]
+    const m = buildPriceSuffixMap(cache)
     expect(m.get('Mirror of Kalandra')).toBe('6356D')
     expect(m.get('Divine Orb')).toBe('1.0D')
     expect(m.get('Chaos Orb')).toBe('30E') // 30/100 <1 → E
     expect(m.get('Some Fragment')).toBe('5E')
+    expect(m.get('Eternal Gold')).toBe('4.2D')
+    expect(m.get('Bloodvial of Komaki')).toBe('78E')
+    expect(m.get('Sanguar Oil')).toBe('33E')
+    expect(m.get("Silas' Hunger")).toBe('125D')
     expect(m.get('Headhunter')).toBeUndefined() // 暗金不进通货映射
   })
 })

@@ -59,6 +59,7 @@ import { buildAtlasPlan } from '../atlas/plan'
 import { loadAtlasMarks } from '@shared/gamedb/load'
 import { anyAtlasMarks, atlasSnapshot, normalizeAtlasMarks, type AtlasMarksConfig, type AtlasMarksData } from '@shared/atlas-marks'
 import { readCache as readPricesCache } from '../prices/sync'
+import { sync as pricesSync } from '../prices'
 import { buildFxPlan } from '../fx/plan'
 import { loadFxDimsCache, scanFxDims } from '../fx/dims'
 import type { FxCategory } from '../fx/categories'
@@ -489,6 +490,10 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       return baselineIndexFileFor(state, active.dir)
     },
     async buildL10nPlan(toggles: L10nToggles, indexFile: string | null): Promise<PatchPlan> {
+      // 若开启物价注入且本地缓存缺失（如版本升级刚失效、后台同步尚在途中），先复用单飞同步等待最新物价再生成补丁。
+      if (toggles.priceInject && !readPricesCache()) {
+        await pricesSync.syncAll().catch(() => null)
+      }
       return generatePlan(toggles, makeL10nIo(gamePath, workDir, indexFile))
     },
     async anyAtlas(config: AtlasMarksConfig | null): Promise<boolean> {

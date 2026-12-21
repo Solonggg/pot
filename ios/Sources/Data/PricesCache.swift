@@ -3,7 +3,7 @@
 import Foundation
 
 /// 缓存文件结构版本（同桌面 PRICES_CACHE_VERSION），不符视为无缓存
-let pricesCacheVersion = 1
+let pricesCacheVersion = 2
 
 /// 缓存 data 的键：kind|category
 func cacheKey(_ kind: PriceKind, _ category: String) -> String { "\(kind.rawValue)|\(category)" }

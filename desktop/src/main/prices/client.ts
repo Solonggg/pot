@@ -15,6 +15,12 @@ import {
   type PriceKind
 } from '@shared/prices'
 import { describeFetchError, fetchWithTimeout } from '../lib/http'
+import {
+  fetchNinjaCategory,
+  fetchNinjaSupplement,
+  ninjaTypeForCategory,
+  type NinjaSupplementBatch
+} from './ninja'
 
 const BASE = 'https://api.poe2scout.com'
 const REALM = 'poe2'
@@ -169,5 +175,17 @@ export class PricesClient {
     for (const [k, v] of this.cache) if (Date.now() - v.ts >= CACHE_TTL_MS) this.cache.delete(k)
     this.cache.set(key, { ts: Date.now(), snapshot })
     return snapshot
+  }
+
+  /** 拉取 poe.ninja 全量 Exchange 通货补充批次（单类失败优雅跳过，不抛错，供全量同步合并用） */
+  async supplementCurrency(league: string, divinePrice = 0): Promise<NinjaSupplementBatch[]> {
+    return fetchNinjaSupplement(league, divinePrice)
+  }
+
+  /** 按分类直拉 poe.ninja 单类行情（供冷缓存按需访问 poe2scout 尚未收录的分类，如 conquerors） */
+  async listNinjaCategory(league: string, category: string, divinePrice = 0): Promise<PriceSnapshot> {
+    const ninjaType = ninjaTypeForCategory(category)
+    const entries = ninjaType ? await fetchNinjaCategory(league, ninjaType, category, divinePrice) : []
+    return { entries, fromCache: false, fetchedAt: new Date().toISOString() }
   }
 }
