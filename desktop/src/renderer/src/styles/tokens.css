@@ -147,8 +147,8 @@
   --block-gap: 10px;
 }
 
-/* ===== 游戏还原域局部深色变量（物品/技能/通货 tooltip、做装游戏卡、游戏内悬浮 HUD 与示意图） ===== */
-:is(.poe-tt, .cs2-card, .cs2-tip, .nav-hud, .craft-hud-surface, .game-shot, .hud-root) {
+/* ===== 游戏还原域局部深色变量（物品/技能/通货 tooltip、做装游戏卡与异界示意图：保留 PoE2 原版暗金与衬线字） ===== */
+:is(.poe-tt, .cs2-card, .cs2-tip, .game-shot) {
   color-scheme: dark;
   --bg-deep: #17130e;
   --bg: #1d1913;
@@ -190,6 +190,40 @@
   --shadow: #000000;
   --font-display: 'Cinzel', 'Noto Serif SC Variable', 'Songti SC', Georgia, serif;
   --font-body: 'Fontin', 'Noto Serif SC Variable', 'Songti SC', Georgia, serif;
+}
+
+/* ===== 游戏内战术覆盖层（做装跟做 HUD / 开荒导航 HUD）：高对比深灰玻璃 + 锐利无衬线 + 醒目状态信号色 ===== */
+:is(.nav-hud, .craft-hud-surface, .hud-root) {
+  color-scheme: dark;
+  --bg-deep: #0b0e14;
+  --bg: #111621;
+  --surface: #151b28;
+  --surface-2: #1c2434;
+  --surface-hover: #242e42;
+  --tooltip-bg: rgba(11, 14, 20, 0.95);
+  --gold: #f59e0b;
+  --gold-bright: #fcd34d;
+  --gold-dim: #d97706;
+  --gold-line: rgba(245, 158, 11, 0.42);
+  --gold-soft: rgba(245, 158, 11, 0.14);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-soft: rgba(255, 255, 255, 0.08);
+  --fg: #f8fafc;
+  --fg-2: #cbd5e1;
+  --muted: #94a3b8;
+  --faint: #64748b;
+  --success: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --danger-text: #fca5a5;
+  --craft-prefix: #f472b6;
+  --craft-prefix-bg: rgba(244, 114, 182, 0.16);
+  --craft-suffix: #38bdf8;
+  --craft-suffix-bg: rgba(56, 189, 248, 0.16);
+  --affix-fracture: #fbbf24;
+  --field-bg: rgba(15, 23, 42, 0.72);
+  --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 * {

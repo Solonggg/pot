@@ -1,4 +1,4 @@
-/* 图内开荒导航 HUD 样式：游戏画面叠加专用暗金玻璃浮窗（仅深色语义，透明底、禁噪点、无 emoji） */
+/* 图内开荒导航 HUD：高对比战术深灰玻璃 + 锐利无衬线 + 醒目永久奖励/出入口方向标（零噪点、透明底） */
 
 html.hud-root,
 html.hud-root body,
@@ -7,7 +7,6 @@ html.hud-root #root {
   overflow: hidden;
 }
 
-/* 叠在游戏画面上的浮窗禁噪点层，保持清透 */
 html.hud-root body::after {
   display: none !important;
 }
@@ -18,12 +17,12 @@ html.hud-root body::after {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 4px;
-  border: 1px solid var(--gold-line);
-  background: rgba(15, 12, 9, 0.9);
-  color: var(--fg);
-  box-shadow: inset 0 1px 0 rgba(255, 228, 156, 0.12);
-  font: 12px/1.5 var(--font-body);
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 14, 20, 0.94);
+  color: #f8fafc;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  font: 12.5px/1.45 var(--font-body);
   user-select: none;
 }
 
@@ -32,18 +31,18 @@ html.hud-root body::after {
 }
 
 .nav-hud[data-locked='true'] {
-  border-color: color-mix(in srgb, var(--gold-line) 70%, transparent);
+  border-color: rgba(245, 158, 11, 0.45);
 }
 
-/* ---- 顶部拖拽标题栏 ---- */
+/* ---- 顶部紧凑拖拽栏 ---- */
 .nav-hud-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 8px 6px 10px;
-  border-bottom: 1px solid var(--border-soft);
-  background: linear-gradient(180deg, rgba(34, 28, 20, 0.94), rgba(24, 20, 14, 0.9));
+  padding: 7px 9px 7px 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #141925;
   -webkit-app-region: drag;
   flex: 0 0 auto;
 }
@@ -51,7 +50,7 @@ html.hud-root body::after {
 .nav-hud-brand {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
 }
 
@@ -59,13 +58,12 @@ html.hud-root body::after {
   width: 15px;
   height: 15px;
   flex: 0 0 auto;
-  color: var(--gold);
+  color: #f59e0b;
 }
 
 .nav-hud-title {
-  font: 600 12px var(--font-display);
-  letter-spacing: 0.05em;
-  color: var(--gold-bright);
+  font: 700 13px var(--font-display);
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -76,12 +74,12 @@ html.hud-root body::after {
   height: 7px;
   border-radius: 50%;
   flex: 0 0 auto;
-  background: var(--muted);
+  background: #64748b;
 }
 
 .nav-hud-dot.live {
-  background: var(--success);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--success) 70%, transparent);
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
 }
 
 .nav-hud-actions {
@@ -93,22 +91,22 @@ html.hud-root body::after {
 }
 
 .nav-hud-btn {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   display: inline-grid;
   place-items: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-ctl);
-  background: rgba(24, 20, 14, 0.72);
-  color: var(--muted);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
   transition: border-color 0.12s, color 0.12s, background 0.12s;
 }
 
 .nav-hud-btn:hover {
-  border-color: var(--gold-dim);
-  color: var(--fg);
-  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .nav-hud-btn:active {
@@ -116,9 +114,9 @@ html.hud-root body::after {
 }
 
 .nav-hud-btn[aria-pressed='true'] {
-  border-color: var(--gold);
-  color: var(--gold-bright);
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  border-color: #f59e0b;
+  color: #0b0e14;
+  background: #f59e0b;
 }
 
 .nav-hud-btn svg {
@@ -126,14 +124,14 @@ html.hud-root body::after {
   height: 13px;
 }
 
-/* ---- 章节快切 + 区域下拉 ---- */
+/* ---- 紧凑章节快切 + 区域下拉 ---- */
 .nav-hud-bar {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 7px 10px;
-  border-bottom: 1px solid var(--border-soft);
-  background: rgba(22, 18, 13, 0.75);
+  gap: 6px;
+  padding: 7px 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0f131d;
   flex: 0 0 auto;
 }
 
@@ -144,36 +142,40 @@ html.hud-root body::after {
 }
 
 .nav-hud-act {
-  height: 21px;
+  height: 23px;
   padding: 0 4px;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-ctl);
-  background: rgba(0, 0, 0, 0.25);
-  color: var(--muted);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #94a3b8;
   font-size: 11px;
+  font-weight: 600;
   line-height: 1;
   transition: border-color 0.12s, color 0.12s, background 0.12s;
 }
 
 .nav-hud-act:hover {
-  border-color: var(--gold-line);
-  color: var(--fg-2);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
 .nav-hud-act[aria-pressed='true'] {
-  border-color: var(--gold);
-  color: var(--gold-bright);
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
-  font-weight: 600;
+  border-color: #f59e0b;
+  color: #0b0e14;
+  background: #f59e0b;
+  font-weight: 700;
 }
 
 .nav-hud-zone-select {
   width: 100%;
-  min-height: 25px;
-  padding: 2px 24px 2px 8px;
+  min-height: 27px;
+  padding: 3px 26px 3px 9px;
   font-size: 12px;
-  background-color: rgba(12, 10, 8, 0.75);
-  color: var(--fg);
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: #161c2a;
+  color: #f8fafc;
 }
 
 .nav-hud-detected {
@@ -181,7 +183,7 @@ html.hud-root body::after {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: var(--muted);
+  color: #cbd5e1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -189,24 +191,22 @@ html.hud-root body::after {
 
 .nav-hud-live-pill {
   flex: 0 0 auto;
-  padding: 0 5px;
-  border-radius: 2px;
-  border: 1px solid color-mix(in srgb, var(--success) 55%, transparent);
-  background: color-mix(in srgb, var(--success) 14%, transparent);
-  color: var(--success);
-  font: 600 10px/1.5 var(--font-mono);
-  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #22c55e;
+  color: #052e16;
+  font: 700 10px/1.4 var(--font-mono);
 }
 
-/* ---- 主内容区 ---- */
+/* ---- 主内容区（高扫视效率） ---- */
 .nav-hud-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 9px 10px;
+  padding: 10px 11px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 
 .nav-hud-zone-head {
@@ -218,29 +218,28 @@ html.hud-root body::after {
 
 .nav-hud-zone-name {
   margin: 0;
-  font: 600 15px/1.25 var(--font-display);
-  color: var(--fg);
-  letter-spacing: 0.02em;
+  font: 700 16px/1.2 var(--font-display);
+  color: #ffffff;
 }
 
 .nav-hud-zone-sub {
   font-size: 11px;
-  color: var(--muted);
+  color: #94a3b8;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 永久奖励高亮卡片 */
+/* 醒目永久奖励卡（绝不错过关键抗性/天赋点） */
 .nav-hud-rewards {
-  padding: 7px 9px;
-  border-radius: 3px;
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  border-left: 3px solid var(--gold);
-  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  border-left: 3.5px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.13);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .nav-hud-sec-title {
@@ -248,10 +247,13 @@ html.hud-root body::after {
   align-items: center;
   gap: 5px;
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--gold);
-  text-transform: uppercase;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+}
+
+.nav-hud-rewards .nav-hud-sec-title {
+  color: #fcd34d;
 }
 
 .nav-hud-sec-title svg {
@@ -266,27 +268,27 @@ html.hud-root body::after {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .nav-hud-reward-item {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--fg);
-  line-height: 1.4;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #ffffff;
+  line-height: 1.35;
 }
 
 .nav-hud-reward-tag {
   flex: 0 0 auto;
-  padding: 0 5px;
-  border-radius: 2px;
-  border: 1px solid var(--gold-dim);
-  background: color-mix(in srgb, var(--gold) 20%, transparent);
-  color: var(--gold-bright);
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #f59e0b;
+  color: #0b0e14;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* 地形翻转规律 */
@@ -298,50 +300,49 @@ html.hud-root body::after {
 
 .nav-hud-rules {
   margin: 0;
-  padding: 0 0 0 14px;
+  padding: 0 0 0 15px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  color: var(--fg-2);
+  color: #e2e8f0;
   font-size: 12px;
   line-height: 1.5;
 }
 
 .nav-hud-rules li::marker {
-  color: var(--gold-dim);
+  color: #f59e0b;
 }
 
-/* 关键出入口方向 */
+/* 醒目出入口方向卡 */
 .nav-hud-exits {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .nav-hud-exit {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 7px;
-  padding: 4px 7px;
-  border-radius: 3px;
-  border: 1px solid var(--border-soft);
-  background: rgba(255, 255, 255, 0.025);
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .nav-hud-compass {
   display: inline-block;
   text-align: center;
-  padding: 1px 4px;
-  border-radius: 2px;
-  border: 1px solid var(--gold-line);
-  background: color-mix(in srgb, var(--gold) 12%, transparent);
-  color: var(--gold-bright);
-  font: 600 10px/1.4 var(--font-mono);
-  letter-spacing: 0.03em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  font: 700 11px/1.3 var(--font-mono);
 }
 
 .nav-hud-exit-text {
@@ -351,32 +352,32 @@ html.hud-root body::after {
 }
 
 .nav-hud-exit-to {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .nav-hud-exit-tip {
   font-size: 11px;
-  color: var(--muted);
+  color: #94a3b8;
   line-height: 1.35;
 }
 
-/* ---- 底部状态与快捷键提示 ---- */
+/* ---- 底部精简快捷键栏 ---- */
 .nav-hud-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 5px 10px;
-  border-top: 1px solid var(--border-soft);
-  background: rgba(12, 10, 8, 0.85);
-  color: var(--faint);
-  font-size: 10px;
+  padding: 6px 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0f131d;
+  color: #64748b;
+  font-size: 10.5px;
   flex: 0 0 auto;
 }
 
 .nav-hud-foot-keys {
   font-family: var(--font-mono);
-  color: var(--muted);
+  color: #94a3b8;
 }

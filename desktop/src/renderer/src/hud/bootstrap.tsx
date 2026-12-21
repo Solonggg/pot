@@ -12,7 +12,6 @@ import { CampaignHud } from './CampaignHud'
 
 export function bootstrapHud(): void {
   document.documentElement.classList.add('hud-root')
-  document.documentElement.dataset.theme = 'dark'
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <CampaignHud />

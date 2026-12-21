@@ -14,7 +14,6 @@ import { CraftHud } from './CraftHud'
 
 export async function bootstrapCraftHud(): Promise<void> {
   document.documentElement.classList.add('hud-root')
-  document.documentElement.dataset.theme = 'dark'
   try {
     const data = await window.pot.gameData()
     initGameData(data)

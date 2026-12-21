@@ -30,45 +30,68 @@ import { t } from '../../i18n'
 
 type HudPreviewState = 'go' | 'hit' | 'alt' | 'stop'
 
-const DEMO_SAMPLE_ITEMS: Record<HudPreviewState, { bannerMain: string; bannerSub: string; lines: Array<{ text: string; ok: boolean; warn?: boolean; frac?: boolean }> }> = {
+interface PreviewLine {
+  side: 'prefix' | 'suffix' | 'other'
+  tierLabel: string
+  text: string
+  ok: boolean
+  warn?: boolean
+  frac?: boolean
+}
+
+const PREVIEW_BADGE: Record<HudPreviewState, string> = {
+  go: '继续',
+  hit: '出货停手',
+  alt: '歪货别洗',
+  stop: '止损停手'
+}
+
+const DEMO_SAMPLE_ITEMS: Record<
+  HudPreviewState,
+  { bannerMain: string; bannerSub: string; progress: string; lines: PreviewLine[] }
+> = {
   go: {
     bannerMain: '左旋结晶 + 完美迅捷精华',
     bannerSub: '100% · 65 ex',
+    progress: '3/4',
     lines: [
-      { text: '前 T1·分裂 · 物理伤害 166%', ok: true, frac: true },
-      { text: '前 T1 · 附加物理点伤', ok: true },
-      { text: '后 T5 · 火焰抗性 11%', ok: false },
-      { text: '后 T1 · 投射物技能 +4', ok: true }
+      { side: 'prefix', tierLabel: 'T1 分裂', text: '物理伤害 166%', ok: true, frac: true },
+      { side: 'prefix', tierLabel: 'T1', text: '附加物理点伤', ok: true },
+      { side: 'suffix', tierLabel: 'T5', text: '火焰抗性 11%', ok: false },
+      { side: 'suffix', tierLabel: 'T1', text: '投射物技能 +4', ok: true }
     ]
   },
   hit: {
     bannerMain: '停手！目标 4/4 已出货',
     bannerSub: '警报已触发 · 切勿再点',
+    progress: '4/4',
     lines: [
-      { text: '前 T1·分裂 · 物理伤害 166%', ok: true, frac: true },
-      { text: '前 T1 · 附加物理点伤', ok: true },
-      { text: '后 精华 · 攻击速度 26%', ok: true },
-      { text: '后 T1 · 投射物技能 +4', ok: true }
+      { side: 'prefix', tierLabel: 'T1 分裂', text: '物理伤害 166%', ok: true, frac: true },
+      { side: 'prefix', tierLabel: 'T1', text: '附加物理点伤', ok: true },
+      { side: 'suffix', tierLabel: '精华', text: '攻击速度 26%', ok: true },
+      { side: 'suffix', tierLabel: 'T1', text: '投射物技能 +4', ok: true }
     ]
   },
   alt: {
     bannerMain: '别洗！歪中热门 BD 核心 4 词',
     bannerSub: '直接挂市集回血换新底',
+    progress: '4 词歪货',
     lines: [
-      { text: '前 T1·分裂 · 物理伤害 166%', ok: true, frac: true },
-      { text: '前 T1 · 附加物理点伤', ok: true },
-      { text: '后 T1 · 暴击率 4.8%', ok: true, warn: true },
-      { text: '后 T1 · 攻击速度 27%', ok: true, warn: true }
+      { side: 'prefix', tierLabel: 'T1 分裂', text: '物理伤害 166%', ok: true, frac: true },
+      { side: 'prefix', tierLabel: 'T1', text: '附加物理点伤', ok: true },
+      { side: 'suffix', tierLabel: 'T1', text: '暴击率 4.8%', ok: true, warn: true },
+      { side: 'suffix', tierLabel: 'T1', text: '攻击速度 27%', ok: true, warn: true }
     ]
   },
   stop: {
     bannerMain: '止损停手 · 挂半成品卖',
     bannerSub: '续洗成本 > 换底重来',
+    progress: '1/4',
     lines: [
-      { text: '前 T1·分裂 · 物理伤害 166%', ok: true, frac: true },
-      { text: '前 T6 · 命中值 +88', ok: false },
-      { text: '后 T5 · 魔力回复 18%', ok: false },
-      { text: '后 T6 · 闪电抗性 12%', ok: false }
+      { side: 'prefix', tierLabel: 'T1 分裂', text: '物理伤害 166%', ok: true, frac: true },
+      { side: 'prefix', tierLabel: 'T6', text: '命中值 +88', ok: false },
+      { side: 'suffix', tierLabel: 'T5', text: '魔力回复 18%', ok: false },
+      { side: 'suffix', tierLabel: 'T6', text: '闪电抗性 12%', ok: false }
     ]
   }
 }
@@ -98,7 +121,11 @@ export function CraftHudLedgerTab({
   onAddLedger: (entry: Omit<CraftLedgerEntry, 'id' | 'createdAt'>) => void
   onRemoveLedger: (id: string) => void
 }): JSX.Element {
-  const [previewMode, setPreviewMode] = useState<HudPreviewState>('go')
+  const [previewMode, setPreviewMode] = useState<HudPreviewState>(() => {
+    if (typeof window === 'undefined') return 'go'
+    const q = new URLSearchParams(window.location.search).get('hudState')
+    return q === 'hit' || q === 'alt' || q === 'stop' ? q : 'go'
+  })
   const [useLiveScan, setUseLiveScan] = useState(false)
   const [padConnected, setPadConnected] = useState<string | null>(null)
   const [rxLang, setRxLang] = useState<'en' | 'tw'>('en')
@@ -175,12 +202,17 @@ export function CraftHudLedgerTab({
       state,
       bannerMain,
       bannerSub,
-      lines: liveParsed.affixes.map((a) => ({
-        text: `${a.gen === 'prefix' ? '前' : a.gen === 'suffix' ? '后' : '·'}${a.tier ? ` T${a.tier}` : ''}${a.fractured ? '·分裂' : ''} · ${a.raw}`,
-        ok: targets.some((tg) => a.gen === tg.gen && (a.statId === tg.statId || a.family === tg.family) && (a.tier ?? 9) <= tg.tier),
-        frac: a.fractured,
-        warn: collateral.length > 0 && !targets.some((tg) => a.family === tg.family)
-      }))
+      progress: targets.length > 0 ? `${hits.length}/${targets.length}` : '',
+      lines: liveParsed.affixes.map(
+        (a): PreviewLine => ({
+          side: a.gen === 'prefix' || a.gen === 'suffix' ? a.gen : 'other',
+          tierLabel: `${a.tier ? `T${a.tier}` : '·'}${a.fractured ? ' 分裂' : ''}`,
+          text: a.raw,
+          ok: targets.some((tg) => a.gen === tg.gen && (a.statId === tg.statId || a.family === tg.family) && (a.tier ?? 9) <= tg.tier),
+          frac: a.fractured,
+          warn: collateral.length > 0 && !targets.some((tg) => a.family === tg.family)
+        })
+      )
     }
   }, [useLiveScan, liveParsed, session, prefs.collateralRadar, prefs.inputMode, lang])
 
@@ -190,6 +222,7 @@ export function CraftHudLedgerTab({
       previewMode === 'go' && session?.defaultNextAction ? session.defaultNextAction : DEMO_SAMPLE_ITEMS[previewMode].bannerMain,
     bannerSub:
       previewMode === 'go' && session?.defaultNextMeta ? session.defaultNextMeta : DEMO_SAMPLE_ITEMS[previewMode].bannerSub,
+    progress: DEMO_SAMPLE_ITEMS[previewMode].progress,
     lines: DEMO_SAMPLE_ITEMS[previewMode].lines
   }
 
@@ -272,13 +305,24 @@ export function CraftHudLedgerTab({
 
           <div className={`craft-hud-surface cw-hud-card state-${activeHud.state}${isPad ? ' pad-mode' : ''}`}>
             <div className={`cw-hud-banner state-${activeHud.state}`}>
+              <div className="cw-hud-banner-top">
+                <div className="cw-hud-status-row">
+                  <span className={`cw-hud-pill state-${activeHud.state}`}>{PREVIEW_BADGE[activeHud.state]}</span>
+                  {activeHud.progress && <span className="cw-hud-progress">{activeHud.progress}</span>}
+                </div>
+              </div>
               <div className="cw-hud-banner-main">{activeHud.bannerMain}</div>
               <div className="cw-hud-banner-sub">{activeHud.bannerSub}</div>
             </div>
             <div className="cw-hud-lines">
               {activeHud.lines.map((ln, idx) => (
-                <div key={idx} className={`cw-hud-line${ln.frac ? ' frac' : ''}${ln.warn ? ' alt' : ''}`}>
-                  <span>{ln.text}</span>
+                <div
+                  key={idx}
+                  className={`cw-hud-line${ln.ok ? ' is-hit' : ''}${ln.frac ? ' frac' : ''}${ln.warn ? ' alt' : ''}`}
+                >
+                  <span className={`cw-hud-side ${ln.side}`}>{ln.side === 'prefix' ? '前' : ln.side === 'suffix' ? '后' : '·'}</span>
+                  <span className="cw-hud-tier">{ln.tierLabel}</span>
+                  <span className="cw-hud-txt">{ln.text}</span>
                   <span className={`cw-hud-mark${ln.ok ? ' ok' : ln.warn ? ' alt' : ' miss'}`}>
                     {ln.ok ? '✓' : ln.warn ? '★' : '·'}
                   </span>
