@@ -139,6 +139,8 @@ export interface RuleOverride {
   conds?: Cond[]
   /** 分档组：物品英文名 → 改后的档位（hide 表示总是隐藏）。 */
   items?: Record<string, Tier | 'hide'>
+  /** 由「按实时物价重排」自动写入的物品键清单；玩家手动修改某项时会将其移出，避免后续重排把自动项误判为手动项而锁死。 */
+  autoItemKeys?: string[]
   /** auto：按物品名和规则候选自动匹配；none：不播放；builtin：游戏内置提示音；其余为语音包文件名。 */
   voice?: string
 }
@@ -204,15 +206,16 @@ export const FILTER_CLASSES: Record<string, { cn: string; tw: string; partial?: 
   Wombgifts: { cn: '胎赠', tw: '胎贈' },
   Omen: { cn: '预兆', tw: '預兆' },
   Augment: { cn: '符文 · 灵核 · 神像', tw: '符文 · 靈核 · 神像' },
-  Tablet: { cn: '石板', tw: '碑牌' },
+  Tablet: { cn: '碑牌', tw: '碑牌', partial: true },
   Waystones: { cn: '换界石', tw: '換界石' },
-  'Map Fragments': { cn: '地图碎片', tw: '地圖碎片' },
+  'Map Fragments': { cn: '地图碎片', tw: '地圖碎片', partial: true },
   'Pinnacle Keys': { cn: '巅峰钥匙', tw: '巔峰鑰匙' },
   'Vault Keys': { cn: '保险库钥匙', tw: '保險庫鑰匙' },
   'Expedition Logbook': { cn: '探险日志', tw: '探險日誌' },
   'Trial Coins': { cn: '试炼硬币', tw: '試煉硬幣' },
   'Inscribed Ultimatum': { cn: '贪婪战书', tw: '銘刻最後通牒' },
   Coin: { cn: '硬币', tw: '硬幣' },
+  'Fishing Rods': { cn: '鱼竿', tw: '魚竿' },
   'Skill Gems': { cn: '技能宝石', tw: '技能寶石' },
   'Support Gems': { cn: '辅助宝石', tw: '輔助寶石' },
   'Uncut Skill Gems': { cn: '未切割技能宝石', tw: '未切割技能寶石' },
@@ -278,7 +281,7 @@ export interface FilterCatalogItem {
 /** 过滤器静态校验告警。 */
 export interface FilterValidationWarning {
   ruleId: string
-  code: 'empty-list-cond' | 'unknown-class'
+  code: 'empty-list-cond' | 'unknown-class' | 'empty-conds'
   detail?: string
 }
 

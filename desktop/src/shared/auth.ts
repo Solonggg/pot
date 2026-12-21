@@ -93,4 +93,6 @@ export interface AppSettings {
   appliedFxSkills?: string[]
   /** 上次实际应用（写回游戏）时的每技能自定义屏蔽维度，与 UI 编辑态 fxSkillDims 分离；还原后清空 */
   appliedFxSkillDims?: Record<string, import('./gamefiles').FxDim[]>
+  /** 上次成功应用补丁的时刻（ISO）；用于侧栏持久显示上次应用时间（不随游戏更新失配而丢失） */
+  appliedPatchAt?: string
 }

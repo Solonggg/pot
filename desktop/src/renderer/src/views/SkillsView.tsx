@@ -1,41 +1,87 @@
 /**
  * 技能库视图：宝石浏览器——多列网格（图标 + 名称）。
- * 四分类互斥按钮（技能宝石 / 辅助宝石 / 血脉宝石 / 元技能宝石，对应 fx_gem_detail.kind 的
- * active/support/lineage/meta，默认技能宝石，无「全部」，分段按钮组醒目切换）+ 属性
- * （力/敏/智/精神/其他）chip 标签取交集过滤；
- * 网格内再分组（每组带金色小标题行 + 组内条数）：技能/辅助宝石按解锁等阶分组，桶内按
- * 属性档（力→敏→智→精神→其他）聚类再按解锁等级/名称升序；血脉/元技能按属性档分组。
+ * 四分类互斥按钮（技能宝石 / 精神宝石 / 辅助宝石 / 血脉宝石，对应 item_gem_detail.gem_kind 的
+ * active/meta/support/lineage，默认技能宝石）+ 属性（力/敏/智/其他）chip 标签取交集过滤；
+ * 混合属性宝石按 tooltip Requires 行在对应各属性下均可见；搜索支持三语/简繁互转/拼音首字母。
+ * 网格内再分组：技能/精神/辅助宝石按解锁等阶分组；血脉宝石按属性档分组。
  * 悬浮弹出还原游戏内的宝石 tooltip（GemTooltip）。纯浏览，无勾选/收藏。
  * 数据源 window.pot.gamefiles.fxGemDetails()，与特效屏蔽页共用宝石详情表。author: wangjie
  */
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import type { FxGemDetail, FxGemDetails } from '@shared/gamefiles'
+import type { FxGemDetail, FxGemDetails, Line } from '@shared/gamefiles'
 import { GemTooltip } from '../components/poe-tooltip/GemTooltip'
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
 import { getFxGemDetails, peekFxGemDetails } from '../lib/gamedataCache'
-import type { DisplayLang } from '../modifier/match'
+import { normalizeForMatch, type DisplayLang } from '../modifier/match'
+import { itemSearchKey } from '../modifier/craft'
 import { compareNumericName, gemAttrRank, parseGemTier, parseGemTierStrict } from '@shared/itemsort'
 import { PageTabs } from '../components/PageTabs'
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */
 const HOVER_DELAY = 150
 
-/** 属性过滤：全部 / 力量 / 敏捷 / 智慧 / 精神 / 其他（对应 fx_gem_detail.attr 五档）。 */
-type AttrFilter = 'all' | 'str' | 'dex' | 'int' | 'spirit' | 'none'
+/** 属性过滤：全部 / 力量 / 敏捷 / 智慧 / 其他（精神宝石已独立为顶部页签，不再与属性芯片重复）。 */
+type AttrFilter = 'all' | 'str' | 'dex' | 'int' | 'none'
 
-/** 类型过滤（四分类互斥，无「全部」）：技能宝石（主动+精神） / 辅助宝石 / 血脉宝石 / 元技能宝石（对应 fx_gem_detail.kind）。 */
+/** 类型过滤（四分类互斥，无「全部」）：技能宝石 / 精神宝石 / 辅助宝石 / 血脉宝石（对应 item_gem_detail.gem_kind）。 */
 type KindFilter = 'active' | 'support' | 'lineage' | 'meta'
 
-/** 属性分组渲染顺序（力/敏/智/精神/其他）；空组不渲染。 */
-const ATTR_GROUP_ORDER: Exclude<AttrFilter, 'all'>[] = ['str', 'dex', 'int', 'spirit', 'none']
+/** 属性分组渲染顺序（力/敏/智/其他）；空组不渲染。 */
+const ATTR_GROUP_ORDER: Exclude<AttrFilter, 'all'>[] = ['str', 'dex', 'int', 'none']
 
 /** 悬浮态：当前展示 tooltip 的宝石详情 + 触发卡片矩形。 */
 type HoverState = { detail: FxGemDetail; anchor: DOMRect }
 
-/** 一条技能：gemId + 宝石详情 + 预计算等阶（避免排序比较器反复扫描 tooltip 行）。 */
-type SkillItem = { gemId: string; detail: FxGemDetail; tier: number; tierStrict: number }
+/** 一条技能：gemId + 宝石详情 + 预计算等阶与多属性集合（兼容力敏/敏智/力智混合需求宝石）。 */
+type SkillItem = {
+  gemId: string
+  detail: FxGemDetail
+  tier: number
+  tierStrict: number
+  attrs: Set<Exclude<AttrFilter, 'all'>>
+}
+
+const COLOR_TO_ATTR: Record<'red' | 'green' | 'blue', Exclude<AttrFilter, 'all'>> = {
+  red: 'str',
+  green: 'dex',
+  blue: 'int'
+}
+
+/** 从英文 tooltip 的 Requires 行提取宝石需求的全部属性（含混合属性），无则回退数据库 attr / 颜色。 */
+function parseGemAttrs(detail: FxGemDetail): Set<Exclude<AttrFilter, 'all'>> {
+  const out = new Set<Exclude<AttrFilter, 'all'>>()
+  const lines: Line[] = detail.en.lines ?? []
+  for (const l of lines) {
+    if (l.k !== 'req' || !l.s) continue
+    const txt = l.s.map((x) => x.t).join('')
+    if (/\bStr\b/.test(txt)) out.add('str')
+    if (/\bDex\b/.test(txt)) out.add('dex')
+    if (/\bInt\b/.test(txt)) out.add('int')
+  }
+  if (out.size === 0) {
+    if (detail.attr === 'str' || detail.attr === 'dex' || detail.attr === 'int') {
+      out.add(detail.attr)
+    } else if (detail.color && detail.color in COLOR_TO_ATTR && detail.attr !== 'none') {
+      out.add(COLOR_TO_ATTR[detail.color])
+    } else {
+      out.add('none')
+    }
+  }
+  return out
+}
+
+/** 宝石三语搜索匹配：优先复用 game.db 简繁互转与拼音首字母搜索串，缺省时回退三语归一化匹配。 */
+function matchesGemQuery(detail: FxGemDetail, normQ: string): boolean {
+  const key = itemSearchKey(detail.en.name)
+  if (key && key.includes(normQ)) return true
+  return (
+    normalizeForMatch(detail.en.name).includes(normQ) ||
+    normalizeForMatch(detail.cn?.name ?? '').includes(normQ) ||
+    normalizeForMatch(detail.tw?.name ?? '').includes(normQ)
+  )
+}
 
 /**
  * 一个网格分组：tier 模式（技能/辅助宝石，按解锁等阶）带 tier，attr 模式（血脉/元技能）带 attr。
@@ -85,7 +131,8 @@ export function SkillsView(): JSX.Element {
         gemId,
         detail,
         tier: parseGemTier(detail.en.lines),
-        tierStrict: parseGemTierStrict(detail.en.lines)
+        tierStrict: parseGemTierStrict(detail.en.lines),
+        attrs: parseGemAttrs(detail)
       }))
     return list.sort((a, b) => a.tier - b.tier || compareNumericName(gemName(a.detail, lang), gemName(b.detail, lang)))
   }, [gemDetails, lang])
@@ -96,21 +143,17 @@ export function SkillsView(): JSX.Element {
     [items, kindFilter]
   )
 
-  // 在分类标签基础上再叠加搜索（三语 name 任一命中）+ 属性档过滤取交集。
+  // 在分类标签基础上再叠加搜索（三语/简繁/拼音首字母）+ 属性过滤取交集（混合属性宝石在对应各属性下均可见）。
   const filtered = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase()
-    return kindItems.filter(({ detail }) => {
-      if (attrFilter !== 'all' && detail.attr !== attrFilter) return false
+    const q = normalizeForMatch(deferredQuery)
+    return kindItems.filter(({ detail, attrs }) => {
+      if (attrFilter !== 'all' && !attrs.has(attrFilter)) return false
       if (!q) return true
-      return (
-        detail.en.name.toLowerCase().includes(q) ||
-        (detail.cn?.name ?? '').toLowerCase().includes(q) ||
-        (detail.tw?.name ?? '').toLowerCase().includes(q)
-      )
+      return matchesGemQuery(detail, q)
     })
   }, [kindItems, deferredQuery, attrFilter])
 
-  const groupByTier = kindFilter === 'active' || kindFilter === 'support'
+  const groupByTier = kindFilter === 'active' || kindFilter === 'meta' || kindFilter === 'support'
   const groups = useMemo<SkillGroup[]>(() => {
     if (groupByTier) {
       const map = new Map<number, SkillItem[]>()
@@ -136,9 +179,11 @@ export function SkillsView(): JSX.Element {
     return ATTR_GROUP_ORDER.map((attr) => ({
       key: attr,
       attr,
-      rows: filtered.filter(({ detail }) => detail.attr === attr)
+      rows: filtered.filter(({ detail, attrs }) =>
+        attrFilter !== 'all' ? attrs.has(attr) : (detail.attr === 'spirit' ? 'none' : detail.attr) === attr
+      )
     })).filter((g) => g.rows.length > 0)
-  }, [filtered, groupByTier, lang])
+  }, [filtered, groupByTier, attrFilter, lang])
 
   // 进入卡片：延时 HOVER_DELAY 后弹 tooltip（anchor 取卡片矩形）。
   const onCellEnter = (detail: FxGemDetail, el: HTMLElement): void => {
@@ -153,7 +198,7 @@ export function SkillsView(): JSX.Element {
     setHover(null)
   }
 
-  const attrChips: AttrFilter[] = ['all', 'str', 'dex', 'int', 'spirit', 'none']
+  const attrChips: AttrFilter[] = ['all', 'str', 'dex', 'int', 'none']
   const kindTabs: KindFilter[] = ['active', 'meta', 'support', 'lineage']
   /** 分类页签图标（编年史的未切割宝石；血脉宝石没有未切割版本，用「拉其塔之流」）。 */
   const KIND_ICONS: Record<KindFilter, string> = {

@@ -96,42 +96,47 @@ function parseOne(html) {
 }
 
 /**
- * 合并三语列表页，并给每颗宝石定属性档 attr。
- *
- * attr（五档互斥，判定优先级）：
- *   1) 命中 Spirit_Gems 页 → 'spirit'（精神宝石，与颜色交叉，优先）；
- *   2) 否则命中 Summary 色表 → 'str'|'dex'|'int'（力/敏/智）；
- *   3) 否则 'none'（无色：怪物授予技能、混合物、变身等）。
- * color 字段（主表锚点色，可能缺）另存，仅供 tooltip 小图标底色，不参与过滤。
- *
- * @param {object} pages
- * @param {string} pages.us Skill_Gems us 页 HTML（同时含 Summary 色表）
- * @param {string} pages.tw Skill_Gems tw 页 HTML
- * @param {string} pages.cn Skill_Gems cn 页 HTML
- * @param {string} [pages.spiritHtml] Spirit_Gems us 页 HTML（缺省视作无精神宝石）
- * @returns {Array<{raw:string, id:string, nameEn:string, nameTw?:string, nameCn?:string, color?:string, icon?:string, attr:'str'|'dex'|'int'|'spirit'|'none'}>}
+ * 由英文宝石 tooltip 的 Requires 行 + 列表锚点色推导主属性档（str/dex/int/none）。
+ * poe2db 1.0 移除 Skill_Gems 顶部 col-md-4 Summary 色表后，单靠 Summary 会把全部主动技能判为 none；
+ * 此函数优先读取 Requires 行中的 Str/Dex/Int，再回退锚点色，保证四类宝石均有准确主属性。
  */
-export function parseGemList({ us, tw, cn, spiritHtml }) {
+export function inferAttrFromTooltip(ttEn, color) {
+  const lines = ttEn?.lines || []
+  const reqText = lines
+    .filter((l) => l.k === 'req')
+    .map((l) => (l.s || []).map((x) => x.t).join(''))
+    .join(' ')
+  const hasS = /\bStr\b/.test(reqText)
+  const hasD = /\bDex\b/.test(reqText)
+  const hasI = /\bInt\b/.test(reqText)
+  const count = (hasS ? 1 : 0) + (hasD ? 1 : 0) + (hasI ? 1 : 0)
+  if (count === 1) return hasS ? 'str' : hasD ? 'dex' : 'int'
+  if (color && COLOR_TO_ATTR[color]) return COLOR_TO_ATTR[color]
+  if (hasS && hasD) return 'dex'
+  if (hasD && hasI) return 'dex'
+  if (hasS && hasI) return 'int'
+  return 'none'
+}
+
+/** 合并三语列表页，并给每颗宝石定属性档 attr（色表 → 行锚点色 → 无色）。 */
+export function parseGemList({ us, tw, cn }) {
   const usMap = parseOne(us)
   const twMap = parseOne(tw)
   const cnMap = parseOne(cn)
   const summary = parseSummaryColors(us)
-  const spirit = spiritHtml ? parseSlugSet(spiritHtml) : new Set()
 
   const gems = []
   for (const [raw, u] of usMap) {
     const id = decodeURIComponent(raw)
-    // 属性档判定：精神 > 色表 > 无色（键均为 raw-slug，与 Summary / Spirit 页锚点末段一致）。
-    let attr = 'none'
-    if (spirit.has(raw)) attr = 'spirit'
-    else if (summary.has(raw)) attr = COLOR_TO_ATTR[summary.get(raw)]
+    const color = u.color || summary.get(raw)
+    const attr = color ? COLOR_TO_ATTR[color] : 'none'
     gems.push({
       raw,
       id,
       nameEn: u.name,
       nameTw: twMap.get(raw)?.name || undefined,
       nameCn: cnMap.get(raw)?.name || undefined,
-      color: u.color,
+      color,
       icon: u.icon,
       attr
     })

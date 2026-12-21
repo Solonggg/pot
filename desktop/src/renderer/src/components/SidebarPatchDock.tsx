@@ -1,15 +1,24 @@
 /**
- * 侧栏全局补丁入口：统一汇总「异界 / 补丁工具 / 特效屏蔽」三页的未应用改动，
- * 提供一键全量应用、四阶段进度条、还原与按需展开的状态/日志弹层。
+ * 侧栏全局补丁入口：统一汇总「异界 / 补丁工具 / 特效屏蔽」三页的已套用数据、上次应用时间、
+ * 未应用改动计数、一键全量应用、四阶段进度条、还原与按需展开的状态/日志弹层。
  * author: wangjie
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { countPendingChanges, normalizeAtlasMarks } from '@shared/atlas-marks'
+import {
+  countPendingChanges,
+  expeditionMarksEnabled,
+  normalizeAtlasMarks,
+  resolveMarks,
+  rumourEnabled,
+  type AtlasMarksConfig
+} from '@shared/atlas-marks'
 import {
   countFxPendingChanges,
   countL10nPendingChanges,
+  normalizeL10nOptions,
   type GamePatchOpEntry,
   type GamePatchResult,
+  type L10nOptions,
   type ProgressStage
 } from '@shared/gamefiles'
 import type { AppSettings } from '@shared/auth'
@@ -18,6 +27,7 @@ import { useAppStore } from '../store'
 import { useT } from '../i18n'
 
 const STAGES: readonly ProgressStage[] = ['extract', 'transform', 'pack', 'write']
+const DOCK_VISIBLE_TAGS = 4
 
 export interface PatchPendingCounts {
   atlas: number
@@ -26,6 +36,20 @@ export interface PatchPendingCounts {
   total: number
   /** 侧栏导航项是否显示未应用圆点（首次未接触异界时不给默认预设亮红点） */
   navDot: { atlas: boolean; l10n: boolean; fx: boolean }
+}
+
+export interface PatchModuleTag {
+  domain: 'atlas' | 'l10n' | 'fx'
+  id: string
+  i18nKey: string
+  vars?: Record<string, string | number>
+}
+
+export interface PatchModulesSummary {
+  /** 'applied' = 当前已在游戏中生效的数据；'queued' = 尚未应用、待写入的已选数据 */
+  mode: 'applied' | 'queued'
+  byDomain: Record<'atlas' | 'l10n' | 'fx', PatchModuleTag[]>
+  all: PatchModuleTag[]
 }
 
 /** 计算三个客户端补丁页的未应用改动数。 */
@@ -57,6 +81,97 @@ export function computePatchPending(settings: AppSettings, patched: boolean): Pa
       l10n: l10n > 0,
       fx: fx > 0
     }
+  }
+}
+
+function collectAtlasTags(cfg: AtlasMarksConfig | null): PatchModuleTag[] {
+  if (!cfg) return []
+  const tags: PatchModuleTag[] = []
+  const marks = atlasMarksData.affixes.length > 0 ? resolveMarks(atlasMarksData.affixes, cfg) : []
+  const waystoneCount = marks.filter((m) => m.target === 'waystone').length
+  const tabletCount = marks.filter((m) => m.target === 'tablet').length
+  if (waystoneCount > 0) {
+    tags.push({ domain: 'atlas', id: 'waystone', i18nKey: 'gamefiles.dock.mod.waystone' })
+  }
+  if (tabletCount > 0) {
+    tags.push({ domain: 'atlas', id: 'tablet', i18nKey: 'gamefiles.dock.mod.tablet' })
+  }
+  const mapCount = Object.values(cfg.maps).filter((m) => m.beam || m.note.trim()).length
+  if (mapCount > 0) {
+    tags.push({ domain: 'atlas', id: 'maps', i18nKey: 'gamefiles.dock.mod.maps', vars: { n: mapCount } })
+  }
+  if (rumourEnabled(cfg) || (cfg.expedition && expeditionMarksEnabled(cfg.expedition))) {
+    tags.push({ domain: 'atlas', id: 'expedition', i18nKey: 'gamefiles.dock.mod.expedition' })
+  }
+  return tags
+}
+
+function collectL10nTags(raw: Partial<L10nOptions> | null | undefined): PatchModuleTag[] {
+  if (!raw) return []
+  const opt = normalizeL10nOptions(raw)
+  const tags: PatchModuleTag[] = []
+  if (opt.priceInject) tags.push({ domain: 'l10n', id: 'priceInject', i18nKey: 'gamefiles.dock.mod.priceInject' })
+  if (opt.minimapReveal) tags.push({ domain: 'l10n', id: 'minimapReveal', i18nKey: 'gamefiles.dock.mod.minimapReveal' })
+  if (opt.atlasReveal) tags.push({ domain: 'l10n', id: 'atlasReveal', i18nKey: 'gamefiles.dock.mod.atlasReveal' })
+  if (opt.viewDistance && opt.viewDistance !== 1) {
+    tags.push({
+      domain: 'l10n',
+      id: 'viewDistance',
+      i18nKey: 'gamefiles.dock.mod.viewDistance',
+      vars: { v: opt.viewDistance }
+    })
+  }
+  if (opt.cxTabIcons) tags.push({ domain: 'l10n', id: 'cxTabIcons', i18nKey: 'gamefiles.dock.mod.cxTabIcons' })
+  if (opt.campaignRewards) {
+    tags.push({ domain: 'l10n', id: 'campaignRewards', i18nKey: 'gamefiles.dock.mod.campaignRewards' })
+  }
+  if (opt.minimapIconsBoost) {
+    tags.push({ domain: 'l10n', id: 'minimapIconsBoost', i18nKey: 'gamefiles.dock.mod.minimapIconsBoost' })
+  }
+  const fontOn =
+    opt.fontReplace?.preset === 'semibold' ||
+    (opt.fontReplace?.preset === 'custom' && !!opt.fontReplace.customPath?.trim())
+  if (fontOn) tags.push({ domain: 'l10n', id: 'fontReplace', i18nKey: 'gamefiles.dock.mod.fontReplace' })
+  return tags
+}
+
+function collectFxTags(
+  skillDirs: readonly string[] | undefined,
+  categories: readonly string[] | undefined
+): PatchModuleTag[] {
+  const tags: PatchModuleTag[] = []
+  if (skillDirs && skillDirs.length > 0) {
+    tags.push({ domain: 'fx', id: 'fxSkills', i18nKey: 'gamefiles.dock.mod.fxSkills', vars: { n: skillDirs.length } })
+  }
+  if (categories && categories.length > 0) {
+    tags.push({ domain: 'fx', id: 'fxCats', i18nKey: 'gamefiles.dock.mod.fxCats', vars: { n: categories.length } })
+  }
+  return tags
+}
+
+/** 汇总已套用（patched=true）或待套用（patched=false）的各模块数据明细。 */
+export function summarizePatchModules(settings: AppSettings, patched: boolean): PatchModulesSummary {
+  const mode = patched ? 'applied' : 'queued'
+  const atlasCfg = patched
+    ? settings.appliedAtlasMarks
+      ? normalizeAtlasMarks(settings.appliedAtlasMarks)
+      : null
+    : settings.atlasMarks
+      ? normalizeAtlasMarks(settings.atlasMarks)
+      : null
+  const l10nOpt = patched ? settings.appliedL10n : settings.l10nOptions
+  const fxSkills = patched ? settings.appliedFxSkills : settings.fxSkills
+  const fxCats = patched ? settings.appliedFx?.categories : settings.fxOptions?.categories
+
+  const byDomain: Record<'atlas' | 'l10n' | 'fx', PatchModuleTag[]> = {
+    atlas: collectAtlasTags(atlasCfg),
+    l10n: collectL10nTags(l10nOpt),
+    fx: collectFxTags(fxSkills, fxCats)
+  }
+  return {
+    mode,
+    byDomain,
+    all: [...byDomain.l10n, ...byDomain.atlas, ...byDomain.fx]
   }
 }
 
@@ -104,6 +219,7 @@ function opText(e: GamePatchOpEntry, t: ReturnType<typeof useT>): string {
 
 export function SidebarPatchDock({ pending }: { pending: PatchPendingCounts }): JSX.Element {
   const t = useT()
+  const settings = useAppStore((s) => s.settings)
   const status = useAppStore((s) => s.patchStatus)
   const statusError = useAppStore((s) => s.patchStatusError)
   const busy = useAppStore((s) => s.patchBusy)
@@ -138,6 +254,15 @@ export function SidebarPatchDock({ pending }: { pending: PatchPendingCounts }): 
   const hasPath = status?.hasGamePath ?? false
   const disabled = busy || !status || !hasPath || running
   const highlightApply = !!status && hasPath && !running && (!patched || pending.total > 0)
+
+  const modules = useMemo(() => summarizePatchModules(settings, patched), [settings, patched])
+
+  const lastAppliedAt = useMemo(() => {
+    if (status?.appliedAt) return status.appliedAt
+    if (status?.lastAppliedAt) return status.lastAppliedAt
+    const fromLog = status?.opLog.find((e) => e.ok && e.op === 'apply' && !e.restored)?.ts
+    return fromLog ?? settings.appliedPatchAt ?? null
+  }, [status, settings.appliedPatchAt])
 
   const stateInfo = useMemo((): { tone: 'on' | 'warn' | 'idle'; label: string } => {
     if (!status) {
@@ -174,6 +299,11 @@ export function SidebarPatchDock({ pending }: { pending: PatchPendingCounts }): 
     if (status) setPopOpen((v) => !v)
   }
 
+  const tagLabel = (tag: PatchModuleTag): string => t(tag.i18nKey, tag.vars)
+  const visibleTags = modules.all.slice(0, DOCK_VISIBLE_TAGS)
+  const extraTagCount = Math.max(0, modules.all.length - visibleTags.length)
+  const allTagTitle = modules.all.map(tagLabel).join(' · ')
+
   return (
     <div className="sidebar-patch" ref={dockRef}>
       <div className="sp-head">
@@ -182,7 +312,7 @@ export function SidebarPatchDock({ pending }: { pending: PatchPendingCounts }): 
           className={`sp-status ${stateInfo.tone}`}
           onClick={onStatusClick}
           aria-expanded={status && hasPath ? popOpen : undefined}
-          title={patched && status?.appliedAt ? t('gamefiles.status.appliedAt', { time: fmtTime(status.appliedAt) }) : undefined}
+          title={lastAppliedAt ? t('gamefiles.status.appliedAt', { time: fmtTime(lastAppliedAt) }) : undefined}
         >
           <i className="state-dot" />
           <span className="sp-status-text">{stateInfo.label}</span>
@@ -198,6 +328,29 @@ export function SidebarPatchDock({ pending }: { pending: PatchPendingCounts }): 
           </button>
         )}
       </div>
+
+      {modules.all.length > 0 && (
+        <button
+          type="button"
+          className={`sp-tags ${modules.mode}`}
+          onClick={onStatusClick}
+          title={allTagTitle}
+          aria-label={t('gamefiles.dock.appliedModulesAria')}
+        >
+          {visibleTags.map((tag) => (
+            <span key={`${tag.domain}:${tag.id}`} className="sp-tag">
+              {tagLabel(tag)}
+            </span>
+          ))}
+          {extraTagCount > 0 && <span className="sp-tag more">+{extraTagCount}</span>}
+        </button>
+      )}
+
+      {lastAppliedAt && (
+        <div className="sp-time" title={t('gamefiles.status.appliedAt', { time: fmtTime(lastAppliedAt) })}>
+          {t('gamefiles.dock.lastApplied', { time: fmtTimeShort(lastAppliedAt) })}
+        </div>
+      )}
 
       <button
         type="button"
@@ -241,9 +394,11 @@ export function SidebarPatchDock({ pending }: { pending: PatchPendingCounts }): 
               <i className="state-dot" />
               {patched ? t('gamefiles.state.patched') : t('gamefiles.state.unpatched')}
             </span>
-            {patched && status.appliedAt && (
-              <span className="sp-pop-time">{fmtTimeShort(status.appliedAt)}</span>
-            )}
+            <span className="sp-pop-time" title={lastAppliedAt ? fmtTime(lastAppliedAt) : undefined}>
+              {lastAppliedAt
+                ? t('gamefiles.dock.lastApplied', { time: fmtTimeShort(lastAppliedAt) })
+                : t('gamefiles.dock.neverApplied')}
+            </span>
           </div>
 
           <div className="sp-pop-domains">
@@ -253,22 +408,40 @@ export function SidebarPatchDock({ pending }: { pending: PatchPendingCounts }): 
                 ['l10n', pending.l10n],
                 ['fx', pending.fx]
               ] as const
-            ).map(([k, n]) => (
-              <button
-                key={k}
-                type="button"
-                className="sp-pop-domain"
-                onClick={() => {
-                  setView(k)
-                  setPopOpen(false)
-                }}
-              >
-                <span>{t(`view.${k}.title`)}</span>
-                <span className={`sp-pop-count${n > 0 ? ' warn' : ''}`}>
-                  {n > 0 ? t('gamefiles.dock.pendingShort', { n }) : t('gamefiles.dock.synced')}
-                </span>
-              </button>
-            ))}
+            ).map(([k, n]) => {
+              const domainTags = modules.byDomain[k]
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className="sp-pop-domain"
+                  onClick={() => {
+                    setView(k)
+                    setPopOpen(false)
+                  }}
+                >
+                  <div className="sp-pop-domain-top">
+                    <span>{t(`view.${k}.title`)}</span>
+                    <span className={`sp-pop-count${n > 0 ? ' warn' : ''}`}>
+                      {n > 0
+                        ? t('gamefiles.dock.pendingShort', { n })
+                        : domainTags.length > 0
+                          ? t('gamefiles.dock.synced')
+                          : t('gamefiles.dock.inactive')}
+                    </span>
+                  </div>
+                  {domainTags.length > 0 && (
+                    <div className="sp-pop-tags">
+                      {domainTags.map((tag) => (
+                        <span key={tag.id} className={`sp-pop-tag ${modules.mode}`}>
+                          {tagLabel(tag)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </button>
+              )
+            })}
           </div>
 
           <div className="sp-pop-path" title={status.gamePath}>

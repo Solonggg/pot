@@ -143,13 +143,22 @@ function showBlocks(rule: Rule, tier: Tier | 'dim', conds: string[], bases: stri
 
 const rank = (t: Tier): number => TIERS.indexOf(t)
 
+/** 隐藏块体：静音 + 最小字号（参照 NeverSink 隐藏规范，消除隐藏掉落音效噪音与按 Alt 遮屏）。 */
+const HIDE_BODY = ['SetFontSize 18', 'DisableDropSound']
+
 function ruleBlocks(rule: Rule, cell: Cell, ov: RuleOverride | undefined, ctx: VoiceContext): string[] {
   if (cell === 'off') return []
   const all = ruleConds(rule, ov)
   // 任何列表条件为空时跳过生成，避免无意产出全局无条件 Show/Hide 误伤全盘掉落
   if (all.some((c) => 'values' in c && c.values.length === 0)) return []
+  // 非兜底/非分档组规则不允许无条件输出（尤其防止玩家删空条件后生成全局 Hide 隐藏一切掉落）
+  if (!rule.groups && rule.id !== 'rest' && all.length === 0) return []
   if (rule.groups) {
-    const conds = all.map(condLine).filter((l): l is string => l !== null)
+    // 分档组自带逐档 BaseType ==，过滤用户误加的精确 base 条件防双 BaseType == 永不命中
+    const conds = all
+      .filter((c) => !(c.key === 'base' && !c.partial))
+      .map(condLine)
+      .filter((l): l is string => l !== null)
     const buckets = groupBuckets(rule, ov)
     const out: string[] = []
     for (const tier of TIERS) {
@@ -157,9 +166,9 @@ function ruleBlocks(rule: Rule, cell: Cell, ov: RuleOverride | undefined, ctx: V
       if (!names.length) continue
       const shown = cell !== 'hide' && (cell === 'dim' || rank(tier) <= rank(cell))
       if (shown) out.push(...showBlocks(rule, cell === 'dim' ? 'dim' : tier, conds, names, ov, ctx))
-      else out.push(block(false, rule, [...conds, `BaseType == ${q(names)}`], []))
+      else out.push(block(false, rule, [...conds, `BaseType == ${q(names)}`], HIDE_BODY))
     }
-    if (buckets.hide.length) out.push(block(false, rule, [...conds, `BaseType == ${q(buckets.hide)}`], []))
+    if (buckets.hide.length) out.push(block(false, rule, [...conds, `BaseType == ${q(buckets.hide)}`], HIDE_BODY))
     return out
   }
   // 普通规则：合并多条全名 BaseType 条件（防同类条件重复 AND 导致永不命中），并参与按物品名匹配语音
@@ -169,16 +178,21 @@ function ruleBlocks(rule: Rule, cell: Cell, ov: RuleOverride | undefined, ctx: V
     .filter((c) => !(c.key === 'base' && !c.partial))
     .map(condLine)
     .filter((l): l is string => l !== null)
-  if (cell === 'hide') return [block(false, rule, exactBases.length ? [...conds, `BaseType == ${q(exactBases)}`] : conds, [])]
+  if (cell === 'hide') {
+    return [block(false, rule, exactBases.length ? [...conds, `BaseType == ${q(exactBases)}`] : conds, HIDE_BODY)]
+  }
   return showBlocks(rule, cell, conds, exactBases.length ? exactBases : null, ov, ctx)
 }
 
-/** 静态检查配置问题（空列表条件、未知物品类别），供预览与写入前提示。 */
+/** 静态检查配置问题（空列表条件、非兜底规则无条件、未知物品类别），供预览与写入前提示。 */
 export function validateFilter(config: ItemFilterConfig, rules: Rule[] = RULES): FilterValidationWarning[] {
   const out: FilterValidationWarning[] = []
   for (const r of rules) {
     const ov = config.rules[r.id]
     const all = ruleConds(r, ov)
+    if (!r.groups && r.id !== 'rest' && all.length === 0) {
+      out.push({ ruleId: r.id, code: 'empty-conds' })
+    }
     for (const c of all) {
       if ('values' in c && c.values.length === 0) {
         out.push({ ruleId: r.id, code: 'empty-list-cond', detail: c.key })

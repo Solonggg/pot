@@ -183,6 +183,9 @@ const VariantShort = ({ category, lang }: { category: string | null; lang: Displ
   return label ? <span className="cs2-variant-short">{label}</span> : null
 }
 
+// 模块级通货行情暂存：切页或重挂载时直接命中，避免先用离线兜底价空跑一遍再重算一遍
+let cachedWorkshopPrices: { league: string; entries: PriceEntry[]; divinePrice: number } | null = null
+
 export type CraftWorkshopTab = 'radar' | 'custom' | 'hud'
 
 export function CraftSimView({
@@ -202,8 +205,10 @@ export function CraftSimView({
   })
 
   const globalLeague = useAppStore((s) => s.league)
-  const [liveEntries, setLiveEntries] = useState<PriceEntry[]>([])
-  const [divinePrice, setDivinePrice] = useState<number>(250)
+  const hasCachedLeague = cachedWorkshopPrices?.league === globalLeague
+  const [liveEntries, setLiveEntries] = useState<PriceEntry[]>(() => (hasCachedLeague ? cachedWorkshopPrices!.entries : []))
+  const [divinePrice, setDivinePrice] = useState<number>(() => (hasCachedLeague ? cachedWorkshopPrices!.divinePrice : 250))
+  const [pricesReady, setPricesReady] = useState<boolean>(() => !window.pot?.prices?.meta || hasCachedLeague)
   const [workshopState, setWorkshopState] = useState<WorkshopPersistedState>(() => ({
     ...DEFAULT_WORKSHOP_STATE,
     hudPrefs: { ...DEFAULT_WORKSHOP_STATE.hudPrefs }
@@ -241,26 +246,41 @@ export function CraftSimView({
     }
   }, [])
 
-  // 复用本地 poe.ninja 通货价缓存（零额外网络请求）
+  // 复用本地 poe.ninja 通货价缓存（零额外网络请求）；先就绪再触发盈利雷达，避免兜底价+实时价双倍求解卡顿
   useEffect(() => {
     let alive = true
     const api = window.pot?.prices
-    if (!api?.meta || !api?.list) return
+    if (!api?.meta || !api?.list) {
+      setPricesReady(true)
+      return
+    }
+    if (cachedWorkshopPrices?.league === globalLeague) {
+      setLiveEntries(cachedWorkshopPrices.entries)
+      setDivinePrice(cachedWorkshopPrices.divinePrice)
+      setPricesReady(true)
+    } else {
+      setPricesReady(false)
+    }
     api
       .meta()
       .then(async (meta) => {
         if (!alive || !meta?.leagues?.length) return
         const lg = meta.leagues.find((l) => l.value === globalLeague) ?? meta.leagues.find((l) => l.isCurrent) ?? meta.leagues[0]
         if (!lg) return
-        if (lg.divinePrice > 0) setDivinePrice(lg.divinePrice)
+        const dpNext = lg.divinePrice > 0 ? lg.divinePrice : 250
+        if (lg.divinePrice > 0) setDivinePrice(dpNext)
         const cats = (meta.currency ?? []).map((c) => c.apiId)
         if (!cats.length) return
         const snaps = await Promise.allSettled(cats.map((c) => api.list(lg.value, 'currency', c)))
         if (!alive) return
         const merged = snaps.flatMap((r) => (r.status === 'fulfilled' ? r.value.entries : []))
+        cachedWorkshopPrices = { league: globalLeague, entries: merged, divinePrice: dpNext }
         if (merged.length) setLiveEntries(merged)
       })
       .catch(() => {})
+      .finally(() => {
+        if (alive) setPricesReady(true)
+      })
     return () => {
       alive = false
     }
@@ -605,6 +625,7 @@ export function CraftSimView({
           lang={lang}
           liveEntries={liveEntries}
           divinePrice={divinePrice}
+          pricesReady={pricesReady}
           priceMemory={workshopState.priceMemory}
           onSavePriceOverride={handleSavePriceOverride}
           onCustomize={handleCustomizeFromRadar}

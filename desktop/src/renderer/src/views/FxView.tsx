@@ -13,6 +13,8 @@ import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
 import { getFxSkills, getFxGemDetails, peekFxSkills, peekFxGemDetails } from '../lib/gamedataCache'
+import { normalizeForMatch } from '../modifier/match'
+import { itemSearchKey } from '../modifier/craft'
 
 /** 屏蔽维度卡开关顺序（声音默认保留，排在末尾）。 */
 const DIM_ROWS: FxDim[] = ['particles', 'trails', 'lights', 'shake', 'epk', 'sounds']
@@ -378,6 +380,7 @@ export function FxView({
   const activeFavs = filterMode === 'fav' ? favs : null
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
+    const nq = normalizeForMatch(query)
     const selectedSet = activeDirs ? new Set(activeDirs) : null
     const favSet = activeFavs ? new Set(activeFavs) : null
     return sortedGrouped.filter((g) => {
@@ -385,6 +388,8 @@ export function FxView({
       if (selectedSet && !g.dirs.some((d) => selectedSet.has(d))) return false
       if (!q) return true
       const rep = g.rep
+      const key = itemSearchKey(rep.nameEn)
+      if (nq && key && key.includes(nq)) return true
       return (
         rep.nameEn.toLowerCase().includes(q) ||
         (rep.nameCn ?? '').toLowerCase().includes(q) ||

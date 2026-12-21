@@ -279,7 +279,12 @@ export function RuleDetail({ rule, ov, items, lang, pack, t, onChange }: Props):
                       const next = { ...ov?.items }
                       if (v === preset) delete next[en]
                       else next[en] = v as Tier | 'hide'
-                      patch({ items: Object.keys(next).length ? next : undefined })
+                      // 用户手动改过的物品从 autoItemKeys 移除，确保后续按实时物价重排（保留手改）不再覆盖
+                      const nextAuto = (ov?.autoItemKeys ?? []).filter((k) => k !== en)
+                      patch({
+                        items: Object.keys(next).length ? next : undefined,
+                        autoItemKeys: nextAuto.length ? nextAuto : undefined
+                      })
                     }}
                     options={[...TIERS.map((x) => ({ value: x, label: `${x} ${t(`filter.tier.${x}`)}` })), { value: 'hide', label: t('filter.cell.hide') }]}
                   />

@@ -714,14 +714,15 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
   const S = new Float64Array(N)
 
   const evalPolicyRenewal = (
-    includeRisk: boolean
+    includeRisk: boolean,
+    maxIters = 100
   ): { cAttempt: number; qSuccess: number; restartsAttempt: number; stepsAttempt: number } => {
     C.fill(0)
     R.fill(0)
     S.fill(0)
     for (let i = 0; i < N; i++) Q[i] = nodes[i].goal ? 1 : 0
 
-    for (let iter = 0; iter < 100; iter++) {
+    for (let iter = 0; iter < maxIters; iter++) {
       let maxRelDiff = 0
       for (let oi = 0; oi < nonGoalOrder.length; oi++) {
         const i = nonGoalOrder[oi]
@@ -824,8 +825,8 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
     if (rel < 1e-4) break
   }
 
-  // 最终统一用无风险权重的真实成本做精确评估，确保上报的期望花费与蒙特卡洛一致
-  const finalEval = evalPolicyRenewal(false)
+  // 最终统一用无风险权重的真实成本做精确评估（多给迭代预算保证断裂底长循环完全收敛，与通货明细和蒙特卡洛一致）
+  const finalEval = evalPolicyRenewal(false, 400)
   if (finalEval.qSuccess <= 1e-18 || !Number.isFinite(finalEval.cAttempt) || finalEval.cAttempt >= INF * 0.1) {
     return {
       mode,
@@ -850,28 +851,30 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
   const expectedRestarts = finalEval.restartsAttempt / pSuccess
   const expectedSteps = finalEval.stepsAttempt / pSuccess
 
-  // 精确通货期望消耗（Float64Array 访问频次迭代，相对收敛保证极低成功概率同样精确）
+  // 精确通货期望消耗（前向拓扑序原地 Gauss-Seidel 访问频次迭代，零循环内分配，长回路亦快速收敛）
   const visit = new Float64Array(N)
-  const nextVisit = new Float64Array(N)
+  const incoming = new Float64Array(N)
+  const forwardOrder = [...nonGoalOrder].reverse()
   const startFreq = 1 / pSuccess
   visit[startIdx] = startFreq
-  for (let iter = 0; iter < 80; iter++) {
-    nextVisit.fill(0)
-    nextVisit[startIdx] = startFreq
-    for (let i = 0; i < N; i++) {
-      const freq = visit[i]
+  for (let iter = 0; iter < 600; iter++) {
+    incoming.fill(0)
+    incoming[startIdx] = startFreq
+    for (let oi = 0; oi < forwardOrder.length; oi++) {
+      const i = forwardOrder[oi]
+      const freq = incoming[i] > visit[i] ? incoming[i] : visit[i]
       if (freq <= 0) continue
       const chosen = bestAct[i]
       if (!chosen || chosen.selfProb >= 0.999999) continue
       const effFreq = freq / (1 - chosen.selfProb)
       for (let ei = 0; ei < chosen.edges.length; ei++) {
         const e = chosen.edges[ei]
-        if (e.nextIdx !== startIdx) nextVisit[e.nextIdx] += effFreq * e.prob
+        if (e.nextIdx !== startIdx) incoming[e.nextIdx] += effFreq * e.prob
       }
     }
     let maxRel = 0
     for (let i = 0; i < N; i++) {
-      const nv = nextVisit[i]
+      const nv = incoming[i]
       const rel = Math.abs(nv - visit[i]) / Math.max(1e-12, Math.abs(nv))
       if (rel > maxRel) maxRel = rel
       visit[i] = nv

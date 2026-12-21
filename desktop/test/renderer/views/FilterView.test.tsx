@@ -134,5 +134,15 @@ describe('FilterView', () => {
     await vi.waitFor(() => expect(previewMock).toHaveBeenCalled())
     expect(screen.getByRole('dialog', { name: '预览生成的 .filter' })).toBeTruthy()
     await vi.waitFor(() => expect(screen.getByText(/Show # Pot quest/)).toBeTruthy())
+
+    // 预览弹窗切阶段 + Escape 关闭
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '速刷' }))
+    await vi.waitFor(() => expect(previewMock).toHaveBeenCalledWith('speed', expect.anything()))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: '预览生成的 .filter' })).toBeNull()
+
+    // 撤销重排恢复先前配置
+    fireEvent.click(screen.getByRole('button', { name: '撤销重排' }))
+    await vi.waitFor(() => expect(saveMock.mock.calls.length).toBeGreaterThanOrEqual(2))
   })
 })

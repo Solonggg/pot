@@ -1,0 +1,109 @@
+// @vitest-environment jsdom
+/**
+ * 异界标记视图（AtlasMarksView）全交互测试：
+ *   - 换界石 / 地图 / 碑牌 / 探险页签切换；
+ *   - 探险 4 子分段（碑牌 / 遗物 / 符文 / 岛屿传言）切换与开关保存；
+ *   - 词缀搜索、标记开关与恢复预设、重点地图光柱与备注。
+ * author: wangjie
+ */
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import initSqlJs from 'sql.js'
+import { loadGameData } from '@shared/gamedb/load'
+import { initGameData } from '@/modifier/init'
+import { AtlasMarksView } from '@/views/AtlasMarksView'
+import { useAppStore } from '@/store'
+import type { AppSettings } from '@shared/auth'
+
+const DB_PATH = resolve(__dirname, '../../../../shared/data/game.db')
+
+const BASE_SETTINGS: AppSettings = {
+  defaultLeague: 'Conquerors of Wraeclast',
+  displayLang: 'cn',
+  translator: 'claude',
+  autoSyncPrices: true,
+  priceSyncHours: 3,
+  gamePath: 'D:/Games/PoE2',
+  gameClient: 'standalone',
+  clientLang: 'traditional chinese'
+}
+
+beforeAll(async () => {
+  const SQL = await initSqlJs()
+  const db = new SQL.Database(readFileSync(DB_PATH))
+  try {
+    initGameData(loadGameData(db))
+  } finally {
+    db.close()
+  }
+})
+
+beforeEach(() => {
+  useAppStore.setState({ lang: 'cn' })
+})
+
+afterEach(() => {
+  cleanup()
+})
+
+describe('AtlasMarksView', () => {
+  it('默认展示换界石词缀标记并支持搜索、切换词缀开关、恢复预设', () => {
+    const onSave = vi.fn()
+    render(<AtlasMarksView lang="cn" settings={BASE_SETTINGS} onSaveSettings={onSave} />)
+
+    expect(screen.getByRole('tab', { name: '换界石' }).getAttribute('aria-selected')).toBe('true')
+    const markChips = screen.getAllByRole('button', { name: '高价值' })
+    expect(markChips.length).toBeGreaterThan(5)
+
+    // 切换首条预设词缀 → 保存 atlasMarks
+    fireEvent.click(markChips[0])
+    expect(onSave).toHaveBeenCalled()
+    expect(onSave.mock.calls[0][0].atlasMarks).toBeDefined()
+
+    // 搜索词缀过滤列表
+    const search = screen.getByPlaceholderText(/搜索词缀/)
+    fireEvent.change(search, { target: { value: 'zzzz_no_match' } })
+    expect(screen.getAllByText('没有匹配的词缀').length).toBeGreaterThan(0)
+  })
+
+  it('切到地图页签支持标记重点地图并输入备注；切到探险页签支持碑牌/遗物/符文/岛屿传言四段切换', () => {
+    const onSave = vi.fn()
+    const { container } = render(
+      <AtlasMarksView lang="cn" settings={BASE_SETTINGS} onSaveSettings={onSave} />
+    )
+
+    // 地图页签
+    fireEvent.click(screen.getByRole('tab', { name: '地图' }))
+    expect(screen.getByPlaceholderText(/搜索地图/)).toBeTruthy()
+    const firstMapChip = container.querySelector('.atlas-left button.chip') as HTMLElement
+    expect(firstMapChip).toBeTruthy()
+    fireEvent.click(firstMapChip)
+    expect(onSave).toHaveBeenCalled()
+
+    // 探险页签 → 4 分段
+    fireEvent.click(screen.getByRole('tab', { name: '探险' }))
+    const segGroup = screen.getByRole('radiogroup', { name: '探险内容' })
+    expect(segGroup.textContent).toContain('碑牌')
+    expect(segGroup.textContent).toContain('遗物')
+    expect(segGroup.textContent).toContain('符文')
+    expect(segGroup.textContent).toContain('岛屿传言')
+
+    // 切到遗物并应用「通用」预设
+    fireEvent.click(screen.getByRole('button', { name: '遗物' }))
+    expect(screen.getByText('遗物词缀高亮')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '通用' }))
+    expect(onSave).toHaveBeenCalled()
+
+    // 切到符文并点「全部开启」
+    fireEvent.click(screen.getByRole('button', { name: '符文' }))
+    expect(screen.getByText('遗物符文')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '全部开启' }))
+    expect(onSave).toHaveBeenCalled()
+
+    // 切到岛屿传言并支持搜索传言
+    fireEvent.click(screen.getByRole('button', { name: '岛屿传言' }))
+    expect(screen.getByPlaceholderText(/搜索传言或地图/)).toBeTruthy()
+  })
+})

@@ -30,6 +30,9 @@ import { useAppStore } from '../../store'
 import { t } from '../../i18n'
 
 const BANKROLL_OPTIONS = [20, 120, 500, 99999] as const
+/** 盈利雷达状态图预算：900 避免低预算（原 240）严重截断把可达态误算为重开底材，显著消除成本虚高 */
+const RADAR_MAX_STATES = 900
+const IS_JSDOM = typeof navigator !== 'undefined' && navigator.userAgent.toLowerCase().includes('jsdom')
 
 /** 模块级求解缓存：切换页签、改卖价、改本金、切换起手与排序零重复求解 */
 const radarSolveCache = new Map<
@@ -67,6 +70,7 @@ export function CraftProfitRadarTab({
   lang,
   liveEntries,
   divinePrice,
+  pricesReady = true,
   priceMemory,
   onSavePriceOverride,
   onCustomize,
@@ -75,6 +79,7 @@ export function CraftProfitRadarTab({
   lang: DisplayLang
   liveEntries: readonly PriceEntry[]
   divinePrice: number
+  pricesReady?: boolean
   priceMemory: Record<string, WorkshopPriceOverride>
   onSavePriceOverride: (recipeId: string, patch: Partial<WorkshopPriceOverride>) => void
   onCustomize: (payload: CustomizeRecipePayload) => void
@@ -88,6 +93,7 @@ export function CraftProfitRadarTab({
   const [startPickById, setStartPickById] = useState<Record<string, StartKind>>({})
   const [fetchingKey, setFetchingKey] = useState<string | null>(null)
   const [tradeFeedback, setTradeFeedback] = useState<{ ok: boolean; text: string } | null>(null)
+  const [solveTick, setSolveTick] = useState(0)
 
   const dp = divinePrice > 0 ? divinePrice : 250
   const bankrollEx = bankrollDiv * dp
@@ -99,10 +105,10 @@ export function CraftProfitRadarTab({
     [liveEntries, dp]
   )
 
-  const evaluatedAll = useMemo<EvaluatedWorkshopItem[]>(() => {
-    const out: EvaluatedWorkshopItem[] = []
-    const priceSig = `${basePriceTable.source}:${Math.round(dp)}:${liveEntries.length}`
-    for (const recipe of recipesWithDemand) {
+  const priceSig = `${basePriceTable.source}:${Math.round(dp)}:${liveEntries.length}`
+
+  const recipeInputs = useMemo(() => {
+    return recipesWithDemand.map((recipe) => {
       const mem = priceMemory[recipe.id]
       const sellDiv = mem?.sellDiv ?? recipe.defaultSellDiv
       const salvageDiv = mem?.salvageDiv ?? recipe.defaultSalvageDiv
@@ -113,10 +119,80 @@ export function CraftProfitRadarTab({
       })
       const sellPriceEx = sellDiv * dp
       const salvageValueEx = salvageDiv * dp
-      const cacheKey = `${recipe.id}|${lang}|${priceSig}|${baseExMap.white}|${baseExMap.blue}|${baseExMap.fracture}|${salvageValueEx}`
+      const cacheKey = `${recipe.id}|${lang}|${priceSig}|${baseExMap.white}|${baseExMap.blue}|${baseExMap.fracture}|${salvageValueEx}|${RADAR_MAX_STATES}`
+      return { recipe, baseExMap, sellPriceEx, salvageValueEx, cacheKey }
+    })
+  }, [recipesWithDemand, priceMemory, dp, lang, priceSig])
 
+  // 真实 Electron 渲染层分帧异步求解（每次仅算 1 条并让出主线程，切页首帧 <16ms 零卡顿）；
+  // jsdom 单测同步落盘以保证确定性断言。
+  useEffect(() => {
+    if (IS_JSDOM || !pricesReady) return
+    // 优先计算当前筛选阶段内的条目，让视口立即呈现结果
+    const ordered = [
+      ...recipeInputs.filter((x) => stage === 'all' || x.recipe.stage === stage),
+      ...recipeInputs.filter((x) => stage !== 'all' && x.recipe.stage !== stage)
+    ].filter((x) => !radarSolveCache.has(x.cacheKey))
+    if (!ordered.length) return
+
+    let alive = true
+    let timer: ReturnType<typeof setTimeout> | null = null
+    let idx = 0
+
+    const step = (): void => {
+      if (!alive || idx >= ordered.length) return
+      const item = ordered[idx++]
+      if (!radarSolveCache.has(item.cacheKey)) {
+        const built = buildCraftClassPools(item.recipe.baseCode, item.recipe.armourCat)
+        if (built) {
+          const { targets, anchor } = resolveWorkshopRecipeTargets(item.recipe, built.cls, lang)
+          if (targets.length) {
+            const solved = evaluateThreeStarts({
+              baseCode: item.recipe.baseCode,
+              itemLevel: item.recipe.itemLevel,
+              targets,
+              pools: built.pools,
+              basePriceTable,
+              baseCostsEx: item.baseExMap,
+              sellPriceEx: item.sellPriceEx,
+              salvageValueEx: item.salvageValueEx,
+              anchorTarget: anchor,
+              maxStates: RADAR_MAX_STATES
+            })
+            radarSolveCache.set(item.cacheKey, {
+              targets,
+              starts: solved.starts,
+              defaultBestStart: solved.bestStart
+            })
+          }
+        }
+        if (alive) setSolveTick((n) => n + 1)
+      }
+      if (alive && idx < ordered.length) {
+        timer = setTimeout(step, 0)
+      }
+    }
+
+    timer = setTimeout(step, 0)
+    return () => {
+      alive = false
+      if (timer) clearTimeout(timer)
+    }
+  }, [recipeInputs, pricesReady, stage, lang, basePriceTable])
+
+  const pendingCount = useMemo(() => {
+    if (IS_JSDOM) return 0
+    if (!pricesReady) return recipeInputs.length
+    return recipeInputs.filter((x) => !radarSolveCache.has(x.cacheKey)).length
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recipeInputs, pricesReady, solveTick])
+
+  const evaluatedAll = useMemo<EvaluatedWorkshopItem[]>(() => {
+    const out: EvaluatedWorkshopItem[] = []
+    for (const { recipe, baseExMap, sellPriceEx, salvageValueEx, cacheKey } of recipeInputs) {
       let cached = radarSolveCache.get(cacheKey)
       if (!cached) {
+        if (!IS_JSDOM) continue
         const built = buildCraftClassPools(recipe.baseCode, recipe.armourCat)
         if (!built) continue
         const { targets, anchor } = resolveWorkshopRecipeTargets(recipe, built.cls, lang)
@@ -131,7 +207,7 @@ export function CraftProfitRadarTab({
           sellPriceEx,
           salvageValueEx,
           anchorTarget: anchor,
-          maxStates: 240
+          maxStates: 320
         })
         cached = { targets, starts: solved.starts, defaultBestStart: solved.bestStart }
         radarSolveCache.set(cacheKey, cached)
@@ -170,7 +246,8 @@ export function CraftProfitRadarTab({
       })
     }
     return out
-  }, [recipesWithDemand, lang, priceMemory, dp, basePriceTable, liveEntries.length, startPickById, bankrollEx])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recipeInputs, lang, basePriceTable, startPickById, bankrollEx, solveTick])
 
   const visibleItems = useMemo(() => {
     const filtered = evaluatedAll.filter((x) => stage === 'all' || x.recipe.stage === stage)
@@ -331,9 +408,11 @@ export function CraftProfitRadarTab({
         </select>
 
         <span className={`cs2-price-pill${basePriceTable.source === 'live' ? ' live' : ''} cw-price-badge`}>
-          {basePriceTable.source === 'live'
-            ? t('craftsim.planner.priceLive', lang)
-            : t('craftsim.planner.priceFallback', lang)}
+          {pendingCount > 0
+            ? `${recipesWithDemand.length - pendingCount}/${recipesWithDemand.length}`
+            : basePriceTable.source === 'live'
+              ? t('craftsim.planner.priceLive', lang)
+              : t('craftsim.planner.priceFallback', lang)}
         </span>
       </div>
 

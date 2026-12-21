@@ -10,7 +10,7 @@
  * 运行时→userData）。fx_skill 目录匹配不在此（需 sidecar），由管线入口另做。
  * author: wangjie
  */
-import { parseGemList, parseSupportGemList, parseSlugSet } from '../build-fx-skills/parse-list.mjs'
+import { inferAttrFromTooltip, parseGemList, parseSupportGemList, parseSlugSet } from '../build-fx-skills/parse-list.mjs'
 import { parseGemTooltip } from '../build-fx-skills/parse-detail.mjs'
 
 const LANGS = ['us', 'cn', 'tw']
@@ -52,13 +52,12 @@ export async function buildGemDetails({ fetchText, pool, onProgress }) {
     listHtml[lang] = text
     if (cached) listCacheHits++
   }
-  // 精神宝石列表页（仅 us）→ 供 attr 判定
+  // 精神宝石列表页（仅 us）→ raw-slug 集合，从 Skill_Gems 混排中剥离为 kind='meta'（精神宝石）
   const { text: spiritHtml, cached: spiritCached } = await fetchText(SPIRIT_URL)
-  const activeGems = parseGemList({ us: listHtml.us, cn: listHtml.cn, tw: listHtml.tw, spiritHtml })
-  // 元技能宝石列表页（仅 us）→ raw-slug 集合，从 Skill_Gems 主动宝石混排中剥离 kind='meta'，其余仍为 'active'。
-  const { text: metaHtml, cached: metaCached } = await fetchText(META_URL)
-  const metaSlugs = parseSlugSet(metaHtml)
-  for (const g of activeGems) g.kind = metaSlugs.has(g.raw) ? 'meta' : 'active' // 元技能宝石 / 主动技能+精神宝石
+  const spiritSlugs = parseSlugSet(spiritHtml)
+  const activeGems = parseGemList({ us: listHtml.us, cn: listHtml.cn, tw: listHtml.tw })
+  for (const g of activeGems) g.kind = spiritSlugs.has(g.raw) ? 'meta' : 'active'
+  const metaCached = spiritCached
 
   // 辅助宝石三语列表页（Support_Gems）→ kind='support'，颜色即属性档
   const supportHtml = {}
@@ -114,11 +113,23 @@ export async function buildGemDetails({ fetchText, pool, onProgress }) {
       if (tt.headTag) o.headTag = tt.headTag
       return o
     }
+    const fullEnText = (per.us.lines || []).map((l) => (l.s || []).map((x) => x.t).join('')).join('\n')
+    const firstEnProp = (per.us.lines?.[0]?.s || []).map((x) => x.t).join('')
+    let kind = g.kind
+    if (kind === 'active' && /Reservation:\s*\d+\s*Spirit/i.test(fullEnText) && /\bPersistent\b/i.test(firstEnProp)) {
+      kind = 'meta'
+    }
+    const attr =
+      kind === 'support' || kind === 'lineage'
+        ? g.attr !== 'none'
+          ? g.attr
+          : inferAttrFromTooltip(per.us, g.color)
+        : inferAttrFromTooltip(per.us, g.color)
     const entry = {
       icon: g.icon,
       color: g.color,
-      attr: g.attr, // 属性档 → fx_gem_detail.attr
-      kind: g.kind, // 类别 → fx_gem_detail.kind
+      attr, // 属性档 → fx_gem_detail.attr
+      kind, // 类别 → fx_gem_detail.kind
       en: strip(per.us)
     }
     if (hoverBg) entry.hoverBg = hoverBg

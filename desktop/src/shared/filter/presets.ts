@@ -1,341 +1,398 @@
 /**
- * 过滤器预设物品清单（PoE2 1.0.0「瓦尔克拉斯的征服者」按价值分档）。
- * 基准：NeverSink PoE2 过滤器分档 + PoE2 1.0.0 全量新增物品（game.db 校验）；物品名为游戏英文名。
+ * 过滤器预设物品清单（PoE2 1.0「瓦尔克拉斯的征服者」按实盘价值分档）。
+ * 基准：NeverSink 1.0.1a + poe.ninja 实时物价 + 真实 1.0 BaseItemTypes 校验（含 Sanguar 热修新名与 1.0 全部高价值通货/暗金底材）。
  * 可在过滤器页点击「按实时物价重排」按 poe.ninja 当前赛季市价动态刷新全部可交易分档组。
  * author: wangjie
  */
 
 export const P = {
   curS: [
-    'Albino Rhoa Feather', 'Altered Collarbone', 'Ancient Collarbone', 'Ancient Infuser', 'Ancient Jawbone', 'Ancient Rib',
-    "Architect's Orb", 'Bloodstone of Sevira', 'Bloodvial of Eldra', 'Bloodvial of Komaki', 'Bloodvial of Rithva', 'Bloodvial of Sevira',
-    'Core Destabiliser', 'Cryptic Key', 'Crystallised Corruption', 'Divine Orb', 'Exceptional Verisium', 'Fracturing Orb',
-    'Greater Chaos Orb', "Hinekora's Lock", "Kopec's Orb of Sacrifice", 'Liquid Verisium', 'Mark of Silas', 'Mirror of Kalandra',
-    'Orb of Annulment', 'Orb of Extraction', 'Perfect Chaos Orb', 'Perfect Exalted Orb', "Perfect Jeweller's Orb",
-    'Preserved Cranium', 'Preserved Vertebrae', 'Shattered Triskelion', "Vaal Armourer's Infuser", "Vaal Blacksmith's Infuser",
-    'Vaal Catalysing Infuser', 'Vaal Cultivation Orb', "Yaomac's Orb of Sacrifice"
+    'Albino Rhoa Feather', 'Ancient Collarbone', 'Ancient Jawbone', 'Ancient Rib', "Architect's Orb", 'Divine Orb',
+    'Fracturing Orb', "Hinekora's Lock", 'Mirror of Kalandra', 'Orb of Annulment', 'Orb of Extraction', 'Perfect Chaos Orb',
+    'Perfect Exalted Orb', "Perfect Jeweller's Orb", 'Preserved Vertebrae', 'Vaal Catalysing Infuser'
   ],
   curA: [
-    "Gemcutter's Prism", "Kamasa's Orb of Sacrifice", "Medved's Crest of the Circle", "Olroth's Crest of the Sun",
-    'Perfect Orb of Augmentation', 'Perfect Regal Orb', 'Raw Bloodstone', "Uhtred's Crest of the Chalice", 'Vaal Orb',
-    "Vorana's Crest of the Scythe", "Yugul's Orb of Sacrifice"
+    'Altered Collarbone', 'Core Destabiliser', 'Crystallised Corruption', 'Perfect Orb of Augmentation', 'Preserved Collarbone',
+    "Vaal Blacksmith's Infuser", 'Vaal Cultivation Orb'
   ],
   curB: [
-    'Chaos Orb', "Glassblower's Bauble", 'Gnawed Collarbone', 'Greater Exalted Orb', 'Orb of Chance',
-    'Perfect Orb of Transmutation', 'Preserved Collarbone', "Vaal Arcanist's Infuser"
+    'Ancient Infuser', 'Chaos Orb', 'Cryptic Key', "Gemcutter's Prism", 'Gnawed Collarbone', 'Greater Chaos Orb',
+    "Kamasa's Orb of Sacrifice", "Kopec's Orb of Sacrifice", 'Liquid Verisium', "Olroth's Crest of the Sun", 'Orb of Chance',
+    'Perfect Orb of Transmutation', 'Perfect Regal Orb', 'Preserved Cranium', "Vaal Armourer's Infuser", 'Vaal Orb'
   ],
   curC: [
-    "Arcanist's Etcher", "Armourer's Scrap", "Blacksmith's Whetstone", 'Exalted Orb', 'Gnawed Jawbone', 'Gnawed Rib',
-    "Greater Jeweller's Orb", 'Greater Orb of Augmentation', 'Greater Orb of Transmutation'
+    "Arcanist's Etcher", "Armourer's Scrap", "Blacksmith's Whetstone", 'Chance Shard', 'Exalted Orb', 'Exceptional Verisium',
+    "Glassblower's Bauble", 'Gnawed Jawbone', 'Gnawed Rib', 'Greater Exalted Orb', "Greater Jeweller's Orb", 'Greater Regal Orb',
+    'Preserved Jawbone', 'Preserved Rib', "Uhtred's Crest of the Chalice", "Yaomac's Orb of Sacrifice", "Yugul's Orb of Sacrifice"
   ],
   curD: [
-    "Artificer's Orb", 'Chance Shard', 'Greater Regal Orb', 'Orb of Alchemy', 'Preserved Jawbone', 'Preserved Rib',
-    'Regal Orb', 'Vaal Siphoner'
+    "Artificer's Orb", 'Greater Orb of Augmentation', 'Greater Orb of Transmutation', "Medved's Crest of the Circle",
+    'Orb of Alchemy', 'Regal Orb', "Vaal Arcanist's Infuser", 'Vaal Siphoner', "Vorana's Crest of the Scythe"
   ],
   alloyS: [
     'Celestial Alloy', 'Sovereign Alloy', "The Runebinder's Alloy", "The Runefather's Alloy", 'Transcendent Alloy'
   ],
   alloyA: [
-    'Adaptive Alloy', 'Cyclonic Alloy', 'Expansive Alloy', 'Mystic Alloy', 'Prismatic Alloy', 'Protective Alloy',
-    'Runic Alloy', 'Swift Alloy'
+    'Adaptive Alloy', 'Cyclonic Alloy', 'Expansive Alloy', 'Mystic Alloy', 'Prismatic Alloy', 'Protective Alloy', 'Runic Alloy',
+    'Swift Alloy'
   ],
-  fluxA: ['Perfect Flux', 'Void Flux'],
-  fluxB: ['Blazing Flux', 'Chilling Flux', 'Crackling Flux'],
+  fluxA: [
+    'Perfect Flux', 'Void Flux'
+  ],
+  fluxB: [
+    'Blazing Flux', 'Chilling Flux', 'Crackling Flux'
+  ],
   fluxC: [
     'Thaumaturgic Flux (Level 16)', 'Thaumaturgic Flux (Level 17)', 'Thaumaturgic Flux (Level 18)',
     'Thaumaturgic Flux (Level 19)', 'Thaumaturgic Flux (Level 20)'
   ],
   fluxD: [
+    'Thaumaturgic Flux (Level 1)', 'Thaumaturgic Flux (Level 10)', 'Thaumaturgic Flux (Level 11)',
+    'Thaumaturgic Flux (Level 12)', 'Thaumaturgic Flux (Level 13)', 'Thaumaturgic Flux (Level 14)',
+    'Thaumaturgic Flux (Level 15)', 'Thaumaturgic Flux (Level 2)', 'Thaumaturgic Flux (Level 3)', 'Thaumaturgic Flux (Level 4)',
     'Thaumaturgic Flux (Level 5)', 'Thaumaturgic Flux (Level 6)', 'Thaumaturgic Flux (Level 7)', 'Thaumaturgic Flux (Level 8)',
-    'Thaumaturgic Flux (Level 9)', 'Thaumaturgic Flux (Level 10)', 'Thaumaturgic Flux (Level 11)', 'Thaumaturgic Flux (Level 12)',
-    'Thaumaturgic Flux (Level 13)', 'Thaumaturgic Flux (Level 14)', 'Thaumaturgic Flux (Level 15)'
+    'Thaumaturgic Flux (Level 9)'
+  ],
+  conqMatS: [
+    'Auric Gold', 'Bloodstone of Sevira', 'Eternal Gold', 'Mark of Silas', 'Sovereign Iron', 'Undying Hide'
   ],
   conqMatA: [
-    'Eternal Gold', 'Revered Starlit Ore', 'Sovereign Iron', 'Undying Hide', 'Venerable Starlit Ore',
-    'Veridical Starlit Ore', 'Warding Starlit Ore'
+    'Bloodvial of Eldra', 'Bloodvial of Komaki', 'Bloodvial of Sevira', 'Incurable Hide', 'Raw Bloodstone', 'Sanguine Iron'
   ],
-  conqMatB: ['Auric Gold', 'Incurable Hide', 'Sanguine Iron', 'Starlit Ore'],
-  conqMatC: ['Crimson Copper', 'Crimson Iron', 'Crimson Leather', 'Crimson Silver', 'Scarlet Hide', 'Vermilion Gold'],
+  conqMatB: [
+    'Bloodvial of Rithva', 'Sanguar Oil', 'Starlit Ore'
+  ],
+  conqMatC: [
+    'Crimson Iron', 'Revered Starlit Ore', 'Sanguar Resin', 'Sanguar Thread', 'Scarlet Hide', 'Venerable Starlit Ore',
+    'Veridical Starlit Ore', 'Vermilion Gold', 'Warding Starlit Ore'
+  ],
   emoS: [
-    'Ancient Concentrated Liquid Fear', 'Ancient Potent Liquid Contempt', 'Concentrated Liquid Isolation',
-    'Potent Liquid Contempt', 'Potent Liquid Ferocity'
+    'Concentrated Liquid Isolation', 'Concentrated Liquid Suffering', 'Potent Liquid Ferocity'
   ],
-  emoA: ['Ancient Concentrated Liquid Suffering', 'Concentrated Liquid Suffering'],
+  emoA: [
+    'Ancient Concentrated Liquid Isolation', 'Concentrated Liquid Fear', 'Liquid Despair'
+  ],
   emoB: [
-    'Ancient Concentrated Liquid Isolation', 'Ancient Diluted Liquid Guilt', 'Ancient Liquid Despair', 'Ancient Potent Liquid Ferocity',
-    'Ancient Potent Liquid Melancholy', 'Concentrated Liquid Fear', 'Liquid Despair', 'Liquid Disgust', 'Liquid Paranoia',
-    'Potent Liquid Melancholy'
+    'Ancient Concentrated Liquid Fear', 'Ancient Concentrated Liquid Suffering', 'Ancient Potent Liquid Contempt',
+    'Ancient Potent Liquid Ferocity', 'Liquid Disgust', 'Potent Liquid Contempt', 'Potent Liquid Melancholy'
   ],
-  emoC: ['Ancient Diluted Liquid Greed', 'Liquid Envy'],
-  emoD: ['Ancient Diluted Liquid Ire', 'Ancient Liquid Disgust', 'Ancient Liquid Envy', 'Ancient Liquid Paranoia', 'Diluted Liquid Greed'],
-  emoE: ['Diluted Liquid Guilt', 'Diluted Liquid Ire'],
-  catS: ['Refined Necrotic Catalyst', 'Refined Reaver Catalyst', 'Refined Sibilant Catalyst'],
+  emoC: [
+    'Ancient Diluted Liquid Greed', 'Ancient Diluted Liquid Guilt', 'Ancient Liquid Despair', 'Ancient Liquid Disgust',
+    'Ancient Liquid Envy', 'Ancient Liquid Paranoia', 'Ancient Potent Liquid Melancholy', 'Diluted Liquid Greed',
+    'Diluted Liquid Guilt', 'Liquid Envy', 'Liquid Paranoia'
+  ],
+  emoD: [
+    'Ancient Diluted Liquid Ire', 'Diluted Liquid Ire'
+  ],
+  emoE: [
+
+  ],
+  catS: [
+
+  ],
   catA: [
-    "Chayula's Catalyst", "Esh's Catalyst", 'Necrotic Catalyst', 'Neural Catalyst', 'Reaver Catalyst', 'Refined Carapace Catalyst',
-    "Refined Esh's Catalyst", 'Refined Neural Catalyst', 'Refined Skittering Catalyst', "Refined Tul's Catalyst",
-    "Refined Uul-Netol's Catalyst", "Refined Xoph's Catalyst", 'Sibilant Catalyst', 'Skittering Catalyst'
+    'Reaver Catalyst'
   ],
   catB: [
-    'Adaptive Catalyst', 'Flesh Catalyst', 'Refined Adaptive Catalyst', "Refined Chayula's Catalyst", 'Refined Flesh Catalyst',
-    "Tul's Catalyst", "Uul-Netol's Catalyst", "Xoph's Catalyst"
+    "Esh's Catalyst", 'Refined Carapace Catalyst', "Refined Chayula's Catalyst", "Refined Esh's Catalyst",
+    'Refined Necrotic Catalyst', 'Refined Reaver Catalyst', 'Refined Sibilant Catalyst', 'Refined Skittering Catalyst',
+    "Refined Tul's Catalyst", "Refined Xoph's Catalyst", 'Sibilant Catalyst', "Tul's Catalyst", "Xoph's Catalyst"
   ],
-  catC: ['Carapace Catalyst'],
-  essS: ['Essence of Delirium'],
+  catC: [
+    'Adaptive Catalyst', 'Carapace Catalyst', "Chayula's Catalyst", 'Flesh Catalyst', 'Necrotic Catalyst', 'Neural Catalyst',
+    'Refined Adaptive Catalyst', 'Refined Flesh Catalyst', 'Refined Neural Catalyst', "Refined Uul-Netol's Catalyst",
+    'Skittering Catalyst', "Uul-Netol's Catalyst"
+  ],
+  essS: [
+    'Essence of Delirium'
+  ],
+  essA: [
+    'Essence of Horror', 'Essence of Hysteria'
+  ],
   essB: [
-    'Essence of Abrasion', 'Essence of Horror', 'Essence of Hysteria', 'Essence of Insanity', 'Essence of the Abyss', 'Essence of the Breach',
-    'Greater Essence of Alacrity', 'Greater Essence of Haste', 'Greater Essence of Insulation', 'Greater Essence of Opulence',
-    'Greater Essence of Ruin', 'Greater Essence of Seeking', 'Perfect Essence of Abrasion', 'Perfect Essence of Battle',
-    'Perfect Essence of Electricity', 'Perfect Essence of Enhancement', 'Perfect Essence of Flames', 'Perfect Essence of Haste',
-    'Perfect Essence of Opulence', 'Perfect Essence of Ruin', 'Perfect Essence of Seeking', 'Perfect Essence of Sorcery'
+    'Essence of Abrasion', 'Essence of Insanity', 'Essence of Opulence', 'Essence of the Breach', 'Greater Essence of Opulence',
+    'Perfect Essence of Battle'
   ],
   essC: [
-    'Greater Essence of Abrasion', 'Greater Essence of Command', 'Greater Essence of Enhancement', 'Greater Essence of Thawing',
-    'Greater Essence of the Infinite', 'Perfect Essence of Alacrity', 'Perfect Essence of Command', 'Perfect Essence of Ice',
-    'Perfect Essence of Insulation', 'Perfect Essence of the Mind'
+    'Essence of Alacrity', 'Essence of Command', 'Essence of Electricity', 'Essence of Enhancement', 'Essence of Flames',
+    'Essence of Grounding', 'Essence of Haste', 'Essence of Ice', 'Essence of Insulation', 'Essence of Ruin',
+    'Essence of Seeking', 'Essence of Sorcery', 'Essence of Thawing', 'Essence of the Abyss', 'Essence of the Body',
+    'Essence of the Infinite', 'Greater Essence of Abrasion', 'Greater Essence of Command', 'Greater Essence of Grounding',
+    'Greater Essence of Haste', 'Greater Essence of Insulation', 'Greater Essence of Ruin', 'Greater Essence of Seeking',
+    'Greater Essence of Thawing', 'Greater Essence of the Infinite', 'Lesser Essence of Abrasion', 'Lesser Essence of Alacrity',
+    'Lesser Essence of Command', 'Lesser Essence of Electricity', 'Lesser Essence of Flames', 'Lesser Essence of Haste',
+    'Lesser Essence of Ice', 'Lesser Essence of Opulence', 'Lesser Essence of Ruin', 'Lesser Essence of Seeking',
+    'Lesser Essence of Sorcery', 'Lesser Essence of Thawing', 'Lesser Essence of the Body', 'Lesser Essence of the Infinite',
+    'Perfect Essence of Abrasion', 'Perfect Essence of Command', 'Perfect Essence of Electricity',
+    'Perfect Essence of Enhancement', 'Perfect Essence of Flames', 'Perfect Essence of Grounding', 'Perfect Essence of Haste',
+    'Perfect Essence of Ice', 'Perfect Essence of Opulence', 'Perfect Essence of Ruin', 'Perfect Essence of Seeking',
+    'Perfect Essence of Sorcery', 'Perfect Essence of Thawing', 'Perfect Essence of the Infinite', 'Perfect Essence of the Mind'
   ],
   essD: [
-    'Essence of Alacrity', 'Essence of Battle', 'Essence of Command', 'Essence of Electricity', 'Essence of Enhancement', 'Essence of Flames',
-    'Essence of Grounding', 'Essence of Haste', 'Essence of Ice', 'Essence of Insulation', 'Essence of Opulence', 'Essence of Ruin',
-    'Essence of Seeking', 'Essence of Sorcery', 'Essence of Thawing', 'Essence of the Body', 'Essence of the Infinite', 'Essence of the Mind',
-    'Greater Essence of Electricity', 'Greater Essence of Flames', 'Greater Essence of Grounding', 'Greater Essence of Ice',
-    'Greater Essence of Sorcery', 'Greater Essence of the Body', 'Lesser Essence of Abrasion', 'Lesser Essence of Alacrity',
-    'Lesser Essence of Battle', 'Lesser Essence of Command', 'Lesser Essence of Electricity', 'Lesser Essence of Enhancement',
-    'Lesser Essence of Flames', 'Lesser Essence of Grounding', 'Lesser Essence of Haste', 'Lesser Essence of Ice',
-    'Lesser Essence of Insulation', 'Lesser Essence of Opulence', 'Lesser Essence of Ruin', 'Lesser Essence of Seeking',
-    'Lesser Essence of Sorcery', 'Lesser Essence of Thawing', 'Lesser Essence of the Body', 'Lesser Essence of the Infinite',
-    'Lesser Essence of the Mind', 'Perfect Essence of Grounding', 'Perfect Essence of Thawing', 'Perfect Essence of the Body',
-    'Perfect Essence of the Infinite'
+    'Essence of Battle', 'Essence of the Mind', 'Greater Essence of Alacrity', 'Greater Essence of Battle',
+    'Greater Essence of Electricity', 'Greater Essence of Enhancement', 'Greater Essence of Flames', 'Greater Essence of Ice',
+    'Greater Essence of Sorcery', 'Greater Essence of the Body', 'Greater Essence of the Mind', 'Lesser Essence of Battle',
+    'Lesser Essence of Enhancement', 'Lesser Essence of Grounding', 'Lesser Essence of Insulation', 'Lesser Essence of the Mind',
+    'Perfect Essence of Alacrity', 'Perfect Essence of Insulation', 'Perfect Essence of the Body'
   ],
-  essE: ['Greater Essence of Battle', 'Greater Essence of the Mind'],
+  essE: [
+
+  ],
   omenS: [
-    'Omen of Chance', 'Omen of Dextral Annulment', 'Omen of Dextral Erasure', 'Omen of Greater Annulment',
-    'Omen of Homogenising Coronation', 'Omen of Homogenising Exaltation', 'Omen of Light', 'Omen of Recombination',
-    'Omen of Sanctification', 'Omen of Sinistral Annulment', 'Omen of Sinistral Erasure', 'Omen of Whittling'
+    'Omen of Abyssal Echoes', 'Omen of Chance', 'Omen of Chaotic Effectiveness', 'Omen of Chaotic Monsters',
+    'Omen of Chaotic Quantity', 'Omen of Chaotic Rarity', 'Omen of Dextral Annulment', 'Omen of Dextral Erasure',
+    'Omen of Greater Annulment', 'Omen of Homogenising Coronation', 'Omen of Homogenising Exaltation', 'Omen of Light',
+    'Omen of Recombination', 'Omen of Sinistral Annulment', 'Omen of Sinistral Erasure', 'Omen of Whittling'
   ],
   omenA: [
-    "Aldur's Saga", "Medved's Saga", "Olroth's Saga", 'Omen of Abyssal Echoes', 'Omen of Amelioration', 'Omen of Bartering',
-    'Omen of Chaotic Effectiveness', 'Omen of Chaotic Monsters', 'Omen of Chaotic Quantity', 'Omen of Chaotic Rarity',
-    'Omen of Corruption', 'Omen of Dextral Exaltation', 'Omen of Reinforcements', 'Omen of Secret Compartments',
-    'Omen of the Blessed', 'Omen of the Hunt', "Uhtred's Saga", "Vorana's Saga"
+    "Aldur's Saga", "Medved's Saga", "Olroth's Saga", 'Omen of Corruption', 'Omen of Dextral Crystallisation',
+    'Omen of Reinforcements', 'Omen of Sanctification', 'Omen of Secret Compartments', 'Omen of Sinistral Necromancy',
+    'Omen of the Hunt', "Uhtred's Saga"
   ],
   omenB: [
-    'Omen of Dextral Coronation', 'Omen of Dextral Crystallisation', 'Omen of Dextral Necromancy', 'Omen of Greater Exaltation',
-    'Omen of Resurgence', 'Omen of Sinistral Coronation', 'Omen of Sinistral Crystallisation', 'Omen of Sinistral Exaltation',
-    'Omen of the Ancients'
+    'Omen of Amelioration', 'Omen of Catalysing Exaltation', 'Omen of Dextral Coronation', 'Omen of Dextral Necromancy',
+    'Omen of Putrefaction', 'Omen of Sinistral Coronation', 'Omen of Sinistral Crystallisation', 'Omen of the Ancients',
+    'Omen of the Blessed', "Vorana's Saga"
   ],
   omenC: [
-    'Omen of Answered Prayers', 'Omen of Catalysing Exaltation', 'Omen of Dextral Alchemy', 'Omen of Refreshment',
-    'Omen of Sinistral Alchemy', 'Omen of Sinistral Necromancy', 'Omen of the Blackblooded'
+    'Omen of Answered Prayers', 'Omen of Bartering', 'Omen of Dextral Alchemy', 'Omen of Dextral Exaltation',
+    'Omen of Greater Exaltation', 'Omen of Resurgence', 'Omen of Sinistral Alchemy', 'Omen of Sinistral Exaltation',
+    'Omen of the Blackblooded', 'Omen of the Liege'
   ],
-  omenD: ['Omen of Gambling', 'Omen of the Sovereign'],
-  omenE: ['Omen of Putrefaction', 'Omen of the Liege'],
+  omenD: [
+    'Omen of Gambling', 'Omen of Refreshment', 'Omen of the Sovereign'
+  ],
+  omenE: [
+
+  ],
   augS: [
-    "Aldur's Legacy", 'Ancient Rune of Blades', 'Ancient Rune of Extraction', 'Ancient Rune of Mechanism', 'Carved Majesty',
-    'Carved Mischief', "Citaqualotl's Thesis", 'Emergent Possibility', 'Emergent Vigour', "Farrul's Rune of the Chase",
-    "Jiquani's Thesis", "Kurgal's Gaze", 'Masterwork Rune', 'Perfect Mind Rune', 'Perfect Vision Rune', "Quipolatl's Thesis",
-    'Raven-Touched Shard', 'Soul Core of Vizoma', "Tecrod's Gaze"
+    "Aldur's Legacy", "Amanamu's Gaze", "Astrid's Creativity", 'Carved Cunning', 'Carved Majesty', 'Carved Tenacity',
+    'Emergent Possibility', 'Emergent Protection', 'Emergent Vigour', 'Greater Rune of Alacrity', "Guatelitzi's Thesis",
+    'Idol of Sirrius', "Jiquani's Soul Core of Malediction", "Jiquani's Soul Core of Quaking", "Jiquani's Soul Core of Radiance",
+    "Jiquani's Soul Core of Severing", "Jiquani's Thesis", "Kurgal's Gaze", "Opiloti's Soul Core of Assault",
+    'Perfect Adept Rune', 'Perfect Body Rune', 'Perfect Charging Rune', 'Perfect Desert Rune', 'Perfect Glacial Rune',
+    'Perfect Iron Rune', 'Perfect Mind Rune', 'Perfect Rebirth Rune', 'Perfect Resolve Rune', 'Perfect Robust Rune',
+    'Perfect Stone Rune', 'Perfect Storm Rune', 'Perfect Vision Rune', 'Perfect Ward Rune', "Quipolatl's Thesis",
+    'Raven-Touched Shard', 'Soul Core of Azcapa', 'Soul Core of Vizoma', "Tecrod's Gaze", "Tzamoto's Soul Core of Ferocity",
+    "Ulaman's Gaze"
   ],
   augA: [
-    "Astrid's Creativity", "Atziri's Soul Core of Devotion", "Cadigan's Epiphany", 'Emergent Instinct', 'Emergent Protection', 'Fox Idol',
-    'Greater Rune of Alacrity', 'Greater Rune of Leadership', 'Greater Rune of Tithing', "Guatelitzi's Thesis", 'Idol of Egrin',
-    'Idol of Eramir', 'Idol of Sirrius', "Jiquani's Soul Core of Automation", "Jiquani's Soul Core of Malediction",
-    "Jiquani's Soul Core of Radiance", "Jiquani's Soul Core of Rallying", "Jiquani's Soul Core of Snares",
-    "Jiquani's Soul Core of Squalls", "Jiquani's Soul Core of Targeting", "Katla's Gloom", "Medved's Tending",
-    'Perfect Adept Rune', 'Perfect Body Rune', 'Perfect Charging Rune', 'Perfect Desert Rune', 'Perfect Glacial Rune',
-    'Perfect Inspiration Rune', 'Perfect Iron Rune', 'Perfect Rebirth Rune', 'Perfect Resolve Rune', 'Perfect Robust Rune',
-    'Perfect Stone Rune', 'Perfect Storm Rune', 'Perfect Ward Rune', "Quipolatl's Soul Core of Flow", 'Rabbit Idol',
-    'Soul Core of Azcapa', 'Soul Core of Cholotl', 'Soul Core of Quipolatl', "Thane Grannell's Rune of Mastery",
-    "The Greatwolf's Rune of Willpower", "Thrud's Might", 'Warding Rune of Reinforcement'
+    'Ancient Rune of Mechanism', "Atziri's Soul Core of Devotion", "Atziri's Soul Core of Vitality", "Cadigan's Epiphany",
+    "Citaqualotl's Thesis", 'Fox Idol', 'Greater Rune of Leadership', 'Greater Rune of Nobility', 'Idol of Eeshta',
+    'Idol of Eramir', 'Idol of Maxarius', 'Idol of Ralakesh', "Jiquani's Soul Core of Abundance", "Katla's Gloom", "Kolr's Hunt",
+    'Masterwork Rune', 'Perfect Inspiration Rune', "Quipolatl's Soul Core of Flow", 'Rabbit Idol', "Serle's Triumph",
+    'Soul Core of Jiquani', 'Soul Core of Quipolatl', 'Soul Core of Tacati'
   ],
   augB: [
-    "Amanamu's Gaze", 'Ancient Rune of Decay', 'Ancient Rune of Detonation', 'Ancient Rune of Discovery', 'Ancient Rune of Retaliation',
-    'Ancient Rune of Shattering', 'Ancient Rune of Splinters', 'Ancient Rune of the Horde', 'Ancient Rune of Witchcraft',
-    "Atmohua's Soul Core of Retreat", "Atziri's Soul Core of Alacrity", "Atziri's Soul Core of Inoculation", "Atziri's Soul Core of Vitality",
-    'Bear Idol', 'Betrayal of Aldur', 'Boar Idol', 'Carved Cunning', 'Carved Tenacity', "Countess Seske's Rune of Archery",
-    "Courtesan Mannan's Rune of Cruelty", "Craiceann's Rune of Recovery", "Craiceann's Rune of Warding", "Farrul's Rune of Grace",
-    "Farrul's Rune of the Hunt", "Fenumus' Rune of Agony", "Fenumus' Rune of Draining", "Fenumus' Rune of Spinning",
-    'Greater Ward Rune', "Guatelitzi's Soul Core of Endurance", 'Hawk Idol', "Hedgewitch Assandra's Rune of Wisdom",
-    'Idol of Alira', 'Idol of Eeshta', 'Idol of Greust', 'Idol of Grold', 'Idol of Kraityn', 'Idol of Maxarius', 'Idol of Oak',
-    'Idol of Ralakesh', 'Idol of Silk', 'Idol of the Martyr', 'Idol of the Pharisee', 'Idol of Thruldana', 'Idol of Yeena',
-    'Ire of Aldur', "Jiquani's Soul Core of Abundance", "Jiquani's Soul Core of Munitions", "Jiquani's Soul Core of Quaking",
-    "Jiquani's Soul Core of Rippling", "Jiquani's Soul Core of Severing", "Jiquani's Soul Core of Thundering", "Kolr's Hunt",
-    "Lady Hestra's Rune of Winter", "Legacy of Adonia's Ego", 'Legacy of Aegis Aurora', 'Legacy of Alkem Eira',
-    'Legacy of Amor Mandragora', 'Legacy of Ashrend', 'Legacy of Blackbraid', 'Legacy of Bluetongue', 'Legacy of Brain Rattler',
-    'Legacy of Bramblejack', 'Legacy of Briarpatch', 'Legacy of Briskwrap', 'Legacy of Bristleboar', "Legacy of Brynhand's Mark",
-    'Legacy of Bushwhack', 'Legacy of Candlemaker', "Legacy of Chernobog's Pillar", 'Legacy of Crown of Thorns', 'Legacy of Cursecarver',
-    'Legacy of Deathblow', 'Legacy of Deidbell', 'Legacy of Dionadair', 'Legacy of Duality', 'Legacy of Dunkelhalt',
-    'Legacy of Dusk Vigil', "Legacy of Edyrn's Tusks", 'Legacy of Elevore', "Legacy of Erian's Cobble", "Legacy of Ervig's Cane",
-    'Legacy of Eyes of the Runefather', 'Legacy of Ezomyte Peak', 'Legacy of Facebreaker', 'Legacy of Foxshade', 'Legacy of Gatecrasher',
-    'Legacy of Greentusk', 'Legacy of Greymake', 'Legacy of Hoghunt', 'Legacy of Horns of Brynden', "Legacy of Hrimnor's Hymn",
-    'Legacy of Ironbound', 'Legacy of Keeper of the Arc', 'Legacy of Kingsguard', 'Legacy of Legionstride', 'Legacy of Lifesprig',
-    'Legacy of Mjölner', 'Legacy of Northpaw', 'Legacy of Oaksworn', "Legacy of Obern's Bastion", 'Legacy of Olrovasara',
-    'Legacy of Quill Rain', 'Legacy of Redbeak', 'Legacy of Rondel de Ezo', "Legacy of Runeseeker's Call", "Legacy of Serle's Grit",
-    "Legacy of Seske's Spoon", 'Legacy of Shiversting', 'Legacy of Spiteful Floret', "Legacy of Starkonja's Head", 'Legacy of Svalinn',
-    'Legacy of The Blood Thorn', 'Legacy of The Fallen Formation', 'Legacy of The Knight-errant', 'Legacy of The Sentry',
-    'Legacy of The Smiling Knight', 'Legacy of The Unleashed', 'Legacy of The Vile Knight', 'Legacy of Trampletoe',
-    'Legacy of Trenchtimbre', 'Legacy of Twisted Empyrean', "Legacy of Tyranny's Grip", 'Legacy of Wanderlust',
-    'Legacy of Wings of Caelyn', "Legacy of Winter's Bite", 'Legacy of Wulfsbane', "Opiloti's Soul Core of Assault", 'Owl Idol',
-    'Panther Idol', 'Passion of Aldur', 'Primate Idol', 'Rune of Accumulation', 'Rune of Consistency', 'Rune of Culmination',
-    'Rune of Foundations', 'Rune of Liberation', 'Rune of Renown', 'Rune of the Blossom', 'Rune of the Hunt', 'Rune of the Prism',
-    'Rune of Vitality', "Saqawal's Rune of Memory", "Saqawal's Rune of the Sky", "Serle's Triumph", 'Soul Core of Atmohua',
-    'Soul Core of Citaqualotl', 'Soul Core of Jiquani', 'Soul Core of Opiloti', 'Soul Core of Puhuarte', 'Soul Core of Tacati',
-    'Soul Core of Ticaba', 'Soul Core of Xopec', 'Soul Core of Zalatl', 'Soul Core of Zantipi', "Thane Girt's Rune of Wildness",
-    "Thane Leld's Rune of Spring", "The Greatwolf's Rune of Claws", "Topotante's Soul Core of Dampening", "Tzamoto's Soul Core of Ferocity",
-    "Uhtred's Sidereus", "Ulaman's Gaze", "Vorana's Carnage", 'Warding Rune of Armature', 'Warding Rune of Equinox',
-    'Warding Rune of Heart', 'Warding Rune of Hollowing', 'Warding Rune of Nourishment', 'Warding Rune of Protection',
-    'Warding Rune of Stability', "Xipocado's Soul Core of Dominion", "Xopec's Soul Core of Power"
+    "Atziri's Soul Core of Alacrity", "Atziri's Soul Core of Inoculation", 'Carved Mischief', "Countess Seske's Rune of Archery",
+    'Emergent Instinct', "Estazunti's Soul Core of Convalescence", "Farrul's Rune of the Chase", "Farrul's Rune of the Hunt",
+    "Fenumus' Rune of Agony", 'Greater Rune of Tithing', "Guatelitzi's Soul Core of Endurance", 'Hawk Idol',
+    "Hedgewitch Assandra's Rune of Wisdom", 'Idol of Alira', 'Idol of Egrin', 'Idol of Thruldana', 'Iron Rune',
+    "Jiquani's Soul Core of Munitions", "Jiquani's Soul Core of Rippling", "Jiquani's Soul Core of Squalls", "Medved's Tending",
+    'Ox Idol', 'Primate Idol', 'Rune of Foundations', 'Rune of Liberation', 'Rune of Reach', 'Rune of Renown',
+    "Saqawal's Rune of the Sky", 'Soul Core of Atmohua', 'Soul Core of Cholotl', 'Soul Core of Citaqualotl',
+    'Soul Core of Puhuarte', 'Soul Core of Ticaba', 'Soul Core of Xopec', 'Soul Core of Zalatl', 'Soul Core of Zantipi',
+    "Uhtred's Sidereus", "Vorana's Carnage", "Xopec's Soul Core of Power"
   ],
   augC: [
-    'Ancient Rune of Animosity', 'Ancient Rune of Dueling', 'Ancient Rune of Prowess', 'Ancient Rune of the Titan', 'Breath of Aldur',
-    'Cat Idol', "Cholotl's Soul Core of War", "Citaqualotl's Soul Core of Foulness", "Estazunti's Soul Core of Convalescence",
-    'Greater Rune of Nobility', 'Greater Tempered Rune', "Hayoxi's Soul Core of Heatproofing", 'Idol of the Sycophant', 'Ox Idol',
-    'Rune of Reach', "Saqawal's Rune of Erosion", 'Snake Idol', 'Soul Core of Topotante', 'Soul Core of Tzamoto', 'Stag Idol',
-    'Stoat Idol', "Tacati's Soul Core of Affliction", 'Tempered Rune', "Thane Myrk's Rune of Summer",
-    "Uromoti's Soul Core of Attenuation", 'Warding Rune of Annihilation', 'Warding Rune of Bodyguards', 'Warding Rune of Disintegration',
-    'Warding Rune of Glancing', 'Warding Rune of Salvaging', 'Wolf Idol', "Zalatl's Soul Core of Insulation"
+    'Adept Rune', 'Ancient Rune of Blades', 'Ancient Rune of Decay', 'Ancient Rune of Discovery', 'Ancient Rune of Dueling',
+    'Ancient Rune of Extraction', 'Ancient Rune of Retaliation', 'Ancient Rune of Shattering', 'Ancient Rune of Splinters',
+    'Ancient Rune of Witchcraft', 'Ancient Rune of the Horde', 'Ancient Rune of the Titan', "Atmohua's Soul Core of Retreat",
+    'Bear Idol', 'Betrayal of Aldur', 'Boar Idol', 'Body Rune', 'Breath of Aldur', "Cholotl's Soul Core of War",
+    "Citaqualotl's Soul Core of Foulness", "Courtesan Mannan's Rune of Cruelty", "Craiceann's Rune of Recovery",
+    "Craiceann's Rune of Warding", 'Desert Rune', "Farrul's Rune of Grace", "Fenumus' Rune of Draining",
+    "Fenumus' Rune of Spinning", 'Glacial Rune', 'Greater Adept Rune', 'Greater Body Rune', 'Greater Charging Rune',
+    'Greater Desert Rune', 'Greater Iron Rune', 'Greater Resolve Rune', 'Greater Robust Rune', 'Greater Storm Rune',
+    'Greater Tempered Rune', 'Greater Ward Rune', "Hayoxi's Soul Core of Heatproofing", 'Idol of Greust', 'Idol of Grold',
+    'Idol of Kraityn', 'Idol of Oak', 'Idol of Silk', 'Idol of Yeena', 'Idol of the Martyr', 'Idol of the Pharisee',
+    'Idol of the Sycophant', 'Inspiration Rune', 'Ire of Aldur', "Jiquani's Soul Core of Automation",
+    "Jiquani's Soul Core of Rallying", "Jiquani's Soul Core of Snares", "Jiquani's Soul Core of Targeting",
+    "Jiquani's Soul Core of Thundering", "Lady Hestra's Rune of Winter", 'Lesser Adept Rune', 'Lesser Body Rune',
+    'Lesser Desert Rune', 'Lesser Glacial Rune', 'Lesser Iron Rune', 'Lesser Resolve Rune', 'Lesser Robust Rune',
+    'Lesser Storm Rune', 'Lesser Ward Rune', 'Mind Rune', 'Owl Idol', 'Panther Idol', 'Passion of Aldur', 'Rebirth Rune',
+    'Resolve Rune', 'Robust Rune', 'Rune of Accumulation', 'Rune of Consistency', 'Rune of Culmination', 'Rune of Vitality',
+    'Rune of the Blossom', 'Rune of the Hunt', 'Rune of the Prism', "Saqawal's Rune of Erosion", "Saqawal's Rune of Memory",
+    'Snake Idol', 'Soul Core of Opiloti', 'Soul Core of Topotante', 'Soul Core of Tzamoto', 'Stoat Idol', 'Storm Rune',
+    "Tacati's Soul Core of Affliction", 'Tempered Rune', "Thane Girt's Rune of Wildness", "Thane Grannell's Rune of Mastery",
+    "Thane Leld's Rune of Spring", "Thane Myrk's Rune of Summer", "The Greatwolf's Rune of Claws",
+    "The Greatwolf's Rune of Willpower", "Thrud's Might", "Topotante's Soul Core of Dampening",
+    "Uromoti's Soul Core of Attenuation", 'Ward Rune', 'Warding Rune of Annihilation', 'Warding Rune of Armature',
+    'Warding Rune of Bodyguards', 'Warding Rune of Disintegration', 'Warding Rune of Equinox', 'Warding Rune of Heart',
+    'Warding Rune of Hollowing', 'Warding Rune of Nourishment', 'Warding Rune of Reinforcement', 'Warding Rune of Salvaging',
+    'Wolf Idol', "Xipocado's Soul Core of Dominion", "Zalatl's Soul Core of Insulation"
   ],
   augD: [
-    'Ancient Rune of Control', 'Greater Adept Rune', 'Greater Charging Rune', 'Greater Desert Rune', 'Greater Glacial Rune',
-    'Greater Iron Rune', 'Greater Resolve Rune', 'Greater Robust Rune', 'Greater Storm Rune', 'Lesser Tempered Rune',
-    'Rune of Confrontation', 'Rune of Vital Flame', 'Warding Rune of Courage', 'Warding Rune of Desperation',
-    'Warding Rune of Obsession', 'Warding Rune of Symbiosis'
+    'Ancient Rune of Animosity', 'Ancient Rune of Control', 'Ancient Rune of Detonation', 'Ancient Rune of Prowess', 'Cat Idol',
+    'Charging Rune', 'Greater Glacial Rune', 'Greater Inspiration Rune', 'Greater Mind Rune', 'Greater Rebirth Rune',
+    'Greater Stone Rune', 'Lesser Inspiration Rune', 'Lesser Mind Rune', 'Lesser Rebirth Rune', 'Lesser Stone Rune',
+    'Lesser Tempered Rune', 'Rune of Confrontation', 'Rune of Vital Flame', 'Stag Idol', 'Stone Rune', 'Warding Rune of Courage',
+    'Warding Rune of Desperation', 'Warding Rune of Glancing', 'Warding Rune of Obsession', 'Warding Rune of Protection',
+    'Warding Rune of Stability', 'Warding Rune of Symbiosis'
   ],
   augE: [
-    'Adept Rune', 'Body Rune', 'Charging Rune', 'Desert Rune', 'Glacial Rune', 'Greater Body Rune', 'Greater Inspiration Rune',
-    'Greater Mind Rune', 'Greater Rebirth Rune', 'Greater Stone Rune', 'Greater Vision Rune', 'Inspiration Rune', 'Iron Rune',
-    'Lesser Adept Rune', 'Lesser Body Rune', 'Lesser Charging Rune', 'Lesser Desert Rune', 'Lesser Glacial Rune',
-    'Lesser Inspiration Rune', 'Lesser Iron Rune', 'Lesser Mind Rune', 'Lesser Rebirth Rune', 'Lesser Resolve Rune',
-    'Lesser Robust Rune', 'Lesser Stone Rune', 'Lesser Storm Rune', 'Lesser Vision Rune', 'Lesser Ward Rune', 'Mind Rune',
-    'Rebirth Rune', 'Resolve Rune', 'Robust Rune', 'Stone Rune', 'Storm Rune', 'Vision Rune', 'Ward Rune'
+    'Greater Vision Rune', 'Lesser Charging Rune', 'Lesser Vision Rune', 'Vision Rune'
   ],
   linS: [
-    "Atziri's Communion", "Breachlord's Amalgam", "Breachlord's Rift", "Dialla's Desire", "Esh's Radiance", "Garukhan's Resolve",
-    'Her Declaration', "Khatal's Rejuvenation", "Olroth's Conviction", "Rakiata's Flow", "Rigwald's Ferocity", "Seraph's Heart",
-    "Tul's Stillness", "Uhtred's Augury", "Uhtred's Exodus", "Uhtred's Omen", "Uul-Netol's Embrace", "Vorana's Siege", "Xoph's Pyre"
+    "Atalui's Bloodletting", "Atziri's Communion", "Breachlord's Amalgam", "Breachlord's Rift", "Dialla's Desire",
+    "Esh's Prowess", "Esh's Radiance", "Garukhan's Resolve", 'Her Declaration', "Hyrri's Draw", "Khatal's Rejuvenation",
+    "Medved's Felling", "Mórrigan's Insight", "Rakiata's Flow", "Rigwald's Ferocity", "Seraph's Heart", "Sevira's Devotion",
+    "Silas' Hunger", "Tul's Stillness", "Uhtred's Augury", "Uhtred's Exodus", "Uhtred's Omen", "Uul-Netol's Embrace",
+    "Vorana's Siege", "Xoph's Pyre", "Zerphi's Infamy"
   ],
   linA: [
-    "Ailith's Chimes", "Amanamu's Tithe", "Atalui's Bloodletting", "Atziri's Call", "Darktongue's Reproach", "Dreamer's Knell",
-    "Esh's Prowess", "Greatwolf's Bane", "Hyrri's Draw", "Innocence's Ambition", "Lundara's Gale", "Meginord's Pride",
-    "Ngamahu's Fire", "Sevira's Devotion", "Sevira's Malice", "Silas' Hunger", "Sin's Lament", "Solerai's Spite", "Viridi's Lead"
+    "Amanamu's Tithe", "Arbiter's Ignition", "Atziri's Call", "Doedre's Undoing", "Dreamer's Knell", "Greatwolf's Bane",
+    "Hayoxi's Fulmination", "Innocence's Ambition", "Ixchel's Torment", "Lundara's Gale", "Sin's Lament", "Xibaqua's Rending"
   ],
   linB: [
-    "Ahn's Citadel", "Arbiter's Ignition", "Arbiter's Reach", "Atziri's Allure", "Atziri's Impatience", "Bhatair's Vengeance",
-    "Brutus' Brain", "Catha's Brilliance", "Doedre's Undoing", "Dominus' Grasp", "Einhar's Beastrite", "Eonyr's Thunder",
-    "Hayoxi's Fulmination", "Ixchel's Torment", "Kaom's Madness", "Kulemak's Dominion", "Kurgal's Leash", "Medved's Felling",
-    "Mórrigan's Insight", "Oisín's Oath", "Olroth's Hubris", "Paquate's Pact", 'Prototype Seventeen', "Romira's Requital",
-    "Sione's Temper", "Styrn's Ferocity", "Styrn's Mountain", "Tangmazu's Thurible", "Tecrod's Revenge", "Trickster's Shard",
-    "Tul's Avalanche", "Uhtred's Constellation", "Uhtred's Rite", "Uruk's Smelting", "Xibaqua's Rending", "Zarokh's Refrain",
-    "Zarokh's Revolt", "Zerphi's Infamy"
+    "Ahn's Citadel", "Arbiter's Reach", "Atziri's Allure", "Brutus' Brain", "Catha's Brilliance", "Dominus' Grasp",
+    "Kaom's Madness", "Meginord's Pride", 'Prototype Seventeen', "Sione's Temper", "Styrn's Ferocity", "Tangmazu's Thurible",
+    "Tecrod's Revenge", "Trickster's Shard", "Uhtred's Constellation", "Uhtred's Rite", "Uruk's Smelting", "Zarokh's Refrain"
   ],
   linC: [
-    "Arakaali's Lust", "Arjun's Medal", "Cirel's Cultivation", "Daresso's Passion", "Guatelitzi's Ablation", "Helbrym's Hide",
-    "Kalisa's Crescendo", "Morgana's Tempest", "Ratha's Assault", "Tacati's Ire", "Tasalio's Rhythm", "Tawhoa's Tending",
-    "Varashta's Blessing", "Vilenta's Propulsion", "Vruun's Aftermath", "Vruun's Inevitability"
+    "Ailith's Chimes", "Arakaali's Lust", "Arjun's Medal", "Atziri's Impatience", "Bhatair's Vengeance", "Cirel's Cultivation",
+    "Daresso's Passion", "Darktongue's Reproach", "Einhar's Beastrite", "Eonyr's Thunder", "Guatelitzi's Ablation",
+    "Helbrym's Hide", "Kalisa's Crescendo", "Kulemak's Dominion", "Kurgal's Leash", "Morgana's Tempest", "Ngamahu's Fire",
+    "Oisín's Oath", "Olroth's Conviction", "Olroth's Hubris", "Paquate's Pact", "Ratha's Assault", "Romira's Requital",
+    "Sevira's Malice", "Solerai's Spite", "Styrn's Mountain", "Tacati's Ire", "Tasalio's Rhythm", "Tawhoa's Tending",
+    "Tul's Avalanche", "Varashta's Blessing", "Vilenta's Propulsion", "Viridi's Lead", "Vruun's Aftermath",
+    "Vruun's Inevitability", "Zarokh's Revolt"
   ],
-  fragS: ['Breachlord Sac', 'Cowardly Fate', 'Deadly Fate', 'Head of the King', "Kulemak's Invitation", 'Simulacrum', 'Victorious Fate'],
-  fragA: ['An Audience with the King', 'Breachstone', 'Idol of Estazunti', "Raven's Reflection", 'The Triskelion Reforged'],
-  fragB: ['Sacred Bloom'],
-  tabletA: ['Abyss Tablet', 'Breach Tablet', 'Ritual Tablet', 'Temple Tablet'],
-  tabletB: ['Expedition Tablet', 'Irradiated Tablet', 'Overseer Tablet'],
-  tabletD: ['Delirium Tablet'],
+  vaultKeyS: [
+    'Azmeri Reliquary Key', "Olroth's Reliquary Key", 'Ritualistic Reliquary Key', "Tangmazu's Reliquary Key",
+    "The Arbiter's Reliquary Key", "The Trialmaster's Reliquary Key", "Xesht's Reliquary Key",
+    "Zarokh's Reliquary Key: Against the Darkness"
+  ],
+  vaultKeyA: [
+    'Twilight Reliquary Key'
+  ],
+  fragS: [
+    'An Audience with the King', 'Ancient Crisis Fragment', 'Breachlord Sac', 'Cowardly Fate', 'Deadly Fate',
+    'Faded Crisis Fragment', 'Head of the King', "Kulemak's Invitation", 'Origin Core', 'Origin Spark',
+    'Primary Calamity Fragment', "Raven's Reflection", 'Secondary Calamity Fragment', "Sevira's First Signet",
+    "Sevira's Second Signet", "Sevira's Third Signet", 'Simulacrum', 'Tertiary Calamity Fragment', 'Victorious Fate',
+    'Weathered Crisis Fragment'
+  ],
+  fragA: [
+    'Breachstone', 'Idol of Estazunti', 'Origin Cradle'
+  ],
+  fragB: [
+    'Call of the Shadows', 'Sacred Bloom', 'Shattered Triskelion', 'The Triskelion Reforged'
+  ],
+  tabletA: [
+    'Abyss Tablet', 'Breach Tablet', 'Ritual Tablet', 'Temple Tablet'
+  ],
+  tabletB: [
+    'Expedition Tablet', 'Irradiated Tablet', 'Overseer Tablet'
+  ],
+  tabletD: [
+    'Delirium Tablet'
+  ],
   uniqS: [
-    'Aberrant Sledge', 'Abyss Tablet', 'Chain Tiara', 'Crucible Tower Shield', 'Emerald', 'Garment', 'Golden Charm',
-    'Grand Manchettes', 'Grand Spear', 'Incense Relic', 'Ornate Gauntlets', 'Plumed Cap', 'Ring', 'Ritual Tablet', 'Ruby',
-    'Runic Fork', 'Sacred Focus', 'Sapphire', 'Shrine Sceptre', 'Silver Charm', 'Spiral Wraps', 'Stoic Sceptre',
-    'Time-Lost Diamond', 'Timeless Jewel', 'Unset Ring', 'Vase Relic'
+    'Abyss Tablet', 'Anemic Flask', 'Chain Tiara', 'Commander Sword', 'Cursed Blade', 'Diamond', 'Emerald', 'Expedition Tablet',
+    'Gargantuan Mana Flask', 'Golden Charm', 'Grand Manchettes', 'Grand Regalia', 'Heartwood Shortbow', 'Heavy Belt',
+    'Incense Relic', 'Irradiated Tablet', 'Lamellar Mail', 'Leather Vest', 'Maji Platemail', 'Ornate Gauntlets',
+    'Prismatic Ring', 'Ring', 'Ritual Tablet', 'Ruby', 'Runic Fork', 'Sapphire', 'Silk Robe', 'Silver Charm', 'Stellar Amulet',
+    'Temple Tablet', 'Tethering Bands', 'Time-Lost Diamond', 'Timeless Jewel', 'Tribal Mask', 'Unset Ring', 'Utility Belt',
+    'Vampiric Longsword', 'Vase Relic', 'Votive Raiment', 'Wide Belt', 'Winged Dagger'
   ],
   uniqA: [
-    'Altar Robe', 'Ancient Leggings', 'Anemic Flask', 'Array Buckler', 'Ashbark Talisman', 'Brimmed Helm', 'Champion Cuirass',
-    'Conqueror Plate', 'Decorated Helm', 'Deified Crest Shield', 'Diamond', 'Expedition Tablet', 'Featherweight Boots',
-    'Fine Bracers', 'Gargantuan Mana Flask', 'Giant Maul', 'Glacial Fortress', 'Grand Regalia', 'Greatbow', 'Heartwood Shortbow',
-    'Ironclad Vestments', 'Monument Greaves', 'Morning Star', 'Ornate Ringmail', 'Primal Markings', 'Primed Quiver',
-    'Reflecting Staff', 'Runemastered Runic Fork', 'Siphoning Wand', 'Stone Charm', 'Temple Tablet', 'Thawing Charm',
-    'Twilight Longsword', 'Twisted Wand', 'Two-Stone Ring', 'Veridical Chain'
+    'Aberrant Sledge', 'Amber Amulet', 'Amethyst Ring', 'Blacksteel Tower Shield', 'Bloodstone Amulet', 'Brimmed Helm',
+    'Covetous Blade', 'Crucible Tower Shield', 'Decorated Helm', 'Deified Crest Shield', 'Embroidered Gloves',
+    'Engraved Bracers', 'Featherweight Boots', 'Garment', 'Giant Maul', 'Intricate Crest Shield', 'Ironclad Vestments',
+    'Jade Amulet', 'Knight Armour', 'Lavish Crown', 'Mail Belt', 'Morning Star', 'Ornate Ringmail', 'Plate Belt', 'Plumed Cap',
+    'Primed Quiver', 'Pyrophyte Staff', 'Searing Wand', 'Shrine Sceptre', 'Solar Amulet', 'Sombre Gloves', 'Stone Charm',
+    'Transcendent Mana Flask', 'Two-Stone Ring'
   ],
   uniqB: [
-    'Amethyst Ring', 'Arcane Raiment', 'Arced Blade', 'Ascetic Garb', 'Barrier Quarterstaff', 'Bloodletting Dagger',
-    'Bloodstone Amulet', 'Chieftain Cuirass', 'Chronal Sceptre', 'Clasped Sceptre', 'Commander Sword', 'Conscripted Instrument',
-    'Covetous Blade', 'Cursed Blade', 'Destroyer Mitts', 'Druidic Staff', 'Gladiator Armour', 'Gold Ring', 'Golden Visage',
-    'Goliath Greathelm', 'Heavy Belt', 'Irradiated Tablet', 'Lavish Crown', 'Lazuli Ring', 'Loaded Belt', 'Maji Platemail',
-    'Pearl Ring', 'Piercing Crossbow', 'Reckoner Jacket', 'Roaring Staff', 'Rotwood Oar', 'Sanctuary Sword', 'Sapphire Ring',
-    'Scarlet Pendant', 'Scimitar', 'Seaglass Spear', 'Shaded Mask', 'Sickle Sword', 'Stellar Amulet', 'Tethering Bands',
-    'Torment Club', 'Tribal Mask', 'Utility Belt', 'Vampiric Longsword', 'Volant Quiver', 'Winged Dagger'
+    'Aeonic Quarterstaff', 'Amethyst Charm', 'Array Buckler', 'Ashbark Talisman', 'Composite Bow', 'Conqueror Plate', 'Felt Cap',
+    'Fierce Greathelm', 'Fur Plate', 'Furtive Wraps', 'Glass Shank', 'Gold Ring', 'Golden Visage', 'Heavy Crown',
+    'Lattice Sandals', 'Moulded Mitts', 'Ornate Belt', 'Reckoner Jacket', 'Riveted Mitts', 'Sanctuary Sword', 'Sapphire Ring',
+    'Scimitar', 'Spiral Wraps', 'Stoic Sceptre', 'Thawing Charm', 'Torment Club', 'Trarthan Cannon', 'Tribal Bow',
+    'Trimmed Greaves', 'Twilight Longsword', 'Ultimate Life Flask', 'Ultimate Mana Flask', 'Vermeil Circlet', 'Viper Cap'
   ],
   uniqC: [
-    'Abyssal Signet', 'Adorned Coat', 'Aeonic Quarterstaff', 'Amethyst Charm', 'Amphora Relic', 'Ancestral Mail', 'Anchorite Garb',
-    'Antidote Charm', 'Antler Focus', 'Azure Amulet', 'Barbed Spear', 'Bastard Sword', 'Blacksteel Tower Shield', 'Bold Sabatons',
-    'Bolstered Mitts', 'Breach Tablet', 'Buckled Wraps', 'Burnished Gauntlets', 'Cinched Boots', 'Closed Helm', 'Coffer Relic',
-    'Corsair Cap', 'Corvus Mantle', 'Covert Hood', 'Crimson Amulet', 'Crone Knife', 'Crude Bow', 'Death Mask', 'Delirium Tablet',
-    'Desolate Crossbow', 'Double Belt', 'Dousing Charm', 'Elementalist Robe', 'Embroidered Gloves', 'Engraved Bracers',
-    'Enlightened Robe', 'Explorer Armour', 'Face Mask', 'Fanatic Bow', 'Felt Cap', 'Fine Belt', 'Forked Spear', 'Frayed Shoes',
-    'Frigid Wand', 'Furtive Wraps', 'Galvanic Wand', 'Gargantuan Life Flask', 'Gilded Vestments', 'Glass Shank', 'Gold Circlet',
-    'Grand Cuisses', 'Grand Visage', 'Grounding Charm', 'Heavy Bow', 'Heavy Crown', 'Helix Spear', 'Heraldric Tower Shield',
-    'Heroic Armour', 'Intricate Crest Shield', 'Iron Crown', 'Iron Greaves', 'Jade Amulet', 'Jewelled Gloves', 'Laminate Buckler',
-    'Lapis Amulet', 'Lattice Sandals', 'Leaden Greathammer', 'Linen Belt', 'Long Belt', 'Lunar Amulet', 'Magus Tiara', 'Mail Belt',
-    'Marching Mace', 'Martyr Crown', 'Moulded Mitts', 'Omen Crest Shield', 'Ornate Belt', 'Overseer Tablet', 'Pauascale Gloves',
-    'Pelage Targe', 'Penetrating Quiver', 'Perching Staff', 'Permafrost Staff', 'Plate Belt', 'Plated Mace', 'Plated Vestments',
-    'Prismatic Ring', 'Pronged Spear', 'Ravenous Staff', 'Reefsteel Greaves', 'Revered Vestments', 'Rope Cuffs', 'Ruby Charm',
-    'Sacral Quiver', 'Sacrificial Mantle', 'Sacrificial Regalia', 'Sapphire Charm', 'Seal Relic', 'Searing Wand', 'Secured Leggings',
-    'Shaman Mantle', 'Shortbow', 'Shortsword', 'Silk Robe', 'Smuggler Coat', 'Solar Amulet', 'Solid Mask', 'Spiked Club',
-    'Spined Bracers', 'Spiritbone Crown', 'Staunching Charm', 'Stocky Mitts', 'Stone Greaves', 'Stone Tower Shield',
-    'Tapestry Relic', 'Tempered Mitts', 'Topaz Charm', 'Torn Gloves', 'Totemic Greatclub', 'Transcendent Mana Flask',
-    'Trarthan Cannon', 'Tribal Bow', 'Trimmed Greaves', 'Ultimate Life Flask', 'Ultimate Mana Flask', 'Utility Wraps',
-    'Vaal Cuirass', 'Velvet Cap', 'Venerable Defender', 'Viper Cap', 'Visceral Quiver', 'Voodoo Focus', 'Warding Quarterstaff',
-    'Wide Belt', 'Winged Spear', 'Wrapped Greathelm'
+    'Adorned Coat', 'Altar Robe', 'Amphora Relic', 'Ancient Leggings', 'Ancient Mail', 'Ancient Visor', 'Arcane Raiment',
+    'Arced Blade', 'Ascetic Garb', 'Assassin Garb', 'Barbed Spear', 'Beaded Circlet', 'Bloodletting Dagger', 'Braced Sabatons',
+    'Breach Tablet', 'Broadhead Quiver', 'Burnished Gauntlets', 'Champion Cuirass', 'Chronal Sceptre', 'Cinched Boots',
+    'Closed Helm', 'Coffer Relic', 'Conscripted Instrument', 'Corvus Mantle', 'Covert Hood', 'Crone Knife', 'Death Mask',
+    'Delirium Tablet', 'Desolate Crossbow', 'Destroyer Mitts', 'Double Belt', 'Doubled Gauntlets', 'Dousing Charm',
+    'Emerald Ring', 'Engraved Focus', 'Enlightened Robe', 'Explorer Armour', 'Exquisite Vest', 'Familial Talisman',
+    'Fanatic Bow', 'Feathered Sandals', 'Fine Belt', 'Fine Bracers', 'Flanged Mace', 'Gargantuan Life Flask', 'Gauze Wraps',
+    'Gelid Staff', 'Glacial Fortress', 'Gold Amulet', 'Goldcast Cuffs', 'Goliath Greathelm', 'Grand Cuisses', 'Grand Spear',
+    'Grand Visage', 'Greatbow', 'Grounding Charm', 'Hardwood Spear', 'Hardwood Targe', 'Havoc Raiment', 'Heavy Bow',
+    'Helix Spear', 'Heraldric Tower Shield', 'Hermit Garb', 'Heroic Armour', 'Hooded Mask', 'Hunter Hood', 'Hunting Shoes',
+    'Iron Crown', 'Iron Ring', 'Jade Tiara', 'Jingling Crest Shield', 'Lace Hood', 'Lapis Amulet', 'Lazuli Ring',
+    'Leaden Greathammer', 'Leatherbound Hood', 'Loaded Belt', 'Lumbering Talisman', 'Lunar Amulet', 'Mail Vestments',
+    'Martyr Crown', 'Monument Greaves', 'Oak Greathammer', 'Overseer Tablet', 'Pearl Ring', 'Pelage Targe', 'Penetrating Quiver',
+    'Perching Staff', 'Permafrost Staff', 'Piercing Crossbow', 'Pilgrim Vestments', 'Plated Mace', 'Pointed Maul',
+    'Primal Markings', 'Pronged Spear', 'Revered Vestments', 'Roaring Staff', 'Rope Cuffs', 'Rotwood Oar', 'Rough Greaves',
+    'Ruby Charm', 'Ruby Ring', 'Rusted Greathelm', 'Sacral Quiver', 'Sacred Focus', 'Sacrificial Regalia', 'Sapphire Charm',
+    'Scale Mail', 'Scarlet Pendant', "Scholar's Raiment", 'Seaglass Spear', 'Seal Relic', 'Secured Leggings', 'Shaded Mask',
+    'Shaman Mantle', 'Shortbow', 'Siphoning Wand', 'Smuggler Coat', 'Spiked Club', 'Spined Bracers', 'Spired Greathelm',
+    'Spiritbone Crown', 'Staunching Charm', 'Stocky Mitts', 'Stone Greaves', 'Stone Tower Shield', 'Studded Boots',
+    'Suede Bracers', 'Tapestry Relic', 'Tattered Robe', 'Tenebrous Crown', 'Threaded Shoes', 'Topaz Ring', 'Torn Gloves',
+    'Totemic Greatclub', 'Toxic Quiver', 'Twisted Wand', 'Utility Wraps', 'Vaal Tower Shield', 'Velvet Cap', 'Veridical Chain',
+    'Warding Quarterstaff', 'Winged Spear', 'Wrapped Sandals', 'Zealot Bow'
   ],
   uniqE: [
-    'Acrid Wand', 'Aged Cuffs', 'Amber Amulet', 'Ancient Mail', 'Ancient Visor', 'Artillery Bow', 'Ashen Staff', 'Assassin Garb',
-    'Attuned Wand', 'Barricade Tower Shield', 'Beaded Circlet', 'Blazon Crest Shield', 'Blunt Quiver', 'Bone Raiment', 'Bone Wand',
-    'Braced Sabatons', 'Braced Tower Shield', 'Broadhead Quiver', 'Bronze Greaves', 'Chain Mail', 'Changeling Talisman',
-    'Chiming Staff', 'Cleric Vestments', 'Cloaked Mail', 'Composite Bow', 'Covered Sabatons', 'Cowled Helm', 'Crescent Quarterstaff',
-    'Crescent Targe', 'Crumbling Maul', 'Crystal Focus', 'Cultist Crown', 'Cultist Greathammer', 'Doubled Gauntlets', 'Dualstring Bow',
-    'Dyad Crossbow', 'Effigial Tower Shield', 'Elite Greathelm', 'Emblem Crest Shield', 'Embossed Boots', 'Emerald Ring',
-    'Engraved Focus', 'Execratus Hammer', 'Exquisite Vest', 'Familial Talisman', 'Feathered Robe', 'Feathered Sandals',
-    'Feathered Tiara', 'Felled Greatclub', 'Fierce Greathelm', 'Fire Quiver', 'Firm Bracers', 'Flanged Mace', 'Forge Maul',
-    'Full Plate', 'Fur Plate', 'Gauze Wraps', 'Gelid Staff', 'Gold Amulet', 'Goldcast Cuffs', 'Gothic Quarterstaff', 'Guarded Helm',
-    'Hardwood Spear', 'Hardwood Targe', 'Havoc Raiment', 'Hermit Garb', 'Hewn Mask', "Hexer's Robe", 'Hooded Mask', 'Horned Crown',
-    'Hunter Hood', 'Hunting Shoes', 'Hunting Spear', 'Intricate Gloves', 'Iron Buckler', 'Iron Cuirass', 'Iron Ring', 'Ironhead Spear',
-    'Jade Tiara', 'Jingling Crest Shield', 'Kalguuran Cuffs', 'Kalguuran Forgehammer', 'Keth Raiment', 'Knight Armour', 'Lace Hood',
-    'Laced Boots', 'Lamellar Mail', 'Layered Gauntlets', 'Leather Buckler', 'Leather Vest', 'Leatherbound Hood', 'Linen Wraps',
-    'Lizardscale Boots', 'Long Quarterstaff', 'Lumbering Talisman', 'Mail Sabatons', 'Mail Vestments', 'Makeshift Crossbow',
-    'Marabout Garb', 'Maraketh Cuirass', 'Nettle Talisman', 'Oak Greathammer', 'Omen Sceptre', 'Ornate Buckler', 'Painted Tower Shield',
-    'Pathfinder Coat', 'Pilgrim Vestments', 'Plate Gauntlets', 'Plated Buckler', 'Pointed Maul', 'Pyrophyte Staff', 'Quilted Vest',
-    'Raider Plate', 'Rampart Tower Shield', 'Rattling Sceptre', 'Rawhide Belt', 'Recurve Bow', 'Rhoahide Coat', 'Ridged Buckler',
-    'Ringmail Gauntlets', 'Riveted Mitts', 'Rogue Armour', 'Rough Greaves', 'Ruby Ring', 'Rusted Cuirass', 'Rusted Greathelm',
-    'Scale Mail', "Scalper's Jacket", "Scholar's Raiment", "Scout's Vest", 'Sectioned Bracers', 'Serpentscale Coat', 'Shabby Hood',
-    'Shielded Helm', 'Shrouded Vest', 'Sigil Crest Shield', 'Silk Slippers', 'Slim Mace', 'Smithing Hammer', 'Soldier Greathelm',
-    'Sombre Gloves', 'Spiked Buckler', 'Spired Greathelm', 'Splintered Tower Shield', 'Stacked Sabatons', 'Steel Plate',
-    'Steelpoint Quarterstaff', 'Stitched Gloves', 'Straw Sandals', 'Strider Vest', 'Studded Boots', 'Studded Greatclub',
-    'Studded Vest', 'Suede Bracers', 'Tattered Robe', 'Temple Maul', 'Tenebrous Crown', 'Tense Crossbow', 'Threaded Shoes',
-    'Tideseer Mantle', 'Titan Mitts', 'Tonal Focus', 'Topaz Ring', 'Toxic Quiver', 'Twig Circlet', 'Twig Focus', 'Vaal Tower Shield',
-    'Vagabond Armour', 'Veiled Mask', 'Velour Shoes', 'Vermeil Circlet', 'Vicious Talisman', 'Visored Helm', 'Volatile Wand',
-    'Voltaic Staff', 'Votive Raiment', 'War Spear', 'Warden Bow', 'Warpick', 'Warrior Greathelm', 'Waxed Jacket', 'Wayfarer Jacket',
-    'Wicker Tiara', 'Withered Wand', 'Wooden Buckler', 'Wooden Club', 'Woven Focus', 'Wrapped Quarterstaff', 'Wrapped Sandals',
-    'Zealot Bow'
+    'Abyssal Signet', 'Acrid Wand', 'Aged Cuffs', 'Ancestral Mail', 'Anchorite Garb', 'Antidote Charm', 'Antler Focus',
+    'Artillery Bow', 'Ashen Staff', 'Attuned Wand', 'Azure Amulet', 'Barricade Tower Shield', 'Barrier Quarterstaff',
+    'Bastard Sword', 'Blazon Crest Shield', 'Blunt Quiver', 'Bold Sabatons', 'Bolstered Mitts', 'Bone Raiment', 'Bone Wand',
+    'Braced Tower Shield', 'Bronze Greaves', 'Buckled Wraps', 'Chain Mail', 'Changeling Talisman', 'Chieftain Cuirass',
+    'Chiming Staff', 'Clasped Sceptre', 'Cleric Vestments', 'Cloaked Mail', 'Corsair Cap', 'Covered Sabatons', 'Cowled Helm',
+    'Crescent Quarterstaff', 'Crescent Targe', 'Crimson Amulet', 'Crude Bow', 'Crumbling Maul', 'Crystal Focus', 'Cultist Crown',
+    'Cultist Greathammer', 'Druidic Staff', 'Dualstring Bow', 'Dyad Crossbow', 'Effigial Tower Shield', 'Elementalist Robe',
+    'Elite Greathelm', 'Emblem Crest Shield', 'Embossed Boots', 'Execratus Hammer', 'Face Mask', 'Feathered Robe',
+    'Feathered Tiara', 'Felled Greatclub', 'Fire Quiver', 'Firm Bracers', 'Forge Maul', 'Forked Spear', 'Frayed Shoes',
+    'Frigid Wand', 'Full Plate', 'Galvanic Wand', 'Gilded Vestments', 'Gladiator Armour', 'Gold Circlet', 'Gothic Quarterstaff',
+    'Guarded Helm', 'Hewn Mask', "Hexer's Robe", 'Horned Crown', 'Hunting Spear', 'Intricate Gloves', 'Iron Buckler',
+    'Iron Cuirass', 'Iron Greaves', 'Ironhead Spear', 'Jewelled Gloves', 'Kalguuran Cuffs', 'Kalguuran Forgehammer',
+    'Keth Raiment', 'Laced Boots', 'Laminate Buckler', 'Layered Gauntlets', 'Leather Buckler', 'Linen Belt', 'Linen Wraps',
+    'Lizardscale Boots', 'Long Belt', 'Long Quarterstaff', 'Magus Tiara', 'Mail Sabatons', 'Makeshift Crossbow', 'Marabout Garb',
+    'Maraketh Cuirass', 'Marching Mace', 'Nettle Talisman', 'Omen Crest Shield', 'Omen Sceptre', 'Ornate Buckler',
+    'Painted Tower Shield', 'Pathfinder Coat', 'Pauascale Gloves', 'Plate Gauntlets', 'Plated Buckler', 'Plated Vestments',
+    'Quilted Vest', 'Raider Plate', 'Rampart Tower Shield', 'Rattling Sceptre', 'Ravenous Staff', 'Rawhide Belt', 'Recurve Bow',
+    'Reefsteel Greaves', 'Reflecting Staff', 'Rhoahide Coat', 'Ridged Buckler', 'Ringmail Gauntlets', 'Rogue Armour',
+    'Rusted Cuirass', 'Sacrificial Mantle', "Scalper's Jacket", "Scout's Vest", 'Sectioned Bracers', 'Serpentscale Coat',
+    'Shabby Hood', 'Shielded Helm', 'Shortsword', 'Shrouded Vest', 'Sickle Sword', 'Sigil Crest Shield', 'Silk Slippers',
+    'Slim Mace', 'Smithing Hammer', 'Soldier Greathelm', 'Solid Mask', 'Spiked Buckler', 'Splintered Tower Shield',
+    'Stacked Sabatons', 'Steel Plate', 'Steelpoint Quarterstaff', 'Stitched Gloves', 'Straw Sandals', 'Strider Vest',
+    'Studded Greatclub', 'Studded Vest', 'Tempered Mitts', 'Temple Maul', 'Tense Crossbow', 'Tideseer Mantle', 'Titan Mitts',
+    'Tonal Focus', 'Topaz Charm', 'Twig Circlet', 'Twig Focus', 'Vaal Cuirass', 'Vagabond Armour', 'Veiled Mask', 'Velour Shoes',
+    'Venerable Defender', 'Vicious Talisman', 'Visceral Quiver', 'Visored Helm', 'Volant Quiver', 'Volatile Wand',
+    'Voltaic Staff', 'Voodoo Focus', 'War Spear', 'Warden Bow', 'Warpick', 'Warrior Greathelm', 'Waxed Jacket',
+    'Wayfarer Jacket', 'Wicker Tiara', 'Withered Wand', 'Wooden Buckler', 'Wooden Club', 'Woven Focus', 'Wrapped Greathelm',
+    'Wrapped Quarterstaff'
   ],
   ecoA: [
-    'Ancestral Tiara', 'Blacksteel Crest Shield', 'Crescent Dagger', 'Dousing Charm', 'Gold Amulet', 'Gold Ring', 'Mechanised Trap',
-    'Molten Shortsword', 'Primordial Blade', 'Prismatic Ring', 'Sekhema Sandals', 'Sinister Quarterstaff', 'Sirenscale Gloves',
-    'Solar Amulet', 'Staunching Charm', 'Stone Charm', 'Tawhoan Tower Shield', 'Unset Ring', 'Vile Robe', 'Visceral Quiver'
+    'Ancestral Tiara', 'Blacksteel Crest Shield', 'Crescent Dagger', 'Dousing Charm', 'Gold Amulet', 'Gold Ring',
+    'Mechanised Trap', 'Molten Shortsword', 'Primordial Blade', 'Prismatic Ring', 'Sekhema Sandals', 'Sinister Quarterstaff',
+    'Sirenscale Gloves', 'Solar Amulet', 'Staunching Charm', 'Stone Charm', 'Tawhoan Tower Shield', 'Unset Ring', 'Vile Robe',
+    'Visceral Quiver'
   ],
   ecoB: [
-    'Abyssal Flail', 'Akoyan Spear', 'Antidote Charm', 'Balanced Longsword', 'Crescent Targe', 'Daggerfoot Shoes', 'Dread Hatchet',
-    'Dueling Wand', 'Flowing Raiment', 'Flying Spear', 'Gemini Crossbow', 'Golden Charm', 'Imperial Sword', 'Lapis Amulet',
-    'Masterwork Trap', 'Obliterator Bow', 'Paralysing Staff', 'Plate Belt', 'Polished Bracers', 'Ritual Dagger', 'Sacred Focus',
-    'Sleek Jacket', 'Soaring Spear', 'Stellar Amulet', 'Thawing Charm', 'Topaz Ring', 'Vile Greataxe', 'Voltaic Trap', 'Warmonger Bow'
+    'Abyssal Flail', 'Akoyan Spear', 'Antidote Charm', 'Balanced Longsword', 'Crescent Targe', 'Daggerfoot Shoes',
+    'Dread Hatchet', 'Dueling Wand', 'Flowing Raiment', 'Flying Spear', 'Gemini Crossbow', 'Golden Charm', 'Imperial Sword',
+    'Lapis Amulet', 'Masterwork Trap', 'Obliterator Bow', 'Paralysing Staff', 'Plate Belt', 'Polished Bracers', 'Ritual Dagger',
+    'Sacred Focus', 'Sleek Jacket', 'Soaring Spear', 'Stellar Amulet', 'Thawing Charm', 'Topaz Ring', 'Vile Greataxe',
+    'Voltaic Trap', 'Warmonger Bow'
   ],
   exotic: [
-    'Aberrant Sledge', 'Absent Amulet', 'Abyssal Signet', 'Ancient Gauntlets', 'Ancient Leggings', 'Ancient Mail', 'Ancient Visor',
-    'Biostatic Ring', 'Corona Amulet', 'Diamond', 'Distorted Amulet', 'Dusk Amulet', 'Dusk Ring', 'Forking Belt', 'Glacial Fortress',
-    'Gloam Amulet', 'Gloam Ring', 'Grasping Mail', 'Grasping Ring', 'Heartwood Shortbow', 'Invoking Belt', 'Kinetic Ring',
-    'Lament Amulet', 'Mnemonic Ring', 'Oneiric Ring', 'Ornate Ringmail', 'Pearlescent Amulet', 'Penumbra Amulet', 'Penumbra Ring',
-    'Perching Staff', 'Portent Amulet', 'Primal Markings', 'Refined Breach Ring', 'Reflecting Staff', 'Runic Fork', 'Sacrificial Regalia',
-    'Sinew Belt', 'Stalking Belt', 'Tenebrous Amulet', 'Tenebrous Crown', 'Tenebrous Ring', 'Time-Lost Diamond', 'Twisted Amulet',
-    'Twisted Wand', 'Two-Stone Ring', 'Venerable Defender', 'Veridical Chain', 'Vitalic Ring', 'Warding Quarterstaff'
+    'Aberrant Sledge', 'Absent Amulet', 'Abyssal Signet', 'Ancient Gauntlets', 'Ancient Leggings', 'Ancient Mail',
+    'Ancient Visor', 'Biostatic Ring', 'Corona Amulet', 'Diamond', 'Distorted Amulet', 'Dusk Amulet', 'Dusk Ring',
+    'Forking Belt', 'Glacial Fortress', 'Gloam Amulet', 'Gloam Ring', 'Grasping Mail', 'Grasping Ring', 'Heartwood Shortbow',
+    'Invoking Belt', 'Kinetic Ring', 'Lament Amulet', 'Mnemonic Ring', 'Oneiric Ring', 'Ornate Ringmail', 'Pearlescent Amulet',
+    'Penumbra Amulet', 'Penumbra Ring', 'Perching Staff', 'Portent Amulet', 'Primal Markings', 'Refined Breach Ring',
+    'Reflecting Staff', 'Runic Fork', 'Sacrificial Regalia', 'Sinew Belt', 'Stalking Belt', 'Tenebrous Amulet',
+    'Tenebrous Crown', 'Tenebrous Ring', 'Time-Lost Diamond', 'Twisted Amulet', 'Twisted Wand', 'Two-Stone Ring',
+    'Venerable Defender', 'Veridical Chain', 'Vitalic Ring', 'Warding Quarterstaff'
   ],
-  jewelT1: ['Amethyst Ring', 'Breach Ring', 'Prismatic Ring', 'Solar Amulet'],
+  jewelT1: [
+    'Amethyst Ring', 'Breach Ring', 'Prismatic Ring', 'Solar Amulet'
+  ],
   jewelT2: [
-    'Amber Amulet', 'Azure Amulet', 'Bloodstone Amulet', 'Gold Amulet', 'Gold Ring', 'Jade Amulet', 'Lapis Amulet', 'Lunar Amulet',
-    'Pearl Ring', 'Plate Belt', 'Ruby Ring', 'Sapphire Ring', 'Stellar Amulet', 'Topaz Ring', 'Unset Ring', 'Utility Belt'
+    'Amber Amulet', 'Azure Amulet', 'Bloodstone Amulet', 'Gold Amulet', 'Gold Ring', 'Jade Amulet', 'Lapis Amulet',
+    'Lunar Amulet', 'Pearl Ring', 'Plate Belt', 'Ruby Ring', 'Sapphire Ring', 'Stellar Amulet', 'Topaz Ring', 'Unset Ring',
+    'Utility Belt'
   ]
 }

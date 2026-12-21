@@ -21,6 +21,7 @@ import {
 } from '@shared/filter/model'
 import { rebalanceFilterByPrices } from '@shared/filter/price-tier'
 import { withGameDb } from '../gamedata/sqlite'
+import { CURRENCY_HOTFIX_ALIASES } from '@shared/prices'
 import { readCache as readPricesCache } from '../prices/sync'
 import { loadSettings } from '../settings/service'
 
@@ -97,6 +98,14 @@ export async function catalog(): Promise<FilterCatalogItem[]> {
             if (!cur.item.icon && nextIcon) cur.item.icon = nextIcon
             if (!cur.item.marketCn && nextMarketCn) cur.item.marketCn = nextMarketCn
           }
+        }
+        for (const a of CURRENCY_HOTFIX_ALIASES) {
+          if (map.has(a.en)) continue
+          const old = map.get(a.legacyEn)?.item
+          map.set(a.en, {
+            rank: 4,
+            item: { en: a.en, cn: a.cn, tw: a.tw, icon: old?.icon ?? '', marketCn: a.cn }
+          })
         }
       })
     } catch {

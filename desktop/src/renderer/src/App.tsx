@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { PatchesView } from './views/PatchesView'
 import { PricesView } from './views/PricesView'
 import { BuildsView } from './views/BuildsView'
@@ -158,9 +158,60 @@ export default function App(): JSX.Element {
   const poe2Leagues = useMemo(() => modifier.leagues.filter((l) => l.realm === 'poe2'), [])
   const isMac = window.pot?.platform === 'darwin'
 
+  // 懒挂载保活：首次访问才挂载，切走后保留 DOM 与内部状态（hidden 隐藏），杜绝切换热门 Build / 做装工坊时重建卡顿
+  const [visited, setVisited] = useState<ViewKey[]>(() => [view])
+  const mountedViews = useMemo(
+    () => (visited.includes(view) ? visited : [...visited, view]),
+    [visited, view]
+  )
+  useEffect(() => {
+    setVisited((prev) => (prev.includes(view) ? prev : [...prev, view]))
+  }, [view])
+
   useEffect(() => {
     init()
   }, [init])
+
+  const renderView = (key: ViewKey): JSX.Element => {
+    switch (key) {
+      case 'prices':
+        return <PricesView />
+      case 'builds':
+        return <BuildsView lang={lang} />
+      case 'mods':
+        return <ModsView lang={lang} />
+      case 'skills':
+        return <SkillsView />
+      case 'items':
+        return <ItemsView />
+      case 'craftsim':
+        return <CraftSimView lang={lang} initialTab="radar" />
+      case 'filter':
+        return <FilterView />
+      case 'atlas':
+        return <AtlasMarksView lang={lang} settings={settings} onSaveSettings={saveSettings} />
+      case 'regex':
+        return <RegexToolView lang={lang} />
+      case 'patches':
+        return (
+          <PatchesView
+            patches={patches}
+            loaded={patchesLoaded}
+            refreshing={patchesRefreshing}
+            onRefresh={refreshPatches}
+            onTranslate={translatePatch}
+            translatingId={translatingId}
+            translateError={translateError}
+          />
+        )
+      case 'settings':
+        return <SettingsView settings={settings} onSaveSettings={saveSettings} />
+      case 'l10n':
+        return <L10nView settings={settings} onSaveSettings={saveSettings} />
+      case 'fx':
+        return <FxView settings={settings} onSaveSettings={saveSettings} />
+    }
+  }
 
   return (
     <div className="app-shell">
@@ -237,31 +288,20 @@ export default function App(): JSX.Element {
       </aside>
 
       <main className="main">
-        <section className="view">
-          {view === 'prices' && <PricesView />}
-          {view === 'builds' && <BuildsView lang={lang} />}
-          {view === 'mods' && <ModsView lang={lang} />}
-          {view === 'skills' && <SkillsView />}
-          {view === 'items' && <ItemsView />}
-          {view === 'craftsim' && <CraftSimView lang={lang} initialTab="radar" />}
-          {view === 'filter' && <FilterView />}
-          {view === 'atlas' && <AtlasMarksView lang={lang} settings={settings} onSaveSettings={saveSettings} />}
-          {view === 'regex' && <RegexToolView lang={lang} />}
-          {view === 'patches' && (
-            <PatchesView
-              patches={patches}
-              loaded={patchesLoaded}
-              refreshing={patchesRefreshing}
-              onRefresh={refreshPatches}
-              onTranslate={translatePatch}
-              translatingId={translatingId}
-              translateError={translateError}
-            />
-          )}
-          {view === 'settings' && <SettingsView settings={settings} onSaveSettings={saveSettings} />}
-          {view === 'l10n' && <L10nView settings={settings} onSaveSettings={saveSettings} />}
-          {view === 'fx' && <FxView settings={settings} onSaveSettings={saveSettings} />}
-        </section>
+        {mountedViews.map((key) => {
+          const active = view === key
+          return (
+            <section
+              key={key}
+              className="view"
+              hidden={!active}
+              aria-hidden={!active || undefined}
+              data-view={key}
+            >
+              {renderView(key)}
+            </section>
+          )
+        })}
       </main>
     </div>
   )

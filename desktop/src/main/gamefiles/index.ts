@@ -376,26 +376,37 @@ async function buildStatus(): Promise<GamePatchStatus> {
   const gamePath = settings.gamePath || ''
   const userDataDir = app.getPath('userData')
   if (!gamePath) {
+    const opLog = readOpLog(userDataDir)
+    const lastWrite = opLog.find((e) => e.ok && e.op === 'apply' && !e.restored)?.ts
+    const lastAppliedAt =
+      [settings.appliedPatchAt, lastWrite].filter((v): v is string => !!v).sort().pop() ?? null
     return {
       state: 'unpatched',
       gameRunning: await isGameRunning(),
       hasGamePath: false,
       gamePath: '',
       appliedAt: null,
-      opLog: readOpLog(userDataDir)
+      lastAppliedAt,
+      opLog
     }
   }
   const s = await deriveStatus(userDataDir, gamePath)
   const opLog = readOpLog(userDataDir)
-  // 备份复用首个干净基线，createdAt 恒为第一次应用时间；取每次写回刷新的 patchedAt。
-  // 旧 meta 无此字段时取操作日志里最近一次成功写回的时间，再回退 createdAt。
-  const lastWrite = opLog.find((e) => e.ok && (e.op === 'apply' || (e.replaced ?? 0) > 0))?.ts
+  // 备份复用首个干净基线，createdAt 恒为第一次应用时间；综合 meta.patchedAt / settings.appliedPatchAt /
+  // 操作日志最近一次成功写回取最新时刻，保证每次重新应用后时间必然刷新，且还原/更新后仍可追溯上次时间。
+  const lastWrite = opLog.find((e) => e.ok && ((e.op === 'apply' && !e.restored) || (e.replaced ?? 0) > 0))?.ts
+  const lastAppliedAt =
+    [s.backup?.patchedAt, settings.appliedPatchAt, lastWrite, s.backup?.createdAt]
+      .filter((v): v is string => !!v)
+      .sort()
+      .pop() ?? null
   return {
     state: s.state,
     gameRunning: s.gameRunning,
     hasGamePath: true,
     gamePath,
-    appliedAt: s.state === 'patched' ? (s.backup?.patchedAt ?? lastWrite ?? s.backup?.createdAt ?? null) : null,
+    appliedAt: s.state === 'patched' ? lastAppliedAt : null,
+    lastAppliedAt,
     opLog
   }
 }
@@ -638,7 +649,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         appliedAtlasSnapshot: effective.atlas && atlasData ? atlasSnapshot(atlasData, effective.atlas) : undefined,
         appliedFx: { categories: effective.fx },
         appliedFxSkills: effective.skillDirs,
-        appliedFxSkillDims: effective.skillDims
+        appliedFxSkillDims: effective.skillDims,
+        appliedPatchAt: new Date().toISOString()
       })
     },
     clearApplied() {

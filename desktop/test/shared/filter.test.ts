@@ -13,9 +13,12 @@ import { normalizeScoutItemName, rebalanceFilterByPrices, tierForPrice } from '@
 import type { PricesCache } from '@shared/prices'
 
 const SHARED = resolve(__dirname, '../../../shared')
-/** game.db 里没有（如试炼钥匙等任务道具）、但在游戏能正常加载的过滤器里出现过的名称。 */
+/** game.db 里没有（如试炼钥匙、1.0 热修新名与低级溶剂）、但已由真实 1.0 BaseItemTypes.datc64 校验合法的名称。 */
 const KNOWN_NAMES = new Set([
-  'Bronze Key', 'Silver Key', 'Gold Key', 'Alchemy Shard', "Atziri's Call", "Dreamer's Knell"
+  'Bronze Key', 'Silver Key', 'Gold Key', 'Alchemy Shard', "Atziri's Call", "Dreamer's Knell",
+  'Sanguar Oil', 'Sanguar Resin', 'Sanguar Thread',
+  'Thaumaturgic Flux (Level 1)', 'Thaumaturgic Flux (Level 2)', 'Thaumaturgic Flux (Level 3)', 'Thaumaturgic Flux (Level 4)',
+  'Mutated Verisium', 'Corrupted Verisium', 'Founders Verisium'
 ])
 
 let db: DatabaseSync
@@ -83,10 +86,49 @@ describe('规则表', () => {
     }
   })
 
-  it('最后一条规则无条件显示其余物品', () => {
+  it('最后一条规则无条件高亮显示其余未知物品（NeverSink 安全防漏兜底）', () => {
     const last = RULES[RULES.length - 1]
     expect(last.conds).toEqual([])
-    expect(last.cells.every((c) => c === 'E')).toBe(true)
+    expect(last.cells.every((c) => c === 'A')).toBe(true)
+  })
+
+  it('高价值 1.0 物品在四档过滤器（含速刷）下绝不隐藏且不含失效热修旧名', () => {
+    const mustShowItems: Array<{ ruleId?: string; base: string }> = [
+      { base: 'Mirror of Kalandra' },
+      { base: 'Divine Orb' },
+      { base: "Hinekora's Lock" },
+      { base: 'Eternal Gold' },
+      { base: 'Auric Gold' },
+      { base: 'Bloodvial of Komaki' },
+      { base: 'Sanguar Oil' },
+      { base: 'Azmeri Reliquary Key' },
+      { base: "Sevira's First Signet" },
+      { base: "Silas' Hunger" },
+      { base: 'Revelatory Wombgift' },
+      { ruleId: 'uniq-base', base: 'Silk Robe' },
+      { ruleId: 'uniq-base', base: 'Utility Belt' },
+      { ruleId: 'uniq-base', base: 'Heavy Belt' },
+      { ruleId: 'uniq-base', base: 'Wide Belt' }
+    ]
+    for (const profile of ['story', 'early', 'late', 'speed'] as const) {
+      const text = generateFilter(profile, EMPTY, NO_VOICE)
+      expect(text).not.toContain('"Crimson Copper"')
+      expect(text).not.toContain('"Crimson Leather"')
+      expect(text).not.toContain('"Crimson Silver"')
+      const bs = blocks(text)
+      for (const item of mustShowItems) {
+        const hit = bs.find(
+          (b) => b.includes(`"${item.base}"`) && (!item.ruleId || b.includes(`# Pot ${item.ruleId}`))
+        )
+        expect(hit, `${profile} missing ${item.base}`).toBeDefined()
+        expect(hit!.startsWith('Show'), `${profile} hid ${item.base}`).toBe(true)
+      }
+      // 所有 Hide 块必须带 DisableDropSound 与小字号（静音防噪音）
+      for (const h of bs.filter((b) => b.startsWith('Hide'))) {
+        expect(h).toContain('DisableDropSound')
+        expect(h).toContain('SetFontSize 18')
+      }
+    }
   })
 })
 
@@ -141,17 +183,20 @@ describe('生成 .filter', () => {
     expect(rest).toContain('CustomAlertSoundOptional "音效/神圣石.mp3" 300')
   })
 
-  it('空列表条件安全跳过并产出静态告警（绝不生成无条件 Hide）', () => {
+  it('空列表条件或删空全部条件安全跳过并产出静态告警（绝不生成无条件 Hide）', () => {
     const config: ItemFilterConfig = {
       voicePack: null,
       rules: {
-        wisdom: { cells: ['hide', 'hide', 'hide', 'hide'], conds: [{ key: 'base', values: [] }] }
+        wisdom: { cells: ['hide', 'hide', 'hide', 'hide'], conds: [{ key: 'base', values: [] }] },
+        gold: { cells: ['hide', 'hide', 'hide', 'hide'], conds: [] }
       }
     }
     const text = generateFilter('story', config, NO_VOICE)
     expect(text).not.toContain('# Pot wisdom')
+    expect(text).not.toContain('# Pot gold\r\n')
     const warns = validateFilter(config)
     expect(warns).toContainEqual({ ruleId: 'wisdom', code: 'empty-list-cond', detail: 'base' })
+    expect(warns).toContainEqual({ ruleId: 'gold', code: 'empty-conds' })
   })
 
   it('玩家修改：档位、条件、分档、语音', () => {
@@ -194,9 +239,9 @@ describe('按实时物价重排分档', () => {
         { id: '3', name: 'Delirium Precursor Tablet', iconUrl: '', category: 'fragments', currentPrice: 60, quantity: 50, history: [] }
       ],
       'unique|accessory': [
-        // 同底材 Heavy Belt 有两个传奇：一个 2E，一个 500E → 必须按最高价归 S 档
-        { id: 'u1', name: 'Cheap Belt', baseType: 'Heavy Belt', iconUrl: '', category: 'accessory', currentPrice: 2, quantity: 100, history: [] },
-        { id: 'u2', name: 'Headhunter', baseType: 'Heavy Belt', iconUrl: '', category: 'accessory', currentPrice: 500, quantity: 5, history: [] }
+        // 同底材 Gold Amulet（预设 E 档）有两个传奇：一个 2E，一个 500E → 必须按最高价归 S 档
+        { id: 'u1', name: 'Cheap Amulet', baseType: 'Gold Amulet', iconUrl: '', category: 'accessory', currentPrice: 2, quantity: 100, history: [] },
+        { id: 'u2', name: 'Chase Amulet', baseType: 'Gold Amulet', iconUrl: '', category: 'accessory', currentPrice: 500, quantity: 5, history: [] }
       ]
     }
   }
@@ -211,19 +256,36 @@ describe('按实时物价重排分档', () => {
     expect(tierForPrice(0.1, 200)).toBe('E')
   })
 
-  it('多暗金同底材按最高价归档，且默认保留用户手动调整', () => {
+  it('多暗金同底材按最高价归档，且连续重排只保留真正手改项不锁死自动项', () => {
     const config: ItemFilterConfig = {
       voicePack: null,
       rules: {
         essence: { items: { 'Greater Essence of Battle': 'hide' } }
       }
     }
-    const res = rebalanceFilterByPrices(MOCK_CACHE, config, { keepManual: true })
-    expect(res.ok).toBe(true)
-    expect(res.skippedManual).toBe(1)
-    expect(res.nextConfig?.rules.essence?.items?.['Greater Essence of Battle']).toBe('hide')
-    expect(res.nextConfig?.rules.tablet?.items?.['Delirium Tablet']).toBe('A')
-    expect(res.nextConfig?.rules['uniq-base']?.items?.['Heavy Belt']).toBe('S')
+    const res1 = rebalanceFilterByPrices(MOCK_CACHE, config, { keepManual: true })
+    expect(res1.ok).toBe(true)
+    expect(res1.skippedManual).toBe(1)
+    expect(res1.nextConfig?.rules.essence?.items?.['Greater Essence of Battle']).toBe('hide')
+    expect(res1.nextConfig?.rules.tablet?.items?.['Delirium Tablet']).toBe('A')
+    expect(res1.nextConfig?.rules.tablet?.autoItemKeys).toContain('Delirium Tablet')
+    expect(res1.nextConfig?.rules['uniq-base']?.items?.['Gold Amulet']).toBe('S')
+
+    // 价格变动后二次重排（仍 keepManual=true）：自动项 Delirium Tablet 必须随新价降回 C，手改项 Greater Essence of Battle 保持 hide
+    const cache2: PricesCache = {
+      ...MOCK_CACHE,
+      data: {
+        ...MOCK_CACHE.data,
+        'currency|fragments': [
+          { id: '3', name: 'Delirium Precursor Tablet', iconUrl: '', category: 'fragments', currentPrice: 2, quantity: 50, history: [] }
+        ]
+      }
+    }
+    const res2 = rebalanceFilterByPrices(cache2, res1.nextConfig!, { keepManual: true })
+    expect(res2.ok).toBe(true)
+    expect(res2.skippedManual).toBe(1)
+    expect(res2.nextConfig?.rules.essence?.items?.['Greater Essence of Battle']).toBe('hide')
+    expect(res2.nextConfig?.rules.tablet?.items?.['Delirium Tablet']).toBe('C')
 
     const overwrite = rebalanceFilterByPrices(MOCK_CACHE, config, { keepManual: false })
     expect(overwrite.skippedManual).toBe(0)

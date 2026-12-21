@@ -180,4 +180,26 @@ describe('PricesView 套利与异动雷达', () => {
     fireEvent.click(screen.getByRole('button', { name: '7日跌幅榜' }))
     await vi.waitFor(() => expect(screen.getByText('-25.0%')).toBeTruthy())
   })
+
+  it('切到「暗金物品」页签显示「挂单」列头并加载对应暗金分类', async () => {
+    listMock.mockImplementation(async (_league: string, kind: string) => {
+      if (kind === 'unique') {
+        return {
+          entries: [
+            { id: 'hh', name: 'Headhunter', iconUrl: '', category: 'accessory', currentPrice: 360000, quantity: 42, history: [350000, 360000] }
+          ],
+          fromCache: true,
+          fetchedAt: '2026-07-05T10:00:00Z',
+          syncedAt: '2026-07-05T10:00:00Z'
+        }
+      }
+      return currencySnap()
+    })
+
+    await renderReady()
+    expect(screen.getByText('24h 成交')).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: '暗金物品' }))
+    await vi.waitFor(() => expect(screen.getByText('挂单')).toBeTruthy())
+    expect(screen.getByText('42')).toBeTruthy()
+  })
 })

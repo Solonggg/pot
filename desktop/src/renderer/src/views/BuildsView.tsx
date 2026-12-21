@@ -7,7 +7,7 @@
  *   - 复用 GemTooltip / UniqueHoverTooltip 原生游戏风格三语悬浮窗。
  * author: wangjie
  */
-import { useEffect, useMemo, useState, type MouseEvent } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState, type MouseEvent } from 'react'
 import {
   applyBuildFilterHighlight,
   buildAscendancyIconPath,
@@ -182,6 +182,10 @@ function RatingBar({ label, score }: { label: string; score: number }): JSX.Elem
   )
 }
 
+/** 模块级缓存：保留用户态与暗金行情，重挂载时零空白闪烁 */
+let cachedBuildUserState: BuildUserState | null = null
+const cachedBuildPricesByLeague = new Map<string, BuildPriceIndex>()
+
 export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
   const tr = useT()
   const league = useAppStore((s) => s.league)
@@ -200,6 +204,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [classFilter, setClassFilter] = useState<string>('all')
   const [sortBy, setSortBy] = useState<SortKey>('hot')
   const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
   const [selectedId, setSelectedId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('bid'))
   const [selectedPersonalId, setSelectedPersonalId] = useState<string | null>(null)
   const [stageKey, setStageKey] = useState<BuildStageKey>(() => {
@@ -207,8 +212,8 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
     return p === 'starter' || p === 'endgame_budget' || p === 'endgame_bis' || p === 'leveling' ? p : 'endgame_bis'
   })
 
-  const [userState, setUserState] = useState<BuildUserState>(DEFAULT_BUILD_USER_STATE)
-  const [prices, setPrices] = useState<BuildPriceIndex | null>(null)
+  const [userState, setUserState] = useState<BuildUserState>(() => cachedBuildUserState ?? DEFAULT_BUILD_USER_STATE)
+  const [prices, setPrices] = useState<BuildPriceIndex | null>(() => cachedBuildPricesByLeague.get(league) ?? null)
   const [hoverTip, setHoverTip] = useState<HoverTipState>(null)
   const [toast, setToast] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
 
@@ -231,7 +236,10 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
     window.pot?.builds
       ?.state()
       .then((st) => {
-        if (alive && st) setUserState(st)
+        if (alive && st) {
+          cachedBuildUserState = st
+          setUserState(st)
+        }
       })
       .catch(() => {})
     return () => {
@@ -241,10 +249,15 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
 
   useEffect(() => {
     let alive = true
+    const cached = cachedBuildPricesByLeague.get(league)
+    if (cached) setPrices(cached)
     window.pot?.builds
       ?.prices(league)
       .then((idx) => {
-        if (alive) setPrices(idx)
+        if (alive && idx) {
+          cachedBuildPricesByLeague.set(league, idx)
+          setPrices(idx)
+        }
       })
       .catch(() => {})
     return () => {
@@ -253,6 +266,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
   }, [league])
 
   const persistUser = (next: BuildUserState): void => {
+    cachedBuildUserState = next
     setUserState(next)
     void window.pot?.builds?.saveState(next).catch(() => {})
   }
@@ -294,7 +308,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
 
   // 过滤 + 排序后的内置条目列表
   const filteredEntries = useMemo(() => {
-    const q = normalizeForMatch(query.trim())
+    const q = normalizeForMatch(deferredQuery.trim())
     const list = buildsCatalog.entries.filter((e) => {
       if (track === 'season' && e.track !== 'season') return false
       if (track === 'standard' && e.track !== 'standard') return false
@@ -327,12 +341,12 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
       const sb = b.ninjaStats?.sharePct ?? -1
       return sb - sa || a.sort - b.sort
     })
-  }, [track, scope, classFilter, sortBy, query, favSet, costByEntryId])
+  }, [track, scope, classFilter, sortBy, deferredQuery, favSet, costByEntryId])
 
   // 过滤个人导入条目（仅在「我的收藏/导入」展示）
   const filteredPersonal = useMemo(() => {
     if (track !== 'mine') return []
-    const q = query.trim().toLowerCase()
+    const q = deferredQuery.trim().toLowerCase()
     if (!q) return userState.personalBuilds
     return userState.personalBuilds.filter(
       (p) =>
@@ -340,7 +354,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
         p.ascendancy.toLowerCase().includes(q) ||
         p.className.toLowerCase().includes(q)
     )
-  }, [track, query, userState.personalBuilds])
+  }, [track, deferredQuery, userState.personalBuilds])
 
   // 自动保底选中第一条
   const activeEntry: BuildEntry | null = useMemo(() => {
