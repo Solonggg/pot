@@ -253,7 +253,7 @@ export async function buildAtlasPlan(
         })
       }
     } catch (e) {
-      warnings.push(`已跳过探险石碑词缀高亮：${e instanceof Error ? e.message : String(e)}`)
+      warnings.push(`已跳过探险遗物词缀高亮：${e instanceof Error ? e.message : String(e)}`)
     }
   }
 

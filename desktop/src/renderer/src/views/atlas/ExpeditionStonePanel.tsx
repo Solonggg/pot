@@ -207,7 +207,7 @@ export function ExpeditionStonePreview({
       <h4>{t('atlasMarks.preview.title')}</h4>
       <div className="game-shot exp-stone-shot">
         <div className="gs-head normal">
-          {en ? 'Verisium Remnant · Rune Slots' : '維里西姆石碑 · 符文銘刻'}
+          {en ? 'Verisium Remnant · Rune Slots' : '維里西姆遺物 · 符文銘刻'}
         </div>
 
         {/* 1. 石碑 6 槽（含 2 个词缀传递槽） */}
@@ -249,7 +249,7 @@ export function ExpeditionStonePreview({
         {/* 2. 方案 1：地上石碑悬停内联效果 */}
         <div className="exp-inline-preview">
           <div className="exp-tome-title">
-            {en ? 'Remnant Hover Tooltip' : '地上石碑懸停 · 符文詞條'}
+            {en ? 'Remnant Hover Tooltip' : '地上遺物懸停 · 符文詞條'}
           </div>
           {PREVIEW_INLINE_IDS.map((id) => {
             const rune = EXPEDITION_RUNES.find((r) => r.id === id)!

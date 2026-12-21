@@ -1,34 +1,17 @@
 /**
- * 补丁工具视图（域 key 仍为 l10n）：物价注入与视野地图 qol 补丁（小地图去雾 / 异界去雾 / 通货交换页签图标 / 视距）
- * 同列展示；一个应用按钮提交整页（domain='l10n'），一次写回。应用与还原都只作用本页 l10n 域，
- * 特效与异界标记由 main 沿用上次实际应用状态，互不影响。异界标记在「异界」页编辑，这里只读摘要。
+ * 补丁工具视图（域 key 仍为 l10n）：物价注入与视野/地图/字体补丁选项 + 开荒导航 HUD。
+ * 开关即改即存 settings.l10nOptions；应用与还原统一走侧栏全局补丁入口。
  * author: wangjie
  */
 import { useEffect, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
-import type { FontFileInspectResult, FontPreset, FontReplaceConfig, L10nOptions, ViewDistance } from '@shared/gamefiles'
+import { normalizeL10nOptions, type FontFileInspectResult, type FontPreset, type FontReplaceConfig, type L10nOptions, type ViewDistance } from '@shared/gamefiles'
 import type { NavHudState } from '@shared/ipc'
-import { normalizeAtlasMarks, resolveMarks, rumourEnabled } from '@shared/atlas-marks'
-import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
-import { GamePatchActions } from '../components/GamePatchActions'
 import { Switch } from '../components/Switch'
-import { atlasMarksData } from '../modifier/atlas-marks'
-import { useGamePatch } from './useGamePatch'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
 
 const DEFAULT_FONT: FontReplaceConfig = { preset: 'default' }
-
-const DEFAULT_L10N: L10nOptions = {
-  priceInject: false,
-  minimapReveal: false,
-  atlasReveal: false,
-  viewDistance: 1,
-  cxTabIcons: false,
-  campaignRewards: false,
-  minimapIconsBoost: false,
-  fontReplace: DEFAULT_FONT
-}
 
 /** 补丁开关（顺序即渲染序）。 */
 const PATCH_TOGGLES = [
@@ -49,30 +32,6 @@ const VIEW_DISTANCES: readonly ViewDistance[] = [1, 1.1, 1.25, 1.5]
 /** 客户端字体替换模式选项。 */
 const FONT_PRESETS: readonly FontPreset[] = ['default', 'semibold', 'custom']
 
-function pickFont(f: Partial<FontReplaceConfig> | undefined): FontReplaceConfig {
-  const preset: FontPreset = f?.preset === 'semibold' || f?.preset === 'custom' ? f.preset : 'default'
-  return {
-    preset,
-    ...(f?.customPath ? { customPath: f.customPath } : {}),
-    ...(f?.customFamily ? { customFamily: f.customFamily } : {})
-  }
-}
-
-/** 只取本页字段（旧 settings.json 里已下线开关的残留键不带入提交）。 */
-function pickOpts(o: Partial<L10nOptions> | undefined): L10nOptions {
-  const v = { ...DEFAULT_L10N, ...(o ?? {}) }
-  return {
-    priceInject: !!v.priceInject,
-    minimapReveal: !!v.minimapReveal,
-    atlasReveal: !!v.atlasReveal,
-    viewDistance: v.viewDistance ?? 1,
-    cxTabIcons: !!v.cxTabIcons,
-    campaignRewards: !!v.campaignRewards,
-    minimapIconsBoost: !!v.minimapIconsBoost,
-    fontReplace: pickFont(v.fontReplace)
-  }
-}
-
 function fileBasename(p: string): string {
   const parts = p.split(/[\\/]/)
   return parts[parts.length - 1] || p
@@ -86,8 +45,8 @@ export function L10nView({
   onSaveSettings(s: AppSettings): void
 }): JSX.Element {
   const t = useT()
-  const gp = useGamePatch()
-  const [opts, setOpts] = useState<L10nOptions>(() => pickOpts(settings.l10nOptions))
+  const busy = useAppStore((s) => s.patchBusy)
+  const [opts, setOpts] = useState<L10nOptions>(() => normalizeL10nOptions(settings.l10nOptions))
   const [fontInspect, setFontInspect] = useState<FontFileInspectResult | null>(null)
   const [hud, setHud] = useState<NavHudState | null>(null)
 
@@ -109,7 +68,7 @@ export function L10nView({
 
   // 设置外部变更（如另一会话保存）时同步本地开关。
   useEffect(() => {
-    setOpts(pickOpts(settings.l10nOptions))
+    setOpts(normalizeL10nOptions(settings.l10nOptions))
   }, [settings.l10nOptions])
 
   const commit = (next: L10nOptions): void => {
@@ -131,14 +90,6 @@ export function L10nView({
     }
   }
 
-  const running = gp.status?.gameRunning ?? false
-  const noPath = !(gp.status?.hasGamePath ?? false)
-  const disabled = gp.busy || running || noPath
-
-  // 异界标记摘要（编辑态）：换界石 / 碑牌生效条数，传言注释开启时计全部传言。
-  const marks = resolveMarks(atlasMarksData.affixes, normalizeAtlasMarks(settings.atlasMarks))
-  const rumours = rumourEnabled(normalizeAtlasMarks(settings.atlasMarks)) ? atlasMarksData.rumours.length : 0
-
   return (
     <div className="gp-layout">
       <section className="settings-card">
@@ -148,7 +99,7 @@ export function L10nView({
             <Switch
               key={k}
               checked={opts[k] ?? false}
-              disabled={gp.busy}
+              disabled={busy}
               onChange={(v) => commit({ ...opts, [k]: v })}
               label={t(`l10nView.toggle.${k}.title`)}
             />
@@ -169,7 +120,7 @@ export function L10nView({
                 role="radio"
                 aria-checked={(opts.viewDistance ?? 1) === v}
                 aria-pressed={(opts.viewDistance ?? 1) === v}
-                disabled={gp.busy}
+                disabled={busy}
                 onClick={() => commit({ ...opts, viewDistance: v })}
               >
                 {v === 1 ? t('l10nView.qol.viewDistance.default') : `${v}×`}
@@ -192,7 +143,7 @@ export function L10nView({
                 role="radio"
                 aria-checked={fontCfg.preset === p}
                 aria-pressed={fontCfg.preset === p}
-                disabled={gp.busy}
+                disabled={busy}
                 onClick={() => {
                   setFontInspect(null)
                   commit({ ...opts, fontReplace: { ...fontCfg, preset: p } })
@@ -239,41 +190,13 @@ export function L10nView({
             <button
               type="button"
               className="btn small"
-              disabled={gp.busy}
+              disabled={busy}
               onClick={() => void onBrowseFont()}
             >
               {fontCfg.customPath ? t('l10nView.qol.font.change') : t('l10nView.qol.font.pick')}
             </button>
           </div>
         )}
-
-        <div className="gp-divider" />
-        <div className="link-row">
-          <div>
-            <strong>{t('atlasMarks.summary.title')}</strong>
-            <span>
-              {t('atlasMarks.summary.text', {
-                w: marks.filter((m) => m.target === 'waystone').length,
-                t: marks.filter((m) => m.target === 'tablet').length,
-                r: rumours
-              })}
-            </span>
-          </div>
-          <button type="button" className="btn small" onClick={() => useAppStore.getState().setView('atlas')}>
-            {t('atlasMarks.summary.edit')}
-          </button>
-        </div>
-
-        <GamePatchActions
-          disabled={disabled}
-          busy={gp.busy}
-          progress={gp.progress}
-          stages={gp.stages}
-          result={gp.lastResult}
-          onApply={() => void gp.apply({ domain: 'l10n', l10n: opts })}
-          onRestore={() => void gp.restore('l10n')}
-          canRestore={gp.status?.state === 'patched'}
-        />
       </section>
 
       {/* 图内开荒导航 HUD 控制卡（零读内存，Client.txt 实时联动） */}
@@ -352,14 +275,6 @@ export function L10nView({
           </div>
         </div>
       </section>
-
-      {/* 状态卡紧跟应用区之后（与特效页右栏顺序一致）。 */}
-      <GamePatchStatusCard
-        status={gp.status}
-        statusError={gp.statusError}
-        onRetry={() => void gp.refresh()}
-        onGoSettings={() => useAppStore.getState().setView('settings')}
-      />
     </div>
   )
 }

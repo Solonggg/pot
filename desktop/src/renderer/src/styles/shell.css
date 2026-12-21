@@ -109,8 +109,14 @@
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
+  min-height: 0;
   background: var(--sidebar-bg);
   padding: 8px 0 0;
+}
+.sidebar > nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .nav-group {
   padding: 0 8px;
@@ -177,13 +183,208 @@
   border-radius: var(--radius-pill);
   background: var(--surface);
 }
+.nav-pending-dot {
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+  flex: none;
+}
 .sidebar-foot {
   margin-top: auto;
   padding: 8px;
   border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .sidebar-foot .nav-button {
   margin-bottom: 0;
+}
+
+/* 侧栏全局补丁入口 */
+.sidebar-patch {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.sp-status {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 1px 2px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s var(--ease), color 0.12s var(--ease);
+}
+.sp-status:hover {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+.sp-status .state-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--faint);
+}
+.sp-status.on {
+  color: var(--success);
+}
+.sp-status.on .state-dot {
+  background: var(--success);
+}
+.sp-status.warn {
+  color: var(--warn);
+}
+.sp-status.warn .state-dot {
+  background: var(--warn);
+}
+.sp-status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-restore {
+  flex: none;
+  border: 0;
+  background: transparent;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.12s var(--ease), background 0.12s var(--ease);
+}
+.sp-restore:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+.sp-restore:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sp-apply-btn {
+  width: 100%;
+}
+.sp-progress {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.sp-progress-seg {
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+.sp-progress-seg.done {
+  background: var(--gold-dim);
+}
+.sp-progress-seg.active {
+  background: var(--gold);
+}
+.sp-msg {
+  font-size: 11px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-msg.ok {
+  color: var(--muted);
+}
+.sp-msg.warn {
+  color: var(--warn);
+}
+.sp-popover {
+  position: fixed;
+  left: 196px;
+  bottom: 52px;
+  z-index: 60;
+  width: 288px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--popover-bg);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sp-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sp-pop-time {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sp-pop-domains {
+  display: grid;
+  gap: 4px;
+}
+.sp-pop-domain {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 0.12s var(--ease), background 0.12s var(--ease);
+}
+.sp-pop-domain:hover {
+  border-color: var(--gold-line);
+  background: var(--surface-hover);
+}
+.sp-pop-count {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sp-pop-count.warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+.sp-pop-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+.sp-pop-path > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .state-dot {

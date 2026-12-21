@@ -1,26 +1,26 @@
 /**
- * 异界标记页右栏：游戏内效果示意（按客户端语言）、传言注释开关、应用到游戏。
+ * 异界标记页右栏：游戏内效果示意（按客户端语言）与上下文选项开关。
  * author: wangjie
  */
 import type { AtlasMap, AtlasMarkAffix, AtlasMarksConfig, ExpeditionRumour, RumourColorFrom } from '@shared/atlas-marks'
 import { annotateRumourText, islandTraitText, normalizeExpeditionMarks, rumourGrade } from '@shared/atlas-marks'
-import { GamePatchActions } from '../../components/GamePatchActions'
 import { Switch } from '../../components/Switch'
 import { t as tr, useT } from '../../i18n'
-import type { UseGamePatch } from '../useGamePatch'
 import { clientIsEnglish, currentMin, isEnabled, isListed, sampleText, tabPool, type AtlasTab } from './shared'
 
-/** 游戏内效果：示意 tooltip（换界石 / 碑牌）。 */
+/** 游戏内效果：示意 tooltip（换界石 / 碑牌），下方附「追加标记」开关。 */
 export function AffixPreview({
   tab,
   affixes,
   config,
-  clientLang
+  clientLang,
+  onChange
 }: {
   tab: AtlasTab
   affixes: AtlasMarkAffix[]
   config: AtlasMarksConfig
   clientLang: string
+  onChange(next: AtlasMarksConfig): void
 }): JSX.Element {
   const t = useT()
   const en = clientIsEnglish(clientLang)
@@ -51,6 +51,13 @@ export function AffixPreview({
           ))}
           {plain[1] && <div className="gs-mod">{sampleText(plain[1], null, en)}</div>}
         </div>
+      </div>
+      <div className="atlas-preview-opt">
+        <Switch
+          checked={config.style.withLabel}
+          label={t('atlasMarks.apply.withLabel')}
+          onChange={(v) => onChange({ ...config, style: { ...config.style, withLabel: v } })}
+        />
       </div>
     </section>
   )
@@ -176,75 +183,6 @@ export function RumourOptions({
           </div>
         )}
       </div>
-    </section>
-  )
-}
-
-/** 应用到游戏：未应用改动数 + 标签开关 + 应用 / 还原（只撤异界标记，其余补丁保留）。 */
-export function AtlasApplyPanel({
-  gp,
-  pending,
-  applied,
-  config,
-  onChange,
-  onApply,
-  onRestore
-}: {
-  gp: UseGamePatch
-  pending: number
-  applied: boolean
-  config: AtlasMarksConfig
-  onChange(next: AtlasMarksConfig): void
-  onApply(): void
-  onRestore(): void
-}): JSX.Element {
-  const t = useT()
-  const running = gp.status?.gameRunning ?? false
-  const noPath = !(gp.status?.hasGamePath ?? false)
-  const appliedAt = gp.status?.appliedAt
-  return (
-    <section className="regex-panel">
-      <h4>{t('atlasMarks.apply.title')}</h4>
-      <div className="gp-status-head">
-        {pending > 0 ? (
-          <span className="gp-badge warn">
-            <i className="state-dot" />
-            {t('atlasMarks.apply.pending', { n: pending })}
-          </span>
-        ) : (
-          <span className={`gp-badge${applied ? ' on' : ''}`}>
-            <i className="state-dot" />
-            {applied ? t('atlasMarks.apply.applied') : t('gamefiles.state.unpatched')}
-          </span>
-        )}
-        {appliedAt && (
-          <span className="gp-status-time">
-            {t('gamefiles.status.appliedAt', { time: new Date(appliedAt).toLocaleString() })}
-          </span>
-        )}
-      </div>
-      <Switch
-        checked={config.style.withLabel}
-        label={t('atlasMarks.apply.withLabel')}
-        onChange={(v) => onChange({ ...config, style: { ...config.style, withLabel: v } })}
-      />
-      {running && <div className="gp-restore-hint">{t('gamefiles.status.gameRunning')}</div>}
-      {noPath && <div className="gp-restore-hint">{t('gamefiles.status.noGamePath')}</div>}
-      <GamePatchActions
-        disabled={gp.busy || running || noPath}
-        busy={gp.busy}
-        progress={gp.progress}
-        stages={gp.stages}
-        result={gp.lastResult}
-        onApply={onApply}
-        onRestore={onRestore}
-        canRestore={gp.status?.state === 'patched'}
-      />
-      {gp.lastResult?.warnings?.map((w) => (
-        <div key={w} className="gp-restore-hint">
-          {w}
-        </div>
-      ))}
     </section>
   )
 }

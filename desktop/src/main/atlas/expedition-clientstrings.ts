@@ -38,12 +38,12 @@ function localizedReplacements(clientLang: string): Record<string, string> {
   if (lang === 'simplified chinese') {
     return {
       [UNDISCOVERED_RECIPE_KEY]: `<rgb(${UNDISCOVERED_GOLD_RGB})>{★ 未发现 · 开图鉴}`,
-      [UNDISCOVERED_HOVER_KEY]: `<rgb(${UNDISCOVERED_GOLD_RGB})>{★ 尚未收集此配方} — 铭刻并完成本次石碑即可永久解锁图鉴`
+      [UNDISCOVERED_HOVER_KEY]: `<rgb(${UNDISCOVERED_GOLD_RGB})>{★ 尚未收集此配方} — 铭刻并完成本次遗物即可永久解锁图鉴`
     }
   }
   return {
     [UNDISCOVERED_RECIPE_KEY]: `<rgb(${UNDISCOVERED_GOLD_RGB})>{★ 未發現 · 開圖鑑}`,
-    [UNDISCOVERED_HOVER_KEY]: `<rgb(${UNDISCOVERED_GOLD_RGB})>{★ 尚未收集此配方} — 銘刻並完成本次石碑即可永久解鎖圖鑑`
+    [UNDISCOVERED_HOVER_KEY]: `<rgb(${UNDISCOVERED_GOLD_RGB})>{★ 尚未收集此配方} — 銘刻並完成本次遺物即可永久解鎖圖鑑`
   }
 }
 

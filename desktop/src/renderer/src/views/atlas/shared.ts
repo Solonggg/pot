@@ -18,18 +18,18 @@ export type AtlasTab =
   | 'overseer'
   | 'expedition'
 
-/** 页签：地图、换界石、辐照（通用碑牌）、各玩法碑牌，之间不加分隔线。碑牌用对应玩法的异界地图图标，换界石用物品图标，地图用游戏的地图图钉图标。 */
+/** 页签：换界石、地图、探险、各玩法碑牌，高频核心前置。 */
 export const ATLAS_TABS: { key: AtlasTab; icon: string; kind: TabletKind | null }[] = [
-  { key: 'maps', icon: 'ui/atlas-maps.png', kind: null },
   { key: 'waystone', icon: 'item-icons/endgamemap1.webp', kind: null },
+  { key: 'maps', icon: 'ui/atlas-maps.png', kind: null },
+  { key: 'expedition', icon: 'ui/atlas-expedition.webp', kind: 'expedition' },
   { key: 'irradiated', icon: 'ui/atlas-irradiated.webp', kind: null },
   { key: 'breach', icon: 'ui/atlas-breach.webp', kind: 'breach' },
   { key: 'abyss', icon: 'ui/atlas-abyss.webp', kind: 'abyss' },
   { key: 'ritual', icon: 'ui/atlas-ritual.webp', kind: 'ritual' },
   { key: 'delirium', icon: 'ui/atlas-delirium.webp', kind: 'delirium' },
   { key: 'temple', icon: 'ui/atlas-incursion.webp', kind: 'temple' },
-  { key: 'overseer', icon: 'ui/atlas-mapboss.webp', kind: 'overseer' },
-  { key: 'expedition', icon: 'ui/atlas-expedition.webp', kind: 'expedition' }
+  { key: 'overseer', icon: 'ui/atlas-mapboss.webp', kind: 'overseer' }
 ]
 
 /** 按显示语言取三语文本。 */

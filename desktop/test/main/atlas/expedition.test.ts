@@ -261,7 +261,7 @@ describe('expedition-csd（石碑词缀 + 方案 1 符文行内联大白话效�
     expect(out.main).not.toContain('<nemesismod>{{怪物免疫')
     expect(out.main).toContain(`<rgb(${EXPEDITION_RGB.danger})>{{【致命·禁暴】對怪物的[Hit|擊中]不能[Critical|暴擊]}}`)
     expect(out.main).toContain(
-      `<<ExpedRunePower>> <rgb(${EXPEDITION_RGB.runeGold})>{{★ [PowerRune|力量符文] · 把本石其他所有符文的效果和獎勵全部升級（第一核心）}}`
+      `<<ExpedRunePower>> <rgb(${EXPEDITION_RGB.runeGold})>{{★ [PowerRune|力量符文] · 把本遺物其他所有符文的效果和獎勵全部升級（第一核心）}}`
     )
     expect(out.main).toContain(
       `<<ExpedRuneBloodletting>> <rgb(${EXPEDITION_RGB.runeDanger})>{{✕ [BloodlettingRune|放血符文] · 玩家吸不了血 + 被打疊腐化之血}}`

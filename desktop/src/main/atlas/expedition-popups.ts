@@ -68,7 +68,7 @@ function resolveLangKey(clientLang: string): 'en' | 'tw' | 'cn' {
 
 function scopeLabel(scope: ExpeditionRuneDef['scope'], lang: 'en' | 'tw' | 'cn'): string {
   if (scope === 'power') {
-    return lang === 'en' ? 'Remnant & Runes gain:' : lang === 'cn' ? '石碑与符文获得：' : '石碑與符文獲得：'
+    return lang === 'en' ? 'Remnant & Runes gain:' : lang === 'cn' ? '遗物与符文获得：' : '遺物與符文獲得：'
   }
   if (scope === 'remnant') {
     return lang === 'en' ? 'Remnant channels:' : lang === 'cn' ? '场地技能：' : '場地技能：'

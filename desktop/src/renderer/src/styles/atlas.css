@@ -69,13 +69,8 @@
 
 .atlas-right .gp-status-head { margin-bottom: 10px; }
 .atlas-right .gp-toggles { display: grid; gap: 12px; }
+.atlas-preview-opt { margin-top: 12px; }
 .rumour-from { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; font-size: 12px; color: var(--fg-2); }
-
-/* 补丁工具页：异界标记摘要行 */
-.gp-divider { border-top: 1px solid var(--border-soft); margin: 4px 0; }
-.link-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
-.link-row strong { display: block; font-size: 13px; color: var(--fg); font-weight: 400; }
-.link-row span { color: var(--muted); font-size: 12px; }
 .atlas-page .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* 探险纯原生增强面板（石碑词缀 + 石碑符文角标 + 岛屿特性） */

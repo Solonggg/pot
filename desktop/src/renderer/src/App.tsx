@@ -13,6 +13,7 @@ import { CraftSimView } from './views/CraftSimView'
 import { AtlasMarksView } from './views/AtlasMarksView'
 import { FilterView } from './views/FilterView'
 import { Select } from './components/Select'
+import { computePatchPending, SidebarPatchDock } from './components/SidebarPatchDock'
 import { modifier } from './modifier'
 import { useAppStore, type ViewKey } from './store'
 import type { DisplayLang } from './modifier/match'
@@ -146,6 +147,12 @@ export default function App(): JSX.Element {
   const translatePatch = useAppStore((s) => s.translatePatch)
   const translatingId = useAppStore((s) => s.translatingId)
   const translateError = useAppStore((s) => s.translateError)
+  const patchStatus = useAppStore((s) => s.patchStatus)
+
+  const patchPending = useMemo(
+    () => computePatchPending(settings, patchStatus?.state === 'patched'),
+    [settings, patchStatus?.state]
+  )
 
   // 联盟下拉选项：联盟同步换库后整树重挂载，useMemo([]) 随新实例重新求值（模块级常量会锁死旧清单）
   const poe2Leagues = useMemo(() => modifier.leagues.filter((l) => l.realm === 'poe2'), [])
@@ -203,17 +210,25 @@ export default function App(): JSX.Element {
             return (
               <div key={group} className="nav-group">
                 <div className="sidebar-label">{t(`nav.group.${group}`, lang)}</div>
-                {views.map((key) => (
-                  <button key={key} className={`nav-button${view === key ? ' active' : ''}`} onClick={() => setView(key)}>
-                    {NAV_ICONS[key]}
-                    <span>{t(`view.${key}.title`, lang)}</span>
-                  </button>
-                ))}
+                {views.map((key) => {
+                  const hasDot =
+                    (key === 'atlas' && patchPending.navDot.atlas) ||
+                    (key === 'l10n' && patchPending.navDot.l10n) ||
+                    (key === 'fx' && patchPending.navDot.fx)
+                  return (
+                    <button key={key} className={`nav-button${view === key ? ' active' : ''}`} onClick={() => setView(key)}>
+                      {NAV_ICONS[key]}
+                      <span>{t(`view.${key}.title`, lang)}</span>
+                      {hasDot && <i className="nav-pending-dot" aria-hidden="true" />}
+                    </button>
+                  )
+                })}
               </div>
             )
           })}
         </nav>
         <div className="sidebar-foot">
+          <SidebarPatchDock pending={patchPending} />
           <button className={`nav-button${view === 'settings' ? ' active' : ''}`} onClick={() => setView('settings')}>
             {NAV_ICONS['settings']}
             <span>{t('view.settings.title', lang)}</span>

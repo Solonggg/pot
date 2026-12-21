@@ -201,7 +201,7 @@ export function ExpeditionRemnantPreview({
       <h4>{t('atlasMarks.preview.title')}</h4>
       <div className="exp-preview-stack">
         <div className="game-shot">
-          <div className="gs-head normal">{en ? 'Verisium Remnant (6 Slots)' : '維里西姆殘骸（6 槽）'}</div>
+          <div className="gs-head normal">{en ? 'Verisium Remnant (6 Slots)' : '維里西姆遺物（6 槽）'}</div>
           <div className="gs-body">
             {linesA.map((l, i) => (
               <div key={i} className={`gs-mod ${l.cls}`}>

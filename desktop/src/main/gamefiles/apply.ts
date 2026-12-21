@@ -207,7 +207,8 @@ const L10N_ALL_OFF: L10nToggles = {
 }
 
 /**
- * 组合各域有效开关：请求 domain 取请求值，其余域取「上次已应用」记录。
+ * 组合各域有效开关：
+ * - 'all' → 全局一键应用：补丁工具、异界标记与定向技能均取请求值，历史特效大类缺省沿用 applied；
  * - 'l10n' → 补丁工具页取请求值；
  * - 'fx' → 特效大类取请求值（不动技能屏蔽）；
  * - 'fxSkills' → 定向技能取请求值（不动大类）；
@@ -215,6 +216,14 @@ const L10N_ALL_OFF: L10nToggles = {
  */
 function resolveEffective(req: ApplyRequest, applied: EffectiveOptions): EffectiveOptions {
   switch (req.domain) {
+    case 'all':
+      return {
+        l10n: req.l10n ?? L10N_ALL_OFF,
+        atlas: req.atlas ?? null,
+        fx: req.fx ? (req.fx.categories as FxCategory[]) : applied.fx,
+        skillDirs: req.skillDirs ?? [],
+        skillDims: req.skillDims ?? {}
+      }
     case 'l10n':
       return { ...applied, l10n: req.l10n ?? L10N_ALL_OFF }
     case 'fx':

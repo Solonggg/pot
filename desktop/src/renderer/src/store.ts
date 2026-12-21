@@ -8,6 +8,15 @@ import { modifier } from './modifier'
 import type { DisplayLang } from './modifier/match'
 import type { PatchEntry } from '@shared/patches'
 import type { AppSettings } from '@shared/auth'
+import {
+  buildEffectiveSkillDims,
+  DEFAULT_FX_DIMS,
+  normalizeL10nOptions,
+  type GamePatchResult,
+  type GamePatchStatus,
+  type ProgressEvent
+} from '@shared/gamefiles'
+import { normalizeAtlasMarks } from '@shared/atlas-marks'
 import type { ManifestCheckResult } from '@shared/ipc'
 import type { CraftBridgePayload, RegexBridgePayload } from '@shared/builds/types'
 import { t } from './i18n'
@@ -63,6 +72,8 @@ export const SYNC_DOMAIN_ORDER = ['leagues', 'modifier', 'craft', 'gamedetails',
 export type SyncDomainKey = (typeof SYNC_DOMAIN_ORDER)[number]
 
 let syncProgressBound = false
+let patchProgressBound = false
+let patchFocusBound = false
 
 interface AppState {
   view: ViewKey
@@ -90,6 +101,12 @@ interface AppState {
   pendingCraftBridge: CraftBridgePayload | null
   pendingRegexBridge: RegexBridgePayload | null
   pendingFilterRuleId: string | null
+  /** 全局客户端补丁状态（异界 + 补丁工具 + 特效屏蔽统一一次写回，跨视图保活） */
+  patchStatus: GamePatchStatus | null
+  patchStatusError: boolean
+  patchBusy: boolean
+  patchProgress: ProgressEvent | null
+  patchResult: GamePatchResult | null
   setView: (v: ViewKey) => void
   openBuildInCraftSim: (payload: CraftBridgePayload) => void
   clearCraftBridge: () => void
@@ -112,6 +129,9 @@ interface AppState {
   runSyncAll: () => Promise<void>
   checkManifest: () => Promise<void>
   applyManifest: () => Promise<void>
+  refreshPatchStatus: () => Promise<void>
+  applyAllPatches: () => Promise<void>
+  restoreAllPatches: () => Promise<void>
 }
 
 export const useAppStore = create<AppState>((set, get) => {
@@ -169,6 +189,11 @@ export const useAppStore = create<AppState>((set, get) => {
     pendingCraftBridge: null,
     pendingRegexBridge: null,
     pendingFilterRuleId: null,
+    patchStatus: null,
+    patchStatusError: false,
+    patchBusy: false,
+    patchProgress: null,
+    patchResult: null,
 
     setView: (v) => set({ view: v }),
     openBuildInCraftSim: (payload) => set({ pendingCraftBridge: payload, view: 'craftsim' }),
@@ -226,6 +251,18 @@ export const useAppStore = create<AppState>((set, get) => {
         .catch(() => {})
       // macOS 红绿灯避让
       if (window.pot.platform === 'darwin') document.body.classList.add('darwin')
+      // 绑定全局补丁进度并首拉状态；切回窗口时自动刷新游戏运行态
+      if (!patchProgressBound && window.pot?.gamefiles?.onProgress) {
+        patchProgressBound = true
+        window.pot.gamefiles.onProgress((ev) => set({ patchProgress: ev }))
+      }
+      if (!patchFocusBound) {
+        patchFocusBound = true
+        window.addEventListener('focus', () => {
+          if (!get().patchBusy) void get().refreshPatchStatus()
+        })
+      }
+      void get().refreshPatchStatus()
     },
 
     refreshPatches: async () => {
@@ -255,14 +292,29 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     saveSettings: async (next) => {
+      const prev = get().settings
       const prevLeague = get().league
       const saved = await window.pot.settings.save(next)
       const nextLang = langParam ? initialLang : saved.displayLang || get().lang
       const nextLeague = saved.defaultLeague || get().league
-      set({ settings: saved, lang: nextLang, league: nextLeague })
+      const patchEdited =
+        next.atlasMarks !== prev.atlasMarks ||
+        next.l10nOptions !== prev.l10nOptions ||
+        next.fxSkills !== prev.fxSkills ||
+        next.fxDims !== prev.fxDims ||
+        next.fxSkillDims !== prev.fxSkillDims
+      set((s) => ({
+        settings: saved,
+        lang: nextLang,
+        league: nextLeague,
+        patchResult: patchEdited ? null : s.patchResult
+      }))
       applyTheme()
       if (nextLeague && nextLeague !== prevLeague) {
         window.pot.prices.leagueChanged(nextLeague)
+      }
+      if (saved.gamePath !== prev.gamePath) {
+        void get().refreshPatchStatus()
       }
     },
 
@@ -389,6 +441,68 @@ export const useAppStore = create<AppState>((set, get) => {
           manifestApplying: false,
           syncProgress: { ...s.syncProgress, manifest: { phase: 'done' } }
         }))
+      }
+    },
+
+    refreshPatchStatus: async () => {
+      if (!window.pot?.gamefiles?.status) return
+      try {
+        const s = await window.pot.gamefiles.status()
+        set({ patchStatus: s, patchStatusError: false })
+      } catch (e) {
+        console.error('[gamefiles] 状态读取失败：', e)
+        set({ patchStatusError: true })
+      }
+    },
+
+    applyAllPatches: async () => {
+      if (get().patchBusy || !window.pot?.gamefiles?.apply) return
+      const s = get().settings
+      const skillDirs = s.fxSkills ?? []
+      const skillDims = buildEffectiveSkillDims(skillDirs, s.fxDims ?? DEFAULT_FX_DIMS, s.fxSkillDims ?? {})
+      set({ patchBusy: true, patchProgress: { stage: 'extract', done: 0, total: 1 }, patchResult: null })
+      try {
+        const res = await window.pot.gamefiles.apply({
+          domain: 'all',
+          l10n: normalizeL10nOptions(s.l10nOptions),
+          atlas: normalizeAtlasMarks(s.atlasMarks),
+          skillDirs,
+          skillDims
+        })
+        set({ patchResult: res })
+        await get().reloadSettings()
+        await get().refreshPatchStatus()
+      } catch (err) {
+        set({
+          patchResult: {
+            ok: false,
+            errorCode: 'failed',
+            errorMessage: err instanceof Error ? err.message : String(err)
+          }
+        })
+      } finally {
+        set({ patchBusy: false, patchProgress: null })
+      }
+    },
+
+    restoreAllPatches: async () => {
+      if (get().patchBusy || !window.pot?.gamefiles?.restore) return
+      set({ patchBusy: true, patchProgress: null, patchResult: null })
+      try {
+        const res = await window.pot.gamefiles.restore()
+        set({ patchResult: res })
+        await get().reloadSettings()
+        await get().refreshPatchStatus()
+      } catch (err) {
+        set({
+          patchResult: {
+            ok: false,
+            errorCode: 'failed',
+            errorMessage: err instanceof Error ? err.message : String(err)
+          }
+        })
+      } finally {
+        set({ patchBusy: false, patchProgress: null })
       }
     }
   }

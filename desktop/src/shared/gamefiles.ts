@@ -143,13 +143,106 @@ export interface FxDimsSyncResult {
 }
 
 /**
- * 应用域：一次「应用」只提交哪一域的开关（其余域沿用上次实际应用状态）。
+ * 应用域：
+ * - 'all'：全局一键应用（补丁工具 + 异界标记 + 技能特效屏蔽一次性合并写回）；
  * - 'l10n'：补丁工具页（物价注入 + qol 补丁）；
  * - 'fx'：特效大类开关（只带 fx.categories，不动定向技能）；
  * - 'fxSkills'：定向屏蔽技能目录（只带 skillDirs，不动大类）；
  * - 'atlas'：异界页的异界标记（词缀高亮 + 岛屿传言注释）。
  */
-export type ApplyDomain = 'l10n' | 'fx' | 'fxSkills' | 'atlas'
+export type ApplyDomain = 'all' | 'l10n' | 'fx' | 'fxSkills' | 'atlas'
+
+/** 补丁工具页全关默认值（用于归一化与未应用改动比对）。 */
+export const DEFAULT_L10N_OPTIONS: L10nOptions = {
+  priceInject: false,
+  minimapReveal: false,
+  atlasReveal: false,
+  viewDistance: 1,
+  cxTabIcons: false,
+  campaignRewards: false,
+  minimapIconsBoost: false,
+  fontReplace: { preset: 'default' }
+}
+
+/** 归一化补丁工具页选项（忽略历史遗留键，补全默认值）。 */
+export function normalizeL10nOptions(raw: Partial<L10nOptions> | null | undefined): L10nOptions {
+  const v = { ...DEFAULT_L10N_OPTIONS, ...(raw ?? {}) }
+  const f = v.fontReplace
+  const preset: FontPreset = f?.preset === 'semibold' || f?.preset === 'custom' ? f.preset : 'default'
+  return {
+    priceInject: !!v.priceInject,
+    minimapReveal: !!v.minimapReveal,
+    atlasReveal: !!v.atlasReveal,
+    viewDistance: v.viewDistance ?? 1,
+    cxTabIcons: !!v.cxTabIcons,
+    campaignRewards: !!v.campaignRewards,
+    minimapIconsBoost: !!v.minimapIconsBoost,
+    fontReplace: {
+      preset,
+      ...(preset === 'custom' && f?.customPath ? { customPath: f.customPath } : {}),
+      ...(preset === 'custom' && f?.customFamily ? { customFamily: f.customFamily } : {})
+    }
+  }
+}
+
+/** 补丁工具页与上次实际应用之间的改动项数（未应用过时以全关为基线）。 */
+export function countL10nPendingChanges(
+  current: Partial<L10nOptions> | null | undefined,
+  applied: Partial<L10nOptions> | null | undefined
+): number {
+  const cur = normalizeL10nOptions(current)
+  const prev = normalizeL10nOptions(applied)
+  let n = 0
+  if (cur.priceInject !== prev.priceInject) n++
+  if (cur.minimapReveal !== prev.minimapReveal) n++
+  if (cur.atlasReveal !== prev.atlasReveal) n++
+  if (cur.viewDistance !== prev.viewDistance) n++
+  if (cur.cxTabIcons !== prev.cxTabIcons) n++
+  if (cur.campaignRewards !== prev.campaignRewards) n++
+  if (cur.minimapIconsBoost !== prev.minimapIconsBoost) n++
+  const curFont = `${cur.fontReplace?.preset ?? 'default'}:${cur.fontReplace?.preset === 'custom' ? (cur.fontReplace.customPath ?? '') : ''}`
+  const prevFont = `${prev.fontReplace?.preset ?? 'default'}:${prev.fontReplace?.preset === 'custom' ? (prev.fontReplace.customPath ?? '') : ''}`
+  if (curFont !== prevFont) n++
+  return n
+}
+
+/** 构建技能屏蔽的有效维度映射（每个已选目录取 custom ?? global）。 */
+export function buildEffectiveSkillDims(
+  skillDirs: readonly string[],
+  globalDims: readonly FxDim[],
+  customDims: Record<string, FxDim[]>
+): Record<string, FxDim[]> {
+  const out: Record<string, FxDim[]> = {}
+  for (const d of skillDirs) out[d] = [...(customDims[d] ?? globalDims)]
+  return out
+}
+
+const dimsSig = (dims: readonly FxDim[] | undefined): string =>
+  [...(dims ?? DEFAULT_FX_DIMS)].sort().join(',')
+
+/** 特效屏蔽页与上次实际应用之间的改动项数（增删技能目录或有效屏蔽维度变化各算 1 项）。 */
+export function countFxPendingChanges(
+  currentDirs: readonly string[] | undefined,
+  globalDims: readonly FxDim[] | undefined,
+  customDims: Record<string, FxDim[]> | undefined,
+  appliedDirs: readonly string[] | undefined,
+  appliedSkillDims: Record<string, FxDim[]> | undefined
+): number {
+  const gDims = globalDims ?? DEFAULT_FX_DIMS
+  const cDims = customDims ?? {}
+  const curMap = new Map<string, string>()
+  for (const d of currentDirs ?? []) curMap.set(d, dimsSig(cDims[d] ?? gDims))
+  const prevMap = new Map<string, string>()
+  for (const d of appliedDirs ?? []) prevMap.set(d, dimsSig(appliedSkillDims?.[d] ?? DEFAULT_FX_DIMS))
+  let n = 0
+  for (const [d, sig] of curMap) {
+    if (!prevMap.has(d) || prevMap.get(d) !== sig) n++
+  }
+  for (const d of prevMap.keys()) {
+    if (!curMap.has(d)) n++
+  }
+  return n
+}
 
 /** 可按域还原的域（'fx' 同时撤销大类与定向技能）。 */
 export type RestoreDomain = 'l10n' | 'fx' | 'atlas'

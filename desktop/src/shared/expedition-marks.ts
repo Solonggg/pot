@@ -88,7 +88,7 @@ export const EXPEDITION_REMNANT_MODS: readonly ExpeditionRemnantModDef[] = [
     tier: 'danger',
     defaultOn: true,
     tag: { cn: '【致命·禁暴】', tw: '【致命·禁暴】', en: '[NO CRIT] ' },
-    text: { cn: '击中怪物不能造成暴击（原版无色）', tw: '對怪物的擊中不能暴擊（原版無色）', en: 'Hits against Monsters cannot be Critical Hits' }
+    text: { cn: '击中怪物不能造成暴击', tw: '對怪物的擊中不能暴擊', en: 'Hits against Monsters cannot be Critical Hits' }
   },
   {
     statId: 'kill_enemy_on_hit_if_under_20%_life',
@@ -104,7 +104,7 @@ export const EXPEDITION_REMNANT_MODS: readonly ExpeditionRemnantModDef[] = [
     tier: 'danger',
     defaultOn: true,
     tag: { cn: '【致命·石化】', tw: '【致命·石化】', en: '[PETRIFY] ' },
-    text: { cn: '符文怪物击中施加石化（原版无色）', tw: '符文怪物擊中時造成石化（原版無色）', en: 'Runic Monsters inflict Petrification on Hit' }
+    text: { cn: '符文怪物击中施加石化', tw: '符文怪物擊中時造成石化', en: 'Runic Monsters inflict Petrification on Hit' }
   },
   {
     statId: 'remove_%_of_current_energy_shield_on_hit',
@@ -205,7 +205,7 @@ export const EXPEDITION_REMNANT_MODS: readonly ExpeditionRemnantModDef[] = [
     accent: 'emerald',
     defaultOn: true,
     tag: { cn: '★【+1铭刻槽·必炸】', tw: '★【+1銘刻槽·必炸】', en: '★ [+1 SLOT] ' },
-    text: { cn: '为残片添加一个可铭刻栏位（符文石阵）', tw: '為遺物添加一個銘刻槽位（符文石陣）', en: 'Adds an Inscribable slot to the Remnant (Runic Henge)' }
+    text: { cn: '为遗物添加一个可铭刻栏位（符文石阵）', tw: '為遺物添加一個銘刻槽位（符文石陣）', en: 'Adds an Inscribable slot to the Remnant (Runic Henge)' }
   },
   {
     statId: 'expedition_twinned_elites',
@@ -213,7 +213,7 @@ export const EXPEDITION_REMNANT_MODS: readonly ExpeditionRemnantModDef[] = [
     tier: 'reward',
     defaultOn: true,
     tag: { cn: '★【双倍符文怪】', tw: '★【雙倍符文怪】', en: '★ [DUPLICATED RUNIC] ' },
-    text: { cn: '复制符文怪物（双倍产出）', tw: '符文怪物被複製（雙倍產出）', en: 'Runic Monsters are Duplicated' }
+    text: { cn: '复制符文怪物', tw: '符文怪物被複製', en: 'Runic Monsters are Duplicated' }
   },
   {
     statId: 'expedition_monsters_logbook_chance_+%',
@@ -230,7 +230,7 @@ export const EXPEDITION_REMNANT_MODS: readonly ExpeditionRemnantModDef[] = [
     accent: 'emerald',
     defaultOn: true,
     tag: { cn: '★【阿兹莫里魂灵】', tw: '★【阿茲莫里魂靈】', en: '★ [AZMERI WISP] ' },
-    text: { cn: '包含阿兹莫里魂灵（特殊遗物）', tw: '含有一個阿茲莫里魂靈（特殊遺物）', en: 'Contains an Azmeri Spirit' }
+    text: { cn: '包含阿兹莫里魂灵', tw: '含有一個阿茲莫里魂靈', en: 'Contains an Azmeri Spirit' }
   },
   {
     statId: 'expedition_remnant_karui_totem_bonus',
@@ -449,16 +449,16 @@ export const EXPEDITION_RUNES: readonly ExpeditionRuneDef[] = [
     name: { cn: '力量', tw: '力量', en: 'Power' },
     tileLines: { cn: ['强化', '其他'], tw: ['強化', '其他'], en: ['BUFF', 'ALL'] },
     inlineEffect: {
-      cn: '把本石其他所有符文的效果和奖励全部升级（第一核心）',
-      tw: '把本石其他所有符文的效果和獎勵全部升級（第一核心）',
+      cn: '把本遗物其他所有符文的效果和奖励全部升级（第一核心）',
+      tw: '把本遺物其他所有符文的效果和獎勵全部升級（第一核心）',
       en: 'Upgrades ALL other runes on this stone & boosts rewards (T0)'
     },
     popupLines: [
       {
         tone: 'gold',
         text: {
-          cn: '把这块石碑上所有其他符文的效果和奖励全部升级变强',
-          tw: '把這塊石碑上所有其他符文的效果和獎勵全部升級變強',
+          cn: '把这块遗物上所有其他符文的效果和奖励全部升级变强',
+          tw: '把這塊遺物上所有其他符文的效果和獎勵全部升級變強',
           en: 'Upgrades every other rune on this Remnant to stronger, more rewarding versions'
         }
       }

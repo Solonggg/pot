@@ -1,20 +1,14 @@
 /**
- * 特效屏蔽视图：左列为「技能定向屏蔽」大面积多列网格（搜索 + 分段过滤 + 批量操作），
- * 右列为「屏蔽维度」全局开关卡（含应用/还原操作区）+ 底部状态卡。
- * 屏蔽维度：全局维度作用于全部已勾选技能；单个技能可在其卡片齿轮里自定义覆盖
- * （有自定义即完全按自定义，不再看全局）。每技能弹层只渲染该技能实际存在的维度（来自运行时扫描）。
- * 应用只提交本页定向屏蔽（domain='fxSkills'）；汉化/大类由 main 沿用上次实际应用状态。
+ * 特效屏蔽视图：左列为「技能屏蔽」多列网格（搜索 + 分段过滤 + 批量操作），
+ * 右列为「屏蔽维度」全局开关卡；应用与还原统一走侧栏全局补丁入口。
  * author: wangjie
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
 import type { FxDim, FxDimsResult, FxGemDetail, FxGemDetails, FxSkillEntry } from '@shared/gamefiles'
 import { DEFAULT_FX_DIMS } from '@shared/gamefiles'
-import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
-import { GamePatchActions } from '../components/GamePatchActions'
 import { Switch } from '../components/Switch'
 import { GemTooltip } from '../components/poe-tooltip/GemTooltip'
-import { useGamePatch } from './useGamePatch'
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
@@ -191,7 +185,7 @@ export function FxView({
 }): JSX.Element {
   const t = useT()
   const lang = useAppStore((s) => s.lang)
-  const gp = useGamePatch()
+  const busy = useAppStore((s) => s.patchBusy)
 
   const [skillDirs, setSkillDirs] = useState<string[]>(settings.fxSkills ?? [])
   // 用户收藏的技能目录（本地态），初始化自设置，settings 变化时同步。
@@ -231,8 +225,7 @@ export function FxView({
     // 后台拉一次宝石详情表，缺失或失败均返回空表，不阻塞网格渲染。
     getFxGemDetails().then(setGemDetails)
     // 只读维度缓存（瞬时，不哈希不扫描）；未同步过时弹层提示去设置页同步。
-    gp.fxDims().then(setDimsResult)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    void window.pot?.gamefiles?.fxDims().then(setDimsResult)
   }, [])
 
   // 卸载时清掉悬浮定时器。
@@ -438,23 +431,6 @@ export function FxView({
     persist([], favs, globalDims, {})
   }
 
-  const running = gp.status?.gameRunning ?? false
-  const noPath = !(gp.status?.hasGamePath ?? false)
-  const disabled = gp.busy || running || noPath
-  const canRestore = gp.status?.state === 'patched'
-
-  // 技能卡应用：构造 skillDims（每个已选 dir 取 custom ?? 全局），整表随 domain='fxSkills' 提交；
-  // 不对可用维度做交集（plan 对不存在的文件/块天然 no-op）。
-  const onApplySkills = (): void => {
-    const skillDims: Record<string, FxDim[]> = {}
-    for (const d of skillDirs) skillDims[d] = customDims[d] ?? globalDims
-    void gp.apply({ domain: 'fxSkills', skillDirs, skillDims })
-  }
-  // 按域还原：只撤特效补丁（大类 + 定向技能），汉化保留。
-  const onRestore = (): void => {
-    void gp.restore('fx')
-  }
-
   // 打开维度弹层：阻断勾选/冒泡，清掉悬浮，记录锚点。
   const openPop = (g: SkillGroup, el: HTMLElement): void => {
     onCellLeave()
@@ -487,33 +463,13 @@ export function FxView({
               <Switch
                 key={d}
                 checked={globalDims.includes(d)}
-                disabled={gp.busy}
+                disabled={busy}
                 onChange={() => toggleGlobalDim(d)}
                 label={t(`fxView.dims.${d}`)}
               />
             ))}
           </div>
-
-          {/* 应用区（提交 skillDirs + skillDims，还原只撤特效域）：随屏蔽维度卡放右栏。 */}
-          <GamePatchActions
-            disabled={disabled}
-            busy={gp.busy}
-            progress={gp.progress}
-            stages={gp.stages}
-            result={gp.lastResult}
-            onApply={onApplySkills}
-            onRestore={onRestore}
-            canRestore={canRestore}
-          />
         </section>
-
-        {/* 游戏更新状态卡：贴右栏底部（margin-top:auto），屏蔽维度之下。 */}
-        <GamePatchStatusCard
-          status={gp.status}
-          statusError={gp.statusError}
-          onRetry={() => void gp.refresh()}
-          onGoSettings={() => useAppStore.getState().setView('settings')}
-        />
       </div>
 
       <section className="settings-card fx-skills-card">
@@ -537,15 +493,15 @@ export function FxView({
             aria-label={t('fxView.skills.searchPlaceholder')}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button className="btn ghost sm" disabled={gp.busy} onClick={selectAllVisible}>
+          <button className="btn ghost sm" disabled={busy} onClick={selectAllVisible}>
             {t('fxView.skills.selectAll')}
           </button>
-          <button className="btn ghost sm" disabled={gp.busy} onClick={invertVisible}>
+          <button className="btn ghost sm" disabled={busy} onClick={invertVisible}>
             {t('fxView.skills.invert')}
           </button>
           <button
             className="btn ghost sm"
-            disabled={gp.busy || skillDirs.length === 0}
+            disabled={busy || skillDirs.length === 0}
             onClick={clearAll}
           >
             {t('fxView.skills.clear')}
@@ -587,7 +543,7 @@ export function FxView({
                 <input
                   type="checkbox"
                   checked={checked}
-                  disabled={gp.busy}
+                  disabled={busy}
                   onChange={() => toggleGroup(g)}
                 />
                 {rep.icon ? (

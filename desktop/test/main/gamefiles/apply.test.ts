@@ -13,7 +13,15 @@ import {
   type EffectiveOptions
 } from '@main/gamefiles/apply'
 import type { PatchPlan, Replacement } from '@main/gamefiles/types'
-import type { ApplyRequest, FxDim, GamePatchStatus, ProgressEvent } from '@shared/gamefiles'
+import {
+  buildEffectiveSkillDims,
+  countFxPendingChanges,
+  countL10nPendingChanges,
+  type ApplyRequest,
+  type FxDim,
+  type GamePatchStatus,
+  type ProgressEvent
+} from '@shared/gamefiles'
 
 function rep(path: string): Replacement {
   return { path, srcFile: `/tmp/${path.replace(/\//g, '_')}` }
@@ -661,5 +669,72 @@ describe('异界标记域（atlas）', () => {
     expect(deps.buildAtlasPlan).not.toHaveBeenCalled()
     expect(captured.applied?.atlas).toBeNull()
     expect(captured.applied?.fx).toEqual(['particles'])
+  })
+})
+
+describe('全局一键应用域（all）与跨页未应用计数', () => {
+  const ATLAS_CONFIG = {
+    presetOff: [],
+    presetMin: {},
+    custom: {},
+    rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' as const, notes: {} },
+    style: { withLabel: true },
+    maps: {}
+  }
+
+  it('all 域一次提交同时写入 l10n + atlas + fxSkills，并保留历史 fx 大类', async () => {
+    const { deps, calls, captured } = makeDeps({
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({ ...APPLIED_NONE, fx: ['ground'] }))
+    })
+    const skillDims = buildEffectiveSkillDims(['metadata/effects/spells/arc'], ['particles', 'lights'], {})
+    const res = await applyPatches(
+      {
+        domain: 'all',
+        l10n: { priceInject: true },
+        atlas: ATLAS_CONFIG,
+        skillDirs: ['metadata/effects/spells/arc'],
+        skillDims
+      },
+      deps
+    )
+    expect(res.ok).toBe(true)
+    expect(res.replaced).toBe(3)
+    expect(calls).toEqual(['heal', 'baselineIndex', 'l10n', 'fx', 'atlas', 'restore', 'backup', 'write', 'stamp', 'persist'])
+    expect(captured.applied?.l10n.priceInject).toBe(true)
+    expect(captured.applied?.atlas).toEqual(ATLAS_CONFIG)
+    expect(captured.applied?.skillDirs).toEqual(['metadata/effects/spells/arc'])
+    expect(captured.applied?.fx).toEqual(['ground'])
+  })
+
+  it('all 域全空且已打补丁时自动还原到官方原始', async () => {
+    const { deps, calls } = makeDeps({
+      getBaselineIndexFile: vi.fn(async () => {
+        calls.push('baselineIndex')
+        return '/ud/backups/b1/_.index.bin'
+      }),
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({ ...APPLIED_NONE, l10n: { priceInject: true } }))
+    })
+    const res = await applyPatches({ domain: 'all', l10n: { priceInject: false }, atlas: undefined, skillDirs: [], skillDims: {} }, deps)
+    expect(res.ok).toBe(true)
+    expect(res.restored).toBe(true)
+    expect(calls).toContain('clearApplied')
+  })
+
+  it('countL10nPendingChanges 准确统计开关、视距与字体变更', () => {
+    expect(countL10nPendingChanges(undefined, undefined)).toBe(0)
+    expect(countL10nPendingChanges({ priceInject: true, viewDistance: 1.25 }, undefined)).toBe(2)
+    expect(
+      countL10nPendingChanges(
+        { priceInject: true, viewDistance: 1.25, fontReplace: { preset: 'semibold' } },
+        { priceInject: true, viewDistance: 1.25, fontReplace: { preset: 'default' } }
+      )
+    ).toBe(1)
+  })
+
+  it('countFxPendingChanges 准确统计技能增删与维度变更', () => {
+    expect(countFxPendingChanges([], ['particles'], {}, [], {})).toBe(0)
+    expect(countFxPendingChanges(['a', 'b'], ['particles'], {}, ['a'], { a: ['particles'] })).toBe(1)
+    expect(countFxPendingChanges(['a'], ['particles', 'sounds'], {}, ['a'], { a: ['particles'] })).toBe(1)
+    expect(countFxPendingChanges(['a'], ['particles'], { a: ['lights'] }, ['a'], { a: ['lights'] })).toBe(0)
   })
 })
