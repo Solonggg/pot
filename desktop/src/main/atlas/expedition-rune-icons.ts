@@ -211,6 +211,35 @@ export function loadExpeditionRunePng(
   return img
 }
 
+/**
+ * 优先加载与目标裁切尺寸像素 1:1 对应的预渲染 PNG（如 `arcane@67.png`），
+ * 消除 80→67 / 80→59 / 80→49 非整数缩放导致的繁中笔画模糊；若无精确尺寸文件则回退至基准 PNG。
+ */
+export function loadExpeditionRunePngForSize(
+  pngName: string,
+  cropSize: number,
+  clientLang = 'traditional chinese',
+  assetRoot?: string | null
+): RgbaImage {
+  const root = assetRoot ?? resolveExpeditionRuneAssetRoot()
+  if (!root) {
+    throw new Error('探险符文贴图：缺少内置资源目录 resources/qol/expedition-runes，请重新构建或安装应用')
+  }
+  const lang = runeAssetLangForClient(clientLang)
+  const sizedName = pngName.replace(/\.png$/i, `@${cropSize}.png`)
+  if (sizedName !== pngName) {
+    const sizedFile = join(root, lang, sizedName)
+    const cached = pngCache.get(sizedFile)
+    if (cached) return cached
+    if (existsSync(sizedFile)) {
+      const img = decodePngRgba(readFileSync(sizedFile))
+      pngCache.set(sizedFile, img)
+      return img
+    }
+  }
+  return loadExpeditionRunePng(pngName, clientLang, root)
+}
+
 function clampByte(v: number): number {
   return v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v)
 }
@@ -325,8 +354,8 @@ export function patchExpeditionRuneTileDds(
 
 /**
  * 方案 3：强化 `RunePropagation*.dds` 词缀传递槽外框像素（保留 GGG 原版精准形状与透明区）：
- *   将原有暗青灰外框提亮染色为高对比发光亮青 `#2EE6D6` → 高光 `#D0FFF9`，并补一层柔和外发光，
- *   让点开石碑或密典时一眼盯住哪些槽位会向后续出土怪物传递。
+ *   将原有暗青灰外框重映射为高饱和霓虹翠绿 `#12E688` → 雕刻脊线高光 `#A4FFDA`（彻底避开钴蓝肉度档与亮金收益档），
+ *   保留顶部三尖冠浮雕层次而不炸白，并在紧贴框外补一层利落的深翠黑轮廓边，使其在浅色羊皮纸和深色石碑上都锐利跳脱。
  */
 export function boostPropagationPixels(src: RgbaImage, cropW: number, cropH: number): RgbaImage {
   const { width, height } = src
@@ -334,8 +363,8 @@ export function boostPropagationPixels(src: RgbaImage, cropW: number, cropH: num
   const ch = Math.min(cropH, height)
   const out = new Uint8Array(src.data.length)
 
-  // 第一遍：计算外发光距离场的简化 3×3/5×5 峰值 alpha 晕染
-  const halo = new Float32Array(width * height)
+  // 第一遍：计算紧贴外框 2px 内的深色对比轮廓边距离场（在浅色密典羊皮纸上切出清晰边界）
+  const rim = new Float32Array(width * height)
   for (let y = 0; y < ch; y++) {
     for (let x = 0; x < cw; x++) {
       const a = src.data[(y * width + x) * 4 + 3] / 255
@@ -347,16 +376,16 @@ export function boostPropagationPixels(src: RgbaImage, cropW: number, cropH: num
           const nx = x + dx
           if (nx < 0 || nx >= cw) continue
           const dist = Math.hypot(dx, dy)
-          if (dist > 2.4) continue
-          const falloff = a * (1 - dist / 2.6) * 0.65
+          if (dist > 2.15) continue
+          const falloff = a * (1 - dist / 2.35) * 0.88
           const idx = ny * width + nx
-          if (falloff > halo[idx]) halo[idx] = falloff
+          if (falloff > rim[idx]) rim[idx] = falloff
         }
       }
     }
   }
 
-  // 第二遍：将主体像素重映射到亮青→暖白高光色带，并叠加外层亮青柔光
+  // 第二遍：将主体像素重映射到翠绿→薄荷高光色带（保留原版浮雕明暗对比不泛白），外缘叠加深翠黑对比边
   for (let y = 0; y < ch; y++) {
     for (let x = 0; x < cw; x++) {
       const idx = y * width + x
@@ -368,21 +397,21 @@ export function boostPropagationPixels(src: RgbaImage, cropW: number, cropH: num
 
       if (sa > 0.04) {
         const lum = Math.min(1, 0.299 * sr + 0.587 * sg + 0.114 * sb)
-        // 低亮区域转高饱和亮青 (#1CD4C8)，高亮脊线转暖白青 (#D8FFF9)
-        const hi = Math.pow(lum, 0.72)
-        const nr = 28 + hi * (224 - 28)
-        const ng = 212 + hi * (255 - 212)
-        const nb = 200 + hi * (248 - 200)
-        const na = Math.min(1, Math.pow(sa, 0.62) * 1.18)
+        // 保留原版雕刻明暗曲线：阴影段深翠 (#08BA6E)，高亮脊线薄荷白 (#A4FFDA)
+        const hi = Math.pow(lum, 0.98)
+        const nr = 8 + hi * (164 - 8)
+        const ng = 186 + hi * (255 - 186)
+        const nb = 110 + hi * (216 - 110)
+        const na = Math.min(1, Math.pow(sa, 0.8) * 1.08)
         out[off] = clampByte(nr)
         out[off + 1] = clampByte(ng)
         out[off + 2] = clampByte(nb)
         out[off + 3] = clampByte(na * 255)
-      } else if (halo[idx] > 0.02) {
-        out[off] = 46
-        out[off + 1] = 230
-        out[off + 2] = 214
-        out[off + 3] = clampByte(halo[idx] * 255)
+      } else if (rim[idx] > 0.03) {
+        out[off] = 6
+        out[off + 1] = 36
+        out[off + 2] = 24
+        out[off + 3] = clampByte(rim[idx] * 255)
       }
     }
   }

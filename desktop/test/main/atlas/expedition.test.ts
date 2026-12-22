@@ -43,6 +43,7 @@ import {
   buildFullCoverageRuneCanvas,
   collectRuneIconJobs,
   loadExpeditionRunePng,
+  loadExpeditionRunePngForSize,
   patchExpeditionRuneTileDds,
   patchPropagationDds,
   resolveExpeditionRuneAssetRoot,
@@ -178,7 +179,7 @@ describe('shared/expedition-marks', () => {
 })
 
 describe('预渲染 CoreText 符文 PNG 资源完整性', () => {
-  it('tw / cn / en 三语全部 33 枚 80×80 大字贴图与 6 枚 40×40 怪血条红标均存在且解码无误', () => {
+  it('tw / cn / en 三语全部 33 枚大字贴图（80/67/59/49 原生尺寸）与 6 枚怪血条红标（40/29）均存在且解码无误', () => {
     const root = resolveExpeditionRuneAssetRoot()
     expect(root).not.toBeNull()
     for (const lang of ['traditional chinese', 'simplified chinese', 'english']) {
@@ -186,10 +187,18 @@ describe('预渲染 CoreText 符文 PNG 资源完整性', () => {
         const img = loadExpeditionRunePng(`${r.id}.png`, lang, root)
         expect(img.width).toBe(80)
         expect(img.height).toBe(80)
+        for (const sz of [67, 59, 49]) {
+          const sized = loadExpeditionRunePngForSize(`${r.id}.png`, sz, lang, root)
+          expect(sized.width).toBe(sz)
+          expect(sized.height).toBe(sz)
+        }
         if (r.combatAlert) {
           const eimg = loadExpeditionRunePng(`enemy_${r.id}.png`, lang, root)
           expect(eimg.width).toBe(40)
           expect(eimg.height).toBe(40)
+          const e29 = loadExpeditionRunePngForSize(`enemy_${r.id}.png`, 29, lang, root)
+          expect(e29.width).toBe(29)
+          expect(e29.height).toBe(29)
         }
       }
     }
@@ -392,17 +401,19 @@ describe('BC7 全覆盖大字贴图 + 方案 3 传递槽发光 + 方案 4 怪血
     expect(canvas1k.data[(64 * 68 + 64) * 4 + 3]).toBe(0)
   })
 
-  it('方案 3：boostPropagationPixels 与 patchPropagationDds 将暗青传递框提亮发光且不破坏透明外区', () => {
+  it('方案 3：boostPropagationPixels 与 patchPropagationDds 将传递框转为高对比翠绿并带深色对比轮廓且不破坏透明外区', () => {
     const origImg = makePropRingImage(116, 184)
     const boosted = boostPropagationPixels(origImg, 107, 175)
-    // 环上像素变为高饱和亮青（G/B 通道 > 200，alpha 提亮）
+    // 环上像素变为高饱和霓虹翠绿（G > 200 且明显高于 R/B，与钴蓝肉度档拉开色相）
     const ringOff = (12 * 116 + 40) * 4
-    expect(boosted.data[ringOff + 1]).toBeGreaterThan(210)
-    expect(boosted.data[ringOff + 2]).toBeGreaterThan(200)
-    expect(boosted.data[ringOff + 3]).toBeGreaterThan(200)
-    // 紧贴环外的 1px 位置产生亮青柔光 halo
-    const haloOff = (9 * 116 + 40) * 4
-    expect(boosted.data[haloOff + 3]).toBeGreaterThan(40)
+    expect(boosted.data[ringOff + 1]).toBeGreaterThan(205)
+    expect(boosted.data[ringOff + 1]).toBeGreaterThan(boosted.data[ringOff + 2] + 30)
+    expect(boosted.data[ringOff + 1]).toBeGreaterThan(boosted.data[ringOff] + 90)
+    expect(boosted.data[ringOff + 3]).toBeGreaterThan(190)
+    // 紧贴环外的 1px 位置产生深翠黑对比外轮廓（避免浅羊皮纸泛白糊边）
+    const rimOff = (9 * 116 + 40) * 4
+    expect(boosted.data[rimOff + 3]).toBeGreaterThan(40)
+    expect(boosted.data[rimOff + 1]).toBeLessThan(60)
     // 远离边框的外部透明区与 padding 保持纯透明
     expect(boosted.data[(2 * 116 + 2) * 4 + 3]).toBe(0)
     expect(boosted.data[(180 * 116 + 112) * 4 + 3]).toBe(0)

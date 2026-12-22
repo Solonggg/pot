@@ -672,11 +672,11 @@ export function encodeBc7Block(block: Uint8Array): Uint8Array {
   if (best.error === 0) return best.bytes
 
   // 仅当存在明显误差时尝试 Mode 5（独立 Alpha）和 Mode 7（双子集分割），兼顾画质与速度
-  if (best.error > 180) {
+  if (best.error > 120) {
     const m5 = encodeBlockMode5(block)
     if (m5.error < best.error) best = m5
   }
-  if (best.error > 1200) {
+  if (best.error > 450) {
     const m7 = encodeBlockMode7(block)
     if (m7.error < best.error) best = m7
   }

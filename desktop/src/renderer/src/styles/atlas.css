@@ -111,10 +111,10 @@
 .exp-rune-ref-body { margin-top: 8px; padding: 10px 12px; display: grid; gap: 10px; text-align: left; }
 .exp-ref-group { display: grid; gap: 6px; }
 .exp-ref-heading { font-size: 11px; font-weight: 600; }
-.exp-ref-heading.tier-gold { color: #ffd84d; }
-.exp-ref-heading.tier-danger { color: #ff5c72; }
-.exp-ref-heading.tier-tank { color: #56d1f0; }
-.exp-ref-heading.tier-muted { color: #9aa2af; }
+.exp-ref-heading.tier-gold { color: #ffd234; }
+.exp-ref-heading.tier-danger { color: #ff4a3d; }
+.exp-ref-heading.tier-tank { color: #68aeff; }
+.exp-ref-heading.tier-muted { color: #b8c0cc; }
 .exp-ref-grid { display: flex; flex-wrap: wrap; gap: 8px; }
 .exp-ref-item { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 54px; }
 .exp-ref-name { font-size: 10px; color: #b9ab94; line-height: 1.2; text-align: center; }
@@ -143,12 +143,12 @@
 }
 .exp-slot-frame.is-prop-vanilla { border-color: rgba(110, 134, 148, 0.45); }
 .exp-slot-frame.is-prop-hi {
-  border: 1.5px solid #2ee6d6;
-  background: linear-gradient(180deg, rgba(16, 56, 62, 0.65), rgba(12, 24, 30, 0.92));
-  box-shadow: 0 0 10px rgba(46, 230, 214, 0.45), inset 0 0 8px rgba(46, 230, 214, 0.2);
+  border: 1.5px solid #16e68a;
+  background: linear-gradient(180deg, rgba(10, 62, 38, 0.72), rgba(8, 26, 18, 0.94));
+  box-shadow: 0 0 10px rgba(22, 230, 138, 0.42), inset 0 0 8px rgba(22, 230, 138, 0.18);
 }
 .exp-prop-tag { font: 600 9px/1 var(--font-body); color: #7e8a94; }
-.exp-prop-tag.is-hi { color: #7ff7eb; }
+.exp-prop-tag.is-hi { color: #8affcf; }
 
 .exp-slot-tile, .exp-mini-tile {
   position: relative;
@@ -166,24 +166,28 @@
   text-align: center;
 }
 .exp-slot-tile.tier-gold, .exp-mini-tile.tier-gold {
-  background: linear-gradient(180deg, #3e2b09, #1c1304);
-  border: 2px solid #f7c544;
-  color: #ffe896;
+  background: linear-gradient(180deg, #5a3a07, #281803);
+  border: 2px solid #ffd234;
+  box-shadow: 0 0 0 1px rgba(14, 10, 4, 0.96);
+  color: #fff1a8;
 }
 .exp-slot-tile.tier-danger, .exp-mini-tile.tier-danger {
-  background: linear-gradient(180deg, #4e0d17, #23050a);
-  border: 2px solid #ff3654;
+  background: linear-gradient(180deg, #700d0d, #340405);
+  border: 2px solid #ff3a2c;
+  box-shadow: 0 0 0 1px rgba(18, 4, 4, 0.96);
   color: #ffffff;
 }
 .exp-slot-tile.tier-tank, .exp-mini-tile.tier-tank {
-  background: linear-gradient(180deg, #0d2e3e, #071822);
-  border: 2px solid #34bde0;
-  color: #c8f4ff;
+  background: linear-gradient(180deg, #122860, #081230);
+  border: 2px solid #4c94ff;
+  box-shadow: 0 0 0 1px rgba(6, 10, 24, 0.96);
+  color: #e8f4ff;
 }
 .exp-slot-tile.tier-muted, .exp-mini-tile.tier-muted {
-  background: linear-gradient(180deg, #1d1f24, #121418);
-  border: 1.5px solid #4d535e;
-  color: #9ca4b1;
+  background: linear-gradient(180deg, #22252b, #131519);
+  border: 1.5px solid #626a78;
+  box-shadow: 0 0 0 1px rgba(10, 11, 14, 0.94);
+  color: #c2c8d2;
 }
 .exp-tile-star {
   position: absolute;
@@ -215,9 +219,9 @@
 .exp-inline-row { font: 500 11px/1.38 var(--font-body); }
 .exp-inline-row.vanilla { color: #8786fd; }
 .exp-inline-row.tier-gold { color: #ffd84d; }
-.exp-inline-row.tier-danger { color: #ff4e5e; }
-.exp-inline-row.tier-tank { color: #56d1f0; }
-.exp-inline-row.tier-muted { color: #9aa2af; }
+.exp-inline-row.tier-danger { color: #ff4238; }
+.exp-inline-row.tier-tank { color: #68aeff; }
+.exp-inline-row.tier-muted { color: #b8c0cc; }
 
 .exp-enemy-preview {
   display: flex;

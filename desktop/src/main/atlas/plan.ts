@@ -35,7 +35,7 @@ import { clientStringsPath, injectUndiscoveredRecipeHighlight } from './expediti
 import { injectExpeditionRunePopups, keywordPopupsPath } from './expedition-popups'
 import {
   collectRuneIconJobs,
-  loadExpeditionRunePng,
+  loadExpeditionRunePngForSize,
   patchExpeditionRuneTileDds,
   patchPropagationDds,
   RUNE_PROPAGATION_VARIANTS
@@ -296,13 +296,6 @@ export async function buildAtlasPlan(
     let patchedFiles = 0
     let missingFiles = 0
     for (const job of runeJobs) {
-      let tilePng
-      try {
-        tilePng = loadExpeditionRunePng(job.pngName, clientLang, io.expeditionRuneAssetRoot)
-      } catch (e) {
-        warnings.push(`探险符文贴图跳过（${job.pngName}）：${e instanceof Error ? e.message : String(e)}`)
-        continue
-      }
       for (const v of job.variants) {
         const ddsDisk = extracted[v.ddsPath]
         if (!ddsDisk) {
@@ -310,6 +303,12 @@ export async function buildAtlasPlan(
           continue
         }
         try {
+          const tilePng = loadExpeditionRunePngForSize(
+            job.pngName,
+            v.cropSize,
+            clientLang,
+            io.expeditionRuneAssetRoot
+          )
           const hdrDisk = extracted[v.headerPath]
           const hdrBuf = hdrDisk ? io.readFile(hdrDisk) : null
           const out = patchExpeditionRuneTileDds(io.readFile(ddsDisk), hdrBuf, tilePng, v.cropSize)

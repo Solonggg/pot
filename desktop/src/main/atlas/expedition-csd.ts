@@ -28,14 +28,14 @@ export const EXPEDITION_CSD_PATHS = {
 
 /** 石碑词缀与 4 档符文着色色板（PoE2 原生 <rgb(r,g,b)>）。 */
 export const EXPEDITION_RGB = {
-  danger: '255,78,94',
+  danger: '255,66,56',
   warn: '255,168,54',
   reward: '255,216,77',
-  emerald: '54,226,145',
+  emerald: '36,232,146',
   runeGold: '255,216,77',
-  runeDanger: '255,78,94',
-  runeTank: '86,209,240',
-  runeMuted: '154,162,175'
+  runeDanger: '255,66,56',
+  runeTank: '104,174,255',
+  runeMuted: '184,192,204'
 } as const
 
 const RUNE_TIER_RGB: Record<ExpeditionRuneTier, string> = {
