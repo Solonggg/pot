@@ -2,7 +2,7 @@
  * 官方 trade2 双向精准查价查询构造器 & 前 10 单中位价算法（纯函数、零网络 I/O）。
  *
  * 同时支撑：
- *   - 方案 1：生成精确的官方 `pathofexile.com/trade2/search/poe2/{league}?q=...` 一键直达链接；
+ *   - 方案 1：生成精确的官方 `pathofexile.com/trade2/search/poe2/{league}/{statelessId}`（或 `?q={"query":...,"sort":...}`）一键直达链接；
  *   - 方案 2：生成 `/api/trade2/search/poe2/{league}` POST 请求体，并对拉回的挂单列表做去钓鱼异常值中位价估算。
  *
  * author: wangjie
@@ -25,7 +25,7 @@ export interface TradeQueryRequest {
   stats: TradeStatFilterSpec[]
 }
 
-/** game.db baseCode → 官方 trade2 category.option 规范映射 */
+/** game.db baseCode → 官方 trade2 category.option 规范映射（对齐 game.db item_class.trade_category） */
 const BASE_TO_TRADE_CATEGORY: Record<string, string> = {
   Bow: 'weapon.bow',
   Crossbow: 'weapon.crossbow',
@@ -43,9 +43,14 @@ const BASE_TO_TRADE_CATEGORY: Record<string, string> = {
   Claw: 'weapon.claw',
   Spear: 'weapon.spear',
   Flail: 'weapon.flail',
+  TrapTool: 'weapon.trap',
+  Talisman: 'weapon.talisman',
   Quiver: 'armour.quiver',
   Focus: 'armour.focus',
   Shield: 'armour.shield',
+  TowerShield: 'armour.shield',
+  Targe: 'armour.shield',
+  CrestShield: 'armour.shield',
   Buckler: 'armour.buckler',
   Helmet: 'armour.helmet',
   'Body Armour': 'armour.chest',
@@ -54,6 +59,29 @@ const BASE_TO_TRADE_CATEGORY: Record<string, string> = {
   Amulet: 'accessory.amulet',
   Ring: 'accessory.ring',
   Belt: 'accessory.belt'
+}
+
+/** 根据词缀英文原文提取官方 trade2 筛选下限（区间取下限，双区间点伤取两下限均值，固定值取原值；多行复合词返回 undefined）。 */
+export function inferTradeStatMin(textEn: string | null | undefined, relaxRatio = 1): number | undefined {
+  if (!textEn || textEn.includes('\n')) return undefined
+  // 1) 括号数值区间：如 (155—169)% 或 Adds (34—51) to (58—86)
+  const rangeLows = [...textEn.matchAll(/\((-?\d+(?:\.\d+)?)\s*[—–-]\s*-?\d+(?:\.\d+)?\)/g)].map((m) => Number(m[1]))
+  if (rangeLows.length >= 2) {
+    const avg = (rangeLows[0] + rangeLows[1]) / 2
+    const val = Math.floor(avg * relaxRatio)
+    return Number.isFinite(val) && val > 0 ? val : undefined
+  }
+  if (rangeLows.length === 1) {
+    const val = Math.floor(rangeLows[0] * relaxRatio)
+    return Number.isFinite(val) && val > 0 ? val : undefined
+  }
+  // 2) 固定数值词缀：如 35% increased Movement Speed / +4 to Level of all Lightning Spell Skills
+  const fixed = textEn.match(/(?:^|\s)\+?(\d+(?:\.\d+)?)%?(?:\s|$)/)
+  if (fixed) {
+    const n = Number(fixed[1])
+    if (Number.isFinite(n) && n > 0) return n
+  }
+  return undefined
 }
 
 function toTradeStatId(statId: string, fractured?: boolean): string {
@@ -86,7 +114,7 @@ export function buildTrade2SearchPayload(req: TradeQueryRequest): Record<string,
     .filter((s) => s.statId && s.statId.includes('stat_'))
     .map((s) => ({
       id: toTradeStatId(s.statId, s.fractured),
-      ...(typeof s.min === 'number' ? { value: { min: s.min } } : {})
+      ...(typeof s.min === 'number' && Number.isFinite(s.min) ? { value: { min: s.min } } : {})
     }))
 
   const miscFilters: Record<string, unknown> = {
@@ -97,12 +125,30 @@ export function buildTrade2SearchPayload(req: TradeQueryRequest): Record<string,
   }
 
   const equipmentFilters: Record<string, unknown> = {}
-  if (req.armourCat === 'int') equipmentFilters.es = { min: 1 }
-  else if (req.armourCat === 'str') equipmentFilters.ar = { min: 1 }
-  else if (req.armourCat === 'dex') equipmentFilters.ev = { min: 1 }
-  else if (req.armourCat === 'dex_int') {
+  if (req.armourCat === 'int') {
+    equipmentFilters.es = { min: 1 }
+    equipmentFilters.ar = { max: 0 }
+    equipmentFilters.ev = { max: 0 }
+  } else if (req.armourCat === 'str') {
+    equipmentFilters.ar = { min: 1 }
+    equipmentFilters.ev = { max: 0 }
+    equipmentFilters.es = { max: 0 }
+  } else if (req.armourCat === 'dex') {
+    equipmentFilters.ev = { min: 1 }
+    equipmentFilters.ar = { max: 0 }
+    equipmentFilters.es = { max: 0 }
+  } else if (req.armourCat === 'str_dex') {
+    equipmentFilters.ar = { min: 1 }
+    equipmentFilters.ev = { min: 1 }
+    equipmentFilters.es = { max: 0 }
+  } else if (req.armourCat === 'str_int') {
+    equipmentFilters.ar = { min: 1 }
+    equipmentFilters.es = { min: 1 }
+    equipmentFilters.ev = { max: 0 }
+  } else if (req.armourCat === 'dex_int') {
     equipmentFilters.ev = { min: 1 }
     equipmentFilters.es = { min: 1 }
+    equipmentFilters.ar = { max: 0 }
   }
 
   const filters: Record<string, unknown> = {
@@ -123,11 +169,27 @@ export function buildTrade2SearchPayload(req: TradeQueryRequest): Record<string,
   }
 }
 
-/** 构造官方浏览器一键打开链接（方案 1，无需登录直接展示精确筛选结果）。 */
-export function buildTrade2WebUrl(req: TradeQueryRequest): string {
+/** 构造带无状态 ID 的官方 PoE2 trade2 浏览器直达链接（`/trade2/search/poe2/{league}/{id}`）。 */
+export function buildTrade2WebUrlFromId(league: string, searchId: string): string {
+  const encLeague = encodeURIComponent(league || 'Standard')
+  return `https://www.pathofexile.com/trade2/search/poe2/${encLeague}/${encodeURIComponent(searchId)}`
+}
+
+/**
+ * 构造官方浏览器一键打开链接（方案 1，无需登录直接展示精确筛选结果）：
+ * - 若传入 `encodeQueryId`（主进程 `zlib.gzipSync` + base64url），直接生成 PoE2 原生无状态路径链接 `/{league}/{id}`；
+ * - 否则生成带完整 `{"query":...,"sort":...}` 包装的 `?q=` 链接（主进程打开时也会自动升级为无状态路径链接）。
+ */
+export function buildTrade2WebUrl(
+  req: TradeQueryRequest,
+  encodeQueryId?: (queryObj: unknown) => string
+): string {
   const payload = buildTrade2SearchPayload(req)
+  if (encodeQueryId) {
+    return buildTrade2WebUrlFromId(req.league, encodeQueryId(payload.query))
+  }
   const league = encodeURIComponent(req.league || 'Standard')
-  const q = encodeURIComponent(JSON.stringify(payload.query))
+  const q = encodeURIComponent(JSON.stringify(payload))
   return `https://www.pathofexile.com/trade2/search/poe2/${league}?q=${q}`
 }
 

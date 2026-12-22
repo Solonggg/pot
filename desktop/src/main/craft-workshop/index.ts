@@ -9,6 +9,7 @@
 import { app, BrowserWindow, clipboard, globalShortcut, ipcMain, shell } from 'electron'
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { IPC } from '@shared/ipc'
 import {
   DEFAULT_CRAFT_HUD_PREFS,
@@ -22,10 +23,41 @@ import {
 import {
   buildTrade2SearchPayload,
   buildTrade2WebUrl,
+  buildTrade2WebUrlFromId,
   computeTradeMedianEx,
   type TradeQueryRequest
 } from '@shared/craft-solver/workshop/trade-query'
 import { loadSettings } from '../settings/service'
+
+/** 将 PoE2 trade2 query 对象离线编码为官方原生无状态路径 ID（gzip + OS=0x00 + base64url，与官网接口完全同构）。 */
+export function encodeTrade2QueryId(queryObj: unknown): string {
+  const gz = gzipSync(Buffer.from(JSON.stringify(queryObj), 'utf8'))
+  if (gz.length > 9) gz[9] = 0x00
+  return gz.toString('base64url')
+}
+
+/** 若传入 `?q=` 形式的 trade2 链接，自动升级为 PoE2 官方原生无状态路径链接 `/{league}/{id}`，彻底避免网页端 `?q=` 解析失败。 */
+export function normalizeTrade2BrowserUrl(rawUrl: string): string {
+  const parsed = new URL(rawUrl)
+  if (!ALLOWED_TRADE_HOSTS.has(parsed.hostname.toLowerCase())) {
+    throw new Error('仅允许打开官方 pathofexile.com 市集链接')
+  }
+  const qRaw = parsed.searchParams.get('q')
+  const m = /^\/trade2\/search\/poe2\/([^/]+)\/?$/.exec(parsed.pathname)
+  if (qRaw && m) {
+    try {
+      const obj = JSON.parse(qRaw) as Record<string, unknown>
+      const queryBody = obj && typeof obj === 'object' && 'query' in obj && obj.query ? obj.query : obj
+      if (queryBody && typeof queryBody === 'object') {
+        const league = decodeURIComponent(m[1])
+        return buildTrade2WebUrlFromId(league, encodeTrade2QueryId(queryBody))
+      }
+    } catch {
+      /* 非 JSON 时保留原链接 */
+    }
+  }
+  return parsed.toString()
+}
 
 const UA = 'Pot/0.1 (PoE2 Craft Workshop; contact: pot-desktop)'
 const ALLOWED_TRADE_HOSTS = new Set(['pathofexile.com', 'www.pathofexile.com'])
@@ -276,7 +308,7 @@ export async function fetchTrade2MedianPrice(
   req: TradeQueryRequest,
   divinePriceEx: number
 ): Promise<WorkshopTradePriceResult> {
-  const webUrl = buildTrade2WebUrl(req)
+  const webUrl = buildTrade2WebUrl(req, encodeTrade2QueryId)
   const payload = buildTrade2SearchPayload(req)
   const cacheKey = `${req.league}|${JSON.stringify(payload.query)}`
   const hit = tradeCache.get(cacheKey)
@@ -346,13 +378,16 @@ export async function fetchTrade2MedianPrice(
       return { ok: false, webUrl, error: '前 10 单未找到有效通货报价' }
     }
     const dp = divinePriceEx > 0 ? divinePriceEx : 250
+    const rawDiv = medianEx / dp
+    const medianDiv = rawDiv >= 1 ? Math.round(rawDiv * 10) / 10 : Math.max(0.01, Math.round(rawDiv * 100) / 100)
+    const resolvedWebUrl = searchJson.id ? buildTrade2WebUrlFromId(req.league, searchJson.id) : webUrl
     const out: WorkshopTradePriceResult = {
       ok: true,
       medianEx,
-      medianDiv: Math.round((medianEx / dp) * 10) / 10,
+      medianDiv,
       sampleCount: count,
       cached: false,
-      webUrl
+      webUrl: resolvedWebUrl
     }
     tradeCache.set(cacheKey, { at: Date.now(), result: out })
     return out
@@ -378,14 +413,11 @@ export function registerCraftWorkshopIpc(): void {
   )
   ipcMain.handle(IPC.workshopOpenTradeUrl, async (_e, rawUrl: string) => {
     try {
-      const parsed = new URL(rawUrl)
-      if (!ALLOWED_TRADE_HOSTS.has(parsed.hostname.toLowerCase())) {
-        return { ok: false, error: '仅允许打开官方 pathofexile.com 市集链接' }
-      }
-      await shell.openExternal(parsed.toString())
+      const targetUrl = normalizeTrade2BrowserUrl(rawUrl)
+      await shell.openExternal(targetUrl)
       return { ok: true }
-    } catch {
-      return { ok: false, error: '无效链接' }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : '无效链接' }
     }
   })
   ipcMain.handle(IPC.workshopHudStatus, () => buildHudSnapshot())

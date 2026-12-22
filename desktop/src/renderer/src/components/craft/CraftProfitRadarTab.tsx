@@ -18,6 +18,7 @@ import {
   buildWorkshopRecipesWithDemand,
   computeWorkshopScore,
   evaluateThreeStarts,
+  inferTradeStatMin,
   sortWorkshopItems,
   type EvaluatedWorkshopItem,
   type StartKind,
@@ -280,6 +281,17 @@ export function CraftProfitRadarTab({
   const buildTradeReq = (item: EvaluatedWorkshopItem, kind: 'base' | 'finished') => {
     const startKind = item.bestStart
     const st = item.starts[startKind]
+    const built = buildCraftClassPools(item.recipe.baseCode, item.recipe.armourCat)
+    const minForTarget = (tg: (typeof item.targets)[number], relaxRatio: number): number | undefined => {
+      if (!built) return undefined
+      const side = tg.gen === 'prefix' ? built.cls.prefix : built.cls.suffix
+      const tTier = tg.tier.tier ?? 1
+      const hit =
+        side.find((m) => m.statId === tg.statId && m.tier === tTier) ??
+        side.find((m) => m.family === tg.family && m.tier === tTier) ??
+        side.find((m) => m.family === tg.family && m.tier <= tTier)
+      return inferTradeStatMin(hit?.textEn, relaxRatio)
+    }
     const stats =
       kind === 'base'
         ? startKind === 'white'
@@ -287,9 +299,16 @@ export function CraftProfitRadarTab({
           : st.anchorTargetId
             ? item.targets
                 .filter((tg) => tg.targetId === st.anchorTargetId)
-                .map((tg) => ({ statId: tg.statId, fractured: startKind === 'fracture' }))
+                .map((tg) => ({
+                  statId: tg.statId,
+                  min: minForTarget(tg, 1),
+                  fractured: startKind === 'fracture'
+                }))
             : []
-        : item.targets.slice(0, 4).map((tg) => ({ statId: tg.statId }))
+        : item.targets.slice(0, 4).map((tg) => ({
+            statId: tg.statId,
+            min: minForTarget(tg, 0.9)
+          }))
     return {
       league,
       baseCode: item.recipe.baseCode,
@@ -500,8 +519,10 @@ export function CraftProfitRadarTab({
           const expPct = Math.min(100, (st.expectedCostEx / maxBar) * 100)
           const p90Pct = Math.min(100, (st.p90CostEx / maxBar) * 100)
           const sellPct = Math.min(100, (active.sellPriceEx / maxBar) * 100)
-          const curBaseDiv = Math.round((st.baseCostEx / dp) * 10) / 10
-          const curSellDiv = Math.round((active.sellPriceEx / dp) * 10) / 10
+          const rawBaseDiv = st.baseCostEx / dp
+          const curBaseDiv = rawBaseDiv >= 1 ? Math.round(rawBaseDiv * 10) / 10 : Math.round(rawBaseDiv * 100) / 100
+          const rawSellDiv = active.sellPriceEx / dp
+          const curSellDiv = rawSellDiv >= 1 ? Math.round(rawSellDiv * 10) / 10 : Math.round(rawSellDiv * 100) / 100
 
           return (
             <div className="regex-panel cw-detail" data-testid="workshop-detail-card">

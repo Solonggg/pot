@@ -25,14 +25,17 @@ import {
   type CraftMod
 } from '@/modifier/craft'
 import {
+  WORKSHOP_RECIPE_TEMPLATES,
   buildCraftPriceTable,
   buildTrade2SearchPayload,
   buildTrade2WebUrl,
+  buildTrade2WebUrlFromId,
   buildWorkshopRecipesWithDemand,
   computeTradeMedianEx,
   detectCollateralWins,
   evaluateThreeStarts,
   generateBatchStashRegex,
+  inferTradeStatMin,
   parsePoE2ClipboardItem,
   planCraftingStrategies,
   suggestCostDowngrades,
@@ -44,6 +47,7 @@ import {
   type SolSocket,
   type TargetAffixSpec
 } from '@shared/craft-solver'
+import { gzipSync, gunzipSync } from 'node:zlib'
 
 function reTierMods(mods: CraftMod[]): CraftMod[] {
   const byKey = new Map<string, CraftMod[]>()
@@ -383,6 +387,78 @@ describe('做装工坊（Workshop）纯领域层验证', () => {
       stats: [{ statId: 'explicit.stat_1509134228', min: 155 }]
     })
     expect(url).toContain('https://www.pathofexile.com/trade2/search/poe2/')
+    // ?q= 兜底必须包含外层 { query, sort }，不能裸传 query
+    const qParam = new URL(url).searchParams.get('q')
+    expect(qParam).toBeTruthy()
+    const parsedQ = JSON.parse(qParam!) as { query?: unknown; sort?: unknown }
+    expect(parsedQ.query).toBeTruthy()
+    expect(parsedQ.sort).toEqual({ price: 'asc' })
+
+    // 传入无状态 gzip+base64url 编码器时生成官方原生路径链接 /{league}/{id}
+    const statelessUrl = buildTrade2WebUrl(
+      {
+        league: 'Conquerors of Wraeclast',
+        baseCode: 'TrapTool',
+        itemLevel: 82,
+        kind: 'base',
+        startKind: 'blue',
+        stats: [{ statId: 'explicit.stat_1037193709', min: 96 }]
+      },
+      (q) => {
+        const gz = gzipSync(Buffer.from(JSON.stringify(q), 'utf8'))
+        gz[9] = 0x00
+        return gz.toString('base64url')
+      }
+    )
+    expect(statelessUrl).not.toContain('?q=')
+    const segId = statelessUrl.split('/').pop()!
+    const decoded = JSON.parse(gunzipSync(Buffer.from(segId, 'base64url')).toString('utf8')) as {
+      filters: { type_filters: { filters: { category?: { option: string }; rarity?: { option: string } } } }
+      stats: Array<{ filters: Array<{ id: string; value?: { min?: number } }> }>
+    }
+    expect(decoded.filters.type_filters.filters.category?.option).toBe('weapon.trap')
+    expect(decoded.filters.type_filters.filters.rarity?.option).toBe('magic')
+    expect(decoded.stats[0].filters[0]).toEqual({ id: 'explicit.stat_1037193709', value: { min: 96 } })
+    expect(buildTrade2WebUrlFromId('Conquerors of Wraeclast', 'abc123')).toBe(
+      'https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/abc123'
+    )
+
+    // 纯防御与复合防御均正确排他（纯 ES 胸甲排除 AR/EV）
+    const esChest = buildTrade2SearchPayload({
+      league: 'Conquerors of Wraeclast',
+      baseCode: 'Body Armour',
+      armourCat: 'int',
+      itemLevel: 82,
+      kind: 'base',
+      startKind: 'white',
+      stats: []
+    })
+    const eq = (esChest.query as { filters: { equipment_filters?: { filters: Record<string, unknown> } } }).filters
+      .equipment_filters?.filters
+    expect(eq).toEqual({ es: { min: 1 }, ar: { max: 0 }, ev: { max: 0 } })
+
+    // 数值下限提取：单区间 / 双点伤区间 / 固定值 / 多行复合词
+    expect(inferTradeStatMin('(155—169)% increased Physical Damage')).toBe(155)
+    expect(inferTradeStatMin('Adds (77—98) to (115—148) Cold Damage')).toBe(96)
+    expect(inferTradeStatMin('35% increased Movement Speed')).toBe(35)
+    expect(inferTradeStatMin('+4 to Level of all Lightning Spell Skills')).toBe(4)
+    expect(inferTradeStatMin('+(26—30) to maximum Energy Shield\n(39—42)% increased Energy Shield')).toBeUndefined()
+
+    // 全部 18 套内置选品的 baseCode 均能映射到有效 trade2 category
+    for (const tpl of WORKSHOP_RECIPE_TEMPLATES) {
+      const p = buildTrade2SearchPayload({
+        league: 'Conquerors of Wraeclast',
+        baseCode: tpl.baseCode,
+        armourCat: tpl.armourCat,
+        itemLevel: tpl.itemLevel,
+        kind: 'base',
+        startKind: 'white',
+        stats: []
+      })
+      const cat = (p.query as { filters: { type_filters: { filters: { category?: { option: string } } } } }).filters
+        .type_filters.filters.category?.option
+      expect(cat, `recipe ${tpl.id} (${tpl.baseCode}) missing trade2 category`).toBeTruthy()
+    }
 
     // 去钓鱼异常值中位价测试（最低 1ex 钓鱼价 + 最高 999D 挂单被剔除）
     const med = computeTradeMedianEx(
