@@ -382,7 +382,7 @@ struct PricesScreen: View {
                                lines: d.map { pickLines($0.en.lines, $0.cn?.lines, $0.tw?.lines) } ?? [])
         }
         let value = league.value, live = live, isUnique = unique
-        store.present { PriceDetail(live: live, id: r.id, opened: e, card: card, league: value, isUnique: isUnique) }
+        store.present(edgeToEdge: true) { PriceDetail(live: live, id: r.id, opened: e, card: card, league: value, isUnique: isUnique) }
     }
 
     private func retry() {

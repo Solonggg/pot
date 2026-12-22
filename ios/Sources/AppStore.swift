@@ -8,6 +8,8 @@ struct SheetItem: Identifiable {
     let view: AnyView
     /// true = 悬浮卡（遮罩压暗、卡片贴底），false = 底部弹层。
     let floating: Bool
+    /// true = 内容贴合弹层顶缘与左右边（用于带稀有度氛围头栏的详情弹层，自行管理抓手与滚动）。
+    let edgeToEdge: Bool
 }
 
 /// 跨页跳转市集并立即发起搜索的一次性请求（带唯一 id，保证重复搜索同条件也会触发 onChange）。
@@ -203,9 +205,9 @@ final class AppStore {
         }
     }
 
-    /// 弹出全局弹层：floating 为 true 是贴底悬浮卡，否则是底部弹层；同步驱动遮罩与内容同帧进场
-    func present<V: View>(floating: Bool = false, @ViewBuilder _ content: () -> V) {
-        let item = SheetItem(view: AnyView(content()), floating: floating)
+    /// 弹出全局弹层：floating 为 true 是贴底悬浮卡；edgeToEdge 为 true 让详情头栏铺满弹层顶缘。
+    func present<V: View>(floating: Bool = false, edgeToEdge: Bool = false, @ViewBuilder _ content: () -> V) {
+        let item = SheetItem(view: AnyView(content()), floating: floating, edgeToEdge: edgeToEdge)
         withAnimation(Motion.sheetIn) {
             sheet = item
             sheetShown = true

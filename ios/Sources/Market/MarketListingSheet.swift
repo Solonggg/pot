@@ -1,6 +1,7 @@
-// 市集挂单详情（底部弹层）：物品头与整件状态、价格（折算神圣石、即时购买的金币）、分区同结果卡（稀有物品前后缀补空位）、卖家；
-// 底部操作：找相似、放进做装、复制链接；主按钮即刻购买为「前往藏身处」（登录官网后请官网把角色传送到卖家藏身处，未登录或失败提示先登录），
-// 面对面交易为「复制私聊」。
+// 市集挂单详情（官方 PoE2 居中骨架 × Pot iOS 瓦尔玄铁风格）：
+//   - 顶部铺满官方稀有度色谱氛围头栏（含 1.0 符锻/符炼蓝晶头栏）与右上轻量「阶数」切换胶囊；
+//   - 正文保留官方逐行居中属性、需求、附魔/固有/符文，仅在显式词缀上方留一道轻淡稀有度光丝；
+//   - 显式词缀采用「左：无框前/后 T 阶 · 中：居中正文 · 右：无括号数值范围」三栏对齐布局，底部 1:1 沿用 Pot iOS 原生价格/卖家/操作栏。
 // author: wangjie
 import SwiftUI
 
@@ -11,6 +12,7 @@ struct MarketListingSheet: View {
     let rates: MarketRates
     let link: URL?
     let onSimilar: (MarketQuery) -> Void
+    @State private var showTiers = true
     @State private var copied: String?
     /// 前往藏身处：nil 未点，false 请求中，true 已请求
     @State private var traveled: Bool?
@@ -21,43 +23,393 @@ struct MarketListingSheet: View {
     private var item: TradeItem { result.item }
     private var listing: TradeListing { result.listing }
     private var base: MarketItem? { item.baseType.flatMap { (try? store.gameData?.marketBaseIndex())?[$0] } }
+    private var variant: UniqueVariantKind? { item.rarity == "Unique" ? uniqueVariantKind(baseType: item.baseType) : nil }
 
     private var lines: [MarketItemLine] { MarketItemLines.of(item, classCode: classCode, store) }
 
+    private var tone: ItemDetailTone {
+        switch item.rarity {
+        case "Unique": variant != nil ? .runicUnique : .unique
+        case "Rare": .rare
+        case "Magic": .magic
+        case "Gem": .gem
+        case "Currency": .currency
+        default: .normal
+        }
+    }
+
+    private var headerTitle: String {
+        if item.rarity == "Unique" {
+            return MarketItemTitle.name(item, base, store)
+        }
+        let baseName = MarketItemTitle.name(item, base, store)
+        if store.lang == .en, item.rarity == "Rare", let name = item.name, !name.isEmpty {
+            return name
+        }
+        return baseName
+    }
+
+    private var headerSubtitle: String? {
+        if item.rarity == "Unique" {
+            let sub = base?.name(store.lang) ?? item.baseType
+            return (sub?.isEmpty == false && sub != headerTitle) ? sub : nil
+        }
+        if item.rarity == "Rare" {
+            if store.lang == .en {
+                let baseName = base?.name(.en) ?? item.baseType
+                return (baseName?.isEmpty == false && baseName != headerTitle) ? baseName : nil
+            }
+            if let name = item.name, !name.isEmpty, name != headerTitle {
+                return name
+            }
+        }
+        return nil
+    }
+
+    private var headerContext: String? {
+        item.rarity.map { store.t("ios.market.rarity" + $0) }
+    }
+
+    private var explicitLines: [MarketItemLine] {
+        let raw = lines.filter { $0.kind == "explicit" || $0.kind == "veiled" }
+        if item.rarity == "Unique" { return raw }
+        let prefixes = raw.filter { $0.line.side == "prefix" }
+        let suffixes = raw.filter { $0.line.side == "suffix" }
+        let others = raw.filter { $0.line.side != "prefix" && $0.line.side != "suffix" }
+        return prefixes + suffixes + others
+    }
+
+    private var hasTierOrRange: Bool {
+        explicitLines.contains { l in
+            l.line.tier != nil || l.kind == "veiled" || !ItemDetailModFormat.ranges(from: l.line.segments).isEmpty
+        }
+    }
+
+    private var tierPillTitle: String {
+        switch store.lang {
+        case .en: showTiers ? "Alt · On" : "Alt"
+        case .tw: showTiers ? "階數 · 開" : "階數"
+        case .cn: showTiers ? "阶数 · 开" : "阶数"
+        }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            header
-            priceBox
-            mods
-            seller
-            actions
+        let allLines = lines
+        let explicit = explicitLines
+        let showToggle = hasTierOrRange
+        ItemDetailSheet(
+            tone: tone,
+            title: headerTitle,
+            subtitle: headerSubtitle,
+            contextLabel: headerContext,
+            hasFooter: true
+        ) {
+            if showToggle {
+                ItemDetailHeaderPill(title: tierPillTitle, active: showTiers) {
+                    withAnimation(Motion.snappy) { showTiers.toggle() }
+                }
+            }
+        } bodyContent: {
+            VStack(spacing: 0) {
+                artAndMetaStrip
+                flagsStrip
+                statsAndFixedSection(allLines)
+                explicitSection(allLines, explicit: explicit)
+                flavourSection
+            }
+        } footer: {
+            VStack(alignment: .leading, spacing: 10) {
+                priceBox
+                seller
+                actions
+            }
         }
         .onDisappear { travelTask?.cancel() }
     }
 
-    private var header: some View {
-        let flags = MarketItemFlags.of(item, store)
-        return HStack(spacing: 12) {
-            BundleImage(path: MarketItemTitle.icon(item, base, store), size: 46, sync: true)
-                .shadow(color: .black.opacity(0.45), radius: 5, y: 2)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(MarketItemTitle.name(item, base, store)).font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(item.rarity == "Unique" ? Palette.unique : Palette.goldBright)
-                Text(subtitle).font(.system(size: 12.5)).foregroundStyle(Palette.muted).lineLimit(2)
-                if !flags.isEmpty { MarketItemFlagsView(item: item).padding(.top, 2) }
+    // MARK: 原画、物品等级/DPS 与插槽区
+
+    private var artAndMetaStrip: some View {
+        let localIcon = MarketItemTitle.icon(item, base, store)
+        let dps: Double? = (item.properties?.contains(where: { $0.type == 9 || $0.type == 10 }) == true) ? item.extended?.dps : nil
+        let totalSockets = item.sockets?.count ?? 0
+        let hasMeta = variant != nil || item.ilvl != nil || dps != nil || totalSockets > 0
+
+        return HStack(alignment: .center, spacing: 12) {
+            ItemDetailArtHalo(tone: tone, size: 54) {
+                if let localIcon {
+                    BundleImage(path: localIcon, size: 50, sync: true)
+                } else if let remote = item.icon {
+                    RemoteIcon(url: remote, size: 50)
+                } else {
+                    IconPlaceholder(size: 50)
+                }
             }
-            Spacer(minLength: 0)
+
+            if hasMeta {
+                VStack(alignment: .leading, spacing: 5) {
+                    if variant != nil || item.ilvl != nil || dps != nil {
+                        HStack(spacing: 6) {
+                            if let variant { UniqueVariantBadge(kind: variant) }
+                            if let ilvl = item.ilvl {
+                                Text(store.t("ios.market.ilvl", ["n": "\(ilvl)"]))
+                                    .font(.system(size: 11.5, design: .monospaced).monospacedDigit())
+                                    .foregroundStyle(Palette.muted)
+                            }
+                            if let dps, dps > 0 {
+                                if item.ilvl != nil {
+                                    Text("·").font(.system(size: 11)).foregroundStyle(Palette.faint)
+                                }
+                                Text("\(store.t("ios.market.dps")) \(MarketText.num(dps))")
+                                    .font(.system(size: 11.5, weight: .semibold, design: .monospaced).monospacedDigit())
+                                    .foregroundStyle(Palette.goldBright)
+                            }
+                        }
+                    }
+                    if totalSockets > 0 {
+                        compactSocketsRow
+                    }
+                }
+            }
+        }
+        .padding(.bottom, 10)
+    }
+
+    /// 紧凑插槽展示（已插符文小图标 + 空插槽凹槽圈）
+    private var compactSocketsRow: some View {
+        let total = item.sockets?.count ?? 0
+        let filled = item.socketedItems ?? []
+        let table = (try? store.gameData?.marketSocketables()) ?? [:]
+        return HStack(spacing: 5) {
+            ForEach(Array(filled.enumerated()), id: \.offset) { _, s in
+                let hit = s.typeLine.flatMap { table[$0] }
+                ZStack {
+                    Circle().fill(Color(hex: 0x0C0906)).frame(width: 21, height: 21)
+                    Circle().strokeBorder(PoeColor.rune.opacity(0.45), lineWidth: 1).frame(width: 21, height: 21)
+                    BundleImage(path: hit?.icon, size: 15, sync: true)
+                }
+            }
+            if total > filled.count {
+                ForEach(0..<(total - filled.count), id: \.self) { _ in
+                    Circle()
+                        .fill(RadialGradient(colors: [Color(hex: 0x0C0906), Color(hex: 0x2B2318)],
+                                             center: UnitPoint(x: 0.5, y: 0.4), startRadius: 0, endRadius: 9))
+                        .overlay(Circle().strokeBorder(Color(hex: 0x7A6440), lineWidth: 1.25))
+                        .frame(width: 19, height: 19)
+                }
+            }
         }
     }
 
-    /// 稀有物品的随机名、稀有度、底材（传奇）与物品等级
-    private var subtitle: String {
-        var parts: [String] = []
-        if item.rarity != "Unique", let name = item.name, !name.isEmpty { parts.append(name) }
-        if let r = item.rarity { parts.append(store.t("ios.market.rarity" + r)) }
-        parts.append(MarketItemTitle.sub(item, base, store))
-        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
+    @ViewBuilder
+    private var flagsStrip: some View {
+        let flags = MarketItemFlags.of(item, store)
+        if !flags.isEmpty {
+            HStack(spacing: 6) {
+                ForEach(flags, id: \.text) { f in
+                    Text(f.text)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(f.bad ? MarketItemColor.badText : Palette.fg2)
+                        .padding(.horizontal, 7)
+                        .frame(height: 20)
+                        .background(f.bad ? MarketItemColor.badTint : Palette.muted.opacity(0.14), in: continuousRect(Radius.xs))
+                }
+            }
+            .padding(.bottom, 10)
+        }
     }
+
+    // MARK: 官方逐行居中属性、需求、附魔/固有/符文词缀
+
+    @ViewBuilder
+    private func statsAndFixedSection(_ allLines: [MarketItemLine]) -> some View {
+        let props = MarketItemProp.of(item, store)
+        let reqs = MarketText.requirementParts(item, store)
+        let fixed = allLines.filter { ["enchant", "implicit", "bonded"].contains($0.kind) }
+        let runes = allLines.filter { $0.kind == "rune" }
+        let sep = store.lang == .en ? ": " : "："
+
+        if !props.isEmpty {
+            VStack(spacing: 2) {
+                ForEach(Array(props.enumerated()), id: \.offset) { _, p in
+                    Text("\(Text(p.label + sep).foregroundStyle(Palette.muted))\(Text(p.value).foregroundStyle(p.color).fontWeight(.medium))")
+                        .font(.system(size: 13).monospacedDigit())
+                        .multilineTextAlignment(.center)
+                }
+            }
+        }
+
+        if let reqs, !reqs.isEmpty {
+            Text("\(Text(store.t("ios.market.req") + sep).foregroundStyle(Palette.muted))\(Text(reqs).foregroundStyle(Palette.fg).fontWeight(.medium))")
+                .font(.system(size: 12.5).monospacedDigit())
+                .multilineTextAlignment(.center)
+                .padding(.top, props.isEmpty ? 0 : 8)
+        }
+
+        if !fixed.isEmpty {
+            VStack(spacing: 3) {
+                ForEach(Array(fixed.enumerated()), id: \.offset) { _, l in
+                    let color: Color = l.kind == "enchant" ? MarketItemColor.enchant
+                        : l.kind == "bonded" ? PoeColor.rune.opacity(0.75) : Palette.magic
+                    Text(l.line.text)
+                        .font(.system(size: 13))
+                        .foregroundStyle(color)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.top, (props.isEmpty && reqs == nil) ? 0 : 9)
+        }
+
+        if !runes.isEmpty {
+            VStack(spacing: 3) {
+                ForEach(Array(runes.enumerated()), id: \.offset) { _, l in
+                    Text(l.line.text)
+                        .font(.system(size: 13))
+                        .foregroundStyle(PoeColor.rune)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.top, (props.isEmpty && reqs == nil && fixed.isEmpty) ? 0 : 9)
+        }
+    }
+
+    // MARK: 显式词缀（一道轻淡稀有度光丝 → 左前T1 · 中居中词缀 · 右无括号范围）
+
+    @ViewBuilder
+    private func explicitSection(_ allLines: [MarketItemLine], explicit: [MarketItemLine]) -> some View {
+        let pseudo = allLines.filter { $0.kind == "pseudo" }
+        let rare = item.rarity == "Rare"
+        let rareCap = classCode.flatMap(CraftCatalog.rareCap) ?? 3
+        let emptyPrefix = rare ? max(0, rareCap - slotCount(explicit.filter { $0.line.side == "prefix" })) : 0
+        let emptySuffix = rare ? max(0, rareCap - slotCount(explicit.filter { $0.line.side == "suffix" })) : 0
+        let hasOpenSlots = showTiers && (emptyPrefix > 0 || emptySuffix > 0)
+        let hasMods = !explicit.isEmpty || hasOpenSlots || !pseudo.isEmpty
+
+        if hasMods {
+            ItemDetailGlowDivider(tone: tone)
+
+            let hasAnyTier = explicit.contains { $0.line.tier != nil || $0.kind == "veiled" }
+            VStack(spacing: 3) {
+                ForEach(Array(explicit.enumerated()), id: \.offset) { _, l in
+                    explicitRow(l, reserveLeft: hasAnyTier)
+                }
+                if hasOpenSlots {
+                    openSlotsRow(prefix: emptyPrefix, suffix: emptySuffix)
+                }
+                if !pseudo.isEmpty {
+                    VStack(spacing: 2) {
+                        ForEach(Array(pseudo.enumerated()), id: \.offset) { _, l in
+                            Text(l.line.text)
+                                .font(.system(size: 12))
+                                .foregroundStyle(Palette.fg2)
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                    .padding(.top, 6)
+                }
+            }
+        }
+    }
+
+    private func slotCount(_ rows: [MarketItemLine]) -> Int {
+        Set(rows.map { $0.key ?? UUID().uuidString }).count
+    }
+
+    private func explicitRow(_ l: MarketItemLine, reserveLeft: Bool) -> some View {
+        let line = l.line
+        let textColor = l.source.map(MarketItemColor.text) ?? Palette.magic
+        let tint = l.source.map(MarketItemColor.tint)
+
+        let leftText: String? = {
+            if l.kind == "veiled" {
+                switch (line.side, store.lang) {
+                case ("prefix", .en): return "P?"
+                case ("suffix", .en): return "S?"
+                case ("prefix", _): return "前?"
+                case ("suffix", .tw): return "後?"
+                case ("suffix", .cn): return "后?"
+                default: return nil
+                }
+            }
+            return ItemDetailModFormat.tierLabel(side: line.side, tier: line.tier, lang: store.lang)
+        }()
+
+        let leftColor: Color = {
+            if let src = l.source { return MarketItemColor.text(src) }
+            if let t = line.tier, t <= 1 { return Palette.goldBright }
+            return Palette.muted
+        }()
+
+        let ranges = l.kind == "veiled" ? [] : ItemDetailModFormat.ranges(from: line.segments)
+
+        return ItemDetailModRow(
+            leftText: leftText,
+            leftColor: leftColor,
+            rightRanges: ranges,
+            reserveLeftColumn: reserveLeft,
+            showColumns: showTiers,
+            tint: tint
+        ) {
+            if l.kind == "veiled" {
+                MarketVeil(label: store.t(line.side == "prefix" ? "ios.craft.unrevealedPrefix" : "ios.craft.unrevealedSuffix"))
+            } else {
+                let clean = ItemDetailModFormat.cleanText(from: line.segments)
+                let bodyText: String = {
+                    guard let src = l.source else { return clean }
+                    let tag = store.t(MarketItemColor.label(src))
+                    return store.lang == .en ? "\(clean) (\(tag))" : "\(clean)（\(tag)）"
+                }()
+                Text(bodyText)
+                    .font(.system(size: 13.5))
+                    .foregroundStyle(textColor)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func openSlotsRow(prefix: Int, suffix: Int) -> some View {
+        var parts: [String] = []
+        if prefix > 0 { parts.append("+\(prefix) \(store.t("ios.market.emptyPrefix"))") }
+        if suffix > 0 { parts.append("+\(suffix) \(store.t("ios.market.emptySuffix"))") }
+        return Text(parts.joined(separator: " · "))
+            .font(.system(size: 12).italic())
+            .foregroundStyle(Palette.faint)
+            .multilineTextAlignment(.center)
+            .padding(.top, 4)
+    }
+
+    // MARK: 暗金斜体风味文字（非英文优先读本地 game.db 译文，兜底交易站原文）
+
+    @ViewBuilder
+    private var flavourSection: some View {
+        let lines = resolvedFlavour
+        if !lines.isEmpty {
+            Text(lines.joined(separator: "\n"))
+                .font(.system(size: 12.5).italic())
+                .lineSpacing(3)
+                .foregroundStyle(Palette.unique.opacity(0.68))
+                .multilineTextAlignment(.center)
+                .padding(.top, 12)
+                .padding(.horizontal, 8)
+        }
+    }
+
+    private var resolvedFlavour: [String] {
+        if item.rarity == "Unique", store.lang != .en, let nameEn = item.name,
+           let detail = (try? store.gameData?.uniqueDetails())?[nameEn] {
+            let tip = (store.lang == .cn ? detail.cn : detail.tw) ?? detail.en
+            let local = ItemCardLogic.sections(tip.lines, first: .category).flavour
+            if !local.isEmpty { return local }
+        }
+        return (item.flavourText ?? [])
+            .map { $0.replacingOccurrences(of: "\r", with: "").trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    // MARK: Pot iOS 原生底部价格、卖家与操作区（100% 沿用 Palette.goldTint / Palette.whisper / Palette.gold）
 
     @ViewBuilder private var priceBox: some View {
         if let p = listing.price {
@@ -76,14 +428,6 @@ struct MarketListingSheet: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 10)
             .background(Palette.goldTint, in: continuousRect(Radius.md))
-        }
-    }
-
-    private var mods: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Hairline()
-            MarketItemSections(item: item, lines: lines, classCode: classCode, showEmpty: true)
-            Hairline()
         }
     }
 
@@ -112,7 +456,7 @@ struct MarketListingSheet: View {
             }
             primary
         }
-        .padding(.top, 4)
+        .padding(.top, 2)
     }
 
     private func action(_ icon: String, _ title: String, _ perform: @escaping () -> Void) -> some View {

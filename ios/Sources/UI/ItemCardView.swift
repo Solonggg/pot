@@ -1,7 +1,7 @@
-// 物品详情内容（融入全站统一 BottomSheet 体系，与市集挂单/分类弹层共享同一哑光深层壳体）：
-//   - 无悬空浮卡、无四周发光彩框、无顶部聚光灯渐变、无重复把手，完全贴合全站低色块克制美学；
-//   - 物品图标背景全透明（无方块底，仅轻自然投影防暗图融底），本地小图同步直出、远程图直命内存缓存；
-//   - 词缀去除多余小圆点，与做装卡、市集详情及词缀页保持一致的无圆点纯净排版，仅在「卡头下」与「底部附加区上」留 0.5pt 轻结构线。
+// 物品详情内容（官方 PoE2 居中骨架 × Pot iOS 瓦尔玄铁风格，复用于物品库、实时物价与热门 BD 详情弹层）：
+//   - 顶部铺满官方稀有度色谱氛围头栏（暗金熔铜 / 1.0 符锻蓝晶 / 通货羊皮 / 宝石翡翠），无横幅贴图与嵌套外框；
+//   - 居中展示物品原画、逐行基础属性、需求、固有词缀，仅在属性与显式词缀间留一道极淡稀有度光丝；
+//   - 字体与语义色 100% 沿用 App 统一 Token（Palette / PoeColor + 系统无衬线与等宽数字）。
 // author: wangjie
 import SwiftUI
 
@@ -29,7 +29,7 @@ struct UniqueVariantBadge: View {
         Text(kind.label(store.lang))
             .font(.system(size: 10.5, weight: .semibold))
             .foregroundStyle(PoeColor.rune)
-            .padding(.horizontal, 5.5)
+            .padding(.horizontal, 6)
             .frame(height: 18)
             .background(PoeColor.rune.opacity(Alpha.tint), in: continuousRect(Radius.xs))
             .fixedSize()
@@ -46,6 +46,15 @@ struct ItemCardView<Footer: View>: View {
     /// 卡片末尾的附加内容（物价页接三列行情、BD 页接查市集按钮）
     @ViewBuilder var footer: Footer
 
+    private var tone: ItemDetailTone {
+        switch card.style {
+        case .unique: card.variant != nil ? .runicUnique : .unique
+        case .currency: .currency
+        case .gem: .gem
+        case .normal: .normal
+        }
+    }
+
     private var sections: CardSections {
         ItemCardLogic.sections(card.lines, first: card.style == .gem ? .tags : card.style == .unique ? .category : .plain)
     }
@@ -56,69 +65,45 @@ struct ItemCardView<Footer: View>: View {
         return (!s.props.isEmpty || !s.implicits.isEmpty) ? s : nil
     }
 
-    private var hasBodyContent: Bool {
-        let s = sections
-        return variantSections != nil || !s.props.isEmpty || s.reqs.count > 1 || !s.implicits.isEmpty || !s.groups.isEmpty || !s.desc.isEmpty || !s.flavour.isEmpty
+    /// 顶部氛围头栏的副标题：暗金显示底材名，其余若有外部类别且非通货/宝石则放顶行轻标
+    private var headerSubtitle: String? {
+        if let base = card.base, !base.isEmpty { return base }
+        return nil
+    }
+
+    private var headerContext: String? {
+        if let category, !category.isEmpty { return category }
+        if card.style == .gem { return store.t("items.group.gem") }
+        return nil
     }
 
     var body: some View {
         let s = sections
-        VStack(alignment: .leading, spacing: 0) {
-            header(s)
-
-            if hasBodyContent {
-                Hairline().padding(.vertical, 14)
-                VStack(alignment: .leading, spacing: 14) {
-                    if let vs = variantSections { variantBaseBlock(vs) }
-                    if card.style == .gem, !s.desc.isEmpty { descBlock(s.desc) }
-                    if card.style == .currency { modGroups(s.groups) }
-                    propsBlock(s)
-                    if !s.implicits.isEmpty {
-                        sectionBlock(store.t("ios.card.implicit")) {
-                            VStack(alignment: .leading, spacing: 5) {
-                                ForEach(Array(s.implicits.enumerated()), id: \.offset) { modRow($1) }
-                            }
-                        }
-                    }
-                    if card.style != .currency { modGroups(s.groups) }
-                    if card.style != .gem, !s.desc.isEmpty { descBlock(s.desc) }
-                    if !s.flavour.isEmpty {
-                        Text(s.flavour.joined(separator: "\n"))
-                            .font(.system(size: 12.5).italic())
-                            .lineSpacing(3)
-                            .foregroundStyle(Palette.unique.opacity(0.68))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 2)
-                    }
+        ItemDetailSheet(
+            tone: tone,
+            title: card.name,
+            subtitle: headerSubtitle,
+            contextLabel: headerContext,
+            hasFooter: hasFooter
+        ) {
+            VStack(spacing: 0) {
+                artStrip(s)
+                if card.style == .gem {
+                    gemBody(s)
+                } else {
+                    itemBody(s)
                 }
             }
-
-            if hasFooter {
-                Hairline().padding(.vertical, 14)
-                footer
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    // MARK: 稀有度色彩
-
-    private var nameColor: Color {
-        switch card.style {
-        case .unique: Palette.unique
-        case .currency: Palette.goldBright
-        case .gem: Palette.gem
-        case .normal: Palette.fg
+        } footer: {
+            footer
         }
     }
 
-    // MARK: 卡头（透明物品原画 + 稀有度标题 + 轻文字元信息，与市集详情同源）
+    // MARK: 居中原画区（透明图标 + 稀有度微光晕 + 可选符文变体微标）
 
-    private func header(_ s: CardSections) -> some View {
-        let sub = [card.base, category ?? s.category].compactMap { $0 }.filter { !$0.isEmpty }
-        let meta = s.tags + (s.reqs.first?.items ?? [])
-        return HStack(alignment: .center, spacing: 12) {
-            Group {
+    private func artStrip(_ s: CardSections) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            ItemDetailArtHalo(tone: tone, size: 54) {
                 if let icon = card.icon {
                     BundleImage(path: icon, size: 50, sync: true)
                 } else if let url = card.remoteIcon {
@@ -127,138 +112,247 @@ struct ItemCardView<Footer: View>: View {
                     IconPlaceholder(size: 50)
                 }
             }
-            .frame(width: 52, height: 52)
-            .shadow(color: .black.opacity(0.42), radius: 5, y: 2)
+            if let v = card.variant {
+                UniqueVariantBadge(kind: v)
+            }
+        }
+        .padding(.bottom, 10)
+    }
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(card.name)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(nameColor)
-                    .fixedSize(horizontal: false, vertical: true)
-                if card.variant != nil || !sub.isEmpty {
-                    HStack(spacing: 6) {
-                        if let v = card.variant { UniqueVariantBadge(kind: v) }
-                        if !sub.isEmpty {
-                            Text(sub.joined(separator: " · "))
-                                .font(.system(size: 12.5))
-                                .foregroundStyle(card.variant != nil ? Palette.fg2 : Palette.muted)
+    // MARK: 技能宝石正文（居中标签 → 居中紧凑参数 → 轻光丝 → 技能说明与词缀）
+
+    @ViewBuilder
+    private func gemBody(_ s: CardSections) -> some View {
+        if !s.tags.isEmpty {
+            Text(s.tags.joined(separator: " · "))
+                .font(.system(size: 12))
+                .foregroundStyle(Palette.gem.opacity(0.9))
+                .multilineTextAlignment(.center)
+                .padding(.bottom, 8)
+        }
+
+        if !s.props.isEmpty || !s.reqs.isEmpty {
+            VStack(spacing: 3) {
+                ForEach(Array(s.props.enumerated()), id: \.offset) { _, p in
+                    gemPropRow(p.label.isEmpty ? nil : styled(p.label, "label"), styled(p.value, "prop"))
+                }
+                ForEach(Array(s.reqs.enumerated()), id: \.offset) { _, r in
+                    gemPropRow(r.label.isEmpty ? nil : Text(r.label), Text(r.items.joined(separator: ", ")))
+                }
+            }
+            .frame(maxWidth: 280)
+        }
+
+        let hasLower = !s.desc.isEmpty || !s.implicits.isEmpty || !s.groups.isEmpty || !s.flavour.isEmpty
+        if hasLower && (!s.tags.isEmpty || !s.props.isEmpty || !s.reqs.isEmpty) {
+            ItemDetailGlowDivider(tone: tone)
+        }
+
+        if !s.desc.isEmpty {
+            VStack(spacing: 4) {
+                ForEach(Array(s.desc.enumerated()), id: \.offset) { _, line in
+                    styled(line.s ?? [], "desc")
+                        .font(.system(size: 12.5))
+                        .lineSpacing(3)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.bottom, s.groups.isEmpty && s.implicits.isEmpty ? 0 : 10)
+        }
+
+        if !s.implicits.isEmpty {
+            VStack(spacing: 3) {
+                ForEach(Array(s.implicits.enumerated()), id: \.offset) { _, line in
+                    centeredModRow(line)
+                }
+            }
+            .padding(.bottom, s.groups.isEmpty ? 0 : 8)
+        }
+
+        if !s.groups.isEmpty {
+            VStack(spacing: 10) {
+                ForEach(Array(s.groups.enumerated()), id: \.offset) { _, g in
+                    VStack(spacing: 3) {
+                        if let title = g.title, !title.isEmpty {
+                            Text(title)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(Palette.faint)
+                                .padding(.bottom, 2)
+                        }
+                        ForEach(Array(g.lines.enumerated()), id: \.offset) { _, line in
+                            centeredModRow(line)
                         }
                     }
                 }
-                if !meta.isEmpty {
-                    Text(meta.joined(separator: " · "))
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(Palette.fg2)
-                        .lineSpacing(2)
-                        .padding(.top, 1)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    // MARK: 正文块（零嵌套灰块、零圆点装饰、纯留白与排版层级）
-
-    private func sectionBlock<Content: View>(_ title: String?, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let title, !title.isEmpty {
-                Text(title)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Palette.faint)
-                    .tracking(0.5)
-            }
-            content()
-        }
-    }
-
-    @ViewBuilder
-    private func variantBaseBlock(_ vs: CardSections) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(store.t("ios.card.variantBase"))
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(PoeColor.rune)
-                .tracking(0.5)
-            if !vs.props.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(Array(vs.props.enumerated()), id: \.offset) { _, p in
-                        propRow(p.label.isEmpty ? nil : styled(p.label, "label"), styled(p.value, "prop"))
-                    }
-                }
-            }
-            if !vs.implicits.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(Array(vs.implicits.enumerated()), id: \.offset) { _, line in
-                        modRow(line)
-                    }
-                }
-                .padding(.top, vs.props.isEmpty ? 0 : 2)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PoeColor.rune.opacity(Alpha.tintSubtle), in: continuousRect(Radius.md))
-    }
-
-    @ViewBuilder
-    private func propsBlock(_ s: CardSections) -> some View {
-        let reqs = Array(s.reqs.dropFirst())
-        if !s.props.isEmpty || !reqs.isEmpty {
-            sectionBlock(store.t("ios.card.props")) {
-                VStack(alignment: .leading, spacing: 5) {
-                    ForEach(Array(s.props.enumerated()), id: \.offset) { _, p in
-                        propRow(p.label.isEmpty ? nil : styled(p.label, "label"), styled(p.value, "prop"))
-                    }
-                    ForEach(Array(reqs.enumerated()), id: \.offset) { _, r in
-                        propRow(Text(r.label), Text(r.items.joined(separator: " · ")))
-                    }
-                }
             }
         }
     }
 
-    private func propRow(_ label: Text?, _ value: Text) -> some View {
+    private func gemPropRow(_ label: Text?, _ value: Text) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             if let label {
                 label.foregroundStyle(Palette.muted)
                 Spacer(minLength: 8)
                 value.foregroundStyle(Palette.fg).fontWeight(.medium).multilineTextAlignment(.trailing)
             } else {
-                value.foregroundStyle(Palette.fg2).frame(maxWidth: .infinity, alignment: .leading)
+                value.foregroundStyle(Palette.fg2).frame(maxWidth: .infinity, alignment: .center)
             }
         }
-        .font(.system(size: 13.5).monospacedDigit())
+        .font(.system(size: 12.5).monospacedDigit())
     }
 
+    // MARK: 常规 / 暗金 / 通货正文（官方逐行居中属性 → 需求/固有 → 一道轻光丝 → 居中显式词缀 → 斜体风味）
+
     @ViewBuilder
-    private func modGroups(_ groups: [CardModGroup]) -> some View {
-        ForEach(Array(groups.enumerated()), id: \.offset) { _, g in
-            sectionBlock(g.title) {
-                VStack(alignment: .leading, spacing: 5) {
-                    ForEach(Array(g.lines.enumerated()), id: \.offset) { _, line in
-                        modRow(line)
+    private func itemBody(_ s: CardSections) -> some View {
+        let hasUpper = (s.category != nil && !s.category!.isEmpty)
+            || !s.props.isEmpty
+            || !s.reqs.isEmpty
+            || !s.implicits.isEmpty
+            || variantSections != nil
+        let hasLower = !s.groups.isEmpty || !s.desc.isEmpty || !s.flavour.isEmpty
+
+        if hasUpper {
+            VStack(spacing: 2) {
+                if let cat = s.category, !cat.isEmpty {
+                    Text(cat)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Palette.muted)
+                }
+                ForEach(Array(s.props.enumerated()), id: \.offset) { _, p in
+                    centeredPropRow(p)
+                }
+            }
+            .frame(maxWidth: .infinity)
+
+            if !s.reqs.isEmpty {
+                VStack(spacing: 2) {
+                    ForEach(Array(s.reqs.enumerated()), id: \.offset) { _, r in
+                        reqRow(r)
+                    }
+                }
+                .padding(.top, (!s.props.isEmpty || s.category != nil) ? 8 : 0)
+            }
+
+            if let vs = variantSections {
+                variantBaseBlock(vs)
+                    .padding(.top, 9)
+            }
+
+            if !s.implicits.isEmpty {
+                VStack(spacing: 3) {
+                    ForEach(Array(s.implicits.enumerated()), id: \.offset) { _, line in
+                        centeredModRow(line)
+                    }
+                }
+                .padding(.top, 9)
+            }
+        }
+
+        if hasUpper && hasLower {
+            ItemDetailGlowDivider(tone: tone)
+        }
+
+        if !s.groups.isEmpty {
+            VStack(spacing: 10) {
+                ForEach(Array(s.groups.enumerated()), id: \.offset) { _, g in
+                    VStack(spacing: 4) {
+                        if let title = g.title, !title.isEmpty {
+                            Text(title)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(Palette.faint)
+                                .padding(.bottom, 1)
+                        }
+                        ForEach(Array(g.lines.enumerated()), id: \.offset) { _, line in
+                            centeredModRow(line)
+                        }
                     }
                 }
             }
         }
+
+        if !s.desc.isEmpty {
+            VStack(spacing: 4) {
+                ForEach(Array(s.desc.enumerated()), id: \.offset) { _, line in
+                    styled(line.s ?? [], "desc")
+                        .font(.system(size: 12.5))
+                        .lineSpacing(3)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .padding(.top, s.groups.isEmpty ? 0 : 10)
+            .padding(.horizontal, 6)
+        }
+
+        if !s.flavour.isEmpty {
+            Text(s.flavour.joined(separator: "\n"))
+                .font(.system(size: 12.5).italic())
+                .lineSpacing(3)
+                .foregroundStyle(Palette.unique.opacity(0.68))
+                .multilineTextAlignment(.center)
+                .padding(.top, (s.groups.isEmpty && s.desc.isEmpty) ? 0 : 12)
+                .padding(.horizontal, 8)
+        }
     }
 
-    private func modRow(_ line: Line) -> some View {
+    /// 官方逐行居中属性（如 `格擋機率：31%`）
+    private func centeredPropRow(_ p: CardProp) -> some View {
+        let sep = store.lang == .en ? ": " : "："
+        return Group {
+            if p.label.isEmpty {
+                styled(p.value, "prop")
+            } else {
+                Text("\(styled(p.label, "label"))\(Text(sep).foregroundStyle(Palette.muted))\(styled(p.value, "prop"))")
+            }
+        }
+        .font(.system(size: 13).monospacedDigit())
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func reqRow(_ r: CardReq) -> some View {
+        let sep = store.lang == .en ? ": " : "："
+        let joined = r.items.joined(separator: ", ")
+        return Group {
+            if r.label.isEmpty {
+                Text(joined).foregroundStyle(Palette.fg)
+            } else {
+                Text("\(Text(r.label + sep).foregroundStyle(Palette.muted))\(Text(joined).foregroundStyle(Palette.fg).fontWeight(.medium))")
+            }
+        }
+        .font(.system(size: 12.5).monospacedDigit())
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// 1.0 符文变体（Runeforged / Runemastered）底材属性与固有词缀，使用 PoeColor.rune 轻底色融入居中节奏
+    private func variantBaseBlock(_ vs: CardSections) -> some View {
+        VStack(spacing: 3) {
+            Text(store.t("ios.card.variantBase"))
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(PoeColor.rune)
+                .padding(.bottom, 1)
+            ForEach(Array(vs.props.enumerated()), id: \.offset) { _, p in
+                centeredPropRow(p)
+            }
+            ForEach(Array(vs.implicits.enumerated()), id: \.offset) { _, line in
+                centeredModRow(line)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(PoeColor.rune.opacity(Alpha.tintSubtle), in: continuousRect(Radius.md))
+    }
+
+    private func centeredModRow(_ line: Line) -> some View {
         styled(line.s ?? [], line.k)
             .font(.system(size: 13.5))
             .lineSpacing(2.5)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func descBlock(_ lines: [Line]) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                styled(line.s ?? [], "desc")
-                    .font(.system(size: 13.5))
-                    .lineSpacing(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .center)
     }
 
     // MARK: 统一 PoeColor 词缀着色
@@ -280,6 +374,7 @@ struct ItemCardView<Footer: View>: View {
 
     private func segColor(_ seg: Seg, _ kind: String) -> Color {
         switch seg.v {
+        case "aug": return Palette.magic
         case "fire": return PoeColor.fire
         case "cold": return PoeColor.cold
         case "lightning": return PoeColor.lightning
@@ -295,7 +390,11 @@ struct ItemCardView<Footer: View>: View {
         for seg in segs {
             var part = AttributedString(seg.t)
             part.foregroundColor = segColor(seg, kind)
-            if seg.hl == 1, !["prop", "label", "desc"].contains(kind) { part.font = .system(size: 13.5, weight: .semibold) }
+            if seg.hl == 1, kind == "prop" {
+                part.font = .system(size: 13, weight: .medium)
+            } else if seg.hl == 1, !["label", "desc"].contains(kind) {
+                part.font = .system(size: 13.5, weight: .semibold)
+            }
             text.append(part)
         }
         return Text(text)

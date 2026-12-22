@@ -304,6 +304,8 @@ struct TradeItem: Decodable, Hashable {
     let sockets: [TradeSocket]?
     /// 已插的符文等，不标在第几格
     let socketedItems: [TradeSocketed]?
+    /// 暗金/特殊物品风味背景文字（交易站返回按行拆分，末尾可能带 \r）
+    let flavourText: [String]?
 }
 
 /// 一项需求：type 62 等级、63 力量、64 敏捷、65 智慧；value 取 values 里第一个数

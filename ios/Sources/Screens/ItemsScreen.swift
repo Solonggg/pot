@@ -66,7 +66,8 @@ private enum ItemEntry: Identifiable {
         case .unique(let u):
             let tip = (lang == .cn ? u.cn : lang == .tw ? u.tw : nil) ?? u.en
             let base = (lang == .cn ? u.baseCn : lang == .tw ? u.baseTw : nil) ?? u.base
-            return TooltipCard(name: uniqueDisplayName(u, lang), base: base, icon: u.icon, remoteIcon: nil, style: .unique, lines: tip.lines)
+            return TooltipCard(name: uniqueDisplayName(u, lang), base: base, icon: u.icon, remoteIcon: nil, style: .unique,
+                               lines: tip.lines, variant: uniqueVariantKind(baseType: u.base))
         }
     }
 }
@@ -226,11 +227,11 @@ struct ItemsScreen: View {
         }
     }
 
-    /// 详情：融入全站统一 BottomSheet 的物品卡，卡头带分类名；暗金底部附带「在市集搜索」直达入口。
+    /// 详情：采用官方结构 × 瓦尔玄铁融合详情弹层，暗金底部附带「在市集搜索」直达入口。
     private func showDetail(_ item: ItemEntry) {
         let card = item.card(store.lang), category = store.t("items.cls.\(item.cls)")
         if case .unique(let u) = item {
-            store.present {
+            store.present(edgeToEdge: true) {
                 ItemCardView(card: card, category: category) {
                     PrimaryButton(title: store.t("ios.market.searchUnique")) {
                         store.openMarket(GameDataApi.uniqueMarketQuery(nameEn: u.nameEn, baseEn: u.base, data: store.gameData))
@@ -238,7 +239,7 @@ struct ItemsScreen: View {
                 }
             }
         } else {
-            store.present { ItemCardView(card: card, category: category) }
+            store.present(edgeToEdge: true) { ItemCardView(card: card, category: category) }
         }
     }
 

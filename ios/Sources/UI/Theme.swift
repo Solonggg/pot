@@ -888,7 +888,7 @@ struct SheetHost: View {
                             .padding(.top, 84)
                             .padding(.bottom, 56)
                     } else {
-                        BottomSheet(onClose: store.dismissSheet) { item.view }
+                        BottomSheet(edgeToEdge: item.edgeToEdge, onClose: store.dismissSheet) { item.view }
                             .padding(.top, 84)
                     }
                 }
@@ -915,25 +915,36 @@ private struct TopEdge: Shape {
     }
 }
 
-/// 底部弹层：Elevation.sheet（surface2 + Radius.sheet 22 连续顶角 + 柔白顶缘微光 + 深阴影），支持下拉关闭。
+/// 底部弹层：Elevation.sheet（连续 22pt 顶角 + 柔白顶缘微光 + 深阴影），支持下拉关闭。
+/// edgeToEdge 为 true 时用于物品/市集详情：采用 Palette.surface 并由内容铺满顶缘氛围头栏与抓手。
 struct BottomSheet<Content: View>: View {
+    var edgeToEdge: Bool = false
     let onClose: () -> Void
     @ViewBuilder var content: Content
     @State private var drag: CGFloat = 0
 
     var body: some View {
-        VStack(spacing: 0) {
-            Capsule().fill(Color.white.opacity(0.16)).frame(width: 36, height: 3.5).padding(.top, 10).padding(.bottom, 12)
-            ViewThatFits(in: .vertical) {
-                content.padding(.horizontal, 18).padding(.bottom, 20)
-                ScrollView { content.padding(.horizontal, 18).padding(.bottom, 20) }
-                    .scrollIndicators(.hidden)
+        let shape = UnevenRoundedRectangle(topLeadingRadius: Radius.sheet, topTrailingRadius: Radius.sheet, style: .continuous)
+        Group {
+            if edgeToEdge {
+                content
+                    .frame(maxWidth: .infinity)
+                    .clipShape(shape)
+            } else {
+                VStack(spacing: 0) {
+                    Capsule().fill(Color.white.opacity(0.16)).frame(width: 36, height: 3.5).padding(.top, 10).padding(.bottom, 12)
+                    ViewThatFits(in: .vertical) {
+                        content.padding(.horizontal, 18).padding(.bottom, 20)
+                        ScrollView { content.padding(.horizontal, 18).padding(.bottom, 20) }
+                            .scrollIndicators(.hidden)
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
         }
-        .frame(maxWidth: .infinity)
         .background {
-            UnevenRoundedRectangle(topLeadingRadius: Radius.sheet, topTrailingRadius: Radius.sheet, style: .continuous)
-                .fill(Palette.surface2)
+            shape
+                .fill(edgeToEdge ? Palette.surface : Palette.surface2)
                 .overlay(TopEdge(radius: Radius.sheet).stroke(Palette.rimLight, lineWidth: 0.75))
                 .shadow(color: .black.opacity(0.52), radius: 22, y: -8)
                 .ignoresSafeArea(edges: .bottom)

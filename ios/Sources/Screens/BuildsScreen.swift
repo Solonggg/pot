@@ -1110,14 +1110,15 @@ private struct BuildDetailView: View {
         let raw = (store.lang == .cn ? gem.ttCn : store.lang == .tw ? gem.ttTw : gem.ttEn) ?? gem.ttEn
         guard let raw, let tip = try? JSONDecoder().decode(GemTooltip.self, from: Data(raw.utf8)) else { return }
         let card = TooltipCard(name: gem.displayName(store.lang), base: nil, icon: gem.icon, remoteIcon: nil, style: .gem, lines: tip.lines)
-        store.present { ItemCardView(card: card) }
+        store.present(edgeToEdge: true) { ItemCardView(card: card) }
     }
 
     private func presentUniqueCard(_ unique: BuildUniqueInfo) {
         let raw = (store.lang == .cn ? unique.ttCn : store.lang == .tw ? unique.ttTw : unique.ttEn) ?? unique.ttEn
         guard let raw, let tip = try? JSONDecoder().decode(UniqueTooltip.self, from: Data(raw.utf8)) else { return }
-        let card = TooltipCard(name: unique.displayName(store.lang), base: unique.baseName(store.lang), icon: unique.icon, remoteIcon: nil, style: .unique, lines: tip.lines)
-        store.present {
+        let card = TooltipCard(name: unique.displayName(store.lang), base: unique.baseName(store.lang), icon: unique.icon, remoteIcon: nil, style: .unique,
+                               lines: tip.lines, variant: uniqueVariantKind(baseType: unique.baseEn))
+        store.present(edgeToEdge: true) {
             ItemCardView(card: card) {
                 PrimaryButton(title: store.t("builds.action.marketCheck")) {
                     store.openMarket(uniqueMarketQuery(unique: unique, data: store.gameData))

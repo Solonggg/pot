@@ -233,7 +233,7 @@ struct MarketResultsView: View {
 
     private func open(_ r: TradeResult) {
         let link = session.link, rates = session.rates, code = MarketListingCard.classCode(r, fallback: classCode, store)
-        store.present {
+        store.present(edgeToEdge: true) {
             MarketListingSheet(result: r, classCode: code, rates: rates, link: link,
                                onSimilar: { q in store.dismissSheet(); onSimilar(q) })
         }
