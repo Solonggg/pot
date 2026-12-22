@@ -184,8 +184,8 @@ describe('做装工坊盈利雷达数学与回归检验', () => {
       pools: built.pools,
       basePriceTable: expensivePt,
       baseCostsEx,
-      sellPriceEx: 18 * dp,
-      salvageValueEx: 4 * dp,
+      sellPriceEx: 1.5 * dp,
+      salvageValueEx: 0,
       anchorTarget: anchor,
       maxStates: 800
     })
@@ -200,7 +200,7 @@ describe('做装工坊盈利雷达数学与回归检验', () => {
       basePriceTable: expensivePt,
       baseCostsEx,
       sellPriceEx: bestCost * 1.5,
-      salvageValueEx: 4 * dp,
+      salvageValueEx: 0,
       anchorTarget: anchor,
       maxStates: 800
     })
@@ -328,5 +328,86 @@ describe('做装工坊盈利雷达数学与回归检验', () => {
       expect(st.p90CostEx).toBeGreaterThanOrEqual(st.p50CostEx)
       expect(st.p90CostEx).toBeGreaterThanOrEqual(st.expectedCostEx * 0.95)
     }
+  })
+
+  it('PoE2 1.0 真实通货行情门禁：全部 18 套选品词缀 100% 命中、零绝版同化预兆、且含 ≥8 套 P90 稳赚正利润方案', () => {
+    const dp = 297
+    // PoE2 1.0 Conquerors of Wraeclast 实测 poe.ninja 高预兆行情快照
+    const live10Pt = buildCraftPriceTable({
+      divinePrice: dp,
+      overrides: {
+        'exalted orb': 1,
+        'greater exalted orb': 7.1,
+        'perfect exalted orb': 647.5,
+        'chaos orb': 11.7,
+        'greater chaos orb': 33.8,
+        'perfect chaos orb': 834.6,
+        'orb of annulment': 113.3,
+        'regal orb': 0.8,
+        'greater regal orb': 2.2,
+        'perfect regal orb': 22.9,
+        'orb of transmutation': 0.3,
+        'greater orb of transmutation': 0.6,
+        'perfect orb of transmutation': 21,
+        'orb of augmentation': 0.2,
+        'greater orb of augmentation': 0.5,
+        'perfect orb of augmentation': 72.5,
+        'omen of light': 4740.1,
+        'omen of whittling': 1161.3,
+        'omen of sinistral erasure': 1458.3,
+        'omen of dextral erasure': 1345.4,
+        'omen of sinistral annulment': 1452.3,
+        'omen of dextral annulment': 1520.6,
+        'omen of sinistral exaltation': 11.4,
+        'omen of dextral exaltation': 10.1,
+        'omen of greater exaltation': 5.1,
+        'omen of abyssal echoes': 715.8,
+        'preserved jawbone': 3.6,
+        'ancient jawbone': 1360.3,
+        'preserved rib': 8.3,
+        'ancient rib': 638.5,
+        'preserved collarbone': 77.5,
+        'ancient collarbone': 769.2,
+        'greater essence of haste': 14.8,
+        'greater essence of ruin': 1.3,
+        'greater essence of sorcery': 0.6,
+        'greater essence of battle': 0.2,
+        'greater essence of abrasion': 3.5,
+        'greater essence of enhancement': 0.6
+      }
+    })
+
+    let positiveCount = 0
+    let p90SafeCount = 0
+    for (const recipe of WORKSHOP_RECIPE_TEMPLATES) {
+      const built = buildCraftClassPools(recipe.baseCode, recipe.armourCat)
+      expect(built, `missing pool for ${recipe.id}`).not.toBeNull()
+      const { targets, anchor } = resolveWorkshopRecipeTargets(recipe, built!.cls, 'cn')
+      expect(targets.length, `target resolution mismatch for ${recipe.id}`).toBe(recipe.mods.length)
+
+      const { starts, bestStart } = evaluateThreeStarts({
+        baseCode: recipe.baseCode,
+        itemLevel: recipe.itemLevel,
+        targets,
+        pools: built!.pools,
+        basePriceTable: live10Pt,
+        baseCostsEx: baseCostsExFromDiv(recipe.defaultBaseDiv, dp),
+        sellPriceEx: recipe.defaultSellDiv * dp,
+        salvageValueEx: recipe.defaultSalvageDiv * dp,
+        anchorTarget: anchor,
+        maxStates: 700
+      })
+      const best = starts[bestStart]
+      expect(best.reachable).toBe(true)
+      // 严禁推荐 PoE2 0.4+/1.0 已移除的同化预兆
+      const usedCurrencies = best.strategy.currencyBreakdown.map((c) => c.currency.toLowerCase())
+      expect(usedCurrencies).not.toContain('omen of homogenising exaltation')
+      expect(usedCurrencies).not.toContain('omen of homogenising coronation')
+      if (best.profitEx > 0) positiveCount++
+      if (best.profitEx > 0 && best.p90Safe) p90SafeCount++
+    }
+
+    expect(positiveCount).toBeGreaterThanOrEqual(12)
+    expect(p90SafeCount).toBeGreaterThanOrEqual(8)
   })
 })

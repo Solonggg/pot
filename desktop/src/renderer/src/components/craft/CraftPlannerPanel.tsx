@@ -170,7 +170,8 @@ export function CraftPlannerPanel({
       pools,
       priceTable,
       enabledPacks,
-      homogenisingOk: enabledPacks.includes('omens')
+      // PoE2 0.4+/1.0 已移除同化预兆（Omen of Homogenising），默认禁用以免推荐绝版步骤
+      homogenisingOk: false
     })
     setBundle(res)
     setActiveStratIdx(0)
@@ -188,7 +189,7 @@ export function CraftPlannerPanel({
           pools,
           priceTable,
           enabledPacks,
-          homogenisingOk: enabledPacks.includes('omens')
+          homogenisingOk: false
         })
         setBundle(res)
         setActiveStratIdx(0)
@@ -227,7 +228,7 @@ export function CraftPlannerPanel({
       enabledPacks: packSet,
       baseCode: sandbox.item.baseCode,
       itemLevel: sandbox.item.itemLevel,
-      homogenisingOk: packSet.has('omens'),
+      homogenisingOk: false,
       allowLock: false
     })
     const seen = new Set<string>()

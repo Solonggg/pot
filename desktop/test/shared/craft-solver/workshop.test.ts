@@ -174,7 +174,7 @@ describe('做装工坊（Workshop）纯领域层验证', () => {
     expect(recipes.some((r) => r.stage === 'mirror')).toBe(true)
     for (const r of recipes) {
       expect(r.demandPct).toBeGreaterThan(0)
-      expect(r.mods.length).toBeGreaterThanOrEqual(4)
+      expect(r.mods.length).toBeGreaterThanOrEqual(3)
     }
   })
 

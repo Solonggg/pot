@@ -11,6 +11,7 @@
 | 两个做装参考仓库 | [源码与算法分析](crafting/reference-repositories.md) |
 | 做装自动方案：旧 MDP 资源实测与候选路线 | [做装自动方案再研究](crafting/auto-plan-solver-2026-09-22.md) |
 | 做装自动方案：10% 单核口径实测、方法与 AI skill 评审 | [方法与可行性复审](crafting/auto-plan-method-2026-09-23.md) |
+| PoE2 1.0 热门装备需求与实时正利润做装方案调研 | [1.0 热门装备与正利润做装](crafting/meta-profit-1.0.md) |
 | 异界机制 0.5 | [异界机制调研](game/atlas-mechanics-0.5.md) |
 | 汉化、特效屏蔽与正则工具 | [调研总结](game/localization-effects-regex.md) |
 | 小地图去雾、视距调整、异界去雾补丁 | [补丁工具调研](game/patch-tools-defog-camera.md) |
