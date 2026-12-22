@@ -66,6 +66,30 @@ describe('computeDimsTable', () => {
     const dims = computeDimsTable(files, {})
     expect(Object.keys(dims)).toEqual([])
   })
+
+  it('支持暗金技能（燃焰漩渦双路径）、升华子目录与辅助/诅咒子目录分组', () => {
+    const files = [
+      'metadata/effects/microtransactions/misc/uniques/theflameofhope/fx/tornado.pet',
+      'metadata/effects/microtransactions/misc/uniques/theflameofhope/tornado.ao',
+      'metadata/effects/misc/uniques/weapons/twohandweapons/bow/theflameofhope/arrow_proj_loop.epk',
+      'metadata/effects/spells/ascendancy_classes/disciple_of_the_djinns/djinn_fire/djinn_impact_wave.ao',
+      'metadata/effects/spells/ascendancy_classes/stormweaver/pet/storm_fire.pet',
+      'metadata/effects/spells/supports/doedresundoing/a.pet',
+      'metadata/effects/spells/curse_aura/enfeeble/enfeeble_audio.ao'
+    ]
+    const blockSets = {
+      'metadata/effects/microtransactions/misc/uniques/theflameofhope/tornado.ao': new Set(['Lights']),
+      'metadata/effects/spells/ascendancy_classes/disciple_of_the_djinns/djinn_fire/djinn_impact_wave.ao': new Set(['ScreenShake']),
+      'metadata/effects/spells/curse_aura/enfeeble/enfeeble_audio.ao': new Set(['SoundEvents'])
+    }
+    const dims = computeDimsTable(files, blockSets)
+    expect(dims['metadata/effects/microtransactions/misc/uniques/theflameofhope']).toEqual(['particles', 'lights'])
+    expect(dims['metadata/effects/misc/uniques/weapons/twohandweapons/bow/theflameofhope']).toEqual(['epk'])
+    expect(dims['metadata/effects/spells/ascendancy_classes/disciple_of_the_djinns/djinn_fire']).toEqual(['shake'])
+    expect(dims['metadata/effects/spells/ascendancy_classes/stormweaver']).toEqual(['particles'])
+    expect(dims['metadata/effects/spells/supports/doedresundoing']).toEqual(['particles'])
+    expect(dims['metadata/effects/spells/curse_aura/enfeeble']).toEqual(['sounds'])
+  })
 })
 
 describe('loadFxDimsCache（只读缓存，绝不哈希扫描）', () => {
@@ -83,7 +107,7 @@ describe('loadFxDimsCache（只读缓存，绝不哈希扫描）', () => {
     writeFileSync(
       cachePath(),
       JSON.stringify({
-        version: 1,
+        version: 2,
         indexSha: 'abc123',
         builtAt: '2026-07-18T00:00:00.000Z',
         dims: { 'metadata/effects/spells/arc': ['particles'] }

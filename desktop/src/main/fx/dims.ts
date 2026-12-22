@@ -20,8 +20,31 @@ import { extractMapped, list } from '../gamefiles/sidecar'
 import { normalizePath } from './categories'
 import { collectNonEmptyBlocks, decodeUtf16, FX_DIM_BLOCKS } from './transforms'
 
-/** 玩家技能目录前缀（规范化小写）。 */
+/** 玩家技能 / 升华 / 辅助 / 暗金特效目录前缀（规范化小写）。 */
 const SPELLS_PREFIX = 'metadata/effects/spells/'
+const MISC_UNIQUES_PREFIX = 'metadata/effects/misc/uniques/'
+const MTX_UNIQUES_PREFIX = 'metadata/effects/microtransactions/misc/uniques/'
+const SCAN_PREFIXES = [SPELLS_PREFIX, MISC_UNIQUES_PREFIX, MTX_UNIQUES_PREFIX] as const
+
+/** 升华目录下直接放资源而非子技能的通用子目录名。 */
+const ASCENDANCY_ASSET_SUBS = new Set([
+  'ao',
+  'audio',
+  'epk',
+  'epks',
+  'fx',
+  'fxgraph',
+  'graph',
+  'graphs',
+  'mat',
+  'mats',
+  'onact',
+  'onacts',
+  'attachment',
+  'attachments',
+  'pet',
+  'trl'
+])
 
 /** 输出维度固定顺序（particles,trails,lights,shake,sounds,epk）。 */
 const DIM_ORDER: readonly FxDim[] = ['particles', 'trails', 'lights', 'shake', 'sounds', 'epk']
@@ -40,7 +63,7 @@ interface DimsCache {
   dims: Record<string, FxDim[]>
 }
 
-const CACHE_VERSION = 1
+const CACHE_VERSION = 2
 
 /** 缓存文件绝对路径。 */
 function cacheFile(userDataDir: string): string {
@@ -58,19 +81,54 @@ export function loadFxDimsCache(userDataDir: string): FxDimsResult | null {
 }
 
 /**
- * 判定某路径所属的玩家技能组 key（首级子目录），不在范围返回 null。
- * 排除 monsters_effects 与 ground_effects*（怪物/地面特效不属玩家技能定向屏蔽）；
- * 直接落在 spells/ 下（无子目录）的文件不成组，返回 null。
+ * 判定某路径所属的技能特效组 key，不在范围返回 null：
+ *   - spells/ascendancy_classes/<asc>/<skill>/...（若第 2 级为通用资源目录如 epk/fx/mat 则归到 <asc>）；
+ *   - spells/supports/<support>/... 与 spells/curse_aura/<curse>/...；
+ *   - spells/<dir>/...（排除 monsters_effects 与 ground_effects*）；
+ *   - microtransactions/misc/uniques/<item>/...；
+ *   - misc/uniques/weapons/(twohandweapons|one_handed)/<cat>/<item>/...、shields/<cat>/<item>/...、
+ *     (body_armour|boots|gloves|helmets)/<item>/...。
  */
-function groupKeyOf(path: string): string | null {
+export function groupKeyOf(path: string): string | null {
   const n = normalizePath(path)
-  if (!n.startsWith(SPELLS_PREFIX)) return null
-  const rest = n.slice(SPELLS_PREFIX.length)
-  const slash = rest.indexOf('/')
-  if (slash < 0) return null
-  const sub = rest.slice(0, slash)
-  if (sub === 'monsters_effects' || sub.startsWith('ground_effects')) return null
-  return SPELLS_PREFIX + sub
+  if (n.startsWith(SPELLS_PREFIX)) {
+    const segs = n.slice(SPELLS_PREFIX.length).split('/')
+    if (segs.length < 2) return null
+    const sub = segs[0]
+    if (sub === 'monsters_effects' || sub.startsWith('ground_effects')) return null
+    if (sub === 'supports' || sub === 'curse_aura') {
+      return segs.length >= 3 ? `${SPELLS_PREFIX}${sub}/${segs[1]}` : null
+    }
+    if (sub === 'ascendancy_classes') {
+      if (segs.length < 3) return null
+      const asc = segs[1]
+      const third = segs[2]
+      if (segs.length >= 4 && !ASCENDANCY_ASSET_SUBS.has(third)) {
+        return `${SPELLS_PREFIX}ascendancy_classes/${asc}/${third}`
+      }
+      return `${SPELLS_PREFIX}ascendancy_classes/${asc}`
+    }
+    return SPELLS_PREFIX + sub
+  }
+  if (n.startsWith(MTX_UNIQUES_PREFIX)) {
+    const segs = n.slice(MTX_UNIQUES_PREFIX.length).split('/')
+    if (segs.length < 2) return null
+    return MTX_UNIQUES_PREFIX + segs[0]
+  }
+  if (n.startsWith(MISC_UNIQUES_PREFIX)) {
+    const segs = n.slice(MISC_UNIQUES_PREFIX.length).split('/')
+    if (segs[0] === 'weapons' && segs.length >= 5) {
+      return `${MISC_UNIQUES_PREFIX}${segs.slice(0, 4).join('/')}`
+    }
+    if (segs[0] === 'shields' && segs.length >= 4) {
+      return `${MISC_UNIQUES_PREFIX}${segs.slice(0, 3).join('/')}`
+    }
+    if (segs.length >= 3) {
+      return `${MISC_UNIQUES_PREFIX}${segs[0]}/${segs[1]}`
+    }
+    return null
+  }
+  return null
 }
 
 /** 是否 .ao/.aoc（块体维度取自这两类文件）。 */
@@ -149,9 +207,9 @@ export async function scanFxDims(input: ScanFxDimsInput): Promise<FxDimsResult> 
   return inflight
 }
 
-/** 重建：list 全量 → 提取 .ao/.aoc（透传基线 index）→ 收集非空块 → 纯映射 → 原子写缓存。 */
+/** 重建：list 全量（玩家技能 + 暗金专属技能）→ 提取 .ao/.aoc（透传基线 index）→ 收集非空块 → 纯映射 → 原子写缓存。 */
 async function rebuild(input: ScanFxDimsInput): Promise<FxDimsResult> {
-  const listRes = await list(input.root, [SPELLS_PREFIX])
+  const listRes = await list(input.root, [...SCAN_PREFIXES])
   const files = listRes.files.map((f) => f.path)
   // 仅提取在范围内技能组的 .ao/.aoc（排除 monsters_effects/ground_effects*，省去海量怪物文件提取）。
   const aoPaths = files.filter((p) => isAoc(p) && groupKeyOf(p) !== null)

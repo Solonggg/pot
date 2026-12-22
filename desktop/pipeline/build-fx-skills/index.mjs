@@ -40,7 +40,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DIR_TO_GEM, COMMON_DIRS } from './aliases.mjs'
+import { DIR_TO_GEM, EXTRA_FX_DIR_TO_GEM, COMMON_DIRS } from './aliases.mjs'
 import { fetchBinary, fetchText, pool } from './http.mjs'
 import { buildGemDetails } from '../lib/fx-gems.mjs'
 import { mapAssetUrls } from '../lib/fx-assets.mjs'
@@ -248,7 +248,13 @@ async function main() {
     const f = flat(k)
     if (f && !gemByNameFlat.has(f)) gemByNameFlat.set(f, g)
   }
-  // 仅主动/精神宝石参与 fx_skill 目录匹配；辅助宝石无特效目录，不入匹配索引。
+  // 主动/精神/元技能宝石参与常规 spells/ 目录匹配；全量宝石（含辅助/血脉辅助）供 EXTRA_FX_DIR_TO_GEM 精确匹配。
+  const allGemByName = new Map()
+  for (const g of gems) {
+    if (!g.nameEn) continue
+    const n = norm(g.nameEn)
+    if (n && !allGemByName.has(n)) allGemByName.set(n, g)
+  }
   for (const g of activeGems) {
     if (!g.nameEn) continue // 无名宝石不作匹配目标（补不了名）
     addCode(g.id, g)
@@ -355,6 +361,39 @@ async function main() {
         unmatched.push(dir)
         skills.push({ ...base, nameEn: dir, common })
       }
+    }
+    // 3b) 追加多级子目录 / 暗金技能目录（ascendancy_classes / supports / curse_aura / uniques），仅收录在实机 Bundles2 内存在可屏蔽文件的目录
+    const extraFiles = [
+      ...files,
+      ...sidecarList('metadata/effects/misc/uniques/'),
+      ...sidecarList('metadata/effects/microtransactions/misc/uniques/')
+    ]
+    const extraDirsPresent = new Set()
+    const seenFullDirs = new Set(skills.map((s) => s.dir.toLowerCase()))
+    for (const f of extraFiles) {
+      const p = f.path.replace(/\\/g, '/').toLowerCase()
+      if (!/\.(ao|aoc|epk|pet|trl)$/.test(p)) continue
+      for (const extraDir of Object.keys(EXTRA_FX_DIR_TO_GEM)) {
+        if (p.startsWith(extraDir + '/')) extraDirsPresent.add(extraDir)
+      }
+    }
+    for (const [extraDir, gemName] of Object.entries(EXTRA_FX_DIR_TO_GEM)) {
+      if (!extraDirsPresent.has(extraDir) || seenFullDirs.has(extraDir)) continue
+      const g = findGem(norm(gemName)) || allGemByName.get(norm(gemName))
+      if (!g) continue
+      seenFullDirs.add(extraDir)
+      via.alias++
+      const leaf = extraDir.split('/').pop() || extraDir
+      skills.push({
+        dir: extraDir,
+        nameEn: g.nameEn,
+        nameTw: g.nameTw || undefined,
+        nameCn: g.nameCn || undefined,
+        common: COMMON_DIRS.has(norm(leaf)),
+        gemId: g.id,
+        icon: g.icon,
+        color: g.color
+      })
     }
     skills.sort((a, b) => a.dir.localeCompare(b.dir))
   }
