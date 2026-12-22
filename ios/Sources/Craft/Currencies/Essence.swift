@@ -15,7 +15,7 @@ extension CraftEngine {
                 if let match = e.textEn.firstMatch(of: /^\([^)]+\)%/) {
                     let prefix = match.output
                     let ranged = defMods.filter { $0.textEn.hasPrefix(prefix) }
-                    if let hit = ranged.first(where: { allowed.map { Set(CraftLogic.modDefenceStats($0.textEn)) == $0 } ?? false }) ?? ranged.first {
+                    if let hit = ranged.first(where: { mod in allowed.map { Set(CraftLogic.modDefenceStats(mod.textEn)) == $0 } ?? false }) ?? ranged.first {
                         return hit
                     }
                 }

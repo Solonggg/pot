@@ -3,7 +3,7 @@
 // - iOS（默认 / 深色 / 色调 1024×1024 无透明通道 sRGB PNG）
 // - Desktop macOS（Apple 连续圆角方砖 + 外阴影 1024×1024 PNG & 10 规格 .icns）
 // - Desktop Windows（7 规格 16~256px 32-bit BGRA .ico）
-// 用法：swift ios/scripts/gen-app-icon.swift <源图路径> [--ios-only]
+// 用法：swift ios/scripts/gen-app-icon.swift <源图路径> [--ios-only] [--zoom <倍率>]
 // author: wangjie
 import Cocoa
 import CoreGraphics
@@ -12,12 +12,17 @@ import QuartzCore
 
 let args = CommandLine.arguments
 guard args.count >= 2 else {
-    fputs("Usage: swift ios/scripts/gen-app-icon.swift <source-image> [--ios-only]\n", stderr)
+    fputs("Usage: swift ios/scripts/gen-app-icon.swift <source-image> [--ios-only] [--zoom <factor>]\n", stderr)
     exit(1)
 }
 
 let srcPath = args[1]
 let iosOnly = args.contains("--ios-only")
+var zoomFactor: Double = 1.0
+if let zoomIdx = args.firstIndex(of: "--zoom"), zoomIdx + 1 < args.count,
+   let parsed = Double(args[zoomIdx + 1]), parsed >= 1.0 {
+    zoomFactor = parsed
+}
 
 let repoRoot = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
@@ -35,87 +40,30 @@ guard let imgSrc = CGImageSourceCreateWithURL(URL(fileURLWithPath: srcPath) as C
       let rawCG = CGImageSourceCreateImageAtIndex(imgSrc, 0, nil) else {
     fatalError("Failed to load source image: \(srcPath)")
 }
-let srcW = rawCG.width
-let srcH = rawCG.height
 
-var srcRGBA = [UInt8](repeating: 0, count: srcW * srcH * 4)
-do {
-    let ctx = CGContext(
-        data: &srcRGBA, width: srcW, height: srcH,
-        bitsPerComponent: 8, bytesPerRow: srcW * 4, space: sRGB,
-        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-    )!
-    ctx.draw(rawCG, in: CGRect(x: 0, y: 0, width: srcW, height: srcH))
-}
-
-var minX = srcW, maxX = 0, minY = srcH, maxY = 0
-for y in 0..<srcH {
-    let row = y * srcW
-    for x in 0..<srcW {
-        let i = (row + x) * 4
-        let r = Int(srcRGBA[i]), g = Int(srcRGBA[i+1]), b = Int(srcRGBA[i+2])
-        if r - g > 20 && r - b > 20 && r > 45 {
-            if x < minX { minX = x }
-            if x > maxX { maxX = x }
-            if y < minY { minY = y }
-            if y > maxY { maxY = y }
-        }
-    }
-}
-let sealCX = Double(minX + maxX) / 2.0
-let sealCY = Double(minY + maxY) / 2.0
-let sealSpan = Double(max(maxX - minX, maxY - minY))
-
-func buildSealMask(width: Int, height: Int, rgba: [UInt8], cx: Double, cy: Double, radius: Double) -> CGImage {
-    var mask = [UInt8](repeating: 0, count: width * height)
-    for y in 0..<height {
-        let dy = Double(y) - cy
-        let row = y * width
-        for x in 0..<width {
-            let dx = Double(x) - cx
-            let dist = sqrt(dx * dx + dy * dy)
-            let i = (row + x) * 4
-            let r = Double(rgba[i]), g = Double(rgba[i+1]), b = Double(rgba[i+2])
-            let redness = r - max(g, b)
-            var v: Double = 0
-            if dist < radius * 0.72 {
-                v = 1.0
-            } else if dist < radius * 1.12 {
-                v = min(max((redness - 8.0) / 18.0, 0.0), 1.0)
-                if redness > 4.0 && r > 22 && dist < radius * 0.96 {
-                    v = max(v, min(max((redness - 4.0) / 14.0, 0.0), 1.0))
-                }
-            }
-            mask[row + x] = UInt8(min(max(v * 255.0, 0.0), 255.0))
-        }
+func cropCenterSquare(_ img: CGImage, zoom: Double, outSize: Int) -> CGImage {
+    let minSide = Double(min(img.width, img.height))
+    let cropSide = max(1.0, (minSide / max(1.0, zoom)).rounded())
+    let left = ((Double(img.width) - cropSide) / 2.0).rounded()
+    let top = ((Double(img.height) - cropSide) / 2.0).rounded()
+    let cropRect = CGRect(x: left, y: top, width: cropSide, height: cropSide)
+    guard let cropped = img.cropping(to: cropRect) else {
+        fatalError("Crop failed: \(cropRect)")
     }
 
-    let grayCS = CGColorSpaceCreateDeviceGray()
-    let provider = CGDataProvider(data: Data(mask) as CFData)!
-    let rawMask = CGImage(
-        width: width, height: height,
-        bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: width,
-        space: grayCS, bitmapInfo: CGBitmapInfo(rawValue: 0),
-        provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent
-    )!
-
-    let ci = CIImage(cgImage: rawMask)
+    // 用 Lanczos 缩放保留金属浮雕与暗部细节
+    let scale = CGFloat(outSize) / CGFloat(cropped.width)
+    let ci = CIImage(cgImage: cropped)
         .clampedToExtent()
-        .applyingFilter("CIMorphologyMaximum", parameters: ["inputRadius": 5.0])
-        .applyingFilter("CIMorphologyMinimum", parameters: ["inputRadius": 5.0])
-        .applyingFilter("CIGaussianBlur", parameters: ["inputRadius": 7.0])
-        .cropped(to: CGRect(x: 0, y: 0, width: width, height: height))
+        .applyingFilter("CILanczosScaleTransform", parameters: [
+            kCIInputScaleKey: scale,
+            kCIInputAspectRatioKey: 1.0
+        ])
+        .cropped(to: CGRect(x: 0, y: 0, width: outSize, height: outSize))
 
-    return ciCtx.createCGImage(ci, from: CGRect(x: 0, y: 0, width: width, height: height))!
-}
-
-let fullSealMask = buildSealMask(width: srcW, height: srcH, rgba: srcRGBA, cx: sealCX, cy: sealCY, radius: sealSpan * 0.5)
-
-func cropSquare(_ img: CGImage, centerX: Double, centerY: Double, cropSize: Double, outSize: Int) -> CGImage {
-    let left = max(0.0, min(Double(img.width) - cropSize, centerX - cropSize / 2.0))
-    let top = max(0.0, min(Double(img.height) - cropSize, centerY - cropSize / 2.0))
-    let cropRect = CGRect(x: left.rounded(), y: top.rounded(), width: cropSize.rounded(), height: cropSize.rounded())
-    guard let cropped = img.cropping(to: cropRect) else { fatalError("Crop failed: \(cropRect)") }
+    if let scaled = ciCtx.createCGImage(ci, from: CGRect(x: 0, y: 0, width: outSize, height: outSize)) {
+        return scaled
+    }
 
     let ctx = CGContext(
         data: nil, width: outSize, height: outSize,
@@ -146,29 +94,24 @@ enum IconStyle {
     case desktopLight
 }
 
-func renderFullBleedPlate(size: Int = 1024, cropSize: Double, style: IconStyle) -> CGImage {
-    let baseImg = cropSquare(rawCG, centerX: sealCX, centerY: sealCY, cropSize: cropSize, outSize: size)
-    let maskImg = cropSquare(fullSealMask, centerX: sealCX, centerY: sealCY, cropSize: cropSize, outSize: size)
+func clamp01(_ v: Double) -> Double {
+    min(max(v, 0.0), 1.0)
+}
 
-    let maskCI = CIImage(cgImage: maskImg)
-    let softDropCI = maskCI
-        .transformed(by: CGAffineTransform(translationX: Double(size) * 0.018, y: -Double(size) * 0.024))
-        .clampedToExtent()
-        .applyingFilter("CIGaussianBlur", parameters: ["inputRadius": Double(size) * 0.036])
-        .cropped(to: CGRect(x: 0, y: 0, width: size, height: size))
-    let softDropCG = ciCtx.createCGImage(softDropCI, from: CGRect(x: 0, y: 0, width: size, height: size))!
-
-    let ambientHaloCI = maskCI
-        .clampedToExtent()
-        .applyingFilter("CIGaussianBlur", parameters: ["inputRadius": Double(size) * 0.065])
-        .cropped(to: CGRect(x: 0, y: 0, width: size, height: size))
-    let ambientHaloCG = ciCtx.createCGImage(ambientHaloCI, from: CGRect(x: 0, y: 0, width: size, height: size))!
+func renderFullBleedPlate(size: Int = 1024, zoom: Double = 1.0, style: IconStyle) -> CGImage {
+    let baseImg = cropCenterSquare(rawCG, zoom: zoom, outSize: size)
+    if style == .iosDefault || style == .desktopLight {
+        let ctx = CGContext(
+            data: nil, width: size, height: size,
+            bitsPerComponent: 8, bytesPerRow: size * 4, space: sRGB,
+            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        )!
+        ctx.interpolationQuality = .high
+        ctx.draw(baseImg, in: CGRect(x: 0, y: 0, width: size, height: size))
+        return ctx.makeImage()!
+    }
 
     let baseBuf = extractRGBA(baseImg)
-    let maskBuf = extractRGBA(maskImg)
-    let dropBuf = extractRGBA(softDropCG)
-    let haloBuf = extractRGBA(ambientHaloCG)
-
     var out = [UInt8](repeating: 255, count: size * size * 4)
     let half = Double(size) / 2.0
 
@@ -180,108 +123,50 @@ func renderFullBleedPlate(size: Int = 1024, cropSize: Double, style: IconStyle) 
             let idx = (row + x) * 4
 
             var r = Double(baseBuf[idx]) / 255.0
-            var g = Double(baseBuf[idx+1]) / 255.0
-            var b = Double(baseBuf[idx+2]) / 255.0
-
-            let sealM = Double(maskBuf[idx]) / 255.0
-            let bgM = 1.0 - sealM
-            let dropS = Double(dropBuf[idx]) / 255.0
-            let haloS = Double(haloBuf[idx]) / 255.0
+            var g = Double(baseBuf[idx + 1]) / 255.0
+            var b = Double(baseBuf[idx + 2]) / 255.0
 
             let dist = sqrt(nx * nx + ny * ny)
-            let diag = (nx + ny) * 0.5
+            let edgeDist = max(abs(nx), abs(ny))
 
             switch style {
-            case .iosDefault, .desktopLight:
-                let cornerVig = pow(min(max((dist - 0.52) / 0.85, 0.0), 1.0), 1.45)
-                let edgeVig = pow(min(max((max(abs(nx), abs(ny)) - 0.68) / 0.32, 0.0), 1.0), 1.6)
-                let vigStrength = (style == .desktopLight) ? 0.66 : 0.62
-                let dirShade = max(0.0, diag + 0.20) * 0.24
-                let castShadow = dropS * 0.58 + haloS * 0.22
-
-                let bgDarken = (1.0 - vigStrength * cornerVig)
-                    * (1.0 - 0.26 * edgeVig)
-                    * (1.0 - dirShade)
-                    * (1.0 - castShadow)
-
-                var br = r * bgDarken * 0.84
-                var bg = g * bgDarken * 0.85
-                var bb = b * bgDarken * 0.89
-
-                let rimBounce = haloS * (1.0 - cornerVig) * 0.045
-                br += rimBounce * 0.90
-                bg += rimBounce * 0.16
-                bb += rimBounce * 0.14
-
-                let sContrast = (style == .desktopLight) ? 1.08 : 1.06
-                var sr = (r - 0.22) * sContrast + 0.225
-                var sg = (g - 0.10) * (sContrast * 0.98) + 0.095
-                var sb = (b - 0.10) * (sContrast * 0.98) + 0.095
-                let lum = 0.299 * r + 0.587 * g + 0.114 * b
-                if lum > 0.22 {
-                    let lift = (lum - 0.22) * 0.14
-                    sr += lift * 1.08
-                    sg += lift * 0.88
-                    sb += lift * 0.85
-                }
-
-                r = sr * sealM + br * bgM
-                g = sg * sealM + bg * bgM
-                b = sb * sealM + bb * bgM
-
             case .iosDark:
-                let cornerVig = pow(min(max((dist - 0.48) / 0.82, 0.0), 1.0), 1.35)
-                let edgeVig = pow(min(max((max(abs(nx), abs(ny)) - 0.64) / 0.36, 0.0), 1.0), 1.5)
-                let dirShade = max(0.0, diag + 0.25) * 0.28
-                let castShadow = dropS * 0.68 + haloS * 0.26
+                // 深色主屏：轻压外缘与暗部绒底，保留并微提古铜/金高光层次
+                let cornerVig = pow(clamp01((dist - 0.58) / 0.84), 1.5)
+                let edgeVig = pow(clamp01((edgeDist - 0.78) / 0.22), 1.6)
+                let vig = (1.0 - 0.24 * cornerVig) * (1.0 - 0.16 * edgeVig)
 
-                let bgDarken = (1.0 - 0.78 * cornerVig)
-                    * (1.0 - 0.35 * edgeVig)
-                    * (1.0 - dirShade)
-                    * (1.0 - castShadow)
+                r = pow(r, 1.12) * vig
+                g = pow(g, 1.14) * vig
+                b = pow(b, 1.16) * vig
 
-                var br = r * bgDarken * 0.58
-                var bg = g * bgDarken * 0.59
-                var bb = b * bgDarken * 0.63
-
-                let rimGlow = haloS * (1.0 - cornerVig) * 0.065
-                br += rimGlow * 0.95
-                bg += rimGlow * 0.16
-                bb += rimGlow * 0.14
-
-                var sr = (r - 0.20) * 1.13 + 0.215
-                var sg = (g - 0.09) * 1.09 + 0.088
-                var sb = (b - 0.09) * 1.09 + 0.088
                 let lum = 0.299 * r + 0.587 * g + 0.114 * b
-                if lum > 0.20 {
-                    let lift = (lum - 0.20) * 0.20
-                    sr += lift * 1.12
-                    sg += lift * 0.88
-                    sb += lift * 0.84
+                if lum > 0.26 {
+                    let lift = (lum - 0.26) * 0.16
+                    r += lift * 1.06
+                    g += lift * 0.98
+                    b += lift * 0.84
                 }
-
-                r = sr * sealM + br * bgM
-                g = sg * sealM + bg * bgM
-                b = sb * sealM + bb * bgM
 
             case .iosTinted:
-                let cornerVig = pow(min(max((dist - 0.45) / 0.85, 0.0), 1.0), 1.3)
-                let castShadow = dropS * 0.72 + haloS * 0.28
-                let bgLum = (0.299 * r + 0.587 * g + 0.114 * b) * (1.0 - 0.76 * cornerVig) * (1.0 - castShadow) * 0.34
-
-                let relief = 0.72 * r + 0.20 * g + 0.08 * b
-                let norm = min(max((relief - 0.06) / 0.52, 0.0), 1.0)
-                let sculpted = pow(norm, 0.90) * 0.88 + 0.08
-                let tightSeal = pow(sealM, 1.45)
-
-                let v = sculpted * tightSeal + bgLum * (1.0 - tightSeal)
+                // 色调模式：单色高对比浮雕灰度图，压暗绒底与外框，突出中央雕塑明暗
+                let rawLum = 0.36 * r + 0.52 * g + 0.12 * b
+                let shadowCrush = clamp01((rawLum - 0.055) / 0.88)
+                let sculpted = pow(shadowCrush, 0.96)
+                // 轻度边缘衰减，避免外框盖过主体浮雕
+                let frameFade = 1.0 - 0.28 * pow(clamp01((edgeDist - 0.84) / 0.16), 1.4)
+                let cornerFade = 1.0 - 0.16 * pow(clamp01((dist - 0.62) / 0.80), 1.5)
+                let v = clamp01(sculpted * frameFade * cornerFade)
                 r = v; g = v; b = v
+
+            case .iosDefault, .desktopLight:
+                break
             }
 
-            out[idx]   = UInt8(min(max(r * 255.0, 0.0), 255.0).rounded())
-            out[idx+1] = UInt8(min(max(g * 255.0, 0.0), 255.0).rounded())
-            out[idx+2] = UInt8(min(max(b * 255.0, 0.0), 255.0).rounded())
-            out[idx+3] = 255
+            out[idx]     = UInt8((clamp01(r) * 255.0).rounded())
+            out[idx + 1] = UInt8((clamp01(g) * 255.0).rounded())
+            out[idx + 2] = UInt8((clamp01(b) * 255.0).rounded())
+            out[idx + 3] = 255
         }
     }
 
@@ -356,12 +241,12 @@ func renderSquircleIcon(
     let rimGrad = CGGradient(
         colorsSpace: sRGB,
         colors: [
-            CGColor(colorSpace: sRGB, components: [1, 1, 1, 0.07])!,
+            CGColor(colorSpace: sRGB, components: [1, 1, 1, 0.06])!,
             CGColor(colorSpace: sRGB, components: [1, 1, 1, 0.0])!,
             CGColor(colorSpace: sRGB, components: [0, 0, 0, 0.0])!,
-            CGColor(colorSpace: sRGB, components: [0, 0, 0, 0.22])!
+            CGColor(colorSpace: sRGB, components: [0, 0, 0, 0.18])!
         ] as CFArray,
-        locations: [0.0, 0.14, 0.78, 1.0]
+        locations: [0.0, 0.14, 0.80, 1.0]
     )!
     tileCtx.drawLinearGradient(
         rimGrad,
@@ -379,9 +264,9 @@ func renderSquircleIcon(
     let strokeGrad = CGGradient(
         colorsSpace: sRGB,
         colors: [
-            CGColor(colorSpace: sRGB, components: [1.0, 0.96, 0.92, 0.26])!,
-            CGColor(colorSpace: sRGB, components: [1.0, 0.96, 0.92, 0.09])!,
-            CGColor(colorSpace: sRGB, components: [1.0, 0.96, 0.92, 0.04])!
+            CGColor(colorSpace: sRGB, components: [1.0, 0.94, 0.82, 0.24])!,
+            CGColor(colorSpace: sRGB, components: [1.0, 0.94, 0.82, 0.08])!,
+            CGColor(colorSpace: sRGB, components: [1.0, 0.94, 0.82, 0.04])!
         ] as CFArray,
         locations: [0.0, 0.48, 1.0]
     )!
@@ -568,9 +453,9 @@ func writeICO(frames: [(Int, CGImage)], to url: URL) throws {
 
 // 1) iOS 三套 1024×1024 无透明通道 sRGB PNG
 try FileManager.default.createDirectory(at: iosIconDir, withIntermediateDirectories: true)
-try writePNG(renderFullBleedPlate(size: 1024, cropSize: 1580, style: .iosDefault), to: iosIconDir.appendingPathComponent("AppIcon.png"), opaque: true)
-try writePNG(renderFullBleedPlate(size: 1024, cropSize: 1580, style: .iosDark),    to: iosIconDir.appendingPathComponent("AppIcon-Dark.png"), opaque: true)
-try writePNG(renderFullBleedPlate(size: 1024, cropSize: 1580, style: .iosTinted),  to: iosIconDir.appendingPathComponent("AppIcon-Tinted.png"), opaque: true)
+try writePNG(renderFullBleedPlate(size: 1024, zoom: zoomFactor, style: .iosDefault), to: iosIconDir.appendingPathComponent("AppIcon.png"), opaque: true)
+try writePNG(renderFullBleedPlate(size: 1024, zoom: zoomFactor, style: .iosDark),    to: iosIconDir.appendingPathComponent("AppIcon-Dark.png"), opaque: true)
+try writePNG(renderFullBleedPlate(size: 1024, zoom: zoomFactor, style: .iosTinted),  to: iosIconDir.appendingPathComponent("AppIcon-Tinted.png"), opaque: true)
 print("Generated iOS AppIcon set in \(iosIconDir.path)")
 
 if !iosOnly {
@@ -579,7 +464,7 @@ if !iosOnly {
     try FileManager.default.createDirectory(at: sharedBrandDir, withIntermediateDirectories: true)
 
     // 2) macOS 连续圆角方砖 PNG + 10 规格 .icns
-    let macPlate = renderFullBleedPlate(size: 1024, cropSize: 1560, style: .desktopLight)
+    let macPlate = renderFullBleedPlate(size: 1024, zoom: zoomFactor, style: .desktopLight)
     let macIcon1024 = renderSquircleIcon(
         plate: macPlate,
         canvasSize: 1024,
@@ -621,7 +506,7 @@ if !iosOnly {
     guard proc.terminationStatus == 0 else { fatalError("iconutil failed") }
 
     // 3) Windows 7 规格 32-bit BGRA .ico（build/icon.ico 与 resources/brand/pot-titlebar-mark.ico 保持一致）
-    let winPlateLarge = renderFullBleedPlate(size: 1024, cropSize: 1520, style: .desktopLight)
+    let winPlateLarge = renderFullBleedPlate(size: 1024, zoom: zoomFactor, style: .desktopLight)
     let winIconLarge = renderSquircleIcon(
         plate: winPlateLarge,
         canvasSize: 1024,
@@ -630,7 +515,7 @@ if !iosOnly {
         shadowBlur: 0.019,
         shadowAlpha: 0.42
     )
-    let winPlateSmall = renderFullBleedPlate(size: 1024, cropSize: 1460, style: .desktopLight)
+    let winPlateSmall = renderFullBleedPlate(size: 1024, zoom: zoomFactor * 1.04, style: .desktopLight)
     let winIconSmall = renderSquircleIcon(
         plate: winPlateSmall,
         canvasSize: 1024,
