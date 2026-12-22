@@ -1,10 +1,10 @@
-param(
+﻿param(
   [string]$ExePath = "dist\win-unpacked\Pot.exe",
-  [string]$IconPath = "build\icon.ico"
+  [string]$IconPath = "build\icon.ico",
+  [switch]$RefreshOnly
 )
 
 $resolvedExe = Resolve-Path -LiteralPath $ExePath
-$resolvedIcon = Resolve-Path -LiteralPath $IconPath
 
 Add-Type @"
 using System;
@@ -19,8 +19,34 @@ public static class WinResource {
 
   [DllImport("kernel32.dll", SetLastError = true)]
   public static extern bool EndUpdateResource(IntPtr hUpdate, bool fDiscard);
+
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+  public static extern void SHChangeNotify(int wEventId, uint uFlags, IntPtr dwItem1, IntPtr dwItem2);
+
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+  public static extern void SHChangeNotify(int wEventId, uint uFlags, string dwItem1, IntPtr dwItem2);
 }
 "@
+
+function Notify-ShellIconRefresh {
+  param([string]$TargetExePath)
+  $parentDir = Split-Path -Parent $TargetExePath
+  # SHCNE_UPDATEITEM (0x2000) + SHCNE_UPDATEDIR (0x1000) + SHCNE_ASSOCCHANGED (0x08000000)
+  # SHCNF_PATHW (0x0005) | SHCNF_FLUSH (0x1000) = 0x1005
+  [WinResource]::SHChangeNotify(0x00002000, 0x1005, $TargetExePath, [IntPtr]::Zero)
+  if ($parentDir) {
+    [WinResource]::SHChangeNotify(0x00001000, 0x1005, $parentDir, [IntPtr]::Zero)
+  }
+  [WinResource]::SHChangeNotify(0x08000000, 0x1000, [IntPtr]::Zero, [IntPtr]::Zero)
+  Write-Host "[icon] notified Windows Explorer to refresh icon cache for $TargetExePath"
+}
+
+if ($RefreshOnly) {
+  Notify-ShellIconRefresh -TargetExePath $resolvedExe.Path
+  exit 0
+}
+
+$resolvedIcon = Resolve-Path -LiteralPath $IconPath
 
 function Read-IconFile {
   param([string]$Path)
@@ -106,14 +132,17 @@ if ($hUpdate -eq [IntPtr]::Zero) {
 }
 
 try {
+  # 统一写入 lang=1033（en-US）并移除可能残留的 lang=0 条目，避免双语言冲突
   foreach ($entry in $entries) {
-    $ok = [WinResource]::UpdateResource($hUpdate, [IntPtr]3, [IntPtr]$entry.ResourceId, 0, $entry.ImageBytes, [uint32]$entry.ImageBytes.Length)
+    [WinResource]::UpdateResource($hUpdate, [IntPtr]3, [IntPtr]$entry.ResourceId, 0, $null, 0) | Out-Null
+    $ok = [WinResource]::UpdateResource($hUpdate, [IntPtr]3, [IntPtr]$entry.ResourceId, 1033, $entry.ImageBytes, [uint32]$entry.ImageBytes.Length)
     if (-not $ok) {
       throw "UpdateResource RT_ICON failed: $([Runtime.InteropServices.Marshal]::GetLastWin32Error())"
     }
   }
 
-  $ok = [WinResource]::UpdateResource($hUpdate, [IntPtr]14, [IntPtr]1, 0, $group, [uint32]$group.Length)
+  [WinResource]::UpdateResource($hUpdate, [IntPtr]14, [IntPtr]1, 0, $null, 0) | Out-Null
+  $ok = [WinResource]::UpdateResource($hUpdate, [IntPtr]14, [IntPtr]1, 1033, $group, [uint32]$group.Length)
   if (-not $ok) {
     throw "UpdateResource RT_GROUP_ICON failed: $([Runtime.InteropServices.Marshal]::GetLastWin32Error())"
   }
@@ -129,3 +158,4 @@ if (-not $committed) {
 }
 
 Write-Host "[icon] applied $($resolvedIcon.Path) -> $($resolvedExe.Path)"
+Notify-ShellIconRefresh -TargetExePath $resolvedExe.Path
