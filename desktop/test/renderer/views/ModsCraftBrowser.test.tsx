@@ -398,13 +398,15 @@ describe('防具属性变体平铺（设计 §25）', () => {
   it('变体过滤防御词缀：手套·智（int）只出能量护盾，不出纯护甲值/闪避值', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     clickVariant(container, 'Gloves', 'int') // 智慧变体：仅 es 防御 stat
-    const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    const modTitles = (): string[] =>
+      [...container.querySelectorAll('.craft-fam:not(.craft-effect) .craft-fam-title')].map((e) => e.textContent ?? '')
+    const titles = modTitles()
     expect(titles.some((t) => t.includes('能量护盾'))).toBe(true)
     expect(titles).not.toContain('护甲提高 #%') // 纯护甲值词缀被过滤
     expect(titles).not.toContain('闪避值提高 #%') // 纯闪避值词缀被过滤
-    // 切到力量变体：反之只出护甲值、不出能量护盾
+    // 切到力量变体：反之词缀池只出护甲值、不出能量护盾（三防通用精髓/符文仍保留在精华与增幅器区）
     clickVariant(container, 'Gloves', 'str')
-    const strTitles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    const strTitles = modTitles()
     expect(strTitles.some((t) => t.includes('护甲提高'))).toBe(true)
     expect(strTitles.some((t) => t.includes('能量护盾'))).toBe(false)
   })
@@ -499,5 +501,14 @@ describe('按词缀池分类（基础、渎灵、精华、其余池默认展开�
     expect(block.querySelector('.craft-fam-meta')?.textContent).toMatch(/档$/)
     fireEvent.click(block.querySelector('.craft-fam-head') as HTMLElement)
     expect(block.querySelectorAll('.craft-effect-row').length).toBeGreaterThan(1)
+  })
+
+  it('单防变体（头盔·智）保留三防合并文案的增强精华与钢铁符文', () => {
+    const { container } = render(<ModsCraftBrowser lang="en" />)
+    fireEvent.click(container.querySelector('.craft-base-btn[data-base="Helmet"][data-cat="int"]') as HTMLElement)
+    const essCat = col(container as HTMLElement, 0).querySelector('.craft-cat[data-cat="essence-prefix"]') as HTMLElement
+    expect(essCat.textContent).toContain('Essence of Enhancement')
+    const socketCat = container.querySelector('.craft-flat .craft-cat[data-cat="socket"]') as HTMLElement
+    expect(socketCat.textContent).toContain('Iron Rune')
   })
 })

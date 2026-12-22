@@ -473,4 +473,47 @@ struct CraftEngineStressTests {
         model.undo()
         #expect(model.item.prefixes.count == 1)
     }
+
+    @MainActor
+    @Test func enhancementEssenceMapsDefencesPercentAndHidesLegacyOmens() async throws {
+        let api = GameDataApi(db: try GameDB())
+
+        // 1. 头盔（智）：高阶增强精华对齐 DefencesPercent T3 能量护盾，且已有 DefencesPercent 时禁止叠加
+        let helmPools = try CraftPools.load(api, classCode: "Helmet", category: "int")
+        let helmEng = CraftEngine(pools: helmPools)
+        let helmEnh = try #require(helmPools.essences.first { $0.itemName == "Greater Essence of Enhancement" })
+        let helmResolved = helmEng.essenceMod(helmEnh)
+        #expect(helmResolved.family == "DefencesPercent")
+        #expect(helmResolved.tier == 3)
+        #expect(helmResolved.textEn.contains("Energy Shield"))
+        var magicHelm = CraftItem(classCode: "Helmet", itemLevel: 82)
+        magicHelm.rarity = .magic
+        helmEng.add(helmResolved, to: &magicHelm)
+        #expect(helmEng.check(.essence(helmEnh), magicHelm) == .familyTaken)
+
+        // 2. 胸甲（力敏）：高阶增强精华精确匹配力敏复合 DefencesPercent T4，而非纯护甲
+        let bodyPools = try CraftPools.load(api, classCode: "Body Armour", category: "str_dex")
+        let bodyEng = CraftEngine(pools: bodyPools)
+        let bodyEnh = try #require(bodyPools.essences.first { $0.itemName == "Greater Essence of Enhancement" })
+        let bodyResolved = bodyEng.essenceMod(bodyEnh)
+        #expect(bodyResolved.family == "DefencesPercent")
+        #expect(bodyResolved.tier == 4)
+        #expect(bodyResolved.textEn.contains("Armour and Evasion"))
+
+        // 3. 做装页预兆菜单不再暴露 0.3.0 / 0.4.0 已移除的 7 个旧预兆
+        let model = CraftModel()
+        model.variant = CraftLogic.variantsFor("Ring").first
+        model.itemLevel = 82
+        await withCheckedContinuation { cont in
+            model.load(api) { cont.resume() }
+        }
+        #expect(model.omenMenu(CraftTile(kind: .alchemy, grade: 0)).isEmpty)
+        model.run(.transmute(grade: 0), title: "Transmute") { _ in "" }
+        #expect(model.omenMenu(CraftTile(kind: .regal, grade: 0)).isEmpty)
+        model.run(.regal(grade: 0, side: nil, homogenising: false), title: "Regal") { _ in "" }
+        let exaltMenu = model.omenMenu(CraftTile(kind: .exalt, grade: 0))
+        #expect(exaltMenu.toggles.allSatisfy { $0 == .greaterExalt })
+        let annulMenu = model.omenMenu(CraftTile(kind: .annul, grade: 0))
+        #expect(!annulMenu.toggles.contains(.greaterExalt))
+    }
 }

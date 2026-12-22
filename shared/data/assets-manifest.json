@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "dataRev": "20261219.3",
-  "count": 2981,
+  "dataRev": "20261222.1",
+  "count": 2984,
   "files": {
     "item-icons/1haxe01.webp": "3c76e21b1c384c82",
     "item-icons/1haxe02.webp": "cee50c46dda91905",
@@ -2300,6 +2300,7 @@
     "skill-icons/intenseagonysupport.webp": "078dd1a5921ec01b",
     "skill-icons/interludesupport.webp": "f95c27f05ac83aa0",
     "skill-icons/ironwoodsupport.webp": "b213660d6f961c0a",
+    "skill-icons/iterexsilium.webp": "9ea65c5948ba3d2a",
     "skill-icons/jaggedgroundsupport.webp": "d6160086232cba3a",
     "skill-icons/kaomsbootsskill.webp": "8d38b496ae3f6561",
     "skill-icons/keeperoftheflameteleport.webp": "f5561765f0bab9f6",
@@ -2460,6 +2461,7 @@
     "skill-icons/overwhelmingpressureskill.webp": "b6dcaaf901b0b740",
     "skill-icons/paquate.webp": "47056aa0c92217a3",
     "skill-icons/payloadsupport.webp": "5cf39f3a76bae591",
+    "skill-icons/perfectdraw.webp": "5dcc8b143cd13a9c",
     "skill-icons/perfectionsupport.webp": "a2ccacaa12f90d7b",
     "skill-icons/perpetualchargesupport.webp": "46d6fe63e042f714",
     "skill-icons/physicalmasterysupport.webp": "f6eeda3cad668b12",
@@ -2537,6 +2539,7 @@
     "skill-icons/rapidshotpermafrost.webp": "e59ec55f345784d0",
     "skill-icons/rapidshotphysical.webp": "7c390ea3d55e50ac",
     "skill-icons/rapidshotstormblast.webp": "f5841f65be574d0f",
+    "skill-icons/reachofnight.webp": "61135f70f577decf",
     "skill-icons/reachsupport.webp": "74a720f9ffe6ac92",
     "skill-icons/readierstancesupport.webp": "276316010439c646",
     "skill-icons/readyforareasupport.webp": "ea98d488318819d2",

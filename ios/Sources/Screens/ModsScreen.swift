@@ -479,7 +479,9 @@ struct ModsScreen: View {
             sections.append((id: id, parts: gens.map { "\(id)|\($0)" }, title: group))
         }
         let list = ((try? api.simEffects(classCode: v.code)) ?? []).filter { e in
-            allowed.map { a in CraftLogic.modDefenceStats(e.textEn).allSatisfy(a.contains) } ?? true
+            guard let a = allowed else { return true }
+            if e.textEn.contains("Armour, Evasion and Energy Shield") { return true }
+            return CraftLogic.modDefenceStats(e.textEn).allSatisfy(a.contains)
         }
         var nextEffects: [String: [EffectGroup]] = [:]
         for side in [AffixSide.prefix, .suffix] {

@@ -16,16 +16,13 @@ struct OmenMenu {
     var isEmpty: Bool { sides == nil && toggles.isEmpty && removals.isEmpty && !lords }
 }
 
-/// 可单独开关的预兆及它对应的设置项。
+/// 可单独开关的预兆及它对应的设置项（仅保留 PoE2 1.0 现行有效预兆）。
 enum OmenToggle: Hashable {
-    case greaterExalt, homoExalt, homoCrown, greaterAnnul, light, echoes
+    case greaterExalt, light, echoes
 
     var name: String {
         switch self {
         case .greaterExalt: CraftCatalog.omenGreaterExalt
-        case .homoExalt: CraftCatalog.omenHomoExalt
-        case .homoCrown: CraftCatalog.omenHomoCrown
-        case .greaterAnnul: CraftCatalog.omenGreaterAnnul
         case .light: CraftCatalog.omenLight
         case .echoes: CraftCatalog.omenEchoes
         }
@@ -33,8 +30,7 @@ enum OmenToggle: Hashable {
 
     var keyPath: WritableKeyPath<CraftConfig, Bool> {
         switch self {
-        case .greaterExalt, .greaterAnnul: \.double
-        case .homoExalt, .homoCrown: \.homogenising
+        case .greaterExalt: \.double
         case .light: \.light
         case .echoes: \.echoes
         }
@@ -42,15 +38,15 @@ enum OmenToggle: Hashable {
 }
 
 extension CraftModel {
-    /// 这一格此刻用得上的预兆。定向类只在两侧都能动时列出；大幅类要有 2 个空位或 2 条可删词缀；
-    /// 同化类要有带标签的词缀且同标签池非空；光明之兆要有亵渎词缀；领主系只对武器与饰品。
+    /// 这一格此刻用得上的预兆（仅列 PoE2 1.0 现行有效预兆，已移除的 0.3/0.4 旧预兆不展示）。
+    /// 定向类只在两侧都能动时列出；大幅提升要有 2 个空位；光明之兆要有亵渎词缀；领主系只对武器与饰品。
     func omenMenu(_ t: CraftTile) -> OmenMenu {
         guard let engine else { return OmenMenu() }
         let it = item
         var m = OmenMenu()
-        let floor = t.kind == .regal ? CraftCatalog.regals[t.grade].floor : t.kind == .exalt ? CraftCatalog.exalts[t.grade].floor : 0
-        /// 某侧加一条（可同化）是否有得出
-        let canAdd = { (x: CraftItem, s: AffixSide, homo: Bool) in engine.isOpen(x, s) && !engine.candidates(x, s, floor: floor, homogenising: homo).isEmpty }
+        let floor = t.kind == .exalt ? CraftCatalog.exalts[t.grade].floor : 0
+        /// 某侧加一条是否有得出
+        let canAdd = { (x: CraftItem, s: AffixSide) in engine.isOpen(x, s) && !engine.candidates(x, s, floor: floor, homogenising: false).isEmpty }
         let bothRemovable = !engine.removable(it, side: .prefix).isEmpty && !engine.removable(it, side: .suffix).isEmpty
         func side(_ names: (String, String), _ useful: Bool) {
             if useful { m.sides = names }
@@ -60,23 +56,14 @@ extension CraftModel {
         }
         switch t.kind {
         case .exalt:
-            side((CraftCatalog.omenExalt(.prefix), CraftCatalog.omenExalt(.suffix)), AffixSide.allCases.allSatisfy { canAdd(it, $0, false) })
+            side((CraftCatalog.omenExalt(.prefix), CraftCatalog.omenExalt(.suffix)), AffixSide.allCases.allSatisfy { canAdd(it, $0) })
             toggle(.greaterExalt, AffixSide.allCases.reduce(0) { $0 + max(0, engine.cap(it, $1) - engine.used(it, $1)) } >= 2)
-            toggle(.homoExalt, !engine.itemTags(it).isEmpty && AffixSide.allCases.contains { canAdd(it, $0, true) })
-        case .regal:
-            var rare = it
-            rare.rarity = .rare
-            side((CraftCatalog.omenCrown(.prefix), CraftCatalog.omenCrown(.suffix)), AffixSide.allCases.allSatisfy { canAdd(rare, $0, false) })
-            toggle(.homoCrown, !engine.itemTags(it).isEmpty && AffixSide.allCases.contains { canAdd(rare, $0, true) })
-        case .alchemy:
-            m.sides = (CraftCatalog.omenAlchemy(.prefix), CraftCatalog.omenAlchemy(.suffix))
         case .chaos:
             let all = engine.removable(it)
             m.removals = [0] + (bothRemovable ? [1, 2] : []) + (all.count >= 2 ? [3] : [])
             if m.removals == [0] { m.removals = [] }
         case .annul:
             side((CraftCatalog.omenAnnul(.prefix), CraftCatalog.omenAnnul(.suffix)), bothRemovable)
-            toggle(.greaterAnnul, engine.removable(it).count >= 2)
             toggle(.light, !engine.removable(it, desecratedOnly: true).isEmpty)
         case .perfect, .alloy:
             side((CraftCatalog.omenCrystal(.prefix), CraftCatalog.omenCrystal(.suffix)), bothRemovable)
@@ -154,7 +141,8 @@ struct CraftUseSheet: View {
         if m.sides == nil { c.side = nil }
         if !m.removals.contains(c.removal) { c.removal = 0 }
         if !m.lords { c.lord = nil }
-        for o in [OmenToggle.greaterExalt, .homoExalt, .homoCrown, .greaterAnnul, .light, .echoes] where !m.toggles.contains(o) {
+        c.homogenising = false
+        for o in [OmenToggle.greaterExalt, .light, .echoes] where !m.toggles.contains(o) {
             if !m.toggles.contains(where: { $0.keyPath == o.keyPath }) { c[keyPath: o.keyPath] = false }
         }
         if kind == .bone {

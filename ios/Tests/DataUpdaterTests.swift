@@ -37,7 +37,8 @@ extension PricesNetworkTests {
 
         @Test("check：正确识别新版本与 Schema 不兼容状态")
         func checkVersionAndCompat() async throws {
-            let manifest = #"{"manifestVersion":1,"gameVersion":"1.0.0","dataRev":"20261215.1","schemaVersion":7,"db":{"path":"shared/data/game.db","sha256":"abc","size":1024}}"#
+            let unsupported = GameDataStore.supportedSchemaVersion + 1
+            let manifest = #"{"manifestVersion":1,"gameVersion":"1.0.0","dataRev":"20261225.1","schemaVersion":\#(unsupported),"db":{"path":"shared/data/game.db","sha256":"abc","size":1024}}"#
             Stub.route { _ in .success(.init(body: Data(manifest.utf8))) }
             let up = makeUpdater()
             await up.check(currentMeta: ["game_version": "0.5.5", "data_rev": "20261214.1"])

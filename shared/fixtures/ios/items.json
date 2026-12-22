@@ -22,6 +22,7 @@
       "Two_Hand_Maces",
       "Quarterstaves",
       "Crossbows",
+      "Talismans",
       "Traps"
      ],
      "offhand": [
@@ -41,8 +42,7 @@
      "jewellery": [
       "Amulets",
       "Rings",
-      "Belts",
-      "Talismans"
+      "Belts"
      ],
      "flask": [
       "Life_Flasks",
@@ -104,6 +104,7 @@
      "Two_Hand_Maces",
      "Quarterstaves",
      "Crossbows",
+     "Talismans",
      "Traps",
      "Quivers",
      "Tower_Shields",
@@ -118,7 +119,6 @@
      "Amulets",
      "Rings",
      "Belts",
-     "Talismans",
      "Life_Flasks",
      "Mana_Flasks",
      "Charms",
@@ -1923,6 +1923,7 @@
      "Two_Hand_Maces",
      "Quarterstaves",
      "Crossbows",
+     "Talismans",
      "Traps",
      "Quivers",
      "Tower_Shields",
@@ -1937,7 +1938,6 @@
      "Amulets",
      "Rings",
      "Belts",
-     "Talismans",
      "Life_Flasks",
      "Mana_Flasks",
      "Charms",
@@ -2864,142 +2864,6 @@
    "input": {
     "pairs": [
      [
-      "引爆之远古符文",
-      "引路石（ 1 阶）"
-     ],
-     [
-      "引路石（ 1 阶）",
-      "引爆之远古符文"
-     ],
-     [
-      "引路石（ 1 阶）",
-      "引路石（ 2 阶）"
-     ],
-     [
-      "引路石（ 2 阶）",
-      "引路石（ 1 阶）"
-     ],
-     [
-      "引路石（ 2 阶）",
-      "引路石（ 3 阶）"
-     ],
-     [
-      "引路石（ 3 阶）",
-      "引路石（ 2 阶）"
-     ],
-     [
-      "引路石（ 3 阶）",
-      "引路石（ 4 阶）"
-     ],
-     [
-      "引路石（ 4 阶）",
-      "引路石（ 3 阶）"
-     ],
-     [
-      "引路石（ 4 阶）",
-      "引路石（ 5 阶）"
-     ],
-     [
-      "引路石（ 5 阶）",
-      "引路石（ 4 阶）"
-     ],
-     [
-      "引路石（ 5 阶）",
-      "引路石（ 6 阶）"
-     ],
-     [
-      "引路石（ 6 阶）",
-      "引路石（ 5 阶）"
-     ],
-     [
-      "引路石（ 6 阶）",
-      "引路石（ 7 阶）"
-     ],
-     [
-      "引路石（ 7 阶）",
-      "引路石（ 6 阶）"
-     ],
-     [
-      "引路石（ 7 阶）",
-      "引路石（ 8 阶）"
-     ],
-     [
-      "引路石（ 8 阶）",
-      "引路石（ 7 阶）"
-     ],
-     [
-      "引路石（ 8 阶）",
-      "引路石（ 9 阶）"
-     ],
-     [
-      "引路石（ 9 阶）",
-      "引路石（ 8 阶）"
-     ],
-     [
-      "引路石（ 9 阶）",
-      "引路石（ 10 阶）"
-     ],
-     [
-      "引路石（ 10 阶）",
-      "引路石（ 9 阶）"
-     ],
-     [
-      "引路石（ 10 阶）",
-      "引路石（ 11 阶）"
-     ],
-     [
-      "引路石（ 11 阶）",
-      "引路石（ 10 阶）"
-     ],
-     [
-      "引路石（ 11 阶）",
-      "引路石（ 12 阶）"
-     ],
-     [
-      "引路石（ 12 阶）",
-      "引路石（ 11 阶）"
-     ],
-     [
-      "引路石（ 12 阶）",
-      "引路石（ 13 阶）"
-     ],
-     [
-      "引路石（ 13 阶）",
-      "引路石（ 12 阶）"
-     ],
-     [
-      "引路石（ 13 阶）",
-      "引路石（ 14 阶）"
-     ],
-     [
-      "引路石（ 14 阶）",
-      "引路石（ 13 阶）"
-     ],
-     [
-      "引路石（ 14 阶）",
-      "引路石（ 15 阶）"
-     ],
-     [
-      "引路石（ 15 阶）",
-      "引路石（ 14 阶）"
-     ],
-     [
-      "引路石（ 15 阶）",
-      "引路石（ 16 阶）"
-     ],
-     [
-      "引路石（ 16 阶）",
-      "引路石（ 15 阶）"
-     ],
-     [
-      "引路石（ 16 阶）",
-      "弧光守护者"
-     ],
-     [
-      "弧光守护者",
-      "引路石（ 16 阶）"
-     ],
-     [
       "秘术家斗篷",
       "秘术溶剂（等级5）"
      ],
@@ -3129,331 +2993,467 @@
      ],
      [
       "秘术溶剂（等级20）",
-      "秘法之衣"
+      "密会法器"
      ],
      [
-      "秘法之衣",
+      "密会法器",
       "秘术溶剂（等级20）"
      ],
      [
-      "Horns of Bynden",
-      "Vow of Noama"
+      "引爆之远古符文",
+      "引路石（ 1 阶）"
      ],
      [
-      "Vow of Noama",
-      "Horns of Bynden"
+      "引路石（ 1 阶）",
+      "引爆之远古符文"
      ],
      [
-      "优雅护手",
-      "优雅节杖"
+      "引路石（ 1 阶）",
+      "引路石（ 2 阶）"
      ],
      [
-      "优雅节杖",
-      "优雅护手"
+      "引路石（ 2 阶）",
+      "引路石（ 1 阶）"
      ],
      [
-      "冈姆的稳重之靴",
-      "军团的进击"
+      "引路石（ 2 阶）",
+      "引路石（ 3 阶）"
      ],
      [
-      "军团的进击",
-      "冈姆的稳重之靴"
+      "引路石（ 3 阶）",
+      "引路石（ 2 阶）"
      ],
      [
-      "加固塔盾",
-      "加固战靴"
+      "引路石（ 3 阶）",
+      "引路石（ 4 阶）"
      ],
      [
-      "加固战靴",
-      "加固塔盾"
+      "引路石（ 4 阶）",
+      "引路石（ 3 阶）"
      ],
      [
-      "叉尖战矛",
-      "双刃弯刀"
+      "引路石（ 4 阶）",
+      "引路石（ 5 阶）"
      ],
      [
-      "双刃弯刀",
-      "叉尖战矛"
+      "引路石（ 5 阶）",
+      "引路石（ 4 阶）"
      ],
      [
-      "回收之结界符文",
-      "困苦尖啸"
+      "引路石（ 5 阶）",
+      "引路石（ 6 阶）"
      ],
      [
-      "困苦尖啸",
-      "回收之结界符文"
+      "引路石（ 6 阶）",
+      "引路石（ 5 阶）"
      ],
      [
-      "士兵胸甲",
-      "声望符文"
+      "引路石（ 6 阶）",
+      "引路石（ 7 阶）"
      ],
      [
-      "声望符文",
-      "士兵胸甲"
+      "引路石（ 7 阶）",
+      "引路石（ 6 阶）"
      ],
      [
-      "完美增幅石",
-      "完美富豪石"
+      "引路石（ 7 阶）",
+      "引路石（ 8 阶）"
      ],
      [
-      "完美富豪石",
-      "完美增幅石"
+      "引路石（ 8 阶）",
+      "引路石（ 7 阶）"
      ],
      [
-      "尖刺陷阱",
-      "尘封圣物厅钥匙"
+      "引路石（ 8 阶）",
+      "引路石（ 9 阶）"
      ],
      [
-      "尘封圣物厅钥匙",
-      "尖刺陷阱"
+      "引路石（ 9 阶）",
+      "引路石（ 8 阶）"
      ],
      [
-      "幽蓝毒舌",
-      "幽蓝毒舌之遗产"
+      "引路石（ 9 阶）",
+      "引路石（ 10 阶）"
      ],
      [
-      "幽蓝毒舌之遗产",
-      "幽蓝毒舌"
+      "引路石（ 10 阶）",
+      "引路石（ 9 阶）"
      ],
      [
-      "徽纹塔盾",
-      "心木短弓"
+      "引路石（ 10 阶）",
+      "引路石（ 11 阶）"
      ],
      [
-      "心木短弓",
-      "徽纹塔盾"
+      "引路石（ 11 阶）",
+      "引路石（ 10 阶）"
      ],
      [
-      "扩展合金",
-      "扭曲天穹"
+      "引路石（ 11 阶）",
+      "引路石（ 12 阶）"
      ],
      [
-      "扭曲天穹",
-      "扩展合金"
+      "引路石（ 12 阶）",
+      "引路石（ 11 阶）"
      ],
      [
-      "施虐者的慈悲",
-      "族卫巨盔"
+      "引路石（ 12 阶）",
+      "引路石（ 13 阶）"
      ],
      [
-      "族卫巨盔",
-      "施虐者的慈悲"
+      "引路石（ 13 阶）",
+      "引路石（ 12 阶）"
      ],
      [
-      "束带外套",
-      "束带长靴"
+      "引路石（ 13 阶）",
+      "引路石（ 14 阶）"
      ],
      [
-      "束带长靴",
-      "束带外套"
+      "引路石（ 14 阶）",
+      "引路石（ 13 阶）"
      ],
      [
-      "次级行家符文",
-      "次级身躯符文"
+      "引路石（ 14 阶）",
+      "引路石（ 15 阶）"
      ],
      [
-      "次级身躯符文",
-      "次级行家符文"
+      "引路石（ 15 阶）",
+      "引路石（ 14 阶）"
      ],
      [
-      "沉重王冠",
-      "沉重节杖"
+      "引路石（ 15 阶）",
+      "引路石（ 16 阶）"
      ],
      [
-      "沉重节杖",
-      "沉重王冠"
+      "引路石（ 16 阶）",
+      "引路石（ 15 阶）"
      ],
      [
-      "深渊石板",
-      "深渊精华"
+      "引路石（ 16 阶）",
+      "隐秘绑腿"
      ],
      [
-      "深渊精华",
-      "深渊石板"
+      "隐秘绑腿",
+      "引路石（ 16 阶）"
      ],
      [
-      "熔解精华",
-      "熔铸塔盾"
+      "阿杜拉荣徽",
+      "阿多尼娅的自我"
      ],
      [
-      "熔铸塔盾",
-      "熔解精华"
+      "阿多尼娅的自我",
+      "阿杜拉荣徽"
      ],
      [
-      "珠宝承载者",
-      "珠玉戒指"
+      "白化的羽毛",
+      "白银之舌"
      ],
      [
-      "珠玉戒指",
-      "珠宝承载者"
+      "白银之舌",
+      "白化的羽毛"
      ],
      [
-      "石拳",
-      "破军巨锤"
+      "不朽之皮",
+      "布琳翰德印记"
      ],
      [
-      "破军巨锤",
-      "石拳"
+      "布琳翰德印记",
+      "不朽之皮"
      ],
      [
-      "稀释的液化愤怒",
-      "稀释的液化贪婪"
+      "初级血祸碎片",
+      "穿刺战弩"
      ],
      [
-      "稀释的液化贪婪",
-      "稀释的液化愤怒"
+      "穿刺战弩",
+      "初级血祸碎片"
      ],
      [
-      "符文勇士头盔",
-      "符文包裹帽"
+      "错乱精华",
+      "打击节杖"
      ],
      [
-      "符文包裹帽",
-      "符文勇士头盔"
+      "打击节杖",
+      "错乱精华"
      ],
      [
-      "符文宽沿之盔",
-      "符文密会手甲"
+      "渡鸦之群",
+      "镀金护腿"
      ],
      [
-      "符文密会手甲",
-      "符文宽沿之盔"
+      "镀金护腿",
+      "渡鸦之群"
      ],
      [
-      "符文师匠守护节杖",
-      "符文师匠宝石手套"
+      "分叉战矛",
+      "分叉长矛"
      ],
      [
-      "符文师匠宝石手套",
-      "符文师匠守护节杖"
+      "分叉长矛",
+      "分叉战矛"
      ],
      [
-      "符文师匠疾行者背心",
-      "符文师匠皮制轻盾"
+      "符文倒刺护腕",
+      "符文倒刺长矛"
      ],
      [
-      "符文师匠皮制轻盾",
-      "符文师匠疾行者背心"
+      "符文倒刺长矛",
+      "符文倒刺护腕"
      ],
      [
-      "符文师匠锁子长衣",
-      "符文师匠锁链冠冕"
+      "符文裹布鞋履",
+      "符文哈图纳格斯束衣"
      ],
      [
-      "符文师匠锁链冠冕",
-      "符文师匠锁子长衣"
+      "符文哈图纳格斯束衣",
+      "符文裹布鞋履"
      ],
      [
-      "符文易形魔符",
-      "符文暮光冠冕"
+      "符文劫掠之铠",
+      "符文劫难之衣"
      ],
      [
-      "符文暮光冠冕",
-      "符文易形魔符"
+      "符文劫难之衣",
+      "符文劫掠之铠"
      ],
      [
-      "符文狂热弓",
-      "符文狂热者手套"
+      "符文毛皮斗篷",
+      "符文毛皮圆盾"
      ],
      [
-      "符文狂热者手套",
-      "符文狂热弓"
+      "符文毛皮圆盾",
+      "符文毛皮斗篷"
      ],
      [
-      "符文精锐巨盔",
-      "符文紧弦战弩"
+      "符文神殿巨锤",
+      "符文神礼王冠"
      ],
      [
-      "符文紧弦战弩",
-      "符文精锐巨盔"
+      "符文神礼王冠",
+      "符文神殿巨锤"
      ],
      [
-      "符文跑者背心",
-      "符文轰炸战弩"
+      "符文师匠恢弘袖口",
+      "符文师匠徽纹塔盾"
      ],
      [
-      "符文轰炸战弩",
-      "符文跑者背心"
+      "符文师匠徽纹塔盾",
+      "符文师匠恢弘袖口"
      ],
      [
-      "符文骑士护手",
-      "符文骑士护甲"
+      "符文师匠圣徒长衣",
+      "符文师匠饰印纹章盾"
      ],
      [
-      "符文骑士护甲",
-      "符文骑士护手"
+      "符文师匠饰印纹章盾",
+      "符文师匠圣徒长衣"
      ],
      [
-      "紫晶戒指",
-      "线缝便鞋"
+      "符文师匠凿制之面",
+      "符文师匠增固护手"
      ],
      [
-      "线缝便鞋",
-      "紫晶戒指"
+      "符文师匠增固护手",
+      "符文师匠凿制之面"
      ],
      [
-      "肖佩克的灵核",
-      "肠刺轻盾"
+      "符文涡旋法器",
+      "符文乌扎尔胸甲"
      ],
      [
-      "肠刺轻盾",
-      "肖佩克的灵核"
+      "符文乌扎尔胸甲",
+      "符文涡旋法器"
      ],
      [
-      "萨满斗篷",
-      "萨满绑腿"
+      "符文羽饰鞋履",
+      "符文羽饰圆盾"
+     ],
+     [
+      "符文羽饰圆盾",
+      "符文羽饰鞋履"
+     ],
+     [
+      "高级风暴符文",
+      "高级奉纳符文"
+     ],
+     [
+      "高级奉纳符文",
+      "高级风暴符文"
+     ],
+     [
+      "海妖之鳞手套",
+      "海幽夏的耐热灵核"
+     ],
+     [
+      "海幽夏的耐热灵核",
+      "海妖之鳞手套"
+     ],
+     [
+      "花边鞋履",
+      "花边靴"
+     ],
+     [
+      "花边靴",
+      "花边鞋履"
+     ],
+     [
+      "毁灭者之弓",
+      "汇流之锋"
+     ],
+     [
+      "汇流之锋",
+      "毁灭者之弓"
+     ],
+     [
+      "坚固之面",
+      "坚石胫甲"
+     ],
+     [
+      "坚石胫甲",
+      "坚固之面"
+     ],
+     [
+      "精炼艾许催化剂",
+      "精炼飞掠催化剂"
+     ],
+     [
+      "精炼飞掠催化剂",
+      "精炼艾许催化剂"
+     ],
+     [
+      "卡古兰短剑",
+      "卡古兰锻造锤"
+     ],
+     [
+      "卡古兰锻造锤",
+      "卡古兰短剑"
+     ],
+     [
+      "拉兹瓦的灵石",
+      "蜡饰节杖"
+     ],
+     [
+      "蜡饰节杖",
+      "拉兹瓦的灵石"
+     ],
+     [
+      "凛冬之握",
+      "灵便战靴"
+     ],
+     [
+      "灵便战靴",
+      "凛冬之握"
+     ],
+     [
+      "谜容",
+      "秘法家头盔"
+     ],
+     [
+      "秘法家头盔",
+      "谜容"
+     ],
+     [
+      "欧罗瓦萨拉之遗产",
+      "欧佩罗蒂的灵核"
+     ],
+     [
+      "欧佩罗蒂的灵核",
+      "欧罗瓦萨拉之遗产"
+     ],
+     [
+      "嵌板腰带",
+      "嵌板长衣"
+     ],
+     [
+      "嵌板长衣",
+      "嵌板腰带"
      ],
      [
       "萨满绑腿",
       "萨满斗篷"
      ],
      [
-      "褪色危机碎片",
-      "西赛格之爪"
+      "萨满斗篷",
+      "萨满绑腿"
      ],
      [
-      "西赛格之爪",
-      "褪色危机碎片"
+      "神圣树脂",
+      "神圣王冠"
      ],
      [
-      "起源核心",
-      "起源火花"
+      "神圣王冠",
+      "神圣树脂"
      ],
      [
-      "起源火花",
-      "起源核心"
+      "守护星辉矿石",
+      "守护者节杖"
+     ],
+     [
+      "守护者节杖",
+      "守护星辉矿石"
+     ],
+     [
+      "锁甲王冠",
+      "锁链冠冕"
+     ],
+     [
+      "锁链冠冕",
+      "锁甲王冠"
+     ],
+     [
+      "托沃催化剂",
+      "挖掘者"
+     ],
+     [
+      "挖掘者",
+      "托沃催化剂"
+     ],
+     [
+      "维佐马的灵核",
+      "伟岸巨锤"
+     ],
+     [
+      "伟岸巨锤",
+      "维佐马的灵核"
+     ],
+     [
+      "线缝便鞋",
+      "献祭斗篷"
+     ],
+     [
+      "献祭斗篷",
+      "线缝便鞋"
+     ],
+     [
+      "学者法衣",
+      "血棘"
+     ],
+     [
+      "血棘",
+      "学者法衣"
      ],
      [
       "遗弃手镯",
-      "遗忘守卫"
+      "遗孀之雹"
      ],
      [
-      "遗忘守卫",
+      "遗孀之雹",
       "遗弃手镯"
      ],
      [
-      "铃鸣纹章盾",
-      "铃鸣轻盾"
+      "羽饰护手",
+      "羽饰鞋履"
      ],
      [
-      "铃鸣轻盾",
-      "铃鸣纹章盾"
+      "羽饰鞋履",
+      "羽饰护手"
      ],
      [
-      "阿特莫瓦的灵核",
-      "阿特莫瓦的退却灵核"
+      "谵妄精华",
+      "占星师"
      ],
      [
-      "阿特莫瓦的退却灵核",
-      "阿特莫瓦的灵核"
-     ],
-     [
-      "飞行法令",
-      "饥渴长剑"
-     ],
-     [
-      "饥渴长剑",
-      "飞行法令"
+      "占星师",
+      "谵妄精华"
      ]
     ]
    },
@@ -3613,6 +3613,142 @@
    "input": {
     "pairs": [
      [
+      "幻影曲刃",
+      "換界石（階級 1）"
+     ],
+     [
+      "換界石（階級 1）",
+      "幻影曲刃"
+     ],
+     [
+      "換界石（階級 1）",
+      "換界石（階級 2）"
+     ],
+     [
+      "換界石（階級 2）",
+      "換界石（階級 1）"
+     ],
+     [
+      "換界石（階級 2）",
+      "換界石（階級 3）"
+     ],
+     [
+      "換界石（階級 3）",
+      "換界石（階級 2）"
+     ],
+     [
+      "換界石（階級 3）",
+      "換界石（階級 4）"
+     ],
+     [
+      "換界石（階級 4）",
+      "換界石（階級 3）"
+     ],
+     [
+      "換界石（階級 4）",
+      "換界石（階級 5）"
+     ],
+     [
+      "換界石（階級 5）",
+      "換界石（階級 4）"
+     ],
+     [
+      "換界石（階級 5）",
+      "換界石（階級 6）"
+     ],
+     [
+      "換界石（階級 6）",
+      "換界石（階級 5）"
+     ],
+     [
+      "換界石（階級 6）",
+      "換界石（階級 7）"
+     ],
+     [
+      "換界石（階級 7）",
+      "換界石（階級 6）"
+     ],
+     [
+      "換界石（階級 7）",
+      "換界石（階級 8）"
+     ],
+     [
+      "換界石（階級 8）",
+      "換界石（階級 7）"
+     ],
+     [
+      "換界石（階級 8）",
+      "換界石（階級 9）"
+     ],
+     [
+      "換界石（階級 9）",
+      "換界石（階級 8）"
+     ],
+     [
+      "換界石（階級 9）",
+      "換界石（階級 10）"
+     ],
+     [
+      "換界石（階級 10）",
+      "換界石（階級 9）"
+     ],
+     [
+      "換界石（階級 10）",
+      "換界石（階級 11）"
+     ],
+     [
+      "換界石（階級 11）",
+      "換界石（階級 10）"
+     ],
+     [
+      "換界石（階級 11）",
+      "換界石（階級 12）"
+     ],
+     [
+      "換界石（階級 12）",
+      "換界石（階級 11）"
+     ],
+     [
+      "換界石（階級 12）",
+      "換界石（階級 13）"
+     ],
+     [
+      "換界石（階級 13）",
+      "換界石（階級 12）"
+     ],
+     [
+      "換界石（階級 13）",
+      "換界石（階級 14）"
+     ],
+     [
+      "換界石（階級 14）",
+      "換界石（階級 13）"
+     ],
+     [
+      "換界石（階級 14）",
+      "換界石（階級 15）"
+     ],
+     [
+      "換界石（階級 15）",
+      "換界石（階級 14）"
+     ],
+     [
+      "換界石（階級 15）",
+      "換界石（階級 16）"
+     ],
+     [
+      "換界石（階級 16）",
+      "換界石（階級 15）"
+     ],
+     [
+      "換界石（階級 16）",
+      "煥彩合金"
+     ],
+     [
+      "煥彩合金",
+      "換界石（階級 16）"
+     ],
+     [
       "奇術凝矢",
       "奇術熔劑（等級5）"
      ],
@@ -3742,467 +3878,331 @@
      ],
      [
       "奇術熔劑（等級20）",
-      "奉承魔偶"
+      "歧路腰帶"
      ],
      [
-      "奉承魔偶",
+      "歧路腰帶",
       "奇術熔劑（等級20）"
      ],
      [
-      "接地護符",
-      "換界石（階級 1）"
-     ],
-     [
-      "換界石（階級 1）",
-      "接地護符"
-     ],
-     [
-      "換界石（階級 1）",
-      "換界石（階級 2）"
-     ],
-     [
-      "換界石（階級 2）",
-      "換界石（階級 1）"
-     ],
-     [
-      "換界石（階級 2）",
-      "換界石（階級 3）"
-     ],
-     [
-      "換界石（階級 3）",
-      "換界石（階級 2）"
-     ],
-     [
-      "換界石（階級 3）",
-      "換界石（階級 4）"
-     ],
-     [
-      "換界石（階級 4）",
-      "換界石（階級 3）"
-     ],
-     [
-      "換界石（階級 4）",
-      "換界石（階級 5）"
-     ],
-     [
-      "換界石（階級 5）",
-      "換界石（階級 4）"
-     ],
-     [
-      "換界石（階級 5）",
-      "換界石（階級 6）"
-     ],
-     [
-      "換界石（階級 6）",
-      "換界石（階級 5）"
-     ],
-     [
-      "換界石（階級 6）",
-      "換界石（階級 7）"
-     ],
-     [
-      "換界石（階級 7）",
-      "換界石（階級 6）"
-     ],
-     [
-      "換界石（階級 7）",
-      "換界石（階級 8）"
-     ],
-     [
-      "換界石（階級 8）",
-      "換界石（階級 7）"
-     ],
-     [
-      "換界石（階級 8）",
-      "換界石（階級 9）"
-     ],
-     [
-      "換界石（階級 9）",
-      "換界石（階級 8）"
-     ],
-     [
-      "換界石（階級 9）",
-      "換界石（階級 10）"
-     ],
-     [
-      "換界石（階級 10）",
-      "換界石（階級 9）"
-     ],
-     [
-      "換界石（階級 10）",
-      "換界石（階級 11）"
-     ],
-     [
-      "換界石（階級 11）",
-      "換界石（階級 10）"
-     ],
-     [
-      "換界石（階級 11）",
-      "換界石（階級 12）"
-     ],
-     [
-      "換界石（階級 12）",
-      "換界石（階級 11）"
-     ],
-     [
-      "換界石（階級 12）",
-      "換界石（階級 13）"
-     ],
-     [
-      "換界石（階級 13）",
-      "換界石（階級 12）"
-     ],
-     [
-      "換界石（階級 13）",
-      "換界石（階級 14）"
-     ],
-     [
-      "換界石（階級 14）",
-      "換界石（階級 13）"
-     ],
-     [
-      "換界石（階級 14）",
-      "換界石（階級 15）"
-     ],
-     [
-      "換界石（階級 15）",
-      "換界石（階級 14）"
-     ],
-     [
-      "換界石（階級 15）",
-      "換界石（階級 16）"
-     ],
-     [
-      "換界石（階級 16）",
-      "換界石（階級 15）"
-     ],
-     [
-      "換界石（階級 16）",
-      "握扣權杖"
-     ],
-     [
-      "握扣權杖",
-      "換界石（階級 16）"
-     ],
-     [
       "[DNT-UNUSED] Unused Staff",
-      "Caged Mammoth"
+      "阿德爾的背叛"
      ],
      [
-      "Caged Mammoth",
+      "阿德爾的背叛",
       "[DNT-UNUSED] Unused Staff"
      ],
      [
-      "低階魔力藥劑",
-      "使徒護腿"
+      "半手劍",
+      "半影戒指"
      ],
      [
-      "使徒護腿",
-      "低階魔力藥劑"
+      "半影戒指",
+      "半手劍"
      ],
      [
-      "傳承．破門者",
-      "傳承．神諭"
+      "捕獵者之兜",
+      "捕獸陷阱"
      ],
      [
-      "傳承．神諭",
-      "傳承．破門者"
+      "捕獸陷阱",
+      "捕獵者之兜"
      ],
      [
-      "冰冷法杖",
-      "冰寒熔劑"
+      "崇敬解放符文",
+      "崇敬精通符文"
      ],
      [
-      "冰寒熔劑",
-      "冰冷法杖"
+      "崇敬精通符文",
+      "崇敬解放符文"
      ],
      [
-      "卓越維里西姆",
-      "卓越魔力藥劑"
+      "傳承．史瓦林",
+      "傳承．束縛"
      ],
      [
-      "卓越魔力藥劑",
-      "卓越維里西姆"
+      "傳承．束縛",
+      "傳承．史瓦林"
      ],
      [
-      "咆哮長杖",
-      "咆哮魔符"
+      "低階鍛煉符文",
+      "低階鍛鐵符文"
      ],
      [
-      "咆哮魔符",
-      "咆哮長杖"
+      "低階鍛鐵符文",
+      "低階鍛煉符文"
      ],
      [
-      "夏烏拉之眼",
-      "夏烏拉的催化劑"
+      "渡鴉集束",
+      "渡鴉碎片"
      ],
      [
-      "夏烏拉的催化劑",
-      "夏烏拉之眼"
+      "渡鴉碎片",
+      "渡鴉集束"
      ],
      [
-      "完美心智精髓",
-      "完美心靈符文"
+      "豐碑脛甲",
+      "豐碑巨斧"
      ],
      [
-      "完美心靈符文",
-      "完美心智精髓"
+      "豐碑巨斧",
+      "豐碑脛甲"
      ],
      [
-      "層板護手",
-      "山地之息"
+      "符鍛德魯伊之冠",
+      "符鍛地脈法器"
      ],
      [
-      "山地之息",
-      "層板護手"
+      "符鍛地脈法器",
+      "符鍛德魯伊之冠"
      ],
      [
-      "帝國之劍",
-      "帝國之掌"
+      "符鍛宏偉護腕",
+      "符鍛宏偉華服"
      ],
      [
-      "帝國之掌",
-      "帝國之劍"
+      "符鍛宏偉華服",
+      "符鍛宏偉護腕"
      ],
      [
-      "怒火魔符",
-      "怒視紋章盾"
+      "符鍛巨型長手套",
+      "符鍛決鬥之鎧"
+     ],
+     [
+      "符鍛決鬥之鎧",
+      "符鍛巨型長手套"
+     ],
+     [
+      "符鍛片狀輕鞋",
+      "符鍛破舊兜帽"
+     ],
+     [
+      "符鍛破舊兜帽",
+      "符鍛片狀輕鞋"
+     ],
+     [
+      "符鍛死亡鎖甲",
+      "符鍛死亡之面"
+     ],
+     [
+      "符鍛死亡之面",
+      "符鍛死亡鎖甲"
+     ],
+     [
+      "符鍛朽木塔盾",
+      "符鍛鏽蝕巨盔"
+     ],
+     [
+      "符鍛鏽蝕巨盔",
+      "符鍛朽木塔盾"
+     ],
+     [
+      "符鍛鑄模長手套",
+      "符鍛裝飾裹手"
+     ],
+     [
+      "符鍛裝飾裹手",
+      "符鍛鑄模長手套"
+     ],
+     [
+      "符煉華貴環甲",
+      "符煉華麗輕盾"
+     ],
+     [
+      "符煉華麗輕盾",
+      "符煉華貴環甲"
+     ],
+     [
+      "符煉繩索腕帶",
+      "符煉實用裹手"
+     ],
+     [
+      "符煉實用裹手",
+      "符煉繩索腕帶"
+     ],
+     [
+      "符煉遮蓋鎧靴",
+      "符煉枝條法器"
+     ],
+     [
+      "符煉枝條法器",
+      "符煉遮蓋鎧靴"
+     ],
+     [
+      "高階領導符文",
+      "高階命令精髓"
+     ],
+     [
+      "高階命令精髓",
+      "高階領導符文"
+     ],
+     [
+      "還願之衣",
+      "海玻璃長矛"
+     ],
+     [
+      "海玻璃長矛",
+      "還願之衣"
+     ],
+     [
+      "花魁蔓南的殘酷符文",
+      "華貴環甲"
+     ],
+     [
+      "華貴環甲",
+      "花魁蔓南的殘酷符文"
+     ],
+     [
+      "犄角之冠",
+      "畸變的鎖骨"
+     ],
+     [
+      "畸變的鎖骨",
+      "犄角之冠"
+     ],
+     [
+      "簡陋爪",
+      "簡易匕首"
+     ],
+     [
+      "簡易匕首",
+      "簡陋爪"
+     ],
+     [
+      "驚懼飛掠",
+      "驚懼符文"
+     ],
+     [
+      "驚懼符文",
+      "驚懼飛掠"
+     ],
+     [
+      "鎧甲法衣",
+      "鎧甲護手"
+     ],
+     [
+      "鎧甲護手",
+      "鎧甲法衣"
+     ],
+     [
+      "鐮劍",
+      "煉獄十字弓"
+     ],
+     [
+      "煉獄十字弓",
+      "鐮劍"
+     ],
+     [
+      "瑪哈薩多的陰謀",
+      "瑪薩里歐斯魔偶"
+     ],
+     [
+      "瑪薩里歐斯魔偶",
+      "瑪哈薩多的陰謀"
      ],
      [
       "怒視紋章盾",
-      "怒火魔符"
+      "懦夫的遺產"
      ],
      [
-      "排列輕盾",
-      "掘地者"
+      "懦夫的遺產",
+      "怒視紋章盾"
      ],
      [
-      "掘地者",
-      "排列輕盾"
+      "潛獵護腕",
+      "潛獵長矛"
      ],
      [
-      "暗影重擔",
-      "暗暮守夜"
+      "潛獵長矛",
+      "潛獵護腕"
      ],
      [
-      "暗暮守夜",
-      "暗影重擔"
+      "僧侶裝束",
+      "沙阿巴"
      ],
      [
-      "歐洛瓦沙拉",
-      "歐派理堤的攻擊靈魂核心"
+      "沙阿巴",
+      "僧侶裝束"
      ],
      [
-      "歐派理堤的攻擊靈魂核心",
-      "歐洛瓦沙拉"
+      "聖潔面具",
+      "聖潔權杖"
      ],
      [
-      "流浪者護甲",
-      "流轉的季節"
+      "聖潔權杖",
+      "聖潔面具"
      ],
      [
-      "流轉的季節",
-      "流浪者護甲"
+      "雙重視界",
+      "雙子十字弓"
      ],
      [
-      "灰燼行者",
-      "灰燼長杖"
+      "雙子十字弓",
+      "雙重視界"
      ],
      [
-      "灰燼長杖",
-      "灰燼行者"
+      "特盧達納魔偶",
+      "特沙波卡爾之慾"
      ],
      [
-      "狐狸魔偶",
-      "狡兔魔偶"
+      "特沙波卡爾之慾",
+      "特盧達納魔偶"
      ],
      [
-      "狡兔魔偶",
-      "狐狸魔偶"
+      "完美混沌石",
+      "完美堅實符文"
      ],
      [
-      "生皮腰帶",
-      "生皮長靴"
+      "完美堅實符文",
+      "完美混沌石"
      ],
      [
-      "生皮長靴",
-      "生皮腰帶"
+      "烏特雷的聖杯之徽",
+      "烏特雷的星空"
      ],
      [
-      "祈雨禱言",
-      "祖靈之約"
+      "烏特雷的星空",
+      "烏特雷的聖杯之徽"
      ],
      [
-      "祖靈之約",
-      "祈雨禱言"
+      "橡木之面",
+      "橡誓者"
      ],
      [
-      "符煉假面之盔",
-      "符煉元素使長袍"
+      "橡誓者",
+      "橡木之面"
      ],
      [
-      "符煉元素使長袍",
-      "符煉假面之盔"
+      "焰形巨劍",
+      "豔陽文物"
      ],
      [
-      "符煉殘破長袍",
-      "符煉毒蛇便帽"
+      "豔陽文物",
+      "焰形巨劍"
      ],
      [
-      "符煉毒蛇便帽",
-      "符煉殘破長袍"
+      "硬木長矛",
+      "硬皮外套"
      ],
      [
-      "符煉薩滿披肩",
-      "符煉蛇鱗外套"
+      "硬皮外套",
+      "硬木長矛"
      ],
      [
-      "符煉蛇鱗外套",
-      "符煉薩滿披肩"
+      "遠古腐朽符文",
+      "遠古復仇符文"
      ],
      [
-      "符鍛伐倒巨棍棒",
-      "符鍛使徒護腿"
+      "遠古復仇符文",
+      "遠古腐朽符文"
      ],
      [
-      "符鍛使徒護腿",
-      "符鍛伐倒巨棍棒"
+      "戰士巨盔",
+      "戰士之血"
      ],
      [
-      "符鍛奔走者背心",
-      "符鍛奢華之冠"
-     ],
-     [
-      "符鍛奢華之冠",
-      "符鍛奔走者背心"
-     ],
-     [
-      "符鍛挑腸輕盾",
-      "符鍛捷足輕鞋"
-     ],
-     [
-      "符鍛捷足輕鞋",
-      "符鍛挑腸輕盾"
-     ],
-     [
-      "符鍛潮汐先知披肩",
-      "符鍛烏鋼紋章盾"
-     ],
-     [
-      "符鍛烏鋼紋章盾",
-      "符鍛潮汐先知披肩"
-     ],
-     [
-      "符鍛精妙手套",
-      "符鍛精細長手套"
-     ],
-     [
-      "符鍛精細長手套",
-      "符鍛精妙手套"
-     ],
-     [
-      "符鍛螺旋法器",
-      "符鍛行軍之錘"
-     ],
-     [
-      "符鍛行軍之錘",
-      "符鍛螺旋法器"
-     ],
-     [
-      "符鍛鑲嵌圓盾",
-      "符鍛鑲邊脛甲"
-     ],
-     [
-      "符鍛鑲邊脛甲",
-      "符鍛鑲嵌圓盾"
-     ],
-     [
-      "粗劣血石",
-      "粗糙脛甲"
-     ],
-     [
-      "粗糙脛甲",
-      "粗劣血石"
-     ],
-     [
-      "綠寶石戒指",
-      "綠獠牙"
-     ],
-     [
-      "綠獠牙",
-      "綠寶石戒指"
-     ],
-     [
-      "背信忘義",
-      "能量之刃"
-     ],
-     [
-      "能量之刃",
-      "背信忘義"
-     ],
-     [
-      "華麗腰帶",
-      "華麗護手"
-     ],
-     [
-      "華麗護手",
-      "華麗腰帶"
-     ],
-     [
-      "裂痕碑牌",
-      "裂痕精髓"
-     ],
-     [
-      "裂痕精髓",
-      "裂痕碑牌"
-     ],
-     [
-      "費爾羅的優雅符文",
-      "費爾羅的狩獵符文"
-     ],
-     [
-      "費爾羅的狩獵符文",
-      "費爾羅的優雅符文"
-     ],
-     [
-      "遠古稀釋的液態貪婪",
-      "遠古粉碎符文"
-     ],
-     [
-      "遠古粉碎符文",
-      "遠古稀釋的液態貪婪"
-     ],
-     [
-      "銀河眾星",
-      "銀白索恩"
-     ],
-     [
-      "銀白索恩",
-      "銀河眾星"
-     ],
-     [
-      "閃耀遺鑰",
-      "閃耀長靴"
-     ],
-     [
-      "閃耀長靴",
-      "閃耀遺鑰"
-     ],
-     [
-      "雙生之弓",
-      "雙生十字弓"
-     ],
-     [
-      "雙生十字弓",
-      "雙生之弓"
-     ],
-     [
-      "高階充能符文",
-      "高階冰川符文"
-     ],
-     [
-      "高階冰川符文",
-      "高階充能符文"
+      "戰士之血",
+      "戰士巨盔"
      ]
     ]
    },
@@ -5322,10 +5322,10 @@
    },
    "output": {
     "groupCount": {
-     "weapon": 428,
+     "weapon": 459,
      "offhand": 257,
      "armour": 1002,
-     "jewellery": 100,
+     "jewellery": 69,
      "flask": 32,
      "jewel": 9,
      "currency": 645,
@@ -5363,6 +5363,7 @@
       "Two_Hand_Maces",
       "Quarterstaves",
       "Crossbows",
+      "Talismans",
       "Traps"
      ],
      "offhand": [
@@ -5382,8 +5383,7 @@
      "jewellery": [
       "Amulets",
       "Rings",
-      "Belts",
-      "Talismans"
+      "Belts"
      ],
      "flask": [
       "Life_Flasks",
@@ -6445,16 +6445,16 @@
    },
    "output": {
     "cn": [
-     "Penumbra_Ring",
-     "Ring",
      "Tenebrous_Ring",
-     "Dusk_Ring",
+     "Penumbra_Ring",
      "Gloam_Ring",
      "Iron_Ring",
+     "Ring",
+     "Dusk_Ring",
      "Lazuli_Ring",
      "Ruby_Ring",
-     "Sapphire_Ring",
      "Golden_Hoop",
+     "Sapphire_Ring",
      "Topaz_Ring",
      "Amethyst_Ring",
      "Emerald_Ring",
@@ -6463,27 +6463,27 @@
      "Two-Stone_Ring",
      "Kinetic_Ring",
      "Vitalic_Ring",
-     "Abyssal_Signet",
+     "Mnemonic_Ring",
+     "Gold_Ring",
      "Refined_Breach_Ring",
      "Breach_Ring",
-     "Mnemonic_Ring",
+     "Abyssal_Signet",
      "Grasping_Ring",
-     "Gold_Ring",
      "Unset_Ring",
      "Oneiric_Ring",
      "Biostatic_Ring"
     ],
     "tw": [
      "Penumbra_Ring",
-     "Dusk_Ring",
-     "Ring",
      "Iron_Ring",
-     "Lazuli_Ring",
-     "Gloam_Ring",
      "Tenebrous_Ring",
+     "Gloam_Ring",
+     "Ring",
+     "Lazuli_Ring",
+     "Dusk_Ring",
      "Ruby_Ring",
-     "Sapphire_Ring",
      "Golden_Hoop",
+     "Sapphire_Ring",
      "Topaz_Ring",
      "Amethyst_Ring",
      "Emerald_Ring",
@@ -6491,13 +6491,13 @@
      "Prismatic_Ring",
      "Two-Stone_Ring",
      "Kinetic_Ring",
+     "Gold_Ring",
+     "Refined_Breach_Ring",
+     "Breach_Ring",
+     "Abyssal_Signet",
+     "Vitalic_Ring",
      "Mnemonic_Ring",
      "Grasping_Ring",
-     "Abyssal_Signet",
-     "Refined_Breach_Ring",
-     "Vitalic_Ring",
-     "Breach_Ring",
-     "Gold_Ring",
      "Unset_Ring",
      "Oneiric_Ring",
      "Biostatic_Ring"
@@ -7572,108 +7572,108 @@
    },
    "output": {
     "cn": [
-     "Uhtreds_Saga",
-     "Omen_of_Bartering",
-     "Omen_of_Catalysing_Exaltation",
-     "Omen_of_Light",
-     "Omen_of_Dextral_Annulment",
-     "Omen_of_Dextral_Coronation",
-     "Omen_of_Dextral_Exaltation",
-     "Omen_of_Dextral_Necromancy",
-     "Omen_of_Dextral_Erasure",
-     "Omen_of_Dextral_Alchemy",
-     "Omen_of_Dextral_Crystallisation",
-     "Omen_of_Homogenising_Coronation",
-     "Omen_of_Homogenising_Exaltation",
-     "Omen_of_Reinforcements",
-     "Omen_of_Resurgence",
      "Aldurs_Saga",
-     "Omen_of_Sinistral_Annulment",
-     "Omen_of_Sinistral_Coronation",
-     "Omen_of_Sinistral_Exaltation",
-     "Omen_of_Sinistral_Necromancy",
-     "Omen_of_Sinistral_Erasure",
-     "Omen_of_Sinistral_Alchemy",
-     "Omen_of_Sinistral_Crystallisation",
+     "Omen_of_Catalysing_Exaltation",
+     "Omen_of_Corruption",
+     "Omen_of_Putrefaction",
+     "Omen_of_Resurgence",
+     "Omen_of_Light",
+     "Omen_of_the_Blackblooded",
+     "Omen_of_Bartering",
+     "Omen_of_Refreshment",
+     "Omen_of_Chaotic_Monsters",
+     "Omen_of_Chaotic_Quantity",
+     "Omen_of_Chaotic_Rarity",
+     "Omen_of_Chaotic_Effectiveness",
+     "Omen_of_Chance",
+     "Omen_of_Amelioration",
+     "Omen_of_the_Liege",
+     "Medveds_Saga",
+     "Omen_of_Secret_Compartments",
+     "Olroths_Saga",
      "Omen_of_Greater_Annulment",
      "Omen_of_Greater_Exaltation",
      "Omen_of_Gambling",
-     "Omen_of_Refreshment",
-     "Omen_of_Answered_Prayers",
-     "Omen_of_Chance",
-     "Medveds_Saga",
-     "Olroths_Saga",
-     "Voranas_Saga",
-     "Omen_of_Whittling",
      "Omen_of_Abyssal_Echoes",
-     "Omen_of_Chaotic_Monsters",
-     "Omen_of_Chaotic_Effectiveness",
-     "Omen_of_Chaotic_Quantity",
-     "Omen_of_Chaotic_Rarity",
-     "Omen_of_the_Hunt",
-     "Omen_of_the_Blessed",
      "Omen_of_Sanctification",
-     "Omen_of_Secret_Compartments",
-     "Omen_of_Corruption",
-     "Omen_of_Putrefaction",
-     "Omen_of_the_Sovereign",
-     "Omen_of_Amelioration",
+     "Omen_of_the_Hunt",
+     "Omen_of_Homogenising_Exaltation",
+     "Omen_of_Homogenising_Coronation",
+     "Voranas_Saga",
+     "Uhtreds_Saga",
+     "Omen_of_Whittling",
+     "Omen_of_Answered_Prayers",
+     "Omen_of_Dextral_Annulment",
+     "Omen_of_Dextral_Exaltation",
+     "Omen_of_Dextral_Coronation",
+     "Omen_of_Dextral_Crystallisation",
+     "Omen_of_Dextral_Alchemy",
+     "Omen_of_Dextral_Necromancy",
+     "Omen_of_Dextral_Erasure",
      "Omen_of_the_Ancients",
+     "Omen_of_Reinforcements",
+     "Omen_of_the_Sovereign",
      "Omen_of_Recombination",
-     "Omen_of_the_Liege",
-     "Omen_of_the_Blackblooded"
+     "Omen_of_the_Blessed",
+     "Omen_of_Sinistral_Annulment",
+     "Omen_of_Sinistral_Exaltation",
+     "Omen_of_Sinistral_Coronation",
+     "Omen_of_Sinistral_Crystallisation",
+     "Omen_of_Sinistral_Alchemy",
+     "Omen_of_Sinistral_Necromancy",
+     "Omen_of_Sinistral_Erasure"
     ],
     "tw": [
-     "Omen_of_Catalysing_Exaltation",
-     "Omen_of_Light",
-     "Omen_of_Refreshment",
-     "Omen_of_Whittling",
+     "Aldurs_Saga",
+     "Olroths_Saga",
      "Omen_of_Gambling",
-     "Omen_of_Dextral_Coronation",
-     "Omen_of_Dextral_Annulment",
-     "Omen_of_Dextral_Erasure",
-     "Omen_of_Dextral_Exaltation",
-     "Omen_of_Dextral_Necromancy",
-     "Omen_of_Dextral_Alchemy",
-     "Omen_of_Dextral_Crystallisation",
-     "Omen_of_Answered_Prayers",
-     "Omen_of_Homogenising_Coronation",
-     "Omen_of_Homogenising_Exaltation",
-     "Omen_of_Reinforcements",
+     "Omen_of_Catalysing_Exaltation",
      "Omen_of_Greater_Annulment",
      "Omen_of_Greater_Exaltation",
-     "Olroths_Saga",
-     "Omen_of_Secret_Compartments",
-     "Omen_of_Sinistral_Coronation",
-     "Omen_of_Sinistral_Annulment",
-     "Omen_of_Sinistral_Erasure",
-     "Omen_of_Sinistral_Exaltation",
-     "Omen_of_Sinistral_Necromancy",
-     "Omen_of_Sinistral_Alchemy",
-     "Omen_of_Sinistral_Crystallisation",
+     "Omen_of_Putrefaction",
+     "Omen_of_Corruption",
      "Omen_of_Resurgence",
      "Omen_of_Amelioration",
-     "Medveds_Saga",
-     "Omen_of_Chance",
-     "Voranas_Saga",
-     "Omen_of_Abyssal_Echoes",
+     "Omen_of_Light",
+     "Omen_of_Bartering",
+     "Omen_of_the_Blackblooded",
+     "Omen_of_Answered_Prayers",
      "Omen_of_Chaotic_Monsters",
-     "Omen_of_Chaotic_Effectiveness",
      "Omen_of_Chaotic_Quantity",
      "Omen_of_Chaotic_Rarity",
-     "Uhtreds_Saga",
-     "Omen_of_the_Hunt",
-     "Omen_of_the_Blessed",
-     "Omen_of_Sanctification",
-     "Omen_of_Corruption",
-     "Omen_of_Putrefaction",
-     "Omen_of_the_Liege",
-     "Omen_of_the_Ancients",
-     "Omen_of_Bartering",
-     "Omen_of_Recombination",
-     "Aldurs_Saga",
+     "Omen_of_Chaotic_Effectiveness",
+     "Omen_of_Chance",
+     "Omen_of_Homogenising_Coronation",
+     "Omen_of_Homogenising_Exaltation",
      "Omen_of_the_Sovereign",
-     "Omen_of_the_Blackblooded"
+     "Medveds_Saga",
+     "Omen_of_Secret_Compartments",
+     "Omen_of_Abyssal_Echoes",
+     "Omen_of_Sanctification",
+     "Omen_of_the_Hunt",
+     "Omen_of_Refreshment",
+     "Voranas_Saga",
+     "Uhtreds_Saga",
+     "Omen_of_Whittling",
+     "Omen_of_Dextral_Annulment",
+     "Omen_of_Dextral_Coronation",
+     "Omen_of_Dextral_Crystallisation",
+     "Omen_of_Dextral_Alchemy",
+     "Omen_of_Dextral_Erasure",
+     "Omen_of_Dextral_Necromancy",
+     "Omen_of_Dextral_Exaltation",
+     "Omen_of_the_Ancients",
+     "Omen_of_Reinforcements",
+     "Omen_of_Recombination",
+     "Omen_of_the_Liege",
+     "Omen_of_the_Blessed",
+     "Omen_of_Sinistral_Annulment",
+     "Omen_of_Sinistral_Coronation",
+     "Omen_of_Sinistral_Crystallisation",
+     "Omen_of_Sinistral_Alchemy",
+     "Omen_of_Sinistral_Erasure",
+     "Omen_of_Sinistral_Necromancy",
+     "Omen_of_Sinistral_Exaltation"
     ],
     "en": [
      "Aldurs_Saga",
@@ -7917,32 +7917,32 @@
    },
    "output": {
     "cn": [
-     "Deadly_Fate",
-     "Head_of_the_King",
      "Idol_of_Estazunti",
-     "Kulemaks_Invitation",
-     "Cowardly_Fate",
-     "Simulacrum",
      "Ravens_Reflection",
+     "Head_of_the_King",
+     "Kulemaks_Invitation",
+     "Breachlord_Sac",
+     "Simulacrum",
+     "Cowardly_Fate",
      "Sacred_Bloom",
      "Victorious_Fate",
-     "Breachlord_Sac",
+     "Deadly_Fate",
      "An_Audience_with_the_King",
      "The_Triskelion_Reforged"
     ],
     "tw": [
-     "The_Triskelion_Reforged",
-     "Victorious_Fate",
+     "Idol_of_Estazunti",
+     "Ravens_Reflection",
      "Head_of_the_King",
      "Simulacrum",
-     "Cowardly_Fate",
-     "Ravens_Reflection",
-     "Sacred_Bloom",
-     "Deadly_Fate",
-     "Idol_of_Estazunti",
-     "Breachlord_Sac",
      "An_Audience_with_the_King",
-     "Kulemaks_Invitation"
+     "Kulemaks_Invitation",
+     "Breachlord_Sac",
+     "Cowardly_Fate",
+     "Victorious_Fate",
+     "Sacred_Bloom",
+     "The_Triskelion_Reforged",
+     "Deadly_Fate"
     ],
     "en": [
      "An_Audience_with_the_King",
@@ -12128,18 +12128,18 @@
      109,
      6,
      103,
-     43,
      68,
+     43,
      26,
      32,
      15,
      5,
      74,
+     0,
      64,
      44,
-     0,
-     8,
      61,
+     8,
      33,
      25,
      7,
@@ -12151,8 +12151,8 @@
      72,
      71,
      52,
-     53,
      50,
+     53,
      67,
      90,
      29,
@@ -12163,8 +12163,8 @@
      85,
      55,
      35,
-     36,
      34,
+     36,
      82,
      108,
      12,
@@ -12193,18 +12193,18 @@
      77,
      69,
      23,
-     100,
      96,
      101,
+     100,
      102,
      89,
      75,
      1,
-     38,
      24,
+     38,
      54,
-     65,
      46,
+     65,
      39,
      40,
      106,
@@ -12250,11 +12250,11 @@
      15,
      5,
      74,
+     0,
      64,
      44,
-     0,
-     8,
      61,
+     8,
      33,
      25,
      7,
@@ -12266,8 +12266,8 @@
      72,
      71,
      52,
-     53,
      50,
+     53,
      67,
      90,
      29,
@@ -12277,9 +12277,9 @@
      97,
      85,
      55,
+     36,
      35,
      34,
-     36,
      82,
      108,
      12,
@@ -12308,9 +12308,9 @@
      77,
      69,
      23,
-     100,
      96,
      101,
+     100,
      102,
      89,
      75,
@@ -12318,8 +12318,8 @@
      24,
      38,
      54,
-     65,
      46,
+     65,
      39,
      40,
      106,
@@ -13429,12 +13429,12 @@
       {
        "cls": "Rings",
        "slugs": [
-        "Penumbra_Ring",
-        "Ring",
         "Tenebrous_Ring",
-        "Dusk_Ring",
+        "Penumbra_Ring",
         "Gloam_Ring",
         "Iron_Ring",
+        "Ring",
+        "Dusk_Ring",
         "Lazuli_Ring",
         "Ruby_Ring",
         "Sapphire_Ring",
@@ -13446,11 +13446,11 @@
         "Two-Stone_Ring",
         "Kinetic_Ring",
         "Vitalic_Ring",
+        "Mnemonic_Ring",
+        "Gold_Ring",
         "Refined_Breach_Ring",
         "Breach_Ring",
-        "Mnemonic_Ring",
         "Grasping_Ring",
-        "Gold_Ring",
         "Oneiric_Ring",
         "Biostatic_Ring"
        ]
@@ -13471,12 +13471,12 @@
        "cls": "Rings",
        "slugs": [
         "Penumbra_Ring",
-        "Dusk_Ring",
-        "Ring",
         "Iron_Ring",
-        "Lazuli_Ring",
-        "Gloam_Ring",
         "Tenebrous_Ring",
+        "Gloam_Ring",
+        "Ring",
+        "Lazuli_Ring",
+        "Dusk_Ring",
         "Ruby_Ring",
         "Sapphire_Ring",
         "Topaz_Ring",
@@ -13486,12 +13486,12 @@
         "Prismatic_Ring",
         "Two-Stone_Ring",
         "Kinetic_Ring",
+        "Gold_Ring",
+        "Refined_Breach_Ring",
+        "Breach_Ring",
+        "Vitalic_Ring",
         "Mnemonic_Ring",
         "Grasping_Ring",
-        "Refined_Breach_Ring",
-        "Vitalic_Ring",
-        "Breach_Ring",
-        "Gold_Ring",
         "Oneiric_Ring",
         "Biostatic_Ring"
        ]
@@ -16092,31 +16092,38 @@
        ]
       },
       {
+       "cls": "Talismans",
+       "slugs": [
+        "Lumbering_Talisman",
+        "Roaring_Talisman"
+       ]
+      },
+      {
        "cls": "Targes",
        "slugs": [
-        "Runeforged_Soaring_Targe",
-        "Soaring_Targe"
+        "Soaring_Targe",
+        "Runeforged_Soaring_Targe"
        ]
       },
       {
        "cls": "Crest_Shields",
        "slugs": [
-        "Glowering_Crest_Shield",
-        "Runeforged_Glowering_Crest_Shield"
+        "Runeforged_Glowering_Crest_Shield",
+        "Glowering_Crest_Shield"
        ]
       },
       {
        "cls": "Bucklers",
        "slugs": [
-        "Ringed_Buckler",
-        "Runeforged_Ringed_Buckler"
+        "Runeforged_Ringed_Buckler",
+        "Ringed_Buckler"
        ]
       },
       {
        "cls": "Gloves",
        "slugs": [
-        "Ringmail_Gauntlets",
         "Runeforged_Ringmail_Gauntlets",
+        "Ringmail_Gauntlets",
         "Runemastered_Ringmail_Gauntlets",
         "Tethering_Bands"
        ]
@@ -16138,19 +16145,19 @@
       {
        "cls": "Helmets",
        "slugs": [
-        "Runeforged_Soaring_Mask",
-        "Soaring_Mask"
+        "Soaring_Mask",
+        "Runeforged_Soaring_Mask"
        ]
       },
       {
        "cls": "Rings",
        "slugs": [
-        "Penumbra_Ring",
-        "Ring",
         "Tenebrous_Ring",
-        "Dusk_Ring",
+        "Penumbra_Ring",
         "Gloam_Ring",
         "Iron_Ring",
+        "Ring",
+        "Dusk_Ring",
         "Lazuli_Ring",
         "Ruby_Ring",
         "Sapphire_Ring",
@@ -16162,21 +16169,14 @@
         "Two-Stone_Ring",
         "Kinetic_Ring",
         "Vitalic_Ring",
+        "Mnemonic_Ring",
+        "Gold_Ring",
         "Refined_Breach_Ring",
         "Breach_Ring",
-        "Mnemonic_Ring",
         "Grasping_Ring",
-        "Gold_Ring",
         "Unset_Ring",
         "Oneiric_Ring",
         "Biostatic_Ring"
-       ]
-      },
-      {
-       "cls": "Talismans",
-       "slugs": [
-        "Lumbering_Talisman",
-        "Roaring_Talisman"
        ]
       },
       {
@@ -16191,8 +16191,8 @@
        "cls": "Augment",
        "slugs": [
         "Ancient_Rune_of_Shattering",
-        "Jiquanis_Soul_Core_of_Severing",
         "Jiquanis_Soul_Core_of_Thundering",
+        "Jiquanis_Soul_Core_of_Severing",
         "Thane_Lelds_Rune_of_Spring"
        ]
       },
@@ -16205,8 +16205,8 @@
       {
        "cls": "Catalysts",
        "slugs": [
-        "Refined_Skittering_Catalyst",
-        "Skittering_Catalyst"
+        "Skittering_Catalyst",
+        "Refined_Skittering_Catalyst"
        ]
       }
      ],
@@ -16286,31 +16286,38 @@
        ]
       },
       {
+       "cls": "Talismans",
+       "slugs": [
+        "Lumbering_Talisman",
+        "Roaring_Talisman"
+       ]
+      },
+      {
        "cls": "Targes",
        "slugs": [
-        "Runeforged_Soaring_Targe",
-        "Soaring_Targe"
+        "Soaring_Targe",
+        "Runeforged_Soaring_Targe"
        ]
       },
       {
        "cls": "Crest_Shields",
        "slugs": [
-        "Glowering_Crest_Shield",
-        "Runeforged_Glowering_Crest_Shield"
+        "Runeforged_Glowering_Crest_Shield",
+        "Glowering_Crest_Shield"
        ]
       },
       {
        "cls": "Bucklers",
        "slugs": [
-        "Ringed_Buckler",
-        "Runeforged_Ringed_Buckler"
+        "Runeforged_Ringed_Buckler",
+        "Ringed_Buckler"
        ]
       },
       {
        "cls": "Gloves",
        "slugs": [
-        "Ringmail_Gauntlets",
         "Runeforged_Ringmail_Gauntlets",
+        "Ringmail_Gauntlets",
         "Runemastered_Ringmail_Gauntlets",
         "Tethering_Bands"
        ]
@@ -16332,20 +16339,20 @@
       {
        "cls": "Helmets",
        "slugs": [
-        "Runeforged_Soaring_Mask",
-        "Soaring_Mask"
+        "Soaring_Mask",
+        "Runeforged_Soaring_Mask"
        ]
       },
       {
        "cls": "Rings",
        "slugs": [
         "Penumbra_Ring",
-        "Dusk_Ring",
-        "Ring",
         "Iron_Ring",
-        "Lazuli_Ring",
-        "Gloam_Ring",
         "Tenebrous_Ring",
+        "Gloam_Ring",
+        "Ring",
+        "Lazuli_Ring",
+        "Dusk_Ring",
         "Ruby_Ring",
         "Sapphire_Ring",
         "Topaz_Ring",
@@ -16355,22 +16362,15 @@
         "Prismatic_Ring",
         "Two-Stone_Ring",
         "Kinetic_Ring",
+        "Gold_Ring",
+        "Refined_Breach_Ring",
+        "Breach_Ring",
+        "Vitalic_Ring",
         "Mnemonic_Ring",
         "Grasping_Ring",
-        "Refined_Breach_Ring",
-        "Vitalic_Ring",
-        "Breach_Ring",
-        "Gold_Ring",
         "Unset_Ring",
         "Oneiric_Ring",
         "Biostatic_Ring"
-       ]
-      },
-      {
-       "cls": "Talismans",
-       "slugs": [
-        "Lumbering_Talisman",
-        "Roaring_Talisman"
        ]
       },
       {
@@ -16399,8 +16399,8 @@
       {
        "cls": "Catalysts",
        "slugs": [
-        "Refined_Skittering_Catalyst",
-        "Skittering_Catalyst"
+        "Skittering_Catalyst",
+        "Refined_Skittering_Catalyst"
        ]
       }
      ],
@@ -16480,6 +16480,13 @@
        ]
       },
       {
+       "cls": "Talismans",
+       "slugs": [
+        "Lumbering_Talisman",
+        "Roaring_Talisman"
+       ]
+      },
+      {
        "cls": "Targes",
        "slugs": [
         "Runeforged_Soaring_Targe",
@@ -16558,13 +16565,6 @@
         "Unset_Ring",
         "Oneiric_Ring",
         "Biostatic_Ring"
-       ]
-      },
-      {
-       "cls": "Talismans",
-       "slugs": [
-        "Lumbering_Talisman",
-        "Roaring_Talisman"
        ]
       },
       {

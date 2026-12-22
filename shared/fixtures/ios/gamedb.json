@@ -5,17 +5,20 @@
    "input": null,
    "output": {
     "meta": {
+     "builds_built_at": "2026-12-19T14:12:07.740Z",
      "craft_built_at": "2026-12-14T07:53:40.523Z",
      "craft_version": "poe2-craft-20261214",
-     "data_rev": "20261214.3",
-     "data_updated_at": "2026-12-14T07:53:41.062Z",
+     "data_rev": "20261222.1",
+     "data_updated_at": "2026-12-22T01:46:25.955Z",
      "game_version": "1.0.0",
      "modifier_built_at": "2026-12-14T06:12:33.028Z",
      "modifier_version": "poe2-20261214",
-     "schema_note": "v5 物品中心 26 表：item_class 下沉双端分类元数据 + 5 热点二级索引 + meta 版本追踪；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md",
-     "schema_version": "5"
+     "passive_tree_built_at": "2026-12-17T09:09:43.882Z",
+     "passive_tree_version": "1.0.0",
+     "schema_note": "v8 物品中心 32 表：在 v7 基础上为官方 1.0 天赋树补齐节点图集图标、Mastery 簇心纹章与弧形轨道圆心坐标；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md",
+     "schema_version": "8"
     },
-    "userVersion": 5
+    "userVersion": 8
    }
   },
   {
@@ -51,7 +54,7 @@
    "name": "craftClasses S3",
    "input": null,
    "output": {
-    "count": 58,
+    "count": 59,
     "rows": [
      {
       "code": "Dagger",
@@ -294,6 +297,15 @@
        "en": "Targe",
        "cn": "圆盾",
        "tw": "圓盾"
+      }
+     },
+     {
+      "code": "CrestShield",
+      "group": "offhand",
+      "label": {
+       "en": "CrestShield",
+       "cn": "纹章盾",
+       "tw": "紋章盾"
       }
      },
      {
@@ -584,7 +596,7 @@
     "firstRowsOf": "Ring"
    },
    "output": {
-    "total": 6297,
+    "total": 6389,
     "counts": {
      "Dagger": {
       "prefix": 70,
@@ -693,6 +705,10 @@
      "Targe": {
       "prefix": 27,
       "suffix": 59
+     },
+     "CrestShield": {
+      "prefix": 27,
+      "suffix": 65
      },
      "Buckler": {
       "prefix": 45,
@@ -3528,11 +3544,11 @@
      "currency": 645,
      "flask": 32,
      "jewel": 9,
-     "jewellery": 100,
+     "jewellery": 69,
      "map": 55,
      "offhand": 257,
      "other": 32,
-     "weapon": 428
+     "weapon": 459
     },
     "withIcon": 2560,
     "withCn": 2560,
@@ -3551,7 +3567,7 @@
     "tw": {
      "lines": 15774,
      "segs": 27619,
-     "chars": 169255
+     "chars": 169245
     },
     "samples": {
      "Omen_of_Resurgence": {
@@ -5744,19 +5760,19 @@
     "withCn": 510,
     "withTw": 510,
     "en": {
-     "lines": 8255,
-     "segs": 12645,
-     "chars": 208778
+     "lines": 8201,
+     "segs": 12594,
+     "chars": 206648
     },
     "cn": {
-     "lines": 8175,
-     "segs": 13157,
-     "chars": 89097
+     "lines": 8121,
+     "segs": 13106,
+     "chars": 86951
     },
     "tw": {
-     "lines": 8192,
-     "segs": 13413,
-     "chars": 87880
+     "lines": 8138,
+     "segs": 13362,
+     "chars": 85737
     },
     "samples": [
      {
@@ -6939,22 +6955,6 @@
          ]
         },
         {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "power siphon unique elemental art variation [1]"
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "visual use power charges elemental epk [1]"
-          }
-         ]
-        },
-        {
          "k": "sep"
         },
         {
@@ -7110,22 +7110,6 @@
          ]
         },
         {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "power siphon unique elemental art variation [1]"
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "visual use power charges elemental epk [1]"
-          }
-         ]
-        },
-        {
          "k": "sep"
         },
         {
@@ -7275,22 +7259,6 @@
           },
           {
            "t": "%全元素抗性"
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "power siphon unique elemental art variation [1]"
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "visual use power charges elemental epk [1]"
           }
          ]
         },
@@ -8244,7 +8212,8 @@
          ]
         }
        ]
-      }
+      },
+      "icon": "unique-icons/killjoy.webp"
      },
      "Veilpiercer": {
       "en": {
@@ -8696,7 +8665,8 @@
          ]
         }
        ]
-      }
+      },
+      "icon": "unique-icons/veilpiercer.webp"
      }
     }
    }
@@ -8705,7 +8675,7 @@
    "name": "currencyDetails S7",
    "input": null,
    "output": {
-    "count": 840,
+    "count": 843,
     "keys": [
      "Omen of Resurgence",
      "Lesser Essence of Insulation",
@@ -9546,32 +9516,35 @@
      "Kurgal's Leash",
      "Vaal Wraps",
      "Carved Cunning",
-     "Omen of Dextral Necromancy"
+     "Omen of Dextral Necromancy",
+     "Sanguar Resin",
+     "Sanguar Thread",
+     "Sanguar Oil"
     ],
     "byVariant": {
-     "(null)": 730,
+     "(null)": 733,
      "gem": 110
     },
-    "withStackMax": 553,
-    "withNameCn": 840,
-    "withNameTw": 840,
-    "withCn": 840,
-    "withTw": 840,
+    "withStackMax": 556,
+    "withNameCn": 843,
+    "withNameTw": 843,
+    "withCn": 843,
+    "withTw": 843,
     "withHeadTag": 110,
     "en": {
-     "lines": 7891,
-     "segs": 10845,
-     "chars": 308552
+     "lines": 7509,
+     "segs": 10546,
+     "chars": 297255
     },
     "cn": {
-     "lines": 7886,
-     "segs": 10763,
-     "chars": 122185
+     "lines": 7511,
+     "segs": 10469,
+     "chars": 110733
     },
     "tw": {
-     "lines": 7875,
-     "segs": 10849,
-     "chars": 121223
+     "lines": 7493,
+     "segs": 10550,
+     "chars": 109360
     },
     "samples": {
      "Omen of Resurgence": {
@@ -9733,7 +9706,8 @@
          ]
         }
        ]
-      }
+      },
+      "icon": "item-icons/voodooomens2blue.webp"
      },
      "Lesser Essence of Insulation": {
       "en": {
@@ -9921,7 +9895,8 @@
          ]
         }
        ]
-      }
+      },
+      "icon": "item-icons/fireresistanceessencelesser.webp"
      },
      "Warding Rune of Obsession": {
       "en": {
@@ -10211,7 +10186,8 @@
          ]
         }
        ]
-      }
+      },
+      "icon": "item-icons/runicward19.webp"
      },
      "Cirel's Cultivation": {
       "en": {
@@ -10368,17 +10344,6 @@
            "t": " metres"
           }
          ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "supported by greatwood [1]"
-          }
-         ]
-        },
-        {
-         "k": "sep"
         },
         {
          "k": "sep"
@@ -10553,17 +10518,6 @@
          ]
         },
         {
-         "k": "mod",
-         "s": [
-          {
-           "t": "supported by greatwood [1]"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
          "k": "sep"
         },
         {
@@ -10733,17 +10687,6 @@
          ]
         },
         {
-         "k": "mod",
-         "s": [
-          {
-           "t": "supported by greatwood [1]"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
          "k": "sep"
         },
         {
@@ -10805,9 +10748,9 @@
    "name": "currencyAlias S8",
    "input": null,
    "output": {
-    "count": 4393,
-    "withCn": 4294,
-    "withTw": 4393,
+    "count": 4399,
+    "withCn": 4300,
+    "withTw": 4399,
     "first": {
      "Omen of Resurgence": {
       "cn": "复苏预兆",

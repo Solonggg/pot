@@ -334,7 +334,10 @@ function extraGroups(extra: CraftExtraPool[], lang: DisplayLang): { id: string; 
 /** 当前基底 + 变体的全部分类：前缀列、后缀列与不分前后缀区 */
 function buildCategories(cls: CraftClass, allowed: Set<string> | null, lang: DisplayLang): Record<'prefix' | 'suffix' | 'flat', Category[]> {
   const keep = (mods: CraftMod[]): CraftMod[] => (allowed ? filterModsByCategory(mods, allowed) : mods)
-  const keepEffect = (textEn: string): boolean => !allowed || modDefenceStats(textEn).every((s) => allowed.has(s))
+  const keepEffect = (textEn: string): boolean =>
+    !allowed ||
+    /Armour,\s*Evasion and Energy Shield/i.test(textEn) ||
+    modDefenceStats(textEn).every((s) => allowed.has(s))
   const modCat = (id: string, title: string, mods: CraftMod[], weights = false): Category => ({ id, title, fams: groupByMod(keep(mods)), effects: [], weights })
   const effCat = (id: string, title: string, list: Effect[]): Category => ({ id, title, fams: [], effects: groupEffects(list.filter((e) => keepEffect(e.textEn))), weights: false })
   const essences = (perfect: boolean, gen: 'prefix' | 'suffix'): Effect[] =>

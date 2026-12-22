@@ -100,7 +100,7 @@ enum CraftCatalog {
         return p == .jawbone || p == .collarbone
     }
 
-    /// 基底是否支持装备镶嵌孔（对齐桌面 supportsSpecialSockets：首饰、箭袋、珠宝、碑牌、药剂、圣物、引路石无孔）
+    /// 基底是否支持装备镶嵌孔（对齐桌面 supportsSpecialSockets：首饰、箭袋、珠宝、碑牌、药剂、圣物、换界石无孔）
     static func supportsSockets(_ classCode: String) -> Bool {
         if jewellery.contains(classCode) || jewel.contains(classCode) || waystone.contains(classCode) || classCode == "Quiver" || classCode == "Charm" {
             return false

@@ -43,8 +43,8 @@ let UNIQUE_GRPS = ["weapon", "armour", "other", "cultivated"]
 /// 宝石大组键（只在手机物品页出现，桌面宝石在技能页）。
 let GEM_GROUP = "gem"
 
-/// 宝石四类，按 gem_kind：技能、辅助、元技能、血脉。
-let GEM_CLASSES = ["gem_active", "gem_support", "gem_meta", "gem_lineage"]
+/// 宝石四类，按 gem_kind：技能宝石、精神宝石、辅助宝石、血脉宝石（顺序对齐桌面技能页）。
+let GEM_CLASSES = ["gem_active", "gem_meta", "gem_support", "gem_lineage"]
 
 /// 分类 slug → 扁平序下标。
 private let CLASS_RANK = Dictionary(uniqueKeysWithValues: FLAT_ITEM_CLASSES.enumerated().map { ($1, $0) })

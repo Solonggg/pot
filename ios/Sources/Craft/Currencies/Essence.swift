@@ -1,12 +1,27 @@
 // 普通精髓（初阶 / 普通 / 高阶）：魔法 → 稀有，加一条保证词缀，占工艺词缀位（对应桌面 behaviors/essence.ts）。
 // author: wangjie
 extension CraftEngine {
-    /// 精髓产出的词条：池里有同一条（同 stat、同文本）就用池里的，没有则按精髓文本合成（pool = essence）。
+    /// 精髓产出的词条：池里有同一条（同 stat、同文本）就用池里的；增强精华在防具/盾牌/法器上按防御变体对齐 DefencesPercent 对应词条与 T 阶；其余按精髓文本合成（pool = essence）。
     func essenceMod(_ e: SimEffect) -> SimMod {
         let side = e.side ?? .prefix
         let sameStat = pools.normal.filter { $0.side == side && e.statId != nil && $0.statId == e.statId }
         if let exact = sameStat.first(where: { $0.textEn == e.textEn }) ?? pools.normal.first(where: { $0.side == side && $0.textEn == e.textEn }) {
             return exact
+        }
+        if side == .prefix, !e.perfect, e.textEn.hasSuffix("increased Armour, Evasion and Energy Shield") {
+            let defMods = pools.normal.filter { $0.side == .prefix && $0.family == "DefencesPercent" }
+            if !defMods.isEmpty {
+                let allowed = CraftLogic.effectiveDefSet(code: pools.classCode, category: pools.category)
+                if let match = e.textEn.firstMatch(of: /^\([^)]+\)%/) {
+                    let prefix = match.output
+                    let ranged = defMods.filter { $0.textEn.hasPrefix(prefix) }
+                    if let hit = ranged.first(where: { allowed.map { Set(CraftLogic.modDefenceStats($0.textEn)) == $0 } ?? false }) ?? ranged.first {
+                        return hit
+                    }
+                }
+                return SimMod(id: -e.id, pool: "essence", side: side, family: "DefencesPercent",
+                              name: e.itemName, tier: 0, ilvl: 0, weight: 0, statId: e.statId, textEn: e.textEn, textCn: e.textCn, textTw: e.textTw)
+            }
         }
         return SimMod(id: -e.id, pool: "essence", side: side, family: sameStat.first?.family ?? "Essence:\(e.itemName)",
                       name: e.itemName, tier: 0, ilvl: 0, weight: 0, statId: e.statId, textEn: e.textEn, textCn: e.textCn, textTw: e.textTw)

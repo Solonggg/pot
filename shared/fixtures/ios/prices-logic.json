@@ -28,6 +28,33 @@
    "output": "Currency"
   },
   {
+   "name": "categoryLabel currency conquerors cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "conquerors",
+    "lang": "cn"
+   },
+   "output": "征服者"
+  },
+  {
+   "name": "categoryLabel currency conquerors tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "conquerors",
+    "lang": "tw"
+   },
+   "output": "征服者"
+  },
+  {
+   "name": "categoryLabel currency conquerors en",
+   "input": {
+    "kind": "currency",
+    "apiId": "conquerors",
+    "lang": "en"
+   },
+   "output": "Conquerors"
+  },
+  {
    "name": "categoryLabel currency fragments cn",
    "input": {
     "kind": "currency",
@@ -133,7 +160,7 @@
     "apiId": "ultimatum",
     "lang": "en"
    },
-   "output": "Ultimatum"
+   "output": "Soul Cores"
   },
   {
    "name": "categoryLabel currency expedition cn",
@@ -187,34 +214,7 @@
     "apiId": "ritual",
     "lang": "en"
    },
-   "output": "Ritual"
-  },
-  {
-   "name": "categoryLabel currency vaultkeys cn",
-   "input": {
-    "kind": "currency",
-    "apiId": "vaultkeys",
-    "lang": "cn"
-   },
-   "output": "宝库钥匙"
-  },
-  {
-   "name": "categoryLabel currency vaultkeys tw",
-   "input": {
-    "kind": "currency",
-    "apiId": "vaultkeys",
-    "lang": "tw"
-   },
-   "output": "寶庫鑰匙"
-  },
-  {
-   "name": "categoryLabel currency vaultkeys en",
-   "input": {
-    "kind": "currency",
-    "apiId": "vaultkeys",
-    "lang": "en"
-   },
-   "output": "Vault Keys"
+   "output": "Omens"
   },
   {
    "name": "categoryLabel currency breach cn",
@@ -322,7 +322,7 @@
     "apiId": "lineagesupportgems",
     "lang": "en"
    },
-   "output": "Lineage Support Gems"
+   "output": "Lineage Gems"
   },
   {
    "name": "categoryLabel currency delirium cn",
@@ -352,33 +352,6 @@
    "output": "Delirium"
   },
   {
-   "name": "categoryLabel currency incursion cn",
-   "input": {
-    "kind": "currency",
-    "apiId": "incursion",
-    "lang": "cn"
-   },
-   "output": "穿越"
-  },
-  {
-   "name": "categoryLabel currency incursion tw",
-   "input": {
-    "kind": "currency",
-    "apiId": "incursion",
-    "lang": "tw"
-   },
-   "output": "穿越"
-  },
-  {
-   "name": "categoryLabel currency incursion en",
-   "input": {
-    "kind": "currency",
-    "apiId": "incursion",
-    "lang": "en"
-   },
-   "output": "Incursion"
-  },
-  {
    "name": "categoryLabel currency idol cn",
    "input": {
     "kind": "currency",
@@ -403,7 +376,7 @@
     "apiId": "idol",
     "lang": "en"
    },
-   "output": "Idol"
+   "output": "Idols"
   },
   {
    "name": "categoryLabel currency verisium cn",
@@ -433,6 +406,60 @@
    "output": "Verisium"
   },
   {
+   "name": "categoryLabel currency vaultkeys cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "vaultkeys",
+    "lang": "cn"
+   },
+   "output": "宝库钥匙"
+  },
+  {
+   "name": "categoryLabel currency vaultkeys tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "vaultkeys",
+    "lang": "tw"
+   },
+   "output": "寶庫鑰匙"
+  },
+  {
+   "name": "categoryLabel currency vaultkeys en",
+   "input": {
+    "kind": "currency",
+    "apiId": "vaultkeys",
+    "lang": "en"
+   },
+   "output": "Vault Keys"
+  },
+  {
+   "name": "categoryLabel currency incursion cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "incursion",
+    "lang": "cn"
+   },
+   "output": "穿越"
+  },
+  {
+   "name": "categoryLabel currency incursion tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "incursion",
+    "lang": "tw"
+   },
+   "output": "穿越"
+  },
+  {
+   "name": "categoryLabel currency incursion en",
+   "input": {
+    "kind": "currency",
+    "apiId": "incursion",
+    "lang": "en"
+   },
+   "output": "Incursion"
+  },
+  {
    "name": "categoryLabel currency vaal cn",
    "input": {
     "kind": "currency",
@@ -460,31 +487,58 @@
    "output": "Vaal"
   },
   {
-   "name": "categoryLabel unique accessory cn",
+   "name": "categoryLabel currency forgemarks cn",
    "input": {
-    "kind": "unique",
-    "apiId": "accessory",
+    "kind": "currency",
+    "apiId": "forgemarks",
     "lang": "cn"
    },
-   "output": "饰品"
+   "output": "征服者"
   },
   {
-   "name": "categoryLabel unique accessory tw",
+   "name": "categoryLabel currency forgemarks tw",
    "input": {
-    "kind": "unique",
-    "apiId": "accessory",
+    "kind": "currency",
+    "apiId": "forgemarks",
     "lang": "tw"
    },
-   "output": "飾品"
+   "output": "征服者"
   },
   {
-   "name": "categoryLabel unique accessory en",
+   "name": "categoryLabel currency forgemarks en",
    "input": {
-    "kind": "unique",
-    "apiId": "accessory",
+    "kind": "currency",
+    "apiId": "forgemarks",
     "lang": "en"
    },
-   "output": "Accessory"
+   "output": "Conquerors"
+  },
+  {
+   "name": "categoryLabel unique weapon cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "weapon",
+    "lang": "cn"
+   },
+   "output": "武器"
+  },
+  {
+   "name": "categoryLabel unique weapon tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "weapon",
+    "lang": "tw"
+   },
+   "output": "武器"
+  },
+  {
+   "name": "categoryLabel unique weapon en",
+   "input": {
+    "kind": "unique",
+    "apiId": "weapon",
+    "lang": "en"
+   },
+   "output": "Weapons"
   },
   {
    "name": "categoryLabel unique armour cn",
@@ -514,31 +568,31 @@
    "output": "Armour"
   },
   {
-   "name": "categoryLabel unique weapon cn",
+   "name": "categoryLabel unique accessory cn",
    "input": {
     "kind": "unique",
-    "apiId": "weapon",
+    "apiId": "accessory",
     "lang": "cn"
    },
-   "output": "武器"
+   "output": "饰品"
   },
   {
-   "name": "categoryLabel unique weapon tw",
+   "name": "categoryLabel unique accessory tw",
    "input": {
     "kind": "unique",
-    "apiId": "weapon",
+    "apiId": "accessory",
     "lang": "tw"
    },
-   "output": "武器"
+   "output": "飾品"
   },
   {
-   "name": "categoryLabel unique weapon en",
+   "name": "categoryLabel unique accessory en",
    "input": {
     "kind": "unique",
-    "apiId": "weapon",
+    "apiId": "accessory",
     "lang": "en"
    },
-   "output": "Weapon"
+   "output": "Accessories"
   },
   {
    "name": "categoryLabel unique flask cn",
@@ -565,7 +619,34 @@
     "apiId": "flask",
     "lang": "en"
    },
-   "output": "Flask"
+   "output": "Flasks"
+  },
+  {
+   "name": "categoryLabel unique charm cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "charm",
+    "lang": "cn"
+   },
+   "output": "咒符"
+  },
+  {
+   "name": "categoryLabel unique charm tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "charm",
+    "lang": "tw"
+   },
+   "output": "護符"
+  },
+  {
+   "name": "categoryLabel unique charm en",
+   "input": {
+    "kind": "unique",
+    "apiId": "charm",
+    "lang": "en"
+   },
+   "output": "Charms"
   },
   {
    "name": "categoryLabel unique jewel cn",
@@ -592,7 +673,61 @@
     "apiId": "jewel",
     "lang": "en"
    },
-   "output": "Jewel"
+   "output": "Jewels"
+  },
+  {
+   "name": "categoryLabel unique sanctum cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "sanctum",
+    "lang": "cn"
+   },
+   "output": "圣域"
+  },
+  {
+   "name": "categoryLabel unique sanctum tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "sanctum",
+    "lang": "tw"
+   },
+   "output": "聖域"
+  },
+  {
+   "name": "categoryLabel unique sanctum en",
+   "input": {
+    "kind": "unique",
+    "apiId": "sanctum",
+    "lang": "en"
+   },
+   "output": "Relics"
+  },
+  {
+   "name": "categoryLabel unique tablet cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "tablet",
+    "lang": "cn"
+   },
+   "output": "碑牌"
+  },
+  {
+   "name": "categoryLabel unique tablet tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "tablet",
+    "lang": "tw"
+   },
+   "output": "碑牌"
+  },
+  {
+   "name": "categoryLabel unique tablet en",
+   "input": {
+    "kind": "unique",
+    "apiId": "tablet",
+    "lang": "en"
+   },
+   "output": "Tablets"
   },
   {
    "name": "categoryLabel unique map cn",
@@ -620,33 +755,6 @@
     "lang": "en"
    },
    "output": "Map"
-  },
-  {
-   "name": "categoryLabel unique sanctum cn",
-   "input": {
-    "kind": "unique",
-    "apiId": "sanctum",
-    "lang": "cn"
-   },
-   "output": "圣域"
-  },
-  {
-   "name": "categoryLabel unique sanctum tw",
-   "input": {
-    "kind": "unique",
-    "apiId": "sanctum",
-    "lang": "tw"
-   },
-   "output": "聖域"
-  },
-  {
-   "name": "categoryLabel unique sanctum en",
-   "input": {
-    "kind": "unique",
-    "apiId": "sanctum",
-    "lang": "en"
-   },
-   "output": "Sanctum"
   },
   {
    "name": "categoryLabel currency currency cn cached=Cached Label",

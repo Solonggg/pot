@@ -61,25 +61,45 @@
    "output": "需升级客户端（结构 v〈v〉）"
   },
   {
-   "name": "interpolate cn prices.footCount",
+   "name": "interpolate cn prices.radar.footCount",
    "input": {
-    "template": "{n} 项 · 价格以崇高石（ex）计，大额折算神圣石（div）",
+    "template": "{n} 条配方",
     "vars": {
      "n": 12
     }
    },
-   "output": "12 项 · 价格以崇高石（ex）计，大额折算神圣石（div）"
+   "output": "12 条配方"
+  },
+  {
+   "name": "interpolate cn prices.radar.moversFoot",
+   "input": {
+    "template": "{n} 条异动",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 条异动"
+  },
+  {
+   "name": "interpolate cn prices.footCount",
+   "input": {
+    "template": "{n} 项",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 项"
   },
   {
    "name": "interpolate cn prices.leagueFellBack",
    "input": {
-    "template": "poe2scout 无「{global}」联盟行情，已回退至当前联盟「{league}」。",
+    "template": "poe.ninja 无「{global}」联盟行情，已回退至当前联盟「{league}」。",
     "vars": {
      "global": "〈global〉",
      "league": "〈league〉"
     }
    },
-   "output": "poe2scout 无「〈global〉」联盟行情，已回退至当前联盟「〈league〉」。"
+   "output": "poe.ninja 无「〈global〉」联盟行情，已回退至当前联盟「〈league〉」。"
   },
   {
    "name": "interpolate cn prices.sync.lastAt",
@@ -225,23 +245,23 @@
   {
    "name": "interpolate tw prices.footCount",
    "input": {
-    "template": "{n} 項 · 價格以崇高石（ex）計，大額折算神聖石（div）",
+    "template": "{n} 項",
     "vars": {
      "n": 12
     }
    },
-   "output": "12 項 · 價格以崇高石（ex）計，大額折算神聖石（div）"
+   "output": "12 項"
   },
   {
    "name": "interpolate tw prices.leagueFellBack",
    "input": {
-    "template": "poe2scout 無「{global}」聯盟行情，已回退至當前聯盟「{league}」。",
+    "template": "poe.ninja 無「{global}」聯盟行情，已回退至當前聯盟「{league}」。",
     "vars": {
      "global": "〈global〉",
      "league": "〈league〉"
     }
    },
-   "output": "poe2scout 無「〈global〉」聯盟行情，已回退至當前聯盟「〈league〉」。"
+   "output": "poe.ninja 無「〈global〉」聯盟行情，已回退至當前聯盟「〈league〉」。"
   },
   {
    "name": "interpolate tw prices.sync.lastAt",
@@ -282,6 +302,26 @@
     }
    },
    "output": "12 天前"
+  },
+  {
+   "name": "interpolate tw prices.radar.footCount",
+   "input": {
+    "template": "{n} 條配方",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 條配方"
+  },
+  {
+   "name": "interpolate tw prices.radar.moversFoot",
+   "input": {
+    "template": "{n} 條異動",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 條異動"
   },
   {
    "name": "interpolate tw items.stats",
@@ -385,25 +425,45 @@
    "output": "App update required (schema v〈v〉)"
   },
   {
-   "name": "interpolate en prices.footCount",
+   "name": "interpolate en prices.radar.footCount",
    "input": {
-    "template": "{n} items · priced in Exalted (ex), large sums converted to Divine (div)",
+    "template": "{n} recipes",
     "vars": {
      "n": 12
     }
    },
-   "output": "12 items · priced in Exalted (ex), large sums converted to Divine (div)"
+   "output": "12 recipes"
+  },
+  {
+   "name": "interpolate en prices.radar.moversFoot",
+   "input": {
+    "template": "{n} movers",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 movers"
+  },
+  {
+   "name": "interpolate en prices.footCount",
+   "input": {
+    "template": "{n} items",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 items"
   },
   {
    "name": "interpolate en prices.leagueFellBack",
    "input": {
-    "template": "poe2scout has no prices for “{global}”; fell back to current league “{league}”.",
+    "template": "poe.ninja has no prices for “{global}”; fell back to current league “{league}”.",
     "vars": {
      "global": "〈global〉",
      "league": "〈league〉"
     }
    },
-   "output": "poe2scout has no prices for “〈global〉”; fell back to current league “〈league〉”."
+   "output": "poe.ninja has no prices for “〈global〉”; fell back to current league “〈league〉”."
   },
   {
    "name": "interpolate en prices.sync.lastAt",
@@ -1516,6 +1576,36 @@
    "output": "Targe"
   },
   {
+   "name": "pick cn 基底 CrestShield",
+   "input": {
+    "lang": "cn",
+    "en": "CrestShield",
+    "tw": "紋章盾",
+    "cn": "纹章盾"
+   },
+   "output": "纹章盾"
+  },
+  {
+   "name": "pick tw 基底 CrestShield",
+   "input": {
+    "lang": "tw",
+    "en": "CrestShield",
+    "tw": "紋章盾",
+    "cn": "纹章盾"
+   },
+   "output": "紋章盾"
+  },
+  {
+   "name": "pick en 基底 CrestShield",
+   "input": {
+    "lang": "en",
+    "en": "CrestShield",
+    "tw": "紋章盾",
+    "cn": "纹章盾"
+   },
+   "output": "CrestShield"
+  },
+  {
    "name": "pick cn 基底 Buckler",
    "input": {
     "lang": "cn",
@@ -2444,36 +2534,6 @@
     "cn": "引路石·高阶"
    },
    "output": "Waystone Top"
-  },
-  {
-   "name": "pick cn 基底 CrestShield",
-   "input": {
-    "lang": "cn",
-    "en": "CrestShield",
-    "tw": "紋章盾",
-    "cn": "纹章盾"
-   },
-   "output": "纹章盾"
-  },
-  {
-   "name": "pick tw 基底 CrestShield",
-   "input": {
-    "lang": "tw",
-    "en": "CrestShield",
-    "tw": "紋章盾",
-    "cn": "纹章盾"
-   },
-   "output": "紋章盾"
-  },
-  {
-   "name": "pick en 基底 CrestShield",
-   "input": {
-    "lang": "en",
-    "en": "CrestShield",
-    "tw": "紋章盾",
-    "cn": "纹章盾"
-   },
-   "output": "CrestShield"
   },
   {
    "name": "pick cn 分组 pseudo",
