@@ -2,15 +2,23 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Pager } from '../components/Pager'
 import { fxAssetSrc, iconSrc } from '../lib/icon'
 import {
+  getItemDetails,
   getPricesCurrencyDetails,
   getPricesUniqueDetails,
+  peekItemDetails,
   peekPricesCurrencyDetails,
   peekPricesUniqueDetails
 } from '../lib/gamedataCache'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
 import { itemRows } from '../modifier'
-import { displayPriceName, displayPriceBase, priceSearchMatches } from '../lib/price-name'
+import {
+  displayPriceName,
+  displayPriceBase,
+  priceSearchMatches,
+  uniqueVariantKind,
+  uniqueVariantLabel
+} from '../lib/price-name'
 import { PoeTooltipFrame } from '../components/poe-tooltip/PoeTooltipFrame'
 import { PoeSeparator } from '../components/poe-tooltip/PoeTooltipSurface'
 import { LineSegs } from '../components/poe-tooltip/LineSegs'
@@ -18,6 +26,8 @@ import type {
   CurrencyDetail,
   CurrencyDetails,
   CurrencyTooltip,
+  ItemDetail,
+  ItemDetails,
   UniqueDetail,
   UniqueDetails,
   UniqueTooltip,
@@ -149,9 +159,10 @@ export function PricesView(): JSX.Element {
   const lang = useAppStore((s) => s.lang)
   const globalLeague = useAppStore((s) => s.league)
   const [meta, setMeta] = useState<Meta | null>(null)
-  // 通货 / 暗金悬浮详情表走渲染层记忆化缓存，切页返回免重复跨进程克隆数 MB
+  // 通货 / 暗金 / 底材悬浮详情表走渲染层记忆化缓存，切页返回免重复跨进程克隆数 MB
   const [currencyDetails, setCurrencyDetails] = useState<CurrencyDetails>(() => peekPricesCurrencyDetails() ?? {})
   const [uniqueDetails, setUniqueDetails] = useState<UniqueDetails>(() => peekPricesUniqueDetails() ?? {})
+  const [itemDetails, setItemDetails] = useState<ItemDetails>(() => peekItemDetails() ?? {})
   const [tab, setTab] = useState<PricesTab>(() => {
     const p = new URLSearchParams(window.location.search).get('ptab')
     return p === 'radar' || p === 'unique' || p === 'currency' ? p : 'currency'
@@ -200,6 +211,13 @@ export function PricesView(): JSX.Element {
         if (alive) setUniqueDetails(d)
       })
       .catch(() => {})
+    if (typeof window.pot?.gamefiles?.itemDetails === 'function') {
+      getItemDetails()
+        .then((d) => {
+          if (alive) setItemDetails(d)
+        })
+        .catch(() => {})
+    }
     return () => {
       alive = false
     }
@@ -291,23 +309,51 @@ export function PricesView(): JSX.Element {
       .finally(() => setSyncing(false))
   }
 
-  /** 预翻译显示名/基底（与搜索解耦，打字时不重跑全量名称映射） */
+  /** 基础底材英文名 → 详情与三语兜底名（补足 trade_item 少数 1.0 符文底材与变体悬浮属性） */
+  const { baseDetailByEn, baseFallbackNames } = useMemo(() => {
+    const details = new Map<string, ItemDetail>()
+    const names = new Map<string, { cn?: string; tw?: string }>()
+    for (const d of Object.values(itemDetails)) {
+      const en = d?.en?.name
+      if (!en || details.has(en)) continue
+      details.set(en, d)
+      if (d.cn?.name || d.tw?.name) {
+        names.set(en, { cn: d.cn?.name, tw: d.tw?.name })
+      }
+    }
+    return { baseDetailByEn: details, baseFallbackNames: names }
+  }, [itemDetails])
+
+  /** 预翻译显示名/基底与符文变体标记（与搜索解耦，打字时不重跑全量名称映射） */
   const translated = useMemo(
     () =>
-      entries.map((e) => ({
-        entry: e,
-        name: displayPriceName(itemRows, e.name, lang, currencyDetails),
-        base: e.baseType ? displayPriceBase(itemRows, e.baseType, lang) : undefined
-      })),
-    [entries, lang, currencyDetails]
+      entries.map((e) => {
+        const variant = fetchKind === 'unique' ? uniqueVariantKind(e.baseType) : null
+        return {
+          entry: e,
+          name: displayPriceName(itemRows, e.name, lang, currencyDetails),
+          base: e.baseType ? displayPriceBase(itemRows, e.baseType, lang, baseFallbackNames) : undefined,
+          variant
+        }
+      }),
+    [entries, fetchKind, lang, currencyDetails, baseFallbackNames]
   )
 
   /** 归一化搜索匹配（延后消费 deferredSearch 保持输入顺滑） */
   const shown = useMemo(() => {
     const q = deferredSearch.trim()
     if (!q) return translated
-    return translated.filter((x) => priceSearchMatches(x.name, x.entry.name, x.entry.baseType, q))
-  }, [translated, deferredSearch])
+    return translated.filter((x) =>
+      priceSearchMatches(
+        x.name,
+        x.entry.name,
+        x.entry.baseType,
+        q,
+        x.base,
+        x.variant ? uniqueVariantLabel(x.variant, lang) : undefined
+      )
+    )
+  }, [translated, deferredSearch, lang])
 
   /** 套利机会（仅在 radar 页签下计算，零额外请求） */
   const arbitrageRows = useMemo(() => {
@@ -614,7 +660,7 @@ export function PricesView(): JSX.Element {
               </tr>
             </thead>
             <tbody>
-              {paged.map(({ entry: e, name, base }) => {
+              {paged.map(({ entry: e, name, base, variant }) => {
                 const tr = trendPct(e.history)
                 return (
                   <tr
@@ -625,7 +671,10 @@ export function PricesView(): JSX.Element {
                     <td className="price-name">
                       <img src={resolveEntryIcon(e, fetchKind === 'unique')} alt="" loading="lazy" />
                       <span>
-                        {name}
+                        <b className="price-title-row">
+                          {name}
+                          {variant && <i className="price-variant">{uniqueVariantLabel(variant, lang)}</i>}
+                        </b>
                         {base && <i className="price-base">{base}</i>}
                       </span>
                       {/* 「全部」合并视图下标注条目所属分类，便于扫读与区分同名项 */}
@@ -691,6 +740,16 @@ export function PricesView(): JSX.Element {
           const isGem = curDetail?.variant === 'gem'
           const gemHeadTag = isGem ? (tt as CurrencyTooltip | undefined)?.headTag : undefined
           const sepVariant: PoeVariant = isGem ? 'gem' : hover.variant
+          const variantKind = hover.variant === 'unique' ? uniqueVariantKind(hover.entry.baseType) : null
+          const variantBaseDetail = variantKind && hover.entry.baseType ? baseDetailByEn.get(hover.entry.baseType) : undefined
+          const variantBaseTooltip = variantBaseDetail
+            ? lang === 'cn'
+              ? (variantBaseDetail.cn ?? variantBaseDetail.en)
+              : lang === 'tw'
+                ? (variantBaseDetail.tw ?? variantBaseDetail.en)
+                : variantBaseDetail.en
+            : undefined
+          const variantBaseLines = (variantBaseTooltip?.lines ?? []).filter((l) => l.k === 'prop' || l.k === 'implicit')
           // 现价行：命中详情时作 app 增强小字（正文之后），否则沿用 property 风格。
           const priceRow = (
             <div className={`poe-tt-line ${tt ? 'poe-tt-cur-price' : 'poe-tt-eq-prop'}`}>
@@ -709,10 +768,16 @@ export function PricesView(): JSX.Element {
               headTag={gemHeadTag}
               headIcon={isGem ? resolveEntryIcon(hover.entry, false) : undefined}
               anchor={hover.anchor}
-              recalcKey={`${hover.variant}-${hover.entry.id}-${tt ? 1 : 0}`}
+              recalcKey={`${hover.variant}-${hover.entry.id}-${tt ? 1 : 0}-${variantBaseLines.length}`}
             >
               {tt ? (
                 <>
+                  {variantBaseLines.length > 0 && (
+                    <>
+                      {variantBaseLines.map((line, i) => renderDetailLine(line, i, sepVariant))}
+                      <PoeSeparator variant={sepVariant} />
+                    </>
+                  )}
                   {tt.lines.map((line, i) => renderDetailLine(line, i, sepVariant))}
                   {priceRow}
                 </>

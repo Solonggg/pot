@@ -8,7 +8,7 @@ import SwiftUI
 /// 名字着色：普通、传奇、通货、宝石。
 enum HeaderStyle { case normal, unique, currency, gem }
 
-/// 一张详情卡的内容：名称、传奇基底、图标（包内或远程）、着色与正文行。
+/// 一张详情卡的内容：名称、传奇基底、图标（包内或远程）、着色、正文行，以及可选的符文变体徽章与变体底材属性。
 struct TooltipCard: Hashable {
     let name: String
     let base: String?
@@ -16,6 +16,24 @@ struct TooltipCard: Hashable {
     let remoteIcon: String?
     let style: HeaderStyle
     let lines: [Line]
+    var variant: UniqueVariantKind? = nil
+    var variantBaseLines: [Line] = []
+}
+
+/// 暗金符文变体微标（Runemastered / Runeforged），沿用全站 PoeColor.rune 符文色系。
+struct UniqueVariantBadge: View {
+    @Environment(AppStore.self) private var store
+    let kind: UniqueVariantKind
+
+    var body: some View {
+        Text(kind.label(store.lang))
+            .font(.system(size: 10.5, weight: .semibold))
+            .foregroundStyle(PoeColor.rune)
+            .padding(.horizontal, 5.5)
+            .frame(height: 18)
+            .background(PoeColor.rune.opacity(Alpha.tint), in: continuousRect(Radius.xs))
+            .fixedSize()
+    }
 }
 
 struct ItemCardView<Footer: View>: View {
@@ -32,9 +50,15 @@ struct ItemCardView<Footer: View>: View {
         ItemCardLogic.sections(card.lines, first: card.style == .gem ? .tags : card.style == .unique ? .category : .plain)
     }
 
+    private var variantSections: CardSections? {
+        guard !card.variantBaseLines.isEmpty else { return nil }
+        let s = ItemCardLogic.sections(card.variantBaseLines, first: .plain)
+        return (!s.props.isEmpty || !s.implicits.isEmpty) ? s : nil
+    }
+
     private var hasBodyContent: Bool {
         let s = sections
-        return !s.props.isEmpty || s.reqs.count > 1 || !s.implicits.isEmpty || !s.groups.isEmpty || !s.desc.isEmpty || !s.flavour.isEmpty
+        return variantSections != nil || !s.props.isEmpty || s.reqs.count > 1 || !s.implicits.isEmpty || !s.groups.isEmpty || !s.desc.isEmpty || !s.flavour.isEmpty
     }
 
     var body: some View {
@@ -45,6 +69,7 @@ struct ItemCardView<Footer: View>: View {
             if hasBodyContent {
                 Hairline().padding(.vertical, 14)
                 VStack(alignment: .leading, spacing: 14) {
+                    if let vs = variantSections { variantBaseBlock(vs) }
                     if card.style == .gem, !s.desc.isEmpty { descBlock(s.desc) }
                     if card.style == .currency { modGroups(s.groups) }
                     propsBlock(s)
@@ -110,10 +135,15 @@ struct ItemCardView<Footer: View>: View {
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(nameColor)
                     .fixedSize(horizontal: false, vertical: true)
-                if !sub.isEmpty {
-                    Text(sub.joined(separator: " · "))
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(Palette.muted)
+                if card.variant != nil || !sub.isEmpty {
+                    HStack(spacing: 6) {
+                        if let v = card.variant { UniqueVariantBadge(kind: v) }
+                        if !sub.isEmpty {
+                            Text(sub.joined(separator: " · "))
+                                .font(.system(size: 12.5))
+                                .foregroundStyle(card.variant != nil ? Palette.fg2 : Palette.muted)
+                        }
+                    }
                 }
                 if !meta.isEmpty {
                     Text(meta.joined(separator: " · "))
@@ -139,6 +169,35 @@ struct ItemCardView<Footer: View>: View {
             }
             content()
         }
+    }
+
+    @ViewBuilder
+    private func variantBaseBlock(_ vs: CardSections) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(store.t("ios.card.variantBase"))
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(PoeColor.rune)
+                .tracking(0.5)
+            if !vs.props.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(vs.props.enumerated()), id: \.offset) { _, p in
+                        propRow(p.label.isEmpty ? nil : styled(p.label, "label"), styled(p.value, "prop"))
+                    }
+                }
+            }
+            if !vs.implicits.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(vs.implicits.enumerated()), id: \.offset) { _, line in
+                        modRow(line)
+                    }
+                }
+                .padding(.top, vs.props.isEmpty ? 0 : 2)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(PoeColor.rune.opacity(Alpha.tintSubtle), in: continuousRect(Radius.md))
     }
 
     @ViewBuilder

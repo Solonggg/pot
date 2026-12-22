@@ -86,16 +86,36 @@ struct MarketBuildView: View {
 
     private var classCode: String? { draft.classCode ?? draft.category.flatMap { MarketText.classCode(for: $0, data: store.gameData) } }
 
-    private var itemHits: [(id: String, icon: String?, title: String, meta: String, pick: () -> Void)] {
+    private struct ItemHit: Identifiable {
+        let id: String
+        let icon: String?
+        let title: String
+        let subtitle: String?
+        let variant: UniqueVariantKind?
+        let meta: String
+        let pick: () -> Void
+    }
+
+    private var itemHits: [ItemHit] {
         guard let data = store.gameData else { return [] }
+        let baseIdx = (try? data.marketBaseIndex()) ?? [:]
+        let multiBase = (try? data.marketMultiBaseUniqueNames()) ?? []
         let classes = ((try? data.marketClasses()) ?? []).filter { $0.searchKey.contains(q) }.prefix(3).map { c in
-            (id: "c|" + c.code, icon: c.icon, title: c.name(store.lang), meta: store.t("ios.market.kindClass"), pick: {
+            ItemHit(id: "c|" + c.code, icon: c.icon, title: c.name(store.lang), subtitle: nil, variant: nil,
+                    meta: store.t("ios.market.kindClass"), pick: {
                 selectClass(c)
                 text = ""
             })
         }
-        let items = ((try? data.marketItems()) ?? []).filter { $0.searchKey.contains(q) }.prefix(9).map { it in
-            (id: it.id, icon: it.icon, title: it.name(store.lang), meta: store.t(it.unique ? "ios.market.kindUnique" : "ios.market.kindBase"), pick: {
+        let items = ((try? data.marketItems()) ?? []).filter { $0.searchKey.contains(q) }.prefix(12).map { it in
+            let variant = it.unique ? uniqueVariantKind(baseType: it.baseEn) : nil
+            let subtitle: String? = if it.unique, let bEn = it.baseEn, (variant != nil || multiBase.contains(it.nameEn)) {
+                baseIdx[bEn]?.name(store.lang) ?? bEn
+            } else {
+                nil
+            }
+            return ItemHit(id: it.id, icon: it.icon, title: it.name(store.lang), subtitle: subtitle, variant: variant,
+                           meta: store.t(it.unique ? "ios.market.kindUnique" : "ios.market.kindBase"), pick: {
                 edit {
                     $0.classCode = it.classCode
                     $0.category = data.marketCategory(for: it.classCode)
@@ -118,7 +138,7 @@ struct MarketBuildView: View {
     /// 已选物品时词缀在前、物品只列 3 条；没选物品时物品在前
     @ViewBuilder private var suggestions: some View {
         let chosen = classCode != nil
-        let items = Array(itemHits.prefix(chosen ? 3 : 9)), stats = statHits
+        let items = Array(itemHits.prefix(chosen ? 4 : 12)), stats = statHits
         VStack(spacing: 0) {
             if chosen { statList(stats) }
             itemList(items)
@@ -129,18 +149,27 @@ struct MarketBuildView: View {
         }
     }
 
-    @ViewBuilder private func itemList(_ items: [(id: String, icon: String?, title: String, meta: String, pick: () -> Void)]) -> some View {
+    @ViewBuilder private func itemList(_ items: [ItemHit]) -> some View {
         if !items.isEmpty {
             groupHead(store.t("ios.market.groupItems"))
-            ForEach(items, id: \.id) { it in
+            ForEach(items) { it in
                 Button(action: it.pick) {
                     HStack(spacing: 10) {
                         BundleImage(path: it.icon, size: 28)
-                        Text(it.title).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 6) {
+                                Text(it.title).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
+                                if let v = it.variant { UniqueVariantBadge(kind: v) }
+                            }
+                            if let sub = it.subtitle {
+                                Text(sub).font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(1)
+                            }
+                        }
                         Spacer(minLength: 0)
                         Text(it.meta).font(.system(size: 12)).foregroundStyle(Palette.faint)
                     }
-                    .padding(.horizontal, 16).frame(height: 50)
+                    .padding(.horizontal, 16).frame(minHeight: 50)
+                    .padding(.vertical, it.subtitle != nil ? 4 : 0)
                 }
                 .buttonStyle(RowPressStyle())
                 Hairline(indent: 54)

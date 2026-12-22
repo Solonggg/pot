@@ -594,6 +594,11 @@
   "tw": "固性屬性",
   "en": "Implicit"
  },
+ "ios.card.variantBase": {
+  "cn": "变体底材属性",
+  "tw": "變體底材屬性",
+  "en": "Variant Base"
+ },
  "ios.mods.sectionNormal": {
   "cn": "基础",
   "tw": "基礎",

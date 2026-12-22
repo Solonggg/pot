@@ -202,4 +202,41 @@ describe('PricesView 套利与异动雷达', () => {
     await vi.waitFor(() => expect(screen.getByText('挂单')).toBeTruthy())
     expect(screen.getByText('42')).toBeTruthy()
   })
+
+  it('暗金变体行显示「符文师匠 / 符文锻造」徽章与底材，并支持按变体标签与底材搜索', async () => {
+    listMock.mockImplementation(async (_league: string, kind: string) => {
+      if (kind === 'unique') {
+        return {
+          entries: [
+            { id: 'wg-rune', name: 'Waistgate', baseType: 'Runemastered Heavy Belt', iconUrl: '', category: 'accessory', currentPrice: 740, quantity: 42, history: [700, 740] },
+            { id: 'wg-std', name: 'Waistgate', baseType: 'Heavy Belt', iconUrl: '', category: 'accessory', currentPrice: 3, quantity: 5927, history: [3, 3] },
+            { id: 'br-rune', name: "Brutus' Lead Sprinkler", baseType: 'Runeforged Morning Star', iconUrl: '', category: 'weapon', currentPrice: 2630, quantity: 49, history: [2500, 2630] },
+            { id: 'gs-sap', name: 'Grand Spectrum', baseType: 'Sapphire', iconUrl: '', category: 'jewel', currentPrice: 10000, quantity: 29, history: [10000, 10000] }
+          ],
+          fromCache: true,
+          fetchedAt: '2026-07-05T10:00:00Z',
+          syncedAt: '2026-07-05T10:00:00Z'
+        }
+      }
+      return currencySnap()
+    })
+
+    await renderReady()
+    fireEvent.click(screen.getByRole('tab', { name: '暗金物品' }))
+    await vi.waitFor(() => expect(screen.getByText('符文师匠')).toBeTruthy())
+    expect(screen.getByText('符文锻造')).toBeTruthy()
+    expect(screen.getByText('符文师匠重革腰带')).toBeTruthy()
+    expect(screen.getByText('重革腰带')).toBeTruthy()
+    expect(screen.getByText('蓝玉')).toBeTruthy()
+
+    // 搜索「符文师匠」仅保留 Runemastered 变体行
+    fireEvent.change(screen.getByPlaceholderText('搜索名称…'), { target: { value: '符文师匠' } })
+    await vi.waitFor(() => expect(screen.queryByText('蓝玉')).toBeNull())
+    expect(screen.getByText('符文师匠重革腰带')).toBeTruthy()
+
+    // 搜索「蓝玉」精准命中聚光之石蓝玉变体
+    fireEvent.change(screen.getByPlaceholderText('搜索名称…'), { target: { value: '蓝玉' } })
+    await vi.waitFor(() => expect(screen.getByText('蓝玉')).toBeTruthy())
+    expect(screen.queryByText('符文师匠重革腰带')).toBeNull()
+  })
 })

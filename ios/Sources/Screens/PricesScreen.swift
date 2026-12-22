@@ -31,6 +31,8 @@ struct PricesScreen: View {
     @State private var rows = ItemRowIndex([])
     @State private var currencyDetails: [String: CurrencyDetail] = [:]
     @State private var uniqueDetails: [String: UniqueDetail] = [:]
+    @State private var baseNames: [String: CurrencyAliasEntry] = [:]
+    @State private var baseDetails: [String: ItemDetail] = [:]
     @State private var searchKeys: [String: String] = [:]
     @State private var namesLoaded = false
     @State private var namesTask: Task<Void, Never>?
@@ -62,19 +64,25 @@ struct PricesScreen: View {
         let entry: PriceEntry
         let name: String
         let base: String?
+        let variant: UniqueVariantKind?
         var id: String { entry.category + "|" + entry.id }
     }
 
     private var shown: [Row] {
         let q = normalizeForMatch(search)
         guard !q.isEmpty else { return builtRows }
-        return builtRows.filter { priceSearchMatches($0.name, $0.entry.name, $0.entry.baseType, normalizedQuery: q, keys: searchKeys) }
+        return builtRows.filter {
+            priceSearchMatches($0.name, $0.entry.name, $0.entry.baseType, normalizedQuery: q, keys: searchKeys,
+                               baseDisplay: $0.base, variantLabel: $0.variant?.label(store.lang))
+        }
     }
 
     private func rebuildRows() {
         builtRows = entries.map { e in
-            Row(entry: e, name: displayPriceName(rows, e.name, store.lang, alias: alias, details: currencyDetails),
-                base: e.baseType.map { displayPriceBase(rows, $0, store.lang, alias: alias) })
+            Row(entry: e,
+                name: displayPriceName(rows, e.name, store.lang, alias: alias, details: currencyDetails),
+                base: e.baseType.map { displayPriceBase(rows, $0, store.lang, alias: alias, baseNames: baseNames) },
+                variant: unique ? uniqueVariantKind(baseType: e.baseType) : nil)
         }
     }
 
@@ -246,21 +254,31 @@ struct PricesScreen: View {
                 RemoteIcon(url: r.entry.iconUrl, size: 32)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(r.name)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(unique ? Palette.unique : Palette.fg)
-                    .lineLimit(1)
-                let sub: String = {
-                    let cat = category == "all" ? categoryLabel(kind, r.entry.category, store.lang) : (r.base ?? "")
-                    if let q = r.entry.quantity {
-                        return cat.isEmpty ? grouped(q) : "\(cat) · \(grouped(q))"
+                HStack(spacing: 6) {
+                    Text(r.name)
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(unique ? Palette.unique : Palette.fg)
+                        .lineLimit(1)
+                    if let variant = r.variant {
+                        UniqueVariantBadge(kind: variant)
                     }
-                    return cat
+                }
+                let sub: String = {
+                    let lead: String
+                    if unique {
+                        lead = (r.base?.isEmpty == false ? r.base! : (category == "all" ? categoryLabel(kind, r.entry.category, store.lang) : ""))
+                    } else {
+                        lead = category == "all" ? categoryLabel(kind, r.entry.category, store.lang) : (r.base ?? "")
+                    }
+                    if let q = r.entry.quantity {
+                        return lead.isEmpty ? grouped(q) : "\(lead) · \(grouped(q))"
+                    }
+                    return lead
                 }()
                 if !sub.isEmpty {
                     Text(sub)
                         .font(.system(size: 12).monospacedDigit())
-                        .foregroundStyle(Palette.muted)
+                        .foregroundStyle(r.variant != nil ? Palette.fg2 : Palette.muted)
                         .lineLimit(1)
                 }
             }
@@ -348,8 +366,16 @@ struct PricesScreen: View {
         let card: TooltipCard
         if unique {
             let d = uniqueDetails[e.name]
+            let variant = uniqueVariantKind(baseType: e.baseType)
+            let variantBaseLines: [Line]
+            if variant != nil, let baseEn = e.baseType, let bd = baseDetails[baseEn] {
+                variantBaseLines = pickLines(bd.en.lines, bd.cn?.lines, bd.tw?.lines)
+            } else {
+                variantBaseLines = []
+            }
             card = TooltipCard(name: r.name, base: r.base, icon: d?.icon, remoteIcon: d?.icon == nil ? e.iconUrl : nil, style: .unique,
-                               lines: d.map { pickLines($0.en.lines, $0.cn?.lines, $0.tw?.lines) } ?? [])
+                               lines: d.map { pickLines($0.en.lines, $0.cn?.lines, $0.tw?.lines) } ?? [],
+                               variant: variant, variantBaseLines: variantBaseLines)
         } else {
             let d = currencyDetails[detailKey(e.name)]
             card = TooltipCard(name: r.name, base: nil, icon: d?.icon, remoteIcon: d?.icon == nil ? e.iconUrl : nil, style: d?.variant == "gem" ? .gem : .currency,
@@ -375,9 +401,11 @@ struct PricesScreen: View {
         let t = Task {
             let loaded = await Task.detached(priority: .userInitiated) {
                 ((try? db.currencyAlias()) ?? [:], ItemRowIndex((try? db.tradeItemRows()) ?? []),
-                 (try? db.currencyDetails()) ?? [:], (try? db.uniqueDetails()) ?? [:], (try? db.itemSearchKeys()) ?? [:])
+                 (try? db.currencyDetails()) ?? [:], (try? db.uniqueDetails()) ?? [:],
+                 (try? db.baseNamesByEn()) ?? [:], (try? db.baseDetailsByEn()) ?? [:],
+                 (try? db.itemSearchKeys()) ?? [:])
             }.value
-            (alias, rows, currencyDetails, uniqueDetails, searchKeys) = loaded
+            (alias, rows, currencyDetails, uniqueDetails, baseNames, baseDetails, searchKeys) = loaded
             namesLoaded = true
             rebuildRows()
         }

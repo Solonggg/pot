@@ -237,6 +237,31 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
+    /// 全部基础底材英文名 → 三语译名（补足 trade_item 未收录的少数 1.0 符文变体底材译名）。
+    func baseNamesByEn() throws -> [String: CurrencyAliasEntry] {
+        try cached("baseNamesByEn") {
+            var out: [String: CurrencyAliasEntry] = [:]
+            for r in try db.rows("SELECT name_en, name_cn, name_tw FROM item WHERE kind = 'base'") {
+                guard let en = r[0], !en.isEmpty else { continue }
+                out[en] = CurrencyAliasEntry(cn: r[1], tw: r[2])
+            }
+            return out
+        }
+    }
+
+    /// 基础底材英文名 → 详情（用于暗金符文变体详情页展示底材特有的符文结界、火焰伤害与基底词缀）。
+    func baseDetailsByEn() throws -> [String: ItemDetail] {
+        try cached("baseDetailsByEn") {
+            var out: [String: ItemDetail] = [:]
+            for d in try itemDetails().values {
+                if !d.en.name.isEmpty, out[d.en.name] == nil {
+                    out[d.en.name] = d
+                }
+            }
+            return out
+        }
+    }
+
     // MARK: - 做装模拟（S10–S14）
 
     /// S10 某基底可打造词缀（普通池与亵渎池），按库内顺序。

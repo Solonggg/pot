@@ -403,6 +403,49 @@ struct MarketTextTests {
         #expect(rawOnly.classCode == nil)
         #expect(rawOnly.category == nil)
         #expect(rawOnly.rarity == "unique")
+
+        // 暗金符文变体与多底材珠宝必须保留传入的变体底材（绝不被常规默认底材覆盖）
+        let waistRune = GameDataApi.uniqueMarketQuery(nameEn: "Waistgate", baseEn: "Runemastered Heavy Belt", data: api)
+        #expect(waistRune.name == "Waistgate")
+        #expect(waistRune.type == "Runemastered Heavy Belt")
+        #expect(waistRune.classCode == "Belt")
+        #expect(waistRune.category == "accessory.belt")
+        #expect(waistRune.rarity == "unique")
+
+        let sapSpectrum = GameDataApi.uniqueMarketQuery(nameEn: "Grand Spectrum", baseEn: "Sapphire", data: api)
+        #expect(sapSpectrum.name == "Grand Spectrum")
+        #expect(sapSpectrum.type == "Sapphire")
+        #expect(sapSpectrum.classCode == "Sapphire")
+        #expect(sapSpectrum.category == "jewel")
+
+        let pragRune = GameDataApi.uniqueMarketQuery(nameEn: "Pragmatism", baseEn: "Runemastered Explorer Armour", data: api)
+        #expect(pragRune.name == "Pragmatism")
+        #expect(pragRune.type == "Runemastered Explorer Armour")
+        #expect(pragRune.classCode == "Body Armour")
+        #expect(pragRune.category == "armour.chest")
+
+        // 市集候选项包含 1.0 符文变体与多底材珠宝，且不混入 INCOMPLETE 占位条
+        let allItems = try api.marketItems()
+        #expect(allItems.contains { $0.unique && $0.nameEn == "Waistgate" && $0.baseEn == "Runemastered Heavy Belt" })
+        #expect(allItems.contains { $0.unique && $0.nameEn == "Grand Spectrum" && $0.baseEn == "Sapphire" })
+        #expect(allItems.contains { $0.unique && $0.nameEn == "Runeseeker's Call" && $0.baseEn == "Runic Fork" })
+        #expect(!allItems.contains { $0.nameEn == "INCOMPLETE" })
+        #expect(try api.marketMultiBaseUniqueNames().contains("Grand Spectrum"))
+
+        // 符文变体识别 + 1.0 缺失于 trade_item 的 3 件符文底材三语兜底
+        #expect(uniqueVariantKind(baseType: "Runemastered Heavy Belt") == .runemastered)
+        #expect(uniqueVariantKind(baseType: "Runeforged Morning Star") == .runeforged)
+        #expect(uniqueVariantKind(baseType: "Heavy Belt") == nil)
+        #expect(UniqueVariantKind.runemastered.label(.cn) == "符文师匠")
+        #expect(UniqueVariantKind.runeforged.label(.tw) == "符鍛")
+        let baseNames = try api.baseNamesByEn()
+        let rows = ItemRowIndex(try api.tradeItemRows())
+        #expect(displayPriceBase(rows, "Runemastered Torment Jacket", .cn, alias: [:], baseNames: baseNames) == "符文师匠磨难外衣")
+        #expect(displayPriceBase(rows, "Runemastered Studded Boots", .cn, alias: [:], baseNames: baseNames) == "符文师匠镶钉长靴")
+        #expect(displayPriceBase(rows, "Runemastered Buckled Wraps", .cn, alias: [:], baseNames: baseNames) == "符文师匠扣带裹手")
+        let baseDetails = try api.baseDetailsByEn()
+        #expect(baseDetails["Runemastered Heavy Belt"] != nil)
+        #expect(baseDetails["Runeforged Morning Star"] != nil)
     }
 }
 

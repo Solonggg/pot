@@ -67,12 +67,22 @@ enum MarketText {
         return v.isEmpty ? name : name + " " + v
     }
 
-    /// 搜索对象：传奇名 / 底材名 / 类别名（走 O(1) 缓存索引）
+    /// 搜索对象：传奇名（符文变体或多底材暗金附带底材名）/ 底材名 / 类别名（走 O(1) 缓存索引）
     @MainActor static func target(_ q: MarketQuery, _ store: AppStore) -> String {
         let data = store.gameData
         if let name = q.name, !name.isEmpty {
-            if let u = (try? data?.marketUniqueIndex())?[name] { return u.name(store.lang) }
-            return name
+            let u = (try? data?.marketUniqueIndex())?[name]
+            let displayName = u?.name(store.lang) ?? name
+            if let type = q.type, !type.isEmpty {
+                let isRuneVariant = uniqueVariantKind(baseType: type) != nil
+                let isMultiBase = (try? data?.marketMultiBaseUniqueNames())?.contains(name) == true
+                let differsFromDefault = u?.baseEn.map { $0 != type } ?? false
+                if isRuneVariant || isMultiBase || differsFromDefault {
+                    let baseLabel = (try? data?.marketBaseIndex())?[type]?.name(store.lang) ?? type
+                    return "\(displayName) · \(baseLabel)"
+                }
+            }
+            return displayName
         }
         if let type = q.type, let b = (try? data?.marketBaseIndex())?[type] { return b.name(store.lang) }
         if let type = q.type { return type }

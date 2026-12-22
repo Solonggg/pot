@@ -70,28 +70,67 @@ func displayPriceName(_ rows: ItemRowIndex, _ en: String, _ lang: Lang,
     return name.isEmpty ? en : name
 }
 
-/// 暗金基底 → 当前语言显示名：通货译名 → 交易站基底名 → 回退英文。
-func displayPriceBase(_ rows: ItemRowIndex, _ en: String, _ lang: Lang, alias: [String: CurrencyAliasEntry]) -> String {
+/// 暗金特殊符文变体（PoE2 1.0 卡尔古尔符文重铸基底）：Runemastered（符文师匠/符煉）/ Runeforged（符文锻造/符鍛）。
+enum UniqueVariantKind: String, Hashable {
+    case runemastered
+    case runeforged
+
+    func label(_ lang: Lang) -> String {
+        switch (self, lang) {
+        case (.runemastered, .cn): "符文师匠"
+        case (.runemastered, .tw): "符煉"
+        case (.runemastered, .en): "Runemastered"
+        case (.runeforged, .cn): "符文锻造"
+        case (.runeforged, .tw): "符鍛"
+        case (.runeforged, .en): "Runeforged"
+        }
+    }
+}
+
+/// 根据英文底材名识别 1.0 符文变体（Runemastered / Runeforged），常规底材返回 nil。
+func uniqueVariantKind(baseType: String?) -> UniqueVariantKind? {
+    guard let base = baseType?.trimmingCharacters(in: .whitespacesAndNewlines), !base.isEmpty else { return nil }
+    let lower = base.lowercased()
+    if lower.hasPrefix("runemastered ") { return .runemastered }
+    if lower.hasPrefix("runeforged ") { return .runeforged }
+    return nil
+}
+
+/// 暗金基底 → 当前语言显示名：通货译名 → 交易站基底名 → item(kind='base') 兜底 → 回退英文。
+func displayPriceBase(_ rows: ItemRowIndex, _ en: String, _ lang: Lang,
+                      alias: [String: CurrencyAliasEntry],
+                      baseNames: [String: CurrencyAliasEntry] = [:]) -> String {
     if lang == .en || en.isEmpty { return en }
     let cur = currencyName(en, lang, fallback: false, alias: alias)
     if !cur.isEmpty { return cur }
     let type = displayItemType(rows, en, lang)
-    return type.isEmpty ? en : type
+    if !type.isEmpty && type != en { return type }
+    if let b = baseNames[en] {
+        let loc = lang == .cn ? (b.cn ?? b.tw) : b.tw
+        if let loc, !loc.isEmpty { return loc }
+    }
+    return en
 }
 
-/// 搜索：查询串与显示名、英文名、英文基底各自 normalizeForMatch 后做包含匹配，再查物品搜索串
+/// 搜索：查询串与显示名、英文名、英文基底、本地化基底/变体标签各自 normalizeForMatch 后做包含匹配，再查物品搜索串
 /// （按英文名查，未切割宝石去掉等级后缀再查）；空查询恒真。
-func priceSearchMatches(_ displayName: String, _ en: String, _ baseEn: String?, _ query: String, keys: [String: String]) -> Bool {
-    priceSearchMatches(displayName, en, baseEn, normalizedQuery: normalizeForMatch(query), keys: keys)
+func priceSearchMatches(_ displayName: String, _ en: String, _ baseEn: String?, _ query: String, keys: [String: String],
+                        baseDisplay: String? = nil, variantLabel: String? = nil) -> Bool {
+    priceSearchMatches(displayName, en, baseEn, normalizedQuery: normalizeForMatch(query), keys: keys,
+                       baseDisplay: baseDisplay, variantLabel: variantLabel)
 }
 
 /// 已归一查询串的匹配版本，供列表循环复用避免重复规范化与重复编译正则。
-func priceSearchMatches(_ displayName: String, _ en: String, _ baseEn: String?, normalizedQuery q: String, keys: [String: String]) -> Bool {
+func priceSearchMatches(_ displayName: String, _ en: String, _ baseEn: String?, normalizedQuery q: String, keys: [String: String],
+                        baseDisplay: String? = nil, variantLabel: String? = nil) -> Bool {
     if q.isEmpty { return true }
     let q16 = q.utf16
     if normalizeForMatch(displayName).utf16.firstRange(of: q16) != nil { return true }
     if normalizeForMatch(en).utf16.firstRange(of: q16) != nil { return true }
     if let baseEn, !baseEn.isEmpty, normalizeForMatch(baseEn).utf16.firstRange(of: q16) != nil { return true }
+    if let baseDisplay, !baseDisplay.isEmpty, normalizeForMatch(baseDisplay).utf16.firstRange(of: q16) != nil { return true }
+    if let variantLabel, !variantLabel.isEmpty, normalizeForMatch(variantLabel).utf16.firstRange(of: q16) != nil { return true }
     if let key = keys[detailKey(en)], key.utf16.firstRange(of: q16) != nil { return true }
+    if let baseEn, !baseEn.isEmpty, let bKey = keys[baseEn], bKey.utf16.firstRange(of: q16) != nil { return true }
     return false
 }

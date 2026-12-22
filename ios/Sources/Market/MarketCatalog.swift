@@ -61,7 +61,7 @@ struct MarketItem: Hashable, Identifiable {
     /// 传奇的底材英文名
     let baseEn: String?
     let searchKey: String
-    var id: String { (unique ? "u|" : "b|") + nameEn }
+    var id: String { unique ? "u|\(nameEn)|\(baseEn ?? "")" : "b|\(nameEn)" }
     func name(_ lang: Lang) -> String { pick(lang, en: nameEn, tw: nameTw, cn: nameCn) }
 }
 
@@ -299,29 +299,32 @@ extension GameDataApi {
         canonicalMarketClassCode(for: category, in: (try? marketCategoryMap()) ?? marketCategories)
     }
 
-    /// 构造单件暗金的国际服市集查询：优先从本地暗金索引补齐规范底材名、类别代码与交易站类别；
-    /// 若为 game.db 尚未收录的新赛季暗金，则回退底材索引与传入字段，确保市集结果页排序与改条件均可正常工作。
+    /// 构造单件暗金的国际服市集查询：
+    /// - 优先保留传入的变体底材 baseEn（如 Runemastered Heavy Belt / Sapphire），绝不被常规暗金默认底材覆写；
+    /// - 优先按精确底材查本地底材索引确定 classCode 与交易站分类，确保结果页排序、改条件与精准搜变体均正常。
     static func uniqueMarketQuery(nameEn: String, baseEn: String? = nil, data: GameDataApi? = nil) -> MarketQuery {
         let trimmedName = nameEn.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedBase = baseEn?.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanBase = (trimmedBase?.isEmpty == false) ? trimmedBase : nil
 
+        let baseHit = cleanBase.flatMap { (try? data?.marketBaseIndex())?[$0] }
         if let item = (try? data?.marketUniqueIndex())?[trimmedName] {
+            let resolvedBase = cleanBase ?? item.baseEn
+            let resolvedClass = baseHit?.classCode ?? item.classCode
             return MarketQuery(
-                category: data?.marketCategory(for: item.classCode),
-                classCode: item.classCode,
-                type: item.baseEn ?? cleanBase,
+                category: data?.marketCategory(for: resolvedClass),
+                classCode: resolvedClass,
+                type: resolvedBase,
                 name: item.nameEn,
                 rarity: "unique"
             )
         }
 
-        let baseItem = cleanBase.flatMap { (try? data?.marketBaseIndex())?[$0] }
-        let classCode = baseItem?.classCode
+        let classCode = baseHit?.classCode
         return MarketQuery(
             category: classCode.flatMap { data?.marketCategory(for: $0) },
             classCode: classCode,
-            type: baseItem?.nameEn ?? cleanBase,
+            type: baseHit?.nameEn ?? cleanBase,
             name: trimmedName,
             rarity: "unique"
         )
@@ -349,19 +352,75 @@ extension GameDataApi {
         }
     }
 
-    /// 底材与传奇；传奇的类别取其底材的类别
+    /// 底材与传奇（含 trade_item 中的 1.0 符文重铸变体与同名多底材传奇珠宝）；常规传奇排在对应变体前。
     func marketItems() throws -> [MarketItem] {
         try cached("marketItems") {
             let cats = try marketCategoryMap()
-            return try db.rows("""
+            var out: [MarketItem] = []
+            var baseByEn: [String: MarketItem] = [:]
+            var primaryUniqueByEn: [String: MarketItem] = [:]
+            var seenUniquePairs = Set<String>()
+
+            for r in try db.rows("""
                 SELECT i.name_en, i.name_cn, i.name_tw, COALESCE(b.class_code, i.class_code), i.icon, i.kind, i.base_type_en, i.search_key
                 FROM item i LEFT JOIN item b ON i.kind = 'unique' AND b.kind = 'base' AND b.name_en = i.base_type_en
                 WHERE i.kind IN ('base', 'unique') ORDER BY i.kind, i.sort
-                """).compactMap { r in
-                guard let en = r[0], !isDNT(en), let code = r[3], cats[code] != nil else { return nil }
-                return MarketItem(nameEn: en, nameCn: r[1], nameTw: r[2], classCode: code, icon: r[4], unique: r[5] == "unique",
-                                  baseEn: r[6], searchKey: r[7] ?? "")
+                """) {
+                guard let en = r[0], !isDNT(en), let code = r[3], cats[code] != nil else { continue }
+                let isUnique = r[5] == "unique"
+                let baseEn = r[6]
+                let item = MarketItem(nameEn: en, nameCn: r[1], nameTw: r[2], classCode: code, icon: r[4], unique: isUnique,
+                                      baseEn: baseEn, searchKey: r[7] ?? "")
+                out.append(item)
+                if isUnique {
+                    if primaryUniqueByEn[en] == nil { primaryUniqueByEn[en] = item }
+                    seenUniquePairs.insert("\(en)|\(baseEn ?? "")")
+                } else if baseByEn[en] == nil {
+                    baseByEn[en] = item
+                }
             }
+
+            // 补齐非 Legacy 的暗金多底材变体（Runemastered / Runeforged 符文变体、Runeseeker's Call 常规底材、多底材传奇珠宝）
+            for r in try db.rows("""
+                SELECT name_en, type_en, category
+                FROM trade_item
+                WHERE is_unique = 1 AND name_en IS NOT NULL AND name_en != '' AND name_en != 'INCOMPLETE'
+                ORDER BY sort
+                """) {
+                guard let nameEn = r[0], !isDNT(nameEn), let typeEn = r[1], !typeEn.isEmpty else { continue }
+                let pairKey = "\(nameEn)|\(typeEn)"
+                guard !seenUniquePairs.contains(pairKey),
+                      let primary = primaryUniqueByEn[nameEn],
+                      let baseItem = baseByEn[typeEn] else { continue }
+                let variant = uniqueVariantKind(baseType: typeEn)
+                let isActiveVariant = variant != nil
+                    || uniqueVariantKind(baseType: primary.baseEn) != nil
+                    || r[2] == "jewel"
+                guard isActiveVariant else { continue }
+                seenUniquePairs.insert(pairKey)
+                let variantTagKey: String? = switch variant {
+                case .runemastered: "符文师匠|符煉|fwsj|runemastered"
+                case .runeforged: "符文锻造|符鍛|fwdz|runeforged"
+                case nil: nil
+                }
+                let mergedKey = mergeKeys([primary.searchKey, baseItem.searchKey, variantTagKey])
+                out.append(MarketItem(nameEn: primary.nameEn, nameCn: primary.nameCn, nameTw: primary.nameTw,
+                                      classCode: baseItem.classCode, icon: primary.icon, unique: true,
+                                      baseEn: baseItem.nameEn, searchKey: mergedKey))
+            }
+            return out
+        }
+    }
+
+    /// 拥有 ≥2 种非符文常规底材的同名传奇集合（如 Grand Spectrum：红玉/蓝玉/翡翠），用于在标题/下拉中始终附带底材名区分。
+    func marketMultiBaseUniqueNames() throws -> Set<String> {
+        try cached("marketMultiBaseUniqueNames") {
+            var basesByName: [String: Set<String>] = [:]
+            for it in try marketItems() where it.unique {
+                guard let b = it.baseEn, !b.isEmpty, uniqueVariantKind(baseType: b) == nil else { continue }
+                basesByName[it.nameEn, default: []].insert(b)
+            }
+            return Set(basesByName.compactMap { $0.value.count > 1 ? $0.key : nil })
         }
     }
 
