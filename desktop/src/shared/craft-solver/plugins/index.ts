@@ -25,6 +25,14 @@ export function actionUsesOmen(a: MdpAction): boolean {
   return false
 }
 
+/** 判断一个动作是否依赖 PoE2 0.3.0 已移除掉落的旧预兆（定向富豪 / 定向点金 / 盛大湮灭）。 */
+export function actionUsesLegacyRemovedOmen(a: MdpAction): boolean {
+  if (a.kind === 'regal' && a.gen != null) return true
+  if (a.kind === 'alchemy' && a.gen != null) return true
+  if (a.kind === 'annul' && a.annulCount === 2) return true
+  return false
+}
+
 /** 根据启用插件包计算允许的 MdpActionKind 集合。 */
 export function enabledKindsForPacks(packs: ReadonlySet<CraftPluginPackId>): Set<MdpActionKind> {
   const out = new Set<MdpActionKind>()
@@ -65,6 +73,7 @@ export function enumeratePluginActions(
   const specialSocketsOk = supportsSpecialSockets(baseCode)
   const itemLevel = opts.itemLevel ?? 82
   const allowOmens = enabledPacks.has('omens')
+  const allowLegacyOmens = opts.allowLegacyOmens ?? false
   const allowLock = allowOmens && (opts.allowLock ?? true)
   const allowPerfectTier = opts.allowPerfectTier ?? true
   const allowEssences = enabledPacks.has('essences')
@@ -104,6 +113,7 @@ export function enumeratePluginActions(
     if (!allowPerfectTier && a.minFloor && a.minFloor >= 50) continue
     if (!allowLock && a.lock) continue
     if (!allowOmens && actionUsesOmen(a)) continue
+    if (!allowLegacyOmens && actionUsesLegacyRemovedOmen(a)) continue
     out.push(a)
   }
 
@@ -117,7 +127,8 @@ export function enumeratePluginActions(
         baseCap,
         magicOnly,
         itemLevel,
-        homogenisingOk: allowOmens && !!opts.homogenisingOk
+        homogenisingOk: allowOmens && !!opts.homogenisingOk,
+        allowLegacyOmens
       })
     )
   }

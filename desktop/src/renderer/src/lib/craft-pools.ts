@@ -50,6 +50,76 @@ function reTierMods(mods: CraftMod[]): CraftMod[] {
 
 const essenceRoot = (name: string): string => name.replace(/^(Lesser|Greater|Perfect)\s+/i, '').trim()
 
+/** 将基底的精华表解析为求解器 SolEssence[]（含防具/盾牌/法器增强精华到各防御变体 DefencesPercent 的精确映射）。 */
+export function buildEssencePoolEntries(cls: CraftClass): SolEssence[] {
+  const statFamily = new Map<string, string>()
+  for (const x of [...cls.prefix, ...cls.suffix]) if (x.statId) statFamily.set(x.statId, x.family)
+  const rootFamily = new Map<string, string>()
+  for (const e of cls.essence) {
+    const f = e.statId ? statFamily.get(e.statId) : undefined
+    if (f) rootFamily.set(essenceRoot(e.essenceName), f)
+  }
+  const essFamily = (e: { statId: string | null; essenceName: string }): string | null =>
+    (e.statId && statFamily.get(e.statId)) || rootFamily.get(essenceRoot(e.essenceName)) || null
+
+  const out: SolEssence[] = []
+  for (const e of cls.essence) {
+    const sideMods = e.gen === 'prefix' ? cls.prefix : cls.suffix
+    const exact = sideMods.find((m) => m.textEn === e.textEn)
+    if (exact) {
+      out.push({
+        statId: e.statId ?? modKey(exact),
+        gen: e.gen,
+        essenceName: e.essenceName,
+        isPerfect: e.isPerfect,
+        removes: e.removes,
+        family: essFamily(e) ?? exact.family ?? null,
+        tier: exact.tier
+      })
+      continue
+    }
+    // 增强精华（Lesser/Normal/Greater Essence of Enhancement）在防具/盾牌/法器上写合并三防文案，
+    // 实际归属 DefencesPercent 族并按同数值区间对齐当前防具变体的精确 statId 与 T 阶（头/鞋/手/法器 T3，胸甲/盾 T4）。
+    const rangePrefix = e.textEn.match(/^\([^)]+\)%/)?.[0] ?? null
+    if (
+      e.gen === 'prefix' &&
+      !e.isPerfect &&
+      rangePrefix &&
+      /increased Armour, Evasion and Energy Shield$/i.test(e.textEn)
+    ) {
+      const defMatches = sideMods.filter((m) => m.family === 'DefencesPercent' && m.textEn.startsWith(rangePrefix))
+      if (defMatches.length) {
+        const seen = new Set<string>()
+        for (const m of defMatches) {
+          const sk = modKey(m)
+          if (seen.has(sk)) continue
+          seen.add(sk)
+          out.push({
+            statId: sk,
+            gen: e.gen,
+            essenceName: e.essenceName,
+            isPerfect: e.isPerfect,
+            removes: e.removes,
+            family: 'DefencesPercent',
+            tier: m.tier
+          })
+        }
+        continue
+      }
+    }
+    out.push({
+      statId: e.statId,
+      gen: e.gen,
+      essenceName: e.essenceName,
+      isPerfect: e.isPerfect,
+      removes: e.removes,
+      family: essFamily(e),
+      tier: null
+    })
+  }
+  return out
+}
+
 /** 按基底 + 防具变体过滤并重算连续 T 阶，返回求解词缀池与剪贴板解析词缀池。 */
 export function buildCraftClassPools(
   code: string,
@@ -102,28 +172,7 @@ export function buildCraftClassPools(
       name: x.name
     }))
 
-  const statFamily = new Map<string, string>()
-  for (const x of [...cls.prefix, ...cls.suffix]) if (x.statId) statFamily.set(x.statId, x.family)
-  const rootFamily = new Map<string, string>()
-  for (const e of cls.essence) {
-    const f = e.statId ? statFamily.get(e.statId) : undefined
-    if (f) rootFamily.set(essenceRoot(e.essenceName), f)
-  }
-  const essFamily = (e: { statId: string | null; essenceName: string }): string | null =>
-    (e.statId && statFamily.get(e.statId)) || rootFamily.get(essenceRoot(e.essenceName)) || null
-
-  const essence: SolEssence[] = cls.essence.map((e) => {
-    const matched = (e.gen === 'prefix' ? cls.prefix : cls.suffix).find((m) => m.textEn === e.textEn)
-    return {
-      statId: e.statId,
-      gen: e.gen,
-      essenceName: e.essenceName,
-      isPerfect: e.isPerfect,
-      removes: e.removes,
-      family: essFamily(e) ?? matched?.family ?? null,
-      tier: matched?.tier ?? null
-    }
-  })
+  const essence = buildEssencePoolEntries(cls)
 
   const socket: SolSocket[] = cls.socketable.map((s) => ({ statId: s.statId, name: s.name }))
 

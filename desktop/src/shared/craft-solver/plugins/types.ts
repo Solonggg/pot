@@ -49,6 +49,7 @@ export interface CraftPluginPack {
       magicOnly: boolean
       itemLevel: number
       homogenisingOk?: boolean
+      allowLegacyOmens?: boolean
     }
   ) => MdpAction[]
 }
@@ -60,6 +61,8 @@ export interface PluginEnumerateOptions {
   /** 基底物品等级（高阶/完美蜕变、增幅、富豪要求 itemLevel ≥ floor） */
   itemLevel?: number
   homogenisingOk?: boolean
+  /** 是否允许 PoE2 0.3.0 已移除掉落的旧预兆（定向富豪 / 定向点金 / 盛大湮灭），默认 false。 */
+  allowLegacyOmens?: boolean
   boneFloors?: number[]
   /** 是否允许高阶/完美阶通货（经济模式下可关闭完美阶与发丝）。 */
   allowPerfectTier?: boolean

@@ -243,11 +243,11 @@ const cn: Record<string, string> = {
   'items.cls.Essence': '精华',
   'items.cls.Splinter': '裂片',
   'items.cls.Catalysts': '催化剂',
-  'items.cls.Waystones': '引路石',
+  'items.cls.Waystones': '换界石',
   'items.cls.Map_Fragments': '地图碎片',
   'items.cls.Misc_Map_Items': '杂项地图物品',
   'items.cls.Inscribed_Ultimatum': '贪婪战书',
-  'items.cls.Tablet': '石板',
+  'items.cls.Tablet': '碑牌',
   'items.cls.Trial_Coins': '试炼硬币',
   'items.cls.Pinnacle_Keys': '巅峰钥匙',
   'items.cls.Vault_Keys': '宝库钥匙',
@@ -306,7 +306,7 @@ const cn: Record<string, string> = {
   'regex.scene.general': '通用词缀',
   'regex.scene.vendor': '商店筛选',
   'regex.scene.waystone': '换界石',
-  'regex.scene.tablet': '石板',
+  'regex.scene.tablet': '碑牌',
   'regex.scene.relic': '遗物',
   'regex.scene.favorites': '收藏',
   // —— 词缀条件组 ——
@@ -354,9 +354,9 @@ const cn: Record<string, string> = {
   'regex.ws.unidentified': '鉴定状态',
   'regex.ws.unidNo': '仅已鉴定',
   'regex.ws.unidYes': '仅未鉴定',
-  // —— 石板 / 遗物 ——
-  'regex.tb.title': '石板条件',
-  'regex.tb.types': '石板类型',
+  // —— 碑牌 / 遗物 ——
+  'regex.tb.title': '碑牌条件',
+  'regex.tb.types': '碑牌类型',
   'regex.tb.uses': '剩余次数 ≥',
   'regex.rl.title': '遗物类别',
   'regex.rl.all': '不限',
@@ -441,8 +441,8 @@ const cn: Record<string, string> = {
   'craftGroup.jewel': '珠宝',
   'craftGroup.flask': '药剂',
   'craftGroup.relic': '遗物',
-  'craftGroup.tablet': '石板',
-  'craftGroup.waystone': '引路石',
+  'craftGroup.tablet': '碑牌',
+  'craftGroup.waystone': '换界石',
 
   // —— 词缀库 ModsView ——
   'mods.prefix': '前缀',

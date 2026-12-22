@@ -26,6 +26,7 @@ function enumerateCoreTieredAndPlain(
     magicOnly: boolean
     itemLevel: number
     homogenisingOk?: boolean
+    allowLegacyOmens?: boolean
   }
 ): MdpAction[] {
   if (s.corrupted) return []
@@ -76,6 +77,8 @@ function enumerateCoreTieredAndPlain(
           const homos = ctx.homogenisingOk && anchored ? [false, true] : [false]
           for (const homo of homos) {
             if (homo) out.push({ kind: 'regal', label: `${baseLabel}·同化`, minFloor: v.floor, homogenising: true })
+            // Omen of Sinistral/Dextral Coronation 已于 0.3.0 移除，仅在显式允许旧预兆时枚举定向富豪
+            if (!ctx.allowLegacyOmens) continue
             if (missP && use.prefix < sideCap(s, 'prefix', ctx.baseCap)) {
               out.push({
                 kind: 'regal',
@@ -173,9 +176,9 @@ export const CRAFT_PLUGIN_PACKS: readonly CraftPluginPack[] = [
     seasonTag: 'Ritual',
     label: { cn: '仪式预兆', tw: '儀式預兆', en: 'Ritual Omens' },
     desc: {
-      cn: '左/右旋定向崇高、结晶、抹除、废止、削切之兆、同化预兆与悉妮蔻拉的发丝。',
-      tw: '左/右旋定向崇高、結晶、抹除、廢止、削切之兆、同化預兆與悉妮蔻拉的髮絲。',
-      en: 'Sinistral/Dextral Exaltation, Crystallisation, Erasure, Whittling, Homogenising & Lock.'
+      cn: '左/右旋定向崇高、结晶、抹除、废止、削切之兆与悉妮蔻拉的发丝。',
+      tw: '左/右旋定向崇高、結晶、抹除、廢止、削切之兆與悉妮蔻拉的髮絲。',
+      en: 'Sinistral/Dextral Exaltation, Crystallisation, Erasure, Annulment, Whittling & Lock.'
     },
     defaultEnabled: true,
     actionKinds: [],
@@ -191,7 +194,6 @@ export const CRAFT_PLUGIN_PACKS: readonly CraftPluginPack[] = [
       'Omen of Whittling',
       'Omen of Sinistral Annulment',
       'Omen of Dextral Annulment',
-      'Omen of Homogenising Exaltation',
       "Hinekora's Lock"
     ]
   },

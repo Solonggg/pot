@@ -32,6 +32,8 @@ export interface CraftPlanInput {
   priceTable: CraftPriceTable
   enabledPacks?: Iterable<CraftPluginPackId>
   homogenisingOk?: boolean
+  /** 是否允许 0.3.0 已移除的旧预兆（定向富豪/定向点金/盛大湮灭），默认 false。 */
+  allowLegacyOmens?: boolean
   /** 状态展开硬上限（默认 ≤4 目标 1000、5–6 目标 1200，保证 6 词缀 T1 毫秒级且内存 < 30MB）。 */
   maxStates?: number
 }
@@ -469,6 +471,7 @@ function buildCompiledGraph(input: CraftPlanInput): CompiledGraph {
     baseCode,
     itemLevel: startState.itemLevel,
     homogenisingOk: mdpCtx.homogenisingOk,
+    allowLegacyOmens: !!input.allowLegacyOmens,
     boneFloors: boneFloors.length ? boneFloors : [0],
     allowPerfectTier: true,
     allowLock: true

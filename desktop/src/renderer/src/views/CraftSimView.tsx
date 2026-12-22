@@ -22,7 +22,7 @@ import type {
   CraftRoutePools,
   TargetAffixSpec
 } from '@shared/craft-solver/types'
-import type { Gen, SolEssence, SolMod, SolSocket } from '@shared/craft-solver/index'
+import type { Gen, SolMod, SolSocket } from '@shared/craft-solver/index'
 import { t } from '../i18n'
 import { useAppStore } from '../store'
 import type { PriceEntry } from '@shared/prices'
@@ -39,7 +39,7 @@ import { PageTabs } from '../components/PageTabs'
 import { CraftPlannerPanel } from '../components/craft/CraftPlannerPanel'
 import { CraftProfitRadarTab, type CustomizeRecipePayload } from '../components/craft/CraftProfitRadarTab'
 import { CraftHudLedgerTab } from '../components/craft/CraftHudLedgerTab'
-import { buildHudSessionFromTargets } from '../lib/craft-pools'
+import { buildEssencePoolEntries, buildHudSessionFromTargets } from '../lib/craft-pools'
 
 // 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
 function reTierMods(mods: CraftMod[]): CraftMod[] {
@@ -68,8 +68,6 @@ function sideCapFor(cls: CraftClass): number {
   if (cls.group === 'flask' || cls.group === 'relic' || cls.code.endsWith('Flask') || cls.code.endsWith('Relic')) return 1
   return 3
 }
-
-const essenceRoot = (name: string): string => name.replace(/^(Lesser|Greater|Perfect)\s+/i, '').trim()
 
 /**
  * 类目是否有可信权重数据：合并真实权重表与行级 weight 后必须存在真实分布（distinct > 1 且非全 ≤ 1 占位值）。
@@ -108,26 +106,10 @@ function solverPools(cls: CraftClass, weightsBase: string | null, weighted: bool
   const w = (gen: Gen, x: CraftMod): number => (weighted ? weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight : 1)
   const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: w(gen, x), tags: tagFor(x.statId, x.family) }))
   const desec = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: w(gen, x), tags: tagFor(x.statId, x.family), name: x.name }))
-  const statFamily = new Map<string, string>()
-  for (const x of [...cls.prefix, ...cls.suffix]) if (x.statId) statFamily.set(x.statId, x.family)
-  const rootFamily = new Map<string, string>()
-  for (const e of cls.essence) { const f = e.statId ? statFamily.get(e.statId) : undefined; if (f) rootFamily.set(essenceRoot(e.essenceName), f) }
-  const essFamily = (e: { statId: string | null; essenceName: string }): string | null => (e.statId && statFamily.get(e.statId)) || rootFamily.get(essenceRoot(e.essenceName)) || null
   return {
     normal: [...norm('prefix'), ...norm('suffix')],
     desecrated: [...desec('prefix'), ...desec('suffix')],
-    essence: cls.essence.map((e): SolEssence => {
-      const matched = (e.gen === 'prefix' ? cls.prefix : cls.suffix).find((m) => m.textEn === e.textEn)
-      return {
-        statId: e.statId,
-        gen: e.gen,
-        essenceName: e.essenceName,
-        isPerfect: e.isPerfect,
-        removes: e.removes,
-        family: essFamily(e) ?? matched?.family ?? null,
-        tier: matched?.tier ?? null
-      }
-    }),
+    essence: buildEssencePoolEntries(cls),
     socket: cls.socketable.map((s): SolSocket => ({ statId: s.statId, name: s.name }))
   }
 }
@@ -406,19 +388,15 @@ export function CraftSimView({
   const famByKey = useMemo(() => {
     const m = new Map<string, FamInfo>()
     if (!sel || !ready) return m
-    // 精华覆盖的 stat/family（普通精华 statId 直配，完美精华按同名词根回推 family）
-    const statFamily = new Map<string, string>()
-    for (const x of [...sel.prefix, ...sel.suffix]) if (x.statId) statFamily.set(x.statId, x.family)
-    const rootFam = new Map<string, string>()
-    for (const e of sel.essence) { if (e.statId && statFamily.has(e.statId)) rootFam.set(essenceRoot(e.essenceName), statFamily.get(e.statId)!) }
+    // 精华覆盖的 stat/family 与具体 T 阶：统一复用 buildEssencePoolEntries（含增强精华三防对齐）
+    const resolvedEss = buildEssencePoolEntries(sel)
     const essStat = new Set<string>(); const essFam = new Set<string>()
-    for (const e of sel.essence) { if (e.statId) essStat.add(e.statId); const f = rootFam.get(essenceRoot(e.essenceName)); if (f) essFam.add(f) }
+    for (const e of resolvedEss) { if (e.statId) essStat.add(e.statId); if (e.family) essFam.add(e.family) }
     const desFam = new Set<string>([...sel.desecrated.prefix, ...sel.desecrated.suffix].map((x) => x.family))
     const hasEss = (statId: string, family: string): boolean => essStat.has(statId) || essFam.has(family)
-    // 精华绑定到具体 T 阶：用精华产出的数值范围(textEn)精确匹配该 family 各阶
-    const essTierOf = (statId: string, gen: Gen, mods: CraftMod[]): Map<number, string> => {
+    const essTierOf = (statId: string, gen: Gen): Map<number, string> => {
       const mm = new Map<number, string>()
-      for (const e of sel.essence) { if (e.gen === gen && e.statId === statId) { const md = mods.find((x) => x.textEn === e.textEn); if (md) mm.set(md.tier, e.essenceName) } }
+      for (const e of resolvedEss) { if (e.gen === gen && e.statId === statId && e.tier != null) mm.set(e.tier, e.essenceName) }
       return mm
     }
     // 渎灵可做的 T 阶：用渎灵池(textEn)匹配该 family 各阶
@@ -432,7 +410,7 @@ export function CraftSimView({
     for (const gen of ['prefix', 'suffix'] as Gen[]) {
       for (const f of groupByMod(gen === 'prefix' ? sel.prefix : sel.suffix)) {
         const statId = f.statId ?? f.key
-        m.set(`${gen}|${f.key}`, { key: `${gen}|${f.key}`, gen, family: f.family, statId, mods: f.mods, label: groupTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
+        m.set(`${gen}|${f.key}`, { key: `${gen}|${f.key}`, gen, family: f.family, statId, mods: f.mods, label: groupTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false, essTier: essTierOf(statId, gen), desTier: desTierOf(statId, f.family, gen, f.mods) })
       }
       // 亵渎独有词缀（普通池没有的）补进选择列表
       for (const f of groupByMod(gen === 'prefix' ? sel.desecrated.prefix : sel.desecrated.suffix)) {
@@ -440,7 +418,7 @@ export function CraftSimView({
         const key = `${gen}|${f.key}`
         const exist = m.get(key)
         if (exist) { exist.hasDesec = true; continue }
-        m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: groupTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
+        m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: groupTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true, essTier: essTierOf(statId, gen), desTier: desTierOf(statId, f.family, gen, f.mods) })
       }
     }
     return m

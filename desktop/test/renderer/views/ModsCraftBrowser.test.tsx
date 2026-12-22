@@ -327,7 +327,7 @@ describe('顶部分组顺序与标签（设计 §22：对齐 poe2db /Modifiers �
     const labels = [...container.querySelectorAll('.craft-group-label')].map((el) => el.textContent ?? '')
     expect(labels).toEqual([
       '单手武器', '双手武器', '饰品', '腰带', '手套', '鞋子', '护甲', '头盔',
-      '副手', '珠宝', '药剂', '遗物', '石板', '引路石'
+      '副手', '珠宝', '药剂', '遗物', '碑牌', '换界石'
     ])
   })
 

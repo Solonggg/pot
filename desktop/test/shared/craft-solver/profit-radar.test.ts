@@ -399,15 +399,44 @@ describe('做装工坊盈利雷达数学与回归检验', () => {
       })
       const best = starts[bestStart]
       expect(best.reachable).toBe(true)
-      // 严禁推荐 PoE2 0.4+/1.0 已移除的同化预兆
+      // 严禁推荐 PoE2 0.3+/0.4+ 已移除掉落的 7 个绝版预兆
       const usedCurrencies = best.strategy.currencyBreakdown.map((c) => c.currency.toLowerCase())
-      expect(usedCurrencies).not.toContain('omen of homogenising exaltation')
-      expect(usedCurrencies).not.toContain('omen of homogenising coronation')
+      for (const removed of [
+        'omen of homogenising exaltation',
+        'omen of homogenising coronation',
+        'omen of sinistral coronation',
+        'omen of dextral coronation',
+        'omen of sinistral alchemy',
+        'omen of dextral alchemy',
+        'omen of greater annulment'
+      ]) {
+        expect(usedCurrencies, `${recipe.id} must not use removed ${removed}`).not.toContain(removed)
+      }
       if (best.profitEx > 0) positiveCount++
       if (best.profitEx > 0 && best.p90Safe) p90SafeCount++
     }
 
     expect(positiveCount).toBeGreaterThanOrEqual(12)
     expect(p90SafeCount).toBeGreaterThanOrEqual(8)
+  })
+
+  it('增强高阶精华（Greater Essence of Enhancement）精确映射到各防具/法器的 DefencesPercent 与对应 T 阶', () => {
+    const helm = buildCraftClassPools('Helmet', 'int')!
+    const helmEnh = helm.pools.essence.find((e) => e.essenceName === 'Greater Essence of Enhancement')
+    expect(helmEnh).toBeDefined()
+    expect(helmEnh?.family).toBe('DefencesPercent')
+    expect(helmEnh?.tier).toBe(3)
+    const helmEsTarget = helm.pools.normal.find((m) => m.gen === 'prefix' && m.family === 'DefencesPercent')!
+    expect(helmEnh?.statId).toBe(helmEsTarget.statId)
+
+    const body = buildCraftClassPools('Body Armour', 'int')!
+    const bodyEnh = body.pools.essence.find((e) => e.essenceName === 'Greater Essence of Enhancement')
+    expect(bodyEnh?.family).toBe('DefencesPercent')
+    expect(bodyEnh?.tier).toBe(4)
+
+    const focus = buildCraftClassPools('Focus', null)!
+    const focusEnh = focus.pools.essence.find((e) => e.essenceName === 'Greater Essence of Enhancement')
+    expect(focusEnh?.family).toBe('DefencesPercent')
+    expect(focusEnh?.tier).toBe(3)
   })
 })
