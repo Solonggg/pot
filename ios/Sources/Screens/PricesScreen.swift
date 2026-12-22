@@ -567,6 +567,13 @@ private struct PriceDetail: View {
                     .foregroundStyle(Palette.faint)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
+                if isUnique {
+                    PrimaryButton(title: store.t("ios.market.searchUnique")) {
+                        let query = GameDataApi.uniqueMarketQuery(nameEn: entry.name, baseEn: entry.baseType, data: store.gameData)
+                        store.openMarket(query, league: league)
+                    }
+                    .padding(.top, 4)
+                }
             }
         }
     }

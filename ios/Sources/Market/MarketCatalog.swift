@@ -299,6 +299,34 @@ extension GameDataApi {
         canonicalMarketClassCode(for: category, in: (try? marketCategoryMap()) ?? marketCategories)
     }
 
+    /// 构造单件暗金的国际服市集查询：优先从本地暗金索引补齐规范底材名、类别代码与交易站类别；
+    /// 若为 game.db 尚未收录的新赛季暗金，则回退底材索引与传入字段，确保市集结果页排序与改条件均可正常工作。
+    static func uniqueMarketQuery(nameEn: String, baseEn: String? = nil, data: GameDataApi? = nil) -> MarketQuery {
+        let trimmedName = nameEn.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedBase = baseEn?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanBase = (trimmedBase?.isEmpty == false) ? trimmedBase : nil
+
+        if let item = (try? data?.marketUniqueIndex())?[trimmedName] {
+            return MarketQuery(
+                category: data?.marketCategory(for: item.classCode),
+                classCode: item.classCode,
+                type: item.baseEn ?? cleanBase,
+                name: item.nameEn,
+                rarity: "unique"
+            )
+        }
+
+        let baseItem = cleanBase.flatMap { (try? data?.marketBaseIndex())?[$0] }
+        let classCode = baseItem?.classCode
+        return MarketQuery(
+            category: classCode.flatMap { data?.marketCategory(for: $0) },
+            classCode: classCode,
+            type: baseItem?.nameEn ?? cleanBase,
+            name: trimmedName,
+            rarity: "unique"
+        )
+    }
+
     func marketClasses() throws -> [MarketClass] {
         try cached("marketClasses") {
             let cats = try marketCategoryMap()

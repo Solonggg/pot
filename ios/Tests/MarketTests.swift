@@ -377,6 +377,32 @@ struct MarketTextTests {
         // 分类信息带有 groupCode 用于分类页分组展示
         let bowClass = try #require(try api.marketClasses().first { $0.code == "Bow" })
         #expect(bowClass.groupCode == "weapon2h")
+
+        // 单件暗金跳转市集查询：命中本地暗金索引时自动补齐底材、类别与交易站分类；未收录新暗金按底材回退
+        let hh = GameDataApi.uniqueMarketQuery(nameEn: "Headhunter", baseEn: nil, data: api)
+        #expect(hh.name == "Headhunter")
+        #expect(hh.type == "Heavy Belt")
+        #expect(hh.classCode == "Belt")
+        #expect(hh.category == "accessory.belt")
+        #expect(hh.rarity == "unique")
+        let hhBody = try json(hh.body(.byPrice))
+        let hhQuery = try #require(hhBody["query"] as? [String: Any])
+        #expect(hhQuery["name"] as? String == "Headhunter")
+        #expect(hhQuery["type"] as? String == "Heavy Belt")
+
+        let unindexed = GameDataApi.uniqueMarketQuery(nameEn: "Future Season Relic", baseEn: "Heavy Belt", data: api)
+        #expect(unindexed.name == "Future Season Relic")
+        #expect(unindexed.type == "Heavy Belt")
+        #expect(unindexed.classCode == "Belt")
+        #expect(unindexed.category == "accessory.belt")
+        #expect(unindexed.rarity == "unique")
+
+        let rawOnly = GameDataApi.uniqueMarketQuery(nameEn: "Brand New Unique", baseEn: "Unknown Base", data: api)
+        #expect(rawOnly.name == "Brand New Unique")
+        #expect(rawOnly.type == "Unknown Base")
+        #expect(rawOnly.classCode == nil)
+        #expect(rawOnly.category == nil)
+        #expect(rawOnly.rarity == "unique")
     }
 }
 

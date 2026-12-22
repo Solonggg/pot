@@ -989,7 +989,7 @@ private struct BuildDetailView: View {
 
                 Spacer(minLength: 6)
 
-                Button { store.openMarket(uniqueMarketQuery(unique: u)) } label: {
+                Button { store.openMarket(uniqueMarketQuery(unique: u, data: store.gameData)) } label: {
                     Text(priceEx.map { formatBuildCost(ex: $0, divinePrice: divinePrice) } ?? store.t("builds.action.marketCheck"))
                         .font(.system(size: 12, weight: .semibold).monospacedDigit())
                         .foregroundStyle(Palette.goldBright)
@@ -1120,7 +1120,7 @@ private struct BuildDetailView: View {
         store.present {
             ItemCardView(card: card) {
                 PrimaryButton(title: store.t("builds.action.marketCheck")) {
-                    store.openMarket(uniqueMarketQuery(unique: unique))
+                    store.openMarket(uniqueMarketQuery(unique: unique, data: store.gameData))
                 }
             }
         }

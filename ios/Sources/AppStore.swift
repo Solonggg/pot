@@ -10,6 +10,13 @@ struct SheetItem: Identifiable {
     let floating: Bool
 }
 
+/// 跨页跳转市集并立即发起搜索的一次性请求（带唯一 id，保证重复搜索同条件也会触发 onChange）。
+struct MarketRequest: Equatable {
+    let id = UUID()
+    let query: MarketQuery
+    let league: String?
+}
+
 @MainActor
 @Observable
 final class AppStore {
@@ -72,8 +79,8 @@ final class AppStore {
         return false
         #endif
     }()
-    /// 别的页请市集用这组条件搜索（做装页查市价），市集页取走后清空
-    var marketRequest: MarketQuery?
+    /// 别的页请市集用这组条件搜索（做装页查市价 / 暗金详情跳转搜索），市集页取走后清空
+    var marketRequest: MarketRequest?
     /// 市集「放进做装」要带进模拟做装的物品，做装页取走后清空
     var craftImport: CraftImport?
     /// 显示语言，改用 setLang
@@ -168,9 +175,10 @@ final class AppStore {
         }
     }
 
-    /// 切到市集并用这组条件搜索
-    func openMarket(_ query: MarketQuery) {
-        marketRequest = query
+    /// 切到市集并用这组条件搜索（可选指定联盟，空值时使用当前全局联盟）
+    func openMarket(_ query: MarketQuery, league: String? = nil) {
+        let trimmedLeague = league?.trimmingCharacters(in: .whitespacesAndNewlines)
+        marketRequest = MarketRequest(query: query, league: trimmedLeague?.isEmpty == false ? trimmedLeague : nil)
         dismissSheet()
         economySection = "market"
         tab = "economy"

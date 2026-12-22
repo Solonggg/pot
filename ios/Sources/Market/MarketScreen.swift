@@ -70,7 +70,10 @@ enum MarketText {
     /// 搜索对象：传奇名 / 底材名 / 类别名（走 O(1) 缓存索引）
     @MainActor static func target(_ q: MarketQuery, _ store: AppStore) -> String {
         let data = store.gameData
-        if let name = q.name, let u = (try? data?.marketUniqueIndex())?[name] { return u.name(store.lang) }
+        if let name = q.name, !name.isEmpty {
+            if let u = (try? data?.marketUniqueIndex())?[name] { return u.name(store.lang) }
+            return name
+        }
         if let type = q.type, let b = (try? data?.marketBaseIndex())?[type] { return b.name(store.lang) }
         if let type = q.type { return type }
         if let code = q.classCode ?? q.category.flatMap({ classCode(for: $0, data: data) }),
@@ -179,10 +182,11 @@ struct MarketScreen: View {
             }
         }
         .animation(Motion.standard, value: stack)
-        .onChange(of: store.marketRequest, initial: true) { _, q in
-            guard let q else { return }
+        .onChange(of: store.marketRequest, initial: true) { _, req in
+            guard let req else { return }
             store.marketRequest = nil
-            run(q, league: store.league)
+            let targetLeague = (req.league?.isEmpty == false) ? req.league! : store.league
+            run(req.query, league: targetLeague)
         }
         #if DEBUG
         .task {

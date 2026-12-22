@@ -226,10 +226,20 @@ struct ItemsScreen: View {
         }
     }
 
-    /// 详情：融入全站统一 BottomSheet 的物品卡，卡头带分类名。
+    /// 详情：融入全站统一 BottomSheet 的物品卡，卡头带分类名；暗金底部附带「在市集搜索」直达入口。
     private func showDetail(_ item: ItemEntry) {
         let card = item.card(store.lang), category = store.t("items.cls.\(item.cls)")
-        store.present { ItemCardView(card: card, category: category) }
+        if case .unique(let u) = item {
+            store.present {
+                ItemCardView(card: card, category: category) {
+                    PrimaryButton(title: store.t("ios.market.searchUnique")) {
+                        store.openMarket(GameDataApi.uniqueMarketQuery(nameEn: u.nameEn, baseEn: u.base, data: store.gameData))
+                    }
+                }
+            }
+        } else {
+            store.present { ItemCardView(card: card, category: category) }
+        }
     }
 
     /// 切语言时在后台重排分类桶，避免阻塞主线程。

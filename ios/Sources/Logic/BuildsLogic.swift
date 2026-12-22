@@ -180,12 +180,8 @@ func buildNinjaURL(entry: BuildEntry, archetype: BuildArchetype) -> URL? {
 }
 
 /// 暗金槽 → 国际服市集查询条件
-func uniqueMarketQuery(unique: BuildUniqueInfo) -> MarketQuery {
-    MarketQuery(
-        type: unique.baseEn,
-        name: unique.nameEn,
-        rarity: "unique"
-    )
+func uniqueMarketQuery(unique: BuildUniqueInfo, data: GameDataApi? = nil) -> MarketQuery {
+    GameDataApi.uniqueMarketQuery(nameEn: unique.nameEn, baseEn: unique.baseEn, data: data)
 }
 
 /// 黄装槽 → 国际服市集查询条件（自动带入类别、物等与目标词缀 statId）

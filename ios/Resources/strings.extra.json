@@ -1689,6 +1689,11 @@
   "tw": "物品等級",
   "en": "Item Level"
  },
+ "ios.market.searchUnique": {
+  "cn": "在市集搜索",
+  "tw": "在市集搜尋",
+  "en": "Search in Market"
+ },
  "ios.craft.manualAdd": {
   "cn": "手动添加词缀",
   "tw": "手動新增詞綴",

@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "repo": "Solonggg/pot",
   "branch": "main",
-  "generatedAt": "2026-12-22T01:46:26.113Z",
+  "generatedAt": "2026-12-22T06:35:50.229Z",
   "gameVersion": "1.0.0",
   "dataRev": "20261222.1",
   "schemaVersion": 8,
@@ -18,8 +18,8 @@
   },
   "strings": {
     "path": "ios/Resources/strings.json",
-    "sha256": "4a928819b92596ae3c3178381e1c69a6fef46a274c578e29f8934eb298cdab52",
-    "size": 84478
+    "sha256": "7a243ca5335801c0699e113548131e0c7c689973bda172b90f75869071aecaa7",
+    "size": 84623
   },
   "assets": {
     "indexPath": "shared/data/assets-manifest.json",
