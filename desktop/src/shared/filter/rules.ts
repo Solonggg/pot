@@ -58,13 +58,14 @@ export const RULES: Rule[] = [
   { id: 'gold-mid', section: 'currency', name: t('金币 · 中堆', '金幣 · 中堆', 'Gold · medium pile'), icon: I('coinpiletier2'), conds: [base('Gold'), num('stack', '>=', 250)], cells: cells('E', 'E', 'dim', 'hide') },
   { id: 'gold', section: 'currency', name: t('金币', '金幣', 'Gold'), icon: I('coinpiletier2'), conds: [base('Gold')], cells: cells('dim', 'hide', 'hide', 'hide') },
 
-  // ---- 玩法通货：分档组 + 兜底防漏 ----
-  { id: 'wombgift-s', section: 'league', name: t('胎赠 · 启示', '胎贈 · 啟示', 'Revelatory Wombgift'), icon: I('incursionvaalsiphoner'), conds: [cls('Wombgifts'), base('Revelatory Wombgift')], cells: cells('S', 'S', 'S', 'S'), voice: ['孕赐', '胎赠'] },
-  { id: 'wombgift', section: 'league', name: t('胎赠', '胎贈', 'Wombgifts'), icon: I('incursionvaalsiphoner'), conds: [cls('Wombgifts')], cells: cells('A', 'A', 'A', 'B'), voice: ['孕赐', '胎赠'] },
+  // ---- 玩法通货：1.0 征服者锻印 · 胎赠 · 合金 · 溶剂 · 星耀矿石等分档组 + 兜底防漏 ----
+  { id: 'conq-mat', section: 'league', name: t('征服者 · 锻印与血瓶', '征服者 · 鍛印與血瓶', 'Conquerors · Forgemarks & Bloodvials'), icon: I('perfectcrimsoniron'), conds: [CURRENCY], groups: { S: P.conqMatS, A: P.conqMatA, B: P.conqMatB, C: P.conqMatC }, cells: cells('C', 'C', 'B', 'B'), voice: ['锻印', '血瓶', '征服者'] },
+  { id: 'wombgift', section: 'league', name: t('胎赠', '胎贈', 'Wombgifts'), icon: I('breachfruit4'), conds: [cls('Wombgifts')], groups: { S: P.wombS, A: P.wombA }, cells: cells('A', 'A', 'A', 'A'), voice: ['孕赐', '胎赠'] },
+  { id: 'wombgift-rest', section: 'league', name: t('其余胎赠', '其餘胎贈', 'Other wombgifts'), icon: I('breachfruit4'), conds: [cls('Wombgifts')], cells: cells('A', 'A', 'A', 'B'), voice: ['孕赐', '胎赠'] },
   { id: 'coin', section: 'league', name: t('特殊硬币', '特殊硬幣', 'Coins'), icon: I('coinpiletier2'), conds: [cls('Coin')], cells: cells('A', 'A', 'A', 'A') },
-  { id: 'alloy', section: 'league', name: t('合金', '合金', 'Alloys'), icon: I('alloy4'), conds: [CURRENCY], groups: { S: P.alloyS, A: P.alloyA }, cells: cells('A', 'A', 'A', 'A'), voice: ['合金'] },
-  { id: 'flux', section: 'league', name: t('溶剂', '溶劑', 'Fluxes'), icon: I('arcaneflux'), conds: [CURRENCY], groups: { A: P.fluxA, B: P.fluxB, C: P.fluxC, D: P.fluxD }, cells: cells('D', 'D', 'C', 'B'), voice: ['溶剂'] },
-  { id: 'conq-mat', section: 'league', name: t('征服者锻材 · 血瓶 · 星辉矿石', '征服者鍛材 · 血瓶 · 星輝礦石', 'Conqueror mats · Bloodvials'), icon: I('verisiumore_starlit_2x2'), conds: [], groups: { S: P.conqMatS, A: P.conqMatA, B: P.conqMatB, C: P.conqMatC }, cells: cells('C', 'C', 'B', 'B') },
+  { id: 'alloy', section: 'league', name: t('维金合金', '維里西姆合金', 'Verisium alloys'), icon: I('alloy4'), conds: [CURRENCY], groups: { S: P.alloyS, A: P.alloyA }, cells: cells('A', 'A', 'A', 'A'), voice: ['合金'] },
+  { id: 'starlit-ore', section: 'league', name: t('星耀矿石', '星耀礦石', 'Starlit ores'), icon: I('verisiumore_starlit_2x2'), conds: [CURRENCY], groups: { B: P.starlitB, C: P.starlitC }, cells: cells('C', 'C', 'B', 'B') },
+  { id: 'flux', section: 'league', name: t('探险溶剂', '探險熔劑', 'Expedition fluxes'), icon: I('arcaneflux'), conds: [CURRENCY], groups: { A: P.fluxA, B: P.fluxB, C: P.fluxC, D: P.fluxD }, cells: cells('D', 'D', 'C', 'B'), voice: ['溶剂'] },
   { id: 'essence', section: 'league', name: t('精华', '精髓', 'Essences'), icon: I('corruptedessencehysteria'), conds: [CURRENCY], groups: { S: P.essS, A: P.essA, B: P.essB, C: P.essC, D: P.essD, E: P.essE }, cells: cells('E', 'E', 'C', 'B'), voice: ['精华'] },
   { id: 'emotion', section: 'league', name: t('液化情感', '液化情緒', 'Liquid emotions'), icon: I('concentrateddistilledisolation'), conds: [CURRENCY], groups: { S: P.emoS, A: P.emoA, B: P.emoB, C: P.emoC, D: P.emoD, E: P.emoE }, cells: cells('E', 'E', 'C', 'B'), voice: ['液化情感', '液化通货'] },
   { id: 'catalyst', section: 'league', name: t('催化剂', '催化劑', 'Catalysts'), icon: I('jewelcatalystattack'), conds: [CURRENCY], groups: { S: P.catS, A: P.catA, B: P.catB, C: P.catC }, cells: cells('C', 'C', 'B', 'A'), voice: ['催化剂'] },
@@ -106,7 +107,7 @@ export const RULES: Rule[] = [
   { id: 'pinnacle', section: 'maps', name: t('巅峰钥匙', '巔峰鑰匙', 'Pinnacle keys'), icon: I('twilightorderreliquarykeyworld'), conds: [cls('Pinnacle Keys')], cells: cells('S', 'S', 'S', 'S'), voice: ['圣物厅钥匙', '宝库钥匙'] },
   { id: 'vault-key', section: 'maps', name: t('保险库钥匙', '保險庫鑰匙', 'Vault keys'), icon: I('twilightorderreliquarykeyworld'), conds: [cls('Vault Keys')], groups: { S: P.vaultKeyS, A: P.vaultKeyA }, cells: cells('A', 'A', 'A', 'A'), voice: ['宝库钥匙', '圣物厅钥匙'] },
   { id: 'vault-key-rest', section: 'maps', name: t('其余保险库钥匙', '其餘保險庫鑰匙', 'Other vault keys'), icon: I('twilightorderreliquarykeyworld'), conds: [cls('Vault Keys')], cells: cells('A', 'A', 'A', 'A'), voice: ['宝库钥匙', '圣物厅钥匙'] },
-  { id: 'logbook', section: 'maps', name: t('探险日志', '探險日誌', 'Expedition logbooks'), icon: I('endgamemap5'), conds: [cls('Expedition Logbook')], cells: cells('A', 'A', 'A', 'A'), voice: ['先祖秘藏日志', '先祖密藏日志'] },
+  { id: 'logbook', section: 'maps', name: t('探险日志', '探險日誌', 'Expedition logbooks'), icon: I('expeditionlogbook5'), conds: [cls('Expedition Logbook')], cells: cells('A', 'A', 'A', 'A'), voice: ['先祖秘藏日志', '先祖密藏日志'] },
 
   // ---- 传奇 ----
   { id: 'build-uniques', section: 'uniques', name: t('BD 核心暗金底材', 'BD 核心傳奇底材', 'Build core unique bases'), icon: 'unique-icons/veilpiercer.webp', conds: [rarity('Unique'), base('Heavy Belt')], cells: cells('off', 'off', 'off', 'off'), voice: ['传奇装备', '金色传说'] },

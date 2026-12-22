@@ -60,11 +60,22 @@ export const P = {
     'Bloodvial of Eldra', 'Bloodvial of Komaki', 'Bloodvial of Sevira', 'Incurable Hide', 'Raw Bloodstone', 'Sanguine Iron'
   ],
   conqMatB: [
-    'Bloodvial of Rithva', 'Sanguar Oil', 'Starlit Ore'
+    'Bloodvial of Rithva', 'Sanguar Oil'
   ],
   conqMatC: [
-    'Crimson Iron', 'Revered Starlit Ore', 'Sanguar Resin', 'Sanguar Thread', 'Scarlet Hide', 'Venerable Starlit Ore',
-    'Veridical Starlit Ore', 'Vermilion Gold', 'Warding Starlit Ore'
+    'Crimson Iron', 'Sanguar Resin', 'Sanguar Thread', 'Scarlet Hide', 'Vermilion Gold'
+  ],
+  starlitB: [
+    'Starlit Ore'
+  ],
+  starlitC: [
+    'Revered Starlit Ore', 'Venerable Starlit Ore', 'Veridical Starlit Ore', 'Warding Starlit Ore'
+  ],
+  wombS: [
+    'Revelatory Wombgift'
+  ],
+  wombA: [
+    'Banded Wombgift', 'Lavish Wombgift', 'Ornate Wombgift', 'Signet Wombgift'
   ],
   emoS: [
     'Concentrated Liquid Isolation', 'Concentrated Liquid Suffering', 'Potent Liquid Ferocity'
@@ -260,7 +271,9 @@ export const P = {
   vaultKeyS: [
     'Azmeri Reliquary Key', "Olroth's Reliquary Key", 'Ritualistic Reliquary Key', "Tangmazu's Reliquary Key",
     "The Arbiter's Reliquary Key", "The Trialmaster's Reliquary Key", "Xesht's Reliquary Key",
-    "Zarokh's Reliquary Key: Against the Darkness"
+    "Zarokh's Reliquary Key: Against the Darkness", "Zarokh's Reliquary Key: Blessed Bonds",
+    "Zarokh's Reliquary Key: Sandstorm Visage", "Zarokh's Reliquary Key: Sekhema's Resolve",
+    "Zarokh's Reliquary Key: Temporalis"
   ],
   vaultKeyA: [
     'Twilight Reliquary Key'

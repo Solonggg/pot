@@ -20,6 +20,7 @@ export const ITEM_CLASS_GROUPS: Record<string, string[]> = {
   flask: ['Life_Flasks', 'Mana_Flasks', 'Charms'],
   jewel: ['Jewels'],
   currency: [
+    'Conquerors_Currency', 'Verisium_Currency', 'Expedition_Flux', 'Wombgifts',
     'Stackable_Currency', 'Augment', 'Omen', 'Incubators', 'Liquid_Emotions',
     'Essence', 'Splinter', 'Catalysts'
   ],

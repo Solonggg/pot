@@ -5,12 +5,12 @@ import Foundation
 /// 通货分类三语名（桌面 CURRENCY_CATEGORY_LABELS）。
 let currencyCategoryLabels: [String: (cn: String, tw: String, en: String)] = [
     "currency": ("通货", "通貨", "Currency"),
-    "conquerors": ("征服者", "征服者", "Conquerors"),
+    "conquerors": ("征服者锻印", "征服者鍛印", "Conquerors"),
     "fragments": ("碎片", "碎片", "Fragments"),
     "runes": ("符文", "符文", "Runes"),
     "essences": ("精华", "精華", "Essences"),
     "ultimatum": ("灵核", "靈魂核心", "Soul Cores"),
-    "expedition": ("探险", "探險", "Expedition"),
+    "expedition": ("探险溶剂", "探險熔劑", "Expedition"),
     "ritual": ("仪式", "儀式", "Omens"),
     "breach": ("裂隙", "裂隙", "Breach"),
     "abyss": ("深渊", "深淵", "Abyss"),
@@ -18,11 +18,11 @@ let currencyCategoryLabels: [String: (cn: String, tw: String, en: String)] = [
     "lineagesupportgems": ("血脉辅助宝石", "血脈輔助寶石", "Lineage Gems"),
     "delirium": ("谵妄", "譫妄", "Delirium"),
     "idol": ("雕像", "魔偶", "Idols"),
-    "verisium": ("星耀矿石", "星耀礦石", "Verisium"),
+    "verisium": ("维金 · 合金", "維里西姆 · 合金", "Verisium"),
     "vaultkeys": ("宝库钥匙", "寶庫鑰匙", "Vault Keys"),
     "incursion": ("穿越", "穿越", "Incursion"),
     "vaal": ("瓦尔", "瓦爾", "Vaal"),
-    "forgemarks": ("征服者", "征服者", "Conquerors"),
+    "forgemarks": ("征服者锻印", "征服者鍛印", "Conquerors"),
 ]
 
 /// PoE2 1.0 热修更名通货的兜底三语与旧名映射（同桌面 CURRENCY_HOTFIX_ALIASES）。

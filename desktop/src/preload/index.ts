@@ -24,7 +24,12 @@ const api: PotApi = {
     syncStatus: () => ipcRenderer.invoke(IPC.pricesSyncStatus),
     leagueChanged: (league: string) => ipcRenderer.send(IPC.pricesLeagueChanged, league),
     currencyDetails: () => ipcRenderer.invoke(IPC.pricesCurrencyDetails),
-    uniqueDetails: () => ipcRenderer.invoke(IPC.pricesUniqueDetails)
+    uniqueDetails: () => ipcRenderer.invoke(IPC.pricesUniqueDetails),
+    onSynced: (cb) => {
+      const handler = (_e: unknown, info: unknown): void => cb(info as { syncedAt: string; league: string })
+      ipcRenderer.on(IPC.pricesSynced, handler)
+      return () => ipcRenderer.removeListener(IPC.pricesSynced, handler)
+    }
   },
   settings: {
     get: () => ipcRenderer.invoke(IPC.settingsGet),

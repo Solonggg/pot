@@ -27,6 +27,8 @@ import { useT } from '../i18n'
 import { Select } from '../components/Select'
 import { fxAssetSrc } from '../lib/icon'
 import { getFilterCatalog, peekFilterCatalog } from '../lib/gamedataCache'
+import { itemSearchKey } from '../modifier/craft'
+import { normalizeForMatch } from '../modifier/match'
 import { RuleDetail } from './filter/RuleDetail'
 import { FilterApplyPanel, PriceRebalancePanel, VoicePackPanel } from './filter/FilterSide'
 import { cellOptions, className, condChip, groupChip, itemName, PlayIcon, playVoice, resolvedVoice, tierVars, tri, voiceLabel } from './filter/shared'
@@ -160,18 +162,26 @@ export function FilterView(): JSX.Element {
   }, [previewOpen])
 
   const visible = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase()
+    const raw = deferredQuery.trim().toLowerCase()
+    const qNorm = normalizeForMatch(deferredQuery)
     return RULES.filter((r) => {
       if (section !== 'all' && r.section !== section) return false
-      if (!q) return true
-      if (Object.values(r.name).some((n) => n.toLowerCase().includes(q))) return true
+      if (!raw) return true
+      if (Object.values(r.name).some((n) => n.toLowerCase().includes(raw) || (qNorm && normalizeForMatch(n).includes(qNorm)))) return true
       const conds = ruleConds(r, config.rules[r.id])
       for (const c of conds) {
-        if (c.key === 'class' && c.values.some((v) => v.toLowerCase().includes(q) || className(v, lang).toLowerCase().includes(q))) return true
-        if (c.key === 'mods' && c.values.some((v) => v.toLowerCase().includes(q))) return true
+        if (c.key === 'class' && c.values.some((v) => v.toLowerCase().includes(raw) || className(v, lang).toLowerCase().includes(raw))) return true
+        if (c.key === 'mods' && c.values.some((v) => v.toLowerCase().includes(raw))) return true
       }
       const names = [...conds.flatMap((c) => (c.key === 'base' ? c.values : [])), ...TIERS.flatMap((x) => r.groups?.[x] ?? [])]
-      return names.some((en) => en.toLowerCase().includes(q) || itemName(en, items, lang).toLowerCase().includes(q))
+      return names.some((en) => {
+        if (en.toLowerCase().includes(raw)) return true
+        if (itemName(en, items, lang).toLowerCase().includes(raw)) return true
+        const cat = items.get(en)
+        if (cat && (cat.cn.toLowerCase().includes(raw) || cat.tw.toLowerCase().includes(raw))) return true
+        if (qNorm && itemSearchKey(en).includes(qNorm)) return true
+        return false
+      })
     })
   }, [section, deferredQuery, config.rules, items, lang])
 

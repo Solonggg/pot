@@ -8,8 +8,8 @@
      "builds_built_at": "2026-12-19T14:12:07.740Z",
      "craft_built_at": "2026-12-14T07:53:40.523Z",
      "craft_version": "poe2-craft-20261214",
-     "data_rev": "20261222.1",
-     "data_updated_at": "2026-12-22T01:46:25.955Z",
+     "data_rev": "20261222.2",
+     "data_updated_at": "2026-12-22T12:25:04.671Z",
      "game_version": "1.0.0",
      "modifier_built_at": "2026-12-14T06:12:33.028Z",
      "modifier_version": "poe2-20261214",
@@ -923,7 +923,7 @@
    "name": "itemDetails S5",
    "input": null,
    "output": {
-    "count": 2560,
+    "count": 2567,
     "slugs": [
      "Omen_of_Resurgence",
      "Lesser_Essence_of_Insulation",
@@ -1037,7 +1037,7 @@
      "Runemastered_Vermeil_Circlet",
      "Keth_Raiment",
      "Legacy_of_Svalinn",
-     "Crimson_Copper",
+     "Sanguar_Resin",
      "Time-Lost_Ruby",
      "Ancient_Infuser",
      "Descry_Crest_Shield",
@@ -1105,6 +1105,7 @@
      "Golden_Mantle",
      "Artificers_Shard",
      "Perfect_Body_Rune",
+     "Lavish_Wombgift",
      "Essence_of_Command",
      "Adaptive_Alloy",
      "Citaqualotls_Soul_Core_of_Foulness",
@@ -1303,6 +1304,7 @@
      "Lament_Amulet",
      "Runemastered_Feathered_Sandals",
      "Bound_Sandals",
+     "Revelatory_Wombgift",
      "Ancient_Reliquary_Key",
      "Reaping_Staff",
      "Ornate_Cuffs",
@@ -1809,14 +1811,14 @@
      "Hunting_Bracers",
      "Secured_Wraps",
      "Featherweight_Boots",
-     "Crimson_Leather",
+     "Sanguar_Thread",
      "Slender_Flail",
      "Armourers_Scrap",
      "Greater_Essence_of_Alacrity",
      "Iron_Cuirass",
      "Stone_Rune",
      "Magus_Tiara",
-     "Crimson_Silver",
+     "Sanguar_Oil",
      "Elegant_Greaves",
      "Crown_Mace",
      "Inspiration_Rune",
@@ -1861,6 +1863,7 @@
      "Greater_Essence_of_Flames",
      "Runeforged_Iron_Crown",
      "Breach_Ring",
+     "Ornate_Wombgift",
      "Golden_Hoop",
      "Honed_Dagger",
      "Execratus_Hammer",
@@ -1939,6 +1942,8 @@
      "Greater_Essence_of_Seeking",
      "Runemastered_Plated_Buckler",
      "Resolve_Rune",
+     "Expedition_Logbook",
+     "Breachstone",
      "Waystone_%28Tier_13%29",
      "Runeforged_Reckoner_Jacket",
      "Waystone_%28Tier_12%29",
@@ -2137,8 +2142,10 @@
      "Ceremonial_Robe",
      "The_Trialmasters_Reliquary_Key",
      "Runeforged_Golden_Targe",
+     "Signet_Wombgift",
      "Lesser_Essence_of_Grounding",
      "Flamberge",
+     "Banded_Wombgift",
      "Giant_Life_Flask",
      "Imperial_Greathelm",
      "Forest_Crown",
@@ -3486,7 +3493,7 @@
      "Runeforged_Runed_Focus",
      "Runemastered_Hewn_Mask"
     ],
-    "currencySourced": 645,
+    "currencySourced": 652,
     "byCls": {
      "Amulets": 24,
      "Augment": 318,
@@ -3498,10 +3505,12 @@
      "Catalysts": 26,
      "Charms": 13,
      "Claws": 13,
+     "Conquerors_Currency": 19,
      "Crest_Shields": 45,
      "Crossbows": 38,
      "Daggers": 24,
      "Essence": 82,
+     "Expedition_Flux": 21,
      "Flails": 13,
      "Foci": 51,
      "Gloves": 203,
@@ -3511,7 +3520,8 @@
      "Jewels": 9,
      "Life_Flasks": 9,
      "Mana_Flasks": 10,
-     "Map_Fragments": 12,
+     "Map_Fragments": 13,
+     "Misc_Map_Items": 1,
      "Omen": 50,
      "One_Hand_Axes": 13,
      "One_Hand_Maces": 36,
@@ -3524,7 +3534,7 @@
      "Sceptres": 13,
      "Spears": 37,
      "Splinter": 4,
-     "Stackable_Currency": 164,
+     "Stackable_Currency": 99,
      "Staves": 19,
      "Tablet": 8,
      "Talismans": 31,
@@ -3536,38 +3546,40 @@
      "Two_Hand_Maces": 40,
      "Two_Hand_Swords": 31,
      "Vault_Keys": 25,
+     "Verisium_Currency": 25,
      "Wands": 17,
-     "Waystones": 16
+     "Waystones": 16,
+     "Wombgifts": 5
     },
     "byGrp": {
      "armour": 1002,
-     "currency": 645,
+     "currency": 650,
      "flask": 32,
      "jewel": 9,
      "jewellery": 69,
-     "map": 55,
+     "map": 57,
      "offhand": 257,
      "other": 32,
      "weapon": 459
     },
-    "withIcon": 2560,
-    "withCn": 2560,
-    "withTw": 2560,
+    "withIcon": 2567,
+    "withCn": 2567,
+    "withTw": 2567,
     "withHeadTag": 0,
     "en": {
-     "lines": 15791,
-     "segs": 27493,
-     "chars": 388809
+     "lines": 15816,
+     "segs": 27511,
+     "chars": 389832
     },
     "cn": {
-     "lines": 15779,
-     "segs": 27506,
-     "chars": 172416
+     "lines": 15804,
+     "segs": 27524,
+     "chars": 172760
     },
     "tw": {
-     "lines": 15774,
-     "segs": 27619,
-     "chars": 169245
+     "lines": 15799,
+     "segs": 27637,
+     "chars": 169565
     },
     "samples": {
      "Omen_of_Resurgence": {
@@ -4221,11 +4233,11 @@
       "icon": "item-icons/runicward19.webp",
       "searchKey": "wardingruneofobsession|痴迷之结界符文|痴迷之結界符文|执念保护符文|執念保護符文|cmzjjfw|znbhfw"
      },
-     "Prismatic_Alloy": {
-      "cls": "Stackable_Currency",
+     "Greater_Ward_Rune": {
+      "cls": "Augment",
       "grp": "currency",
       "en": {
-       "name": "Prismatic Alloy",
+       "name": "Greater Ward Rune",
        "lines": [
         {
          "k": "prop",
@@ -4243,325 +4255,13 @@
          "k": "sep"
         },
         {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Removes a random modifier and augments a Rare item with a new guaranteed modifier"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Gloves: Damage Penetrates "
-          },
-          {
-           "t": "(9–15)",
-           "hl": 1
-          },
-          {
-           "t": "% Elemental Resistances"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Martial Weapon: "
-          },
-          {
-           "t": "(20–30)",
-           "hl": 1
-          },
-          {
-           "t": "% increased Magnitude of Ailments you inflict"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Focus, Staff or Wand: "
-          },
-          {
-           "t": "(40–50)",
-           "hl": 1
-          },
-          {
-           "t": "% increased Exposure Effect"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Sceptre: Minions have "
-          },
-          {
-           "t": "(40–49)",
-           "hl": 1
-          },
-          {
-           "t": "% increased Magnitude of Damaging Ailments"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "Right click this item then left click a Rare item to apply it."
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "Shift click to unstack."
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "棱镜合金",
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "堆叠数量: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "移除一条随机词缀，并为一件稀有物品添加一条新的必定出现的词缀。"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "手套: 伤害穿透 "
-          },
-          {
-           "t": "(9–15)",
-           "hl": 1
-          },
-          {
-           "t": "% 元素抗性"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "战斗武器: 你造成的异常状态强度提高 "
-          },
-          {
-           "t": "(20–30)",
-           "hl": 1
-          },
-          {
-           "t": "%"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "法器、长杖或法杖: 曝露效果提高 "
-          },
-          {
-           "t": "(40–50)",
-           "hl": 1
-          },
-          {
-           "t": "%"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "权杖: 召唤生物的伤害性异常状态强度提高 "
-          },
-          {
-           "t": "(40–49)",
-           "hl": 1
-          },
-          {
-           "t": "%"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "右键点击该物品，再左键点击一件稀有物品以使用。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 点击以分开堆叠"
-          }
-         ]
-        }
-       ]
-      },
-      "tw": {
-       "name": "煥彩合金",
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "堆疊數量: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "手套: 傷害穿透"
-          },
-          {
-           "t": "(9–15)",
-           "hl": 1
-          },
-          {
-           "t": "%元素抗性"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "軍用武器: 增加"
-          },
-          {
-           "t": "(20–30)",
-           "hl": 1
-          },
-          {
-           "t": "%你所施加之異常狀態的幅度"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "法器、長杖或法杖: 增加"
-          },
-          {
-           "t": "(40–50)",
-           "hl": 1
-          },
-          {
-           "t": "%曝曬效果"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "權杖: 增加"
-          },
-          {
-           "t": "(40–49)",
-           "hl": 1
-          },
-          {
-           "t": "%召喚物所施加之傷害型異常狀態的幅度"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "右鍵點擊此物品，再左鍵點擊一件稀有物品來使用。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 點擊以分開堆疊"
-          }
-         ]
-        }
-       ]
-      },
-      "icon": "item-icons/sovereignverisium.webp",
-      "searchKey": "prismaticalloy|棱镜合金|稜鏡合金|焕彩合金|煥彩合金|ljhj|ljgj|hchj|hcgj"
-     },
-     "Legacy_of_Wulfsbane": {
-      "cls": "Augment",
-      "grp": "currency",
-      "en": {
-       "name": "Legacy of Wulfsbane",
-       "lines": [
-        {
          "k": "req",
          "s": [
           {
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 30",
            "hl": 1
           }
          ]
@@ -4573,14 +4273,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "Shields: Intimidate Enemies on Block for "
+           "t": "Armour: "
           },
           {
-           "t": "8",
+           "t": "+25",
            "hl": 1
           },
           {
-           "t": " seconds"
+           "t": " to maximum Runic Ward"
           }
          ]
         },
@@ -4599,33 +4299,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "Shields: "
+           "t": "Armour: "
           },
           {
-           "t": "+25",
+           "t": "15",
            "hl": 1
           },
           {
-           "t": " to Strength"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "flavour",
-         "s": [
-          {
-           "t": "\"Descendants of the Chosen could do"
-          }
-         ]
-        },
-        {
-         "k": "flavour",
-         "s": [
-          {
-           "t": "far more than mimic the Greatwolf...\""
+           "t": "% increased Global Armour, Evasion and Energy Shield"
           }
          ]
         },
@@ -4636,15 +4317,38 @@
          "k": "hint",
          "s": [
           {
-           "t": "Place into an empty Augment Socket in a Shield to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+           "t": "Place into an empty Augment Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "Shift click to unstack."
           }
          ]
         }
        ]
       },
       "cn": {
-       "name": "伍夫之难之遗产",
+       "name": "高级结界符文",
        "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆叠数量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
         {
          "k": "req",
          "s": [
@@ -4652,7 +4356,7 @@
            "t": "需求： "
           },
           {
-           "t": "等级 65",
+           "t": "等级 30",
            "hl": 1
           }
          ]
@@ -4664,14 +4368,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "盾牌: 格挡时威吓敌人 "
+           "t": "护甲: "
           },
           {
-           "t": "8",
+           "t": "+25",
            "hl": 1
           },
           {
-           "t": " 秒"
+           "t": " 符文结界上限"
           }
          ]
         },
@@ -4690,33 +4394,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "盾牌: "
+           "t": "护甲: 全局护甲，闪避与能量护盾提高 "
           },
           {
-           "t": "+25",
+           "t": "15",
            "hl": 1
           },
           {
-           "t": " 力量"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "flavour",
-         "s": [
-          {
-           "t": "“被选中者的后代能做的"
-          }
-         ]
-        },
-        {
-         "k": "flavour",
-         "s": [
-          {
-           "t": "远不止模仿巨狼……”"
+           "t": "%"
           }
          ]
         },
@@ -4727,15 +4412,38 @@
          "k": "hint",
          "s": [
           {
-           "t": "放入盾牌的空置增幅器插槽中，对物品产生该效果。一旦放入插槽，无法再被移除或替换。"
+           "t": "放入武器或护甲的一个空的增幅器插槽中，即可将其效果应用于此物品。一旦放入插槽，无法再被移除，但可以被其他增幅器物品替换。"
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "按住 Shift 点击以分开堆叠"
           }
          ]
         }
        ]
       },
       "tw": {
-       "name": "傳承．狼之禍",
+       "name": "高階保護符文",
        "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆疊數量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
         {
          "k": "req",
          "s": [
@@ -4743,7 +4451,7 @@
            "t": "需求: "
           },
           {
-           "t": "等級 65",
+           "t": "等級 30",
            "hl": 1
           }
          ]
@@ -4755,14 +4463,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "盾牌: 格擋時威嚇敵人，持續"
+           "t": "護甲: "
           },
           {
-           "t": "8",
+           "t": "+25",
            "hl": 1
           },
           {
-           "t": "秒"
+           "t": "最大符文保護"
           }
          ]
         },
@@ -4781,25 +4489,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "盾牌: "
+           "t": "護甲: 增加"
           },
           {
-           "t": "+25",
+           "t": "15",
            "hl": 1
           },
           {
-           "t": "點力量"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "flavour",
-         "s": [
-          {
-           "t": "\"神選者的後裔能做到的，遠不止於模仿巨狼……\""
+           "t": "%全域護甲、閃避、和能量護盾"
           }
          ]
         },
@@ -4810,20 +4507,316 @@
          "k": "hint",
          "s": [
           {
-           "t": "將此放置於盾牌上的一個空增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出或替換。"
+           "t": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。"
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "按住 Shift 點擊以分開堆疊"
           }
          ]
         }
        ]
       },
-      "icon": "item-icons/gamewarpruneuniquefragment.webp",
-      "searchKey": "legacyofwulfsbane|伍夫之难之遗产|伍夫之難之遺產|傳承狼之禍|传承狼之祸|wfznzyc|wfznzwc|cclzh|zclzh"
+      "icon": "item-icons/addedwardgreater.webp",
+      "searchKey": "greaterwardrune|高级结界符文|高級結界符文|高阶保护符文|高階保護符文|gjjjfw|gjbhfw"
      },
-     "Soul_Core_of_Xopec": {
+     "Lady_Hestras_Rune_of_Winter": {
       "cls": "Augment",
       "grp": "currency",
       "en": {
-       "name": "Soul Core of Xopec",
+       "name": "Lady Hestra's Rune of Winter",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Stack Size: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Martial Weapon: Adds "
+          },
+          {
+           "t": "19",
+           "hl": 1
+          },
+          {
+           "t": " to "
+          },
+          {
+           "t": "28",
+           "hl": 1
+          },
+          {
+           "t": " Cold Damage against Chilled Enemies"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Bonded:"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Martial Weapon: "
+          },
+          {
+           "t": "+2",
+           "hl": 1
+          },
+          {
+           "t": "% to Maximum Cold Resistance"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "Place into an empty Augment Socket in a Martial Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "赫丝特拉女士的寒冬符文",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆叠数量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "需求： "
+          },
+          {
+           "t": "等级 50",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "战斗武器: 对冰缓敌人附加 "
+          },
+          {
+           "t": "19",
+           "hl": 1
+          },
+          {
+           "t": " - "
+          },
+          {
+           "t": "28",
+           "hl": 1
+          },
+          {
+           "t": " 基础冰霜伤害"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "羁绊："
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "战斗武器: "
+          },
+          {
+           "t": "+2",
+           "hl": 1
+          },
+          {
+           "t": "% 冰霜抗性上限"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "放入战斗武器的空置增幅器插槽中，对物品产生该效果。一旦放入插槽，无法再被移除，但可以被其他增幅器物品替换。"
+          }
+         ]
+        }
+       ]
+      },
+      "tw": {
+       "name": "赫絲緹菈女士的寒冬符文",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆疊數量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "需求: "
+          },
+          {
+           "t": "等級 50",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "軍用武器: 對冰緩敵人附加"
+          },
+          {
+           "t": "19",
+           "hl": 1
+          },
+          {
+           "t": "至"
+          },
+          {
+           "t": "28",
+           "hl": 1
+          },
+          {
+           "t": "冰冷傷害"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "命定:"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "軍用武器: "
+          },
+          {
+           "t": "+2",
+           "hl": 1
+          },
+          {
+           "t": "%最大冰冷抗性"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "將此放置於軍用武器上的一個空增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
+          }
+         ]
+        }
+       ]
+      },
+      "icon": "item-icons/newrune18.webp",
+      "searchKey": "ladyhestrasruneofwinter|赫丝特拉女士的寒冬符文|赫絲特拉女士的寒冬符文|赫丝缇菈女士的寒冬符文|赫絲緹菈女士的寒冬符文|hstlnsdhdfw|hstlrsdhdfw"
+     },
+     "Omen_of_Sinistral_Annulment": {
+      "cls": "Omen",
+      "grp": "currency",
+      "en": {
+       "name": "Omen of Sinistral Annulment",
        "lines": [
         {
          "k": "prop",
@@ -4844,29 +4837,13 @@
          "k": "mod",
          "s": [
           {
-           "t": "Martial Weapon: "
+           "t": "While this item is active in your inventory your next"
           },
           {
-           "t": "25",
-           "hl": 1
+           "t": "\n"
           },
           {
-           "t": "% increased Magnitude of Shock you inflict"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Boots: "
-          },
-          {
-           "t": "+2",
-           "hl": 1
-          },
-          {
-           "t": "% to Maximum Lightning Resistance"
+           "t": "Orb of Annulment will remove only prefix modifiers"
           }
          ]
         },
@@ -4877,14 +4854,22 @@
          "k": "hint",
          "s": [
           {
-           "t": "Place into an empty Augment Socket in a Weapon or a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+           "t": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "Shift click to unstack."
           }
          ]
         }
        ]
       },
       "cn": {
-       "name": "肖佩克的灵核",
+       "name": "左旋剥离预兆",
        "lines": [
         {
          "k": "prop",
@@ -4905,29 +4890,13 @@
          "k": "mod",
          "s": [
           {
-           "t": "战斗武器: 你造成的感电强度提高 "
+           "t": "此物品在你的背包中激活时，"
           },
           {
-           "t": "25",
-           "hl": 1
+           "t": "\n"
           },
           {
-           "t": "%"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "鞋子: "
-          },
-          {
-           "t": "+2",
-           "hl": 1
-          },
-          {
-           "t": "%闪电抗性上限"
+           "t": "你的下一个剥离石只会移除前缀"
           }
          ]
         },
@@ -4938,14 +4907,22 @@
          "k": "hint",
          "s": [
           {
-           "t": "放入武器或靴子的空置增幅器插槽中，对物品产生该效果。一旦放入插槽，无法再被移除，但可以被其他增幅器物品替换。"
+           "t": "右键点击此物品以将其激活。此物品触发效果时会被消耗。"
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "按住 Shift 点击以分开堆叠"
           }
          ]
         }
        ]
       },
       "tw": {
-       "name": "柔派克靈魂核心",
+       "name": "左旋廢止之兆",
        "lines": [
         {
          "k": "prop",
@@ -4966,29 +4943,13 @@
          "k": "mod",
          "s": [
           {
-           "t": "軍用武器: 增加"
+           "t": "此物品在你的背包內啟動時，你的下一個"
           },
           {
-           "t": "25",
-           "hl": 1
+           "t": "\n"
           },
           {
-           "t": "%你所施加之感電的幅度"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "鞋子: "
-          },
-          {
-           "t": "+2",
-           "hl": 1
-          },
-          {
-           "t": "%最大閃電抗性"
+           "t": "無效石只會移除前綴。"
           }
          ]
         },
@@ -4999,14 +4960,22 @@
          "k": "hint",
          "s": [
           {
-           "t": "將此放置於武器或長靴的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
+           "t": "在你的背包內右鍵點擊此物品以將其啟動。此物品會在觸發時被消耗。"
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "按住 Shift 點擊以分開堆疊"
           }
          ]
         }
        ]
       },
-      "icon": "item-icons/greatersoulcorelightning.webp",
-      "searchKey": "soulcoreofxopec|肖佩克的灵核|肖佩克的靈核|柔派克灵魂核心|柔派克靈魂核心|xpkdlh|rpklhhx"
+      "icon": "item-icons/voodooomens2purple.webp",
+      "searchKey": "omenofsinistralannulment|左旋剥离预兆|左旋剝離預兆|左旋废止之兆|左旋廢止之兆|zxblyz|zxfzzz"
      },
      "An_Audience_with_the_King": {
       "cls": "Map_Fragments",
@@ -8675,7 +8644,7 @@
    "name": "currencyDetails S7",
    "input": null,
    "output": {
-    "count": 843,
+    "count": 844,
     "keys": [
      "Omen of Resurgence",
      "Lesser Essence of Insulation",
@@ -8716,7 +8685,7 @@
      "Omen of Light",
      "Warding Rune of Heart",
      "Legacy of Svalinn",
-     "Crimson Copper",
+     "Sanguar Resin",
      "Tul's Stillness",
      "Ancient Infuser",
      "Medved's Saga",
@@ -8743,6 +8712,7 @@
      "Artificer's Shard",
      "Perfect Body Rune",
      "Weathered Crisis Fragment",
+     "Lavish Wombgift",
      "Essence of Command",
      "Adaptive Alloy",
      "Citaqualotl's Soul Core of Foulness",
@@ -8960,13 +8930,13 @@
      "Sacrifice at Dusk",
      "Omen of Chaotic Monsters",
      "Stag Idol",
-     "Crimson Leather",
+     "Sanguar Thread",
      "Trickster's Shard",
      "Armourer's Scrap",
      "Kaom's Madness",
      "Greater Essence of Alacrity",
      "Stone Rune",
-     "Crimson Silver",
+     "Sanguar Oil",
      "Inspiration Rune",
      "Perfect Essence of Grounding",
      "Xoph's Pure Breachstone",
@@ -8983,6 +8953,7 @@
      "Idol of the Pharisee",
      "Legacy of Crown of Thorns",
      "Greater Essence of Flames",
+     "Ornate Wombgift",
      "Breach Splinter",
      "Greater Mind Rune",
      "Ratha's Assault",
@@ -9073,8 +9044,10 @@
      "Thrud's Might",
      "Perfect Essence of Seeking",
      "Ngamahu's Fire",
+     "Signet Wombgift",
      "Lesser Essence of Grounding",
      "Gouge",
+     "Banded Wombgift",
      "Orb of Extraction",
      "Necrotic Catalyst",
      "Storm Rune",
@@ -9516,35 +9489,32 @@
      "Kurgal's Leash",
      "Vaal Wraps",
      "Carved Cunning",
-     "Omen of Dextral Necromancy",
-     "Sanguar Resin",
-     "Sanguar Thread",
-     "Sanguar Oil"
+     "Omen of Dextral Necromancy"
     ],
     "byVariant": {
-     "(null)": 733,
+     "(null)": 734,
      "gem": 110
     },
-    "withStackMax": 556,
-    "withNameCn": 843,
-    "withNameTw": 843,
-    "withCn": 843,
-    "withTw": 843,
+    "withStackMax": 553,
+    "withNameCn": 844,
+    "withNameTw": 844,
+    "withCn": 844,
+    "withTw": 844,
     "withHeadTag": 110,
     "en": {
-     "lines": 7509,
-     "segs": 10546,
-     "chars": 297255
+     "lines": 7503,
+     "segs": 10539,
+     "chars": 297081
     },
     "cn": {
-     "lines": 7511,
-     "segs": 10469,
-     "chars": 110733
+     "lines": 7505,
+     "segs": 10462,
+     "chars": 110638
     },
     "tw": {
-     "lines": 7493,
-     "segs": 10550,
-     "chars": 109360
+     "lines": 7487,
+     "segs": 10543,
+     "chars": 109251
     },
     "samples": {
      "Omen of Resurgence": {
@@ -10748,9 +10718,9 @@
    "name": "currencyAlias S8",
    "input": null,
    "output": {
-    "count": 4399,
-    "withCn": 4300,
-    "withTw": 4399,
+    "count": 4396,
+    "withCn": 4297,
+    "withTw": 4396,
     "first": {
      "Omen of Resurgence": {
       "cn": "复苏预兆",

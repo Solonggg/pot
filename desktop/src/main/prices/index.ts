@@ -6,7 +6,7 @@
  * 调度实例 sync 由 index.ts 在 app ready 后 schedule()。
  * author: wangjie
  */
-import { ipcMain } from 'electron'
+import { BrowserWindow, ipcMain } from 'electron'
 import { IPC } from '@shared/ipc'
 import type { CurrencyDetail, CurrencyDetails, UniqueDetail, UniqueDetails } from '@shared/gamefiles'
 import {
@@ -15,7 +15,7 @@ import {
   type PriceKind,
   type PriceSnapshot
 } from '@shared/prices'
-import { PricesClient } from './client'
+import { PricesClient, ninjaPriceCategories } from './client'
 import { PricesSync, readCache, writeCache } from './sync'
 import { loadSettings } from '../settings'
 import { withGameDb } from '../gamedata/sqlite'
@@ -141,7 +141,15 @@ export const sync = new PricesSync(
   () => loadSettings().defaultLeague,
   () => loadSettings().autoSyncPrices,
   // 同步间隔 = 设置中的小时数 × 3600_000ms（可配置，默认 3h）
-  () => loadSettings().priceSyncHours * 3600_000
+  () => loadSettings().priceSyncHours * 3600_000,
+  undefined,
+  (cache) => {
+    for (const w of BrowserWindow.getAllWindows()) {
+      if (!w.isDestroyed()) {
+        w.webContents.send(IPC.pricesSynced, { syncedAt: cache.syncedAt, league: cache.league })
+      }
+    }
+  }
 )
 
 /**
@@ -176,8 +184,13 @@ function serializePricesErr(err: unknown): Error {
 export function registerPricesIpc(): void {
   ipcMain.handle(IPC.pricesMeta, async () => {
     try {
-      // 有缓存优先返回缓存 meta（免二次网络），否则实时拉
-      return readCache()?.meta ?? (await client.meta(loadSettings().defaultLeague))
+      // 有缓存优先返回缓存 leagues + 最新静态分类清单（保证新增赛季分类立即可见，免二次网络）
+      const cached = readCache()?.meta
+      if (cached) {
+        const cats = ninjaPriceCategories()
+        return { leagues: cached.leagues, currency: cats.currency, unique: cats.unique }
+      }
+      return await client.meta(loadSettings().defaultLeague)
     } catch (err) {
       throw serializePricesErr(err)
     }

@@ -218,8 +218,18 @@ export function PricesView(): JSX.Element {
         })
         .catch(() => {})
     }
+    const offSynced = window.pot.prices.onSynced?.(() => {
+      window.pot.prices
+        .meta()
+        .then((m) => {
+          if (alive) setMeta(m)
+        })
+        .catch(() => {})
+      if (alive) setNonce((n) => n + 1)
+    })
     return () => {
       alive = false
+      offSynced?.()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

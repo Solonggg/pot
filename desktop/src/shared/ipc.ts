@@ -19,6 +19,7 @@ export const IPC = {
   pricesList: 'prices:list',
   pricesSync: 'prices:sync',
   pricesSyncStatus: 'prices:syncStatus',
+  pricesSynced: 'prices:synced',
   pricesLeagueChanged: 'prices:league-changed',
   pricesCurrencyDetails: 'prices:currencyDetails',
   pricesUniqueDetails: 'prices:uniqueDetails',
@@ -221,6 +222,8 @@ export interface PotApi {
     currencyDetails(): Promise<CurrencyDetails>
     /** 读 game.db unique_detail 表（暗金悬浮详情，供 PricesView tooltip 使用；缺数据返回空表） */
     uniqueDetails(): Promise<UniqueDetails>
+    /** 订阅后台全量物价同步完成通知，及时刷新 meta 与列表（返回取消订阅函数） */
+    onSynced?(cb: (info: { syncedAt: string; league: string }) => void): () => void
   }
   settings: {
     get(): Promise<AppSettings>

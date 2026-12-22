@@ -127,12 +127,12 @@ export interface PricesError {
     简中/繁中以游戏官方译名为准；英文对齐 poe.ninja PoE2 分类名。 */
 export const CURRENCY_CATEGORY_LABELS: Record<string, { cn: string; tw: string; en: string }> = {
   currency: { cn: '通货', tw: '通貨', en: 'Currency' },
-  conquerors: { cn: '征服者', tw: '征服者', en: 'Conquerors' },
+  conquerors: { cn: '征服者锻印', tw: '征服者鍛印', en: 'Conquerors' },
   fragments: { cn: '碎片', tw: '碎片', en: 'Fragments' },
   runes: { cn: '符文', tw: '符文', en: 'Runes' },
   essences: { cn: '精华', tw: '精華', en: 'Essences' },
   ultimatum: { cn: '灵核', tw: '靈魂核心', en: 'Soul Cores' },
-  expedition: { cn: '探险', tw: '探險', en: 'Expedition' },
+  expedition: { cn: '探险溶剂', tw: '探險熔劑', en: 'Expedition' },
   ritual: { cn: '仪式', tw: '儀式', en: 'Omens' },
   breach: { cn: '裂隙', tw: '裂隙', en: 'Breach' },
   abyss: { cn: '深渊', tw: '深淵', en: 'Abyss' },
@@ -140,11 +140,11 @@ export const CURRENCY_CATEGORY_LABELS: Record<string, { cn: string; tw: string; 
   lineagesupportgems: { cn: '血脉辅助宝石', tw: '血脈輔助寶石', en: 'Lineage Gems' },
   delirium: { cn: '谵妄', tw: '譫妄', en: 'Delirium' },
   idol: { cn: '雕像', tw: '魔偶', en: 'Idols' },
-  verisium: { cn: '星耀矿石', tw: '星耀礦石', en: 'Verisium' },
+  verisium: { cn: '维金 · 合金', tw: '維里西姆 · 合金', en: 'Verisium' },
   vaultkeys: { cn: '宝库钥匙', tw: '寶庫鑰匙', en: 'Vault Keys' },
   incursion: { cn: '穿越', tw: '穿越', en: 'Incursion' },
   vaal: { cn: '瓦尔', tw: '瓦爾', en: 'Vaal' },
-  forgemarks: { cn: '征服者', tw: '征服者', en: 'Conquerors' }
+  forgemarks: { cn: '征服者锻印', tw: '征服者鍛印', en: 'Conquerors' }
 }
 
 /**

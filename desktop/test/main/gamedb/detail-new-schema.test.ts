@@ -61,6 +61,7 @@ describeIf('gamefiles/prices detail 读侧新 schema 核验（对仓库新 schem
     const keys = Object.keys(details)
     expect(keys.length).toBeGreaterThanOrEqual(2400)
     const currencyCls = new Set([
+      'Conquerors_Currency', 'Verisium_Currency', 'Expedition_Flux', 'Wombgifts',
       'Augment', 'Essence', 'Omen', 'Catalysts', 'Splinter', 'Stackable_Currency', 'Incubators'
     ])
     const currencyCount = keys.filter((k) => currencyCls.has(details[k].cls)).length

@@ -95,7 +95,9 @@ export class PricesSync {
     /** 同步间隔（ms）：读 settings.priceSyncHours * 3600_000，可配置（默认 3h）；缺省回退 SYNC_INTERVAL_MS */
     private readonly getIntervalMs: () => number = () => SYNC_INTERVAL_MS,
     /** 类间延迟，测试可注入 0 */
-    private readonly categoryDelayMs: number = CATEGORY_DELAY_MS
+    private readonly categoryDelayMs: number = CATEGORY_DELAY_MS,
+    /** 同步完成回调（供主进程广播给渲染层即时刷新） */
+    private readonly onSynced?: (cache: PricesCache) => void
   ) {}
 
   /**
@@ -165,6 +167,7 @@ export class PricesSync {
       data
     }
     writeCache(cache)
+    this.onSynced?.(cache)
     return cache
   }
 

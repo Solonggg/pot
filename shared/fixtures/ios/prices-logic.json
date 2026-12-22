@@ -34,7 +34,7 @@
     "apiId": "conquerors",
     "lang": "cn"
    },
-   "output": "征服者"
+   "output": "征服者锻印"
   },
   {
    "name": "categoryLabel currency conquerors tw",
@@ -43,7 +43,7 @@
     "apiId": "conquerors",
     "lang": "tw"
    },
-   "output": "征服者"
+   "output": "征服者鍛印"
   },
   {
    "name": "categoryLabel currency conquerors en",
@@ -169,7 +169,7 @@
     "apiId": "expedition",
     "lang": "cn"
    },
-   "output": "探险"
+   "output": "探险溶剂"
   },
   {
    "name": "categoryLabel currency expedition tw",
@@ -178,7 +178,7 @@
     "apiId": "expedition",
     "lang": "tw"
    },
-   "output": "探險"
+   "output": "探險熔劑"
   },
   {
    "name": "categoryLabel currency expedition en",
@@ -385,7 +385,7 @@
     "apiId": "verisium",
     "lang": "cn"
    },
-   "output": "星耀矿石"
+   "output": "维金 · 合金"
   },
   {
    "name": "categoryLabel currency verisium tw",
@@ -394,7 +394,7 @@
     "apiId": "verisium",
     "lang": "tw"
    },
-   "output": "星耀礦石"
+   "output": "維里西姆 · 合金"
   },
   {
    "name": "categoryLabel currency verisium en",
@@ -493,7 +493,7 @@
     "apiId": "forgemarks",
     "lang": "cn"
    },
-   "output": "征服者"
+   "output": "征服者锻印"
   },
   {
    "name": "categoryLabel currency forgemarks tw",
@@ -502,7 +502,7 @@
     "apiId": "forgemarks",
     "lang": "tw"
    },
-   "output": "征服者"
+   "output": "征服者鍛印"
   },
   {
    "name": "categoryLabel currency forgemarks en",
