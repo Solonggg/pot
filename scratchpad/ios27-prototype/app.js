@@ -119,13 +119,13 @@ const HIG_NOTES = {
   },
   "prices-unique": {
     title: "实时物价 · 暗金",
-    summary: "保留 1.0 符炼/符锻暗金专属语义微标与高对比稀有度色阶；浅色/深色模式下自动切换可读色阶。",
+    summary: "严格按 Apple HIG 消除弹窗内套娃色块：内容直接铺在液态玻璃弹层上，以留白、0.5pt 细线和官方居中排版构筑层次。",
     rules: [
-      "暗金名在深色/浅色下分别映射高对比度熔铜橙，不牺牲 WCAG AA 可读性",
-      "详情弹层与其他弹层共用同一套 iOS 27 液态玻璃外壳与圆角分组卡，无多余图标光晕",
-      "弹层正文完整保留 PoE2 官方居中排版、稀有度语义色、渐隐分隔光丝与风味斜体"
+      "暗金详情弹层零内嵌色块、零图标光晕，仅保留 1 枚主操作胶囊「在市集搜索」",
+      "顶部采用原生 Button(role: .close) 圆形关闭钮与克制的纯文本稀有度标识",
+      "现价 / 7 日趋势 / 在售数参照 Apple Stocks 采用无框三列竖细线横排"
     ],
-    apis: ["List(.insetGrouped)", ".sheet(item:)", ".presentationCornerRadius(34)", "ConcentricRectangle"]
+    apis: ["List(.insetGrouped)", ".sheet(item:)", "Button(role: .close)", "Divider"]
   },
   "market-home": {
     title: "国际服市集 · 首页",
@@ -149,13 +149,13 @@ const HIG_NOTES = {
   },
   "market-results": {
     title: "市集 · 搜索结果页",
-    summary: "顶部返回玻璃球 + [收藏 | 刷新] 玻璃胶囊；挂单卡片与所有 iOS 27 分组卡片与弹层统一分层语言，并完整保留官方词缀配色与排版。",
+    summary: "结果卡片直接沿用详情页的官方居中排版与三栏词缀结构（前T1 | 居中正文 | 数值范围），列表与详情视觉 100% 连贯且克制零多余色块。",
     rules: [
-      "挂单卡片采用「卡头（图标/名称/价格）→ 0.5pt 细线 → 属性/插槽/固有/前后缀分区 → 0.5pt 细线 → 卖家与状态栏」三段结构",
-      "普通显式词缀统一官方魔法蓝，分裂/渎灵/工艺/符文保持官方语义色，靠左窄标区分前后缀",
-      "点开挂单弹出与其他弹层同源的液态玻璃弹层，无图标背景光晕，保留官方居中三栏词缀（前T1 | 正文 | 170–179）"
+      "每张结果卡顶部一行呈现无光晕物品原画、iLv/DPS/插槽与右侧价格，主体直接采用官方居中标题、属性、光丝与三栏词缀",
+      "点开挂单弹层后内容直接承载于 iOS 27 液态玻璃画布（无卡片套卡片、无黄色价格底框、无三块黑底按钮），视觉极度通透",
+      "次级操作（找相似 / 放进做装 / 复制链接）收敛为一行轻细线操作栏，整张弹层仅保留 1 枚金色主 CTA 按钮"
     ],
-    apis: ["NavigationStack", ".toolbar { ToolbarItemGroup }", "sensoryFeedback(.impact)", ".sheet"]
+    apis: ["NavigationStack", ".toolbar { ToolbarItemGroup }", "Button(role: .close)", ".sheet"]
   },
   "builds-list": {
     title: "热门 BD · 列表",
@@ -775,110 +775,88 @@ function renderMarketResults() {
           `).join("")}
         </div>
 
-        ${POT_DATA.marketListings.map(item => `
-          <div class="listing-card" data-open-sheet="sheet-market-listing" data-payload="${item.id}">
-            <div class="listing-head">
-              <img src="${item.icon}" width="38" height="38" style="object-fit:contain;flex-shrink:0" alt="" />
-              <div class="ios-row-main">
-                <div class="ios-row-title-line">
-                  <span class="ios-row-title ${item.rarity === "Unique" ? "unique" : "rare"}">${item.name}</span>
-                  ${item.variant ? `<span class="ios-tag rune">${item.variant}</span>` : ""}
-                </div>
-                <span class="ios-row-sub">${item.base} · iLv ${item.ilvl}</span>
-              </div>
-              <div class="ios-row-trail">
-                <div style="display:flex;align-items:center;gap:4px">
-                  <img src="${item.priceIcon}" width="18" height="18" alt=""/>
-                  <span style="font-size:18px;font-weight:750;color:var(--ios-accent-bright)">${item.priceAmount}</span>
-                  <span style="font-size:11.5px;color:var(--ios-label-2)">${item.priceCur}</span>
-                </div>
-                <span style="font-size:11px;color:var(--ios-label-4)">${item.priceConvert ? item.priceConvert + " · " : ""}${item.ago}</span>
-              </div>
-            </div>
-
-            <div class="listing-body">
-              ${item.dps || item.props.length ? `
-                <div class="listing-sec">
-                  <span class="listing-sec-lbl">属性</span>
-                  <div>
-                    ${item.dps ? `<div style="font-size:12.5px;margin-bottom:2px"><span style="color:var(--ios-label-3)">DPS </span><b style="font-size:14px;color:var(--ios-label)">${item.dps}</b></div>` : ""}
-                    <div class="listing-props-grid">
-                      ${item.props.map(([k, v, aug]) => `<div><span style="color:var(--ios-label-3)">${k} </span><span style="color:${aug ? "var(--poe-list-magic)" : "var(--ios-label-2)"}">${v}</span></div>`).join("")}
+        ${POT_DATA.marketListings.map(item => {
+          const isUnique = item.rarity === "Unique";
+          const tone = isUnique ? (item.variant ? "runic" : "unique") : "rare";
+          const titleColor = isUnique ? "var(--poe-list-unique)" : "var(--poe-list-rare)";
+          const allMods = isUnique
+            ? (item.uniqueMods || []).map(m => ({ ...m, side: null, tier: null, src: null }))
+            : [...item.prefixes.map(m => ({ ...m, side: "prefix" })), ...item.suffixes.map(m => ({ ...m, side: "suffix" }))];
+          const hasCols = allMods.some(m => m.tier || m.veiled || m.range);
+          return `
+            <div class="listing-card" data-open-sheet="sheet-market-listing" data-payload="${item.id}">
+              <!-- Top Compact Meta + Price Strip -->
+              <div class="listing-top-meta">
+                <div class="listing-top-left">
+                  <img src="${item.icon}" width="34" height="34" style="object-fit:contain;flex-shrink:0" alt="" />
+                  <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <div style="font-size:11.5px;color:var(--ios-label-3);font-family:var(--font-mono);white-space:nowrap">
+                      iLv ${item.ilvl}${item.dps ? ` · <span style="color:var(--ios-label);font-weight:650">DPS ${item.dps}</span>` : ""}
                     </div>
-                  </div>
-                </div>
-              ` : ""}
-
-              ${item.sockets.length ? `
-                <div class="listing-sec">
-                  <span class="listing-sec-lbl">插槽</span>
-                  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-                    ${item.sockets.map(s => s
-                      ? `<img src="${s}" width="16" height="16" alt=""/>`
-                      : `<span style="width:14px;height:14px;border-radius:50%;border:1.5px solid #8a734b;display:inline-block"></span>`
-                    ).join("")}
-                    <span style="font-size:12px;color:var(--poe-list-rune)">${item.runeMod}</span>
-                  </div>
-                </div>
-              ` : ""}
-
-              ${item.implicit ? `
-                <div class="listing-sec">
-                  <span class="listing-sec-lbl">固有</span>
-                  <div style="font-size:12.5px;color:var(--poe-list-magic)">${item.implicit}</div>
-                </div>
-              ` : ""}
-
-              ${(item.prefixes.length || item.suffixes.length || item.uniqueMods) ? `<div class="listing-mod-divider"></div>` : ""}
-
-              ${item.prefixes.length ? `
-                <div class="listing-sec">
-                  <span class="listing-sec-lbl prefix">前缀</span>
-                  <div>
-                    ${item.prefixes.map(m => `
-                      <div class="listing-mod-line ${m.src || ""}">
-                        <span style="color:${m.src === "fractured" ? "var(--poe-list-fractured)" : m.src === "desecrated" ? "var(--poe-list-desecrated)" : m.src === "crafted" ? "var(--poe-list-crafted)" : "var(--poe-list-magic)"}">${m.text}</span>
-                        <span class="listing-mod-tier ${m.tier <= 1 ? "top" : ""}">${m.src === "fractured" ? "分裂 · " : ""}T${m.tier}</span>
+                    ${item.sockets.length ? `
+                      <div style="display:flex;align-items:center;gap:4px">
+                        ${item.sockets.map(s => s
+                          ? `<img src="${s}" width="14" height="14" alt=""/>`
+                          : `<span style="width:12px;height:12px;border-radius:50%;border:1.3px solid #8a734b;display:inline-block"></span>`
+                        ).join("")}
                       </div>
-                    `).join("")}
+                    ` : ""}
                   </div>
                 </div>
-              ` : ""}
-
-              ${item.suffixes.length ? `
-                <div class="listing-sec">
-                  <span class="listing-sec-lbl suffix">后缀</span>
-                  <div>
-                    ${item.suffixes.map(m => `
-                      <div class="listing-mod-line ${m.src || ""}">
-                        <span style="color:${m.src === "desecrated" ? "var(--poe-list-desecrated)" : m.src === "crafted" ? "var(--poe-list-crafted)" : m.src === "fractured" ? "var(--poe-list-fractured)" : "var(--poe-list-magic)"}">${m.veiled ? "░░ 未显现的渎灵后缀 ░░" : m.text}</span>
-                        ${m.tier ? `<span class="listing-mod-tier ${m.tier <= 1 ? "top" : ""}">T${m.tier}</span>` : `<span class="ios-tag desecrated">渎灵</span>`}
-                      </div>
-                    `).join("")}
+                <div class="ios-row-trail">
+                  <div style="display:flex;align-items:center;gap:4px">
+                    <img src="${item.priceIcon}" width="18" height="18" alt=""/>
+                    <span style="font-size:18px;font-weight:750;color:var(--ios-accent-bright)">${item.priceAmount}</span>
+                    <span style="font-size:11.5px;color:var(--ios-label-2)">${item.priceCur}</span>
                   </div>
+                  <span style="font-size:11px;color:var(--ios-label-4)">${item.priceConvert ? item.priceConvert + " · " : ""}${item.ago}</span>
                 </div>
-              ` : ""}
-
-              ${item.uniqueMods ? `
-                <div class="listing-sec">
-                  <span class="listing-sec-lbl">词缀</span>
-                  <div>
-                    ${item.uniqueMods.map(m => `<div class="listing-mod-line"><span style="color:var(--poe-list-magic)">${m.text}</span></div>`).join("")}
-                  </div>
-                </div>
-              ` : ""}
-            </div>
-
-            <div class="listing-foot">
-              <div style="display:flex;align-items:center;gap:6px;min-width:0">
-                <span style="width:6px;height:6px;border-radius:50%;background:${item.online ? "var(--ios-green)" : "var(--ios-label-4)"};flex-shrink:0"></span>
-                <span style="font-size:11.5px;color:var(--ios-label-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.seller}</span>
-                ${item.flags.map(f => `<span class="ios-tag ${f.includes("腐化") ? "danger" : "muted"}">${f}</span>`).join("")}
               </div>
-              <span class="ios-tag ${item.instant ? "gold" : "success"}">${item.instant ? "即刻购买" : "在线"}</span>
+
+              <!-- Official Centered Body (mirrors Detail Sheet) -->
+              <div class="listing-center-body">
+                <div class="listing-center-title" style="color:${titleColor}">${item.name}</div>
+                <div class="listing-center-sub" style="color:${titleColor}">
+                  ${item.base}${item.variant ? ` · <span style="color:var(--poe-list-rune)">${item.variant}</span>` : ""}
+                </div>
+
+                <div class="listing-center-stats">
+                  <div>
+                    ${item.props.map(([k, v, aug]) => `<span><span style="color:var(--ios-label-3)">${k} </span><span style="color:${aug ? "var(--poe-list-magic)" : "var(--ios-label)"};font-weight:500">${v}</span></span>`).join('<span style="color:var(--ios-label-4)"> · </span>')}
+                  </div>
+                  ${item.implicit ? `<div style="color:var(--poe-list-magic);margin-top:3px">${item.implicit}</div>` : ""}
+                  ${item.runeMod ? `<div style="color:var(--poe-list-rune);margin-top:1px">${item.runeMod}</div>` : ""}
+                </div>
+
+                <div class="detail-glow-line ${tone}" style="margin:8px 16px"></div>
+
+                <div style="display:flex;flex-direction:column;gap:2px">
+                  ${allMods.map(m => {
+                    const left = m.veiled ? "后?" : m.tier ? `${m.side === "prefix" ? "前" : "后"}T${m.tier}` : "";
+                    const color = m.src === "fractured" ? "var(--poe-list-fractured)" : m.src === "desecrated" ? "var(--poe-list-desecrated)" : m.src === "crafted" ? "var(--poe-list-crafted)" : "var(--poe-list-magic)";
+                    return `
+                      <div class="detail-3col-mod ${hasCols ? "" : "plain"}">
+                        ${hasCols ? `<span style="text-align:left;font-family:var(--font-mono);font-size:10.5px;font-weight:650;color:${m.tier === 1 ? "var(--ios-accent-bright)" : "var(--ios-label-3)"}">${left}</span>` : ""}
+                        <span style="text-align:center;font-size:12.5px;line-height:1.4;color:${color}">${m.veiled ? "░░ 未显现的渎灵后缀 ░░" : m.text}${m.src === "fractured" ? "（分裂）" : ""}</span>
+                        ${hasCols ? `<span style="text-align:right;font-family:var(--font-mono);font-size:10px;color:var(--ios-label-3)">${m.range || ""}</span>` : ""}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+
+              <!-- Quiet Footer Line (no shaded box) -->
+              <div class="listing-foot">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0">
+                  <span style="width:6px;height:6px;border-radius:50%;background:${item.online ? "var(--ios-green)" : "var(--ios-label-4)"};flex-shrink:0"></span>
+                  <span style="color:var(--ios-label-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.seller}</span>
+                  ${item.flags.map(f => `<span style="font-size:11.5px;font-weight:550;color:${f.includes("腐化") ? "var(--ios-red)" : "var(--ios-label-2)"}">· ${f}</span>`).join("")}
+                </div>
+                <span style="font-weight:600;color:${item.instant ? "var(--ios-accent)" : "var(--ios-green)"};white-space:nowrap">${item.instant ? "即刻购买" : "在线"}</span>
+              </div>
             </div>
-          </div>
-        `).join("")}
+          `;
+        }).join("")}
       </div>
     </div>
   `;
@@ -2071,10 +2049,11 @@ function renderActiveSheet(sheetId) {
             </div>
           `).join("")}
         </div>
-        <div class="detail-kpi-grid" style="margin-bottom:14px">
-          <div class="ios-group-card" style="margin:0;padding:10px"><div style="font-size:11.5px;color:var(--ios-label-3)">在售</div><div style="font-size:17px;font-weight:750">23</div></div>
-          <div class="ios-group-card" style="margin:0;padding:10px"><div style="font-size:11.5px;color:var(--ios-label-3)">最低</div><div style="font-size:17px;font-weight:750;color:var(--ios-accent-bright)">18 div</div></div>
-          <div class="ios-group-card" style="margin:0;padding:10px"><div style="font-size:11.5px;color:var(--ios-label-3)">已花</div><div style="font-size:17px;font-weight:750">${state.craftSpent}</div></div>
+        <div class="sheet-hairline" style="margin:10px 0 10px"></div>
+        <div class="detail-kpi-strip" style="margin-bottom:14px">
+          <div class="detail-kpi-cell"><span style="font-size:11px;color:var(--ios-label-3)">在售</span><span style="font-size:17px;font-weight:750;font-variant-numeric:tabular-nums">23</span></div>
+          <div class="detail-kpi-cell"><span style="font-size:11px;color:var(--ios-label-3)">最低</span><span style="font-size:17px;font-weight:750;color:var(--ios-accent-bright);font-variant-numeric:tabular-nums">18 div</span></div>
+          <div class="detail-kpi-cell"><span style="font-size:11px;color:var(--ios-label-3)">已花</span><span style="font-size:17px;font-weight:750;font-variant-numeric:tabular-nums">${state.craftSpent}</span></div>
         </div>
         <button class="ios-primary-btn" data-go-close="market-results">查看全部 23 件挂单</button>
       `;
@@ -2171,115 +2150,130 @@ function renderActiveSheet(sheetId) {
   `;
 }
 
-// Unified Detail Sheet 1: Currency (aligned with iOS 27 sheet shell, official centered text & colors, no icon halo)
+// Unified Detail Sheet 1: Currency (Apple HIG zero-nested-box sheet, official centered typography, no icon halo)
 function renderCurrencyDetailSheet() {
   const c = POT_DATA.currencies.find(x => x.id === state.sheetPayload) || POT_DATA.currencies[1];
   return `
     <div class="item-detail-topbar">
-      <span style="text-align:left"><span class="ios-tag muted">${c.cat}</span></span>
+      <span class="item-detail-kicker">${c.cat}</span>
       <span></span>
       <div style="text-align:right"><button class="sheet-close-orb" style="margin-left:auto" data-close-sheet="1">${ICO.close}</button></div>
     </div>
-    <div class="sheet-body" style="padding-top:0">
-      <div class="detail-official-card">
-        <div class="item-detail-title-block" style="padding-bottom:8px">
-          <div class="item-detail-title" style="color:var(--ios-accent-bright)">${c.name}</div>
-        </div>
-        <div class="detail-art-clean">
-          <img src="${c.icon}" width="46" height="46" alt=""/>
-        </div>
-        <div class="detail-glow-line"></div>
-        <div style="text-align:center;font-size:13px;color:var(--ios-label-2);line-height:1.6;padding:0 8px">${c.desc}</div>
+    <div class="sheet-body" style="padding:0 20px 22px">
+      <div class="item-detail-title-block">
+        <div class="item-detail-title" style="color:var(--ios-accent-bright)">${c.name}</div>
       </div>
-      <div class="detail-kpi-grid" style="margin-bottom:8px">
-        <div class="detail-kpi-box"><div style="font-size:11px;color:var(--ios-label-3)">现价</div><div style="font-size:15.5px;font-weight:750;color:var(--ios-accent-bright);font-variant-numeric:tabular-nums">${c.price}</div></div>
-        <div class="detail-kpi-box"><div style="font-size:11px;color:var(--ios-label-3)">7 日趋势</div><div style="font-size:15.5px;font-weight:750;color:${c.trend >= 0 ? "var(--ios-green)" : "var(--ios-red)"};font-variant-numeric:tabular-nums">${c.trend >= 0 ? "+" : ""}${c.trend.toFixed(1)}%</div></div>
-        <div class="detail-kpi-box"><div style="font-size:11px;color:var(--ios-label-3)">24h 交易量</div><div style="font-size:15.5px;font-weight:750;color:var(--ios-label);font-variant-numeric:tabular-nums">${c.vol}</div></div>
+      <div class="detail-art-clean">
+        <img src="${c.icon}" width="46" height="46" alt=""/>
       </div>
-      <div style="text-align:center;font-size:11.5px;color:var(--ios-label-3)">1 div = 148.5 ex · ${POT_DATA.league}</div>
+      <div class="detail-glow-line"></div>
+      <div style="text-align:center;font-size:13.5px;color:var(--ios-label-2);line-height:1.62;padding:0 10px">${c.desc}</div>
+
+      <div class="sheet-hairline"></div>
+      <div class="detail-kpi-strip">
+        <div class="detail-kpi-cell">
+          <span style="font-size:11px;color:var(--ios-label-3)">现价</span>
+          <span style="font-size:16px;font-weight:750;color:var(--ios-accent-bright);font-variant-numeric:tabular-nums">${c.price}</span>
+        </div>
+        <div class="detail-kpi-cell">
+          <span style="font-size:11px;color:var(--ios-label-3)">7 日趋势</span>
+          <span style="font-size:16px;font-weight:750;color:${c.trend >= 0 ? "var(--ios-green)" : "var(--ios-red)"};font-variant-numeric:tabular-nums">${c.trend >= 0 ? "+" : ""}${c.trend.toFixed(1)}%</span>
+        </div>
+        <div class="detail-kpi-cell">
+          <span style="font-size:11px;color:var(--ios-label-3)">24h 交易量</span>
+          <span style="font-size:16px;font-weight:750;color:var(--ios-label);font-variant-numeric:tabular-nums">${c.vol}</span>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:11.5px;color:var(--ios-label-3);margin-top:10px">1 div = 148.5 ex · ${POT_DATA.league}</div>
     </div>
   `;
 }
 
-// Unified Detail Sheet 2: Unique (aligned with iOS 27 sheet shell, official centered text & colors, no icon halo)
+// Unified Detail Sheet 2: Unique (Apple HIG zero-nested-box sheet, official centered typography, no icon halo)
 function renderUniqueDetailSheet() {
   const u = POT_DATA.uniques.find(x => x.id === state.sheetPayload) || POT_DATA.uniques[1];
   const isRunic = !!u.variant;
   return `
     <div class="item-detail-topbar">
-      <div style="display:flex;align-items:center;gap:5px">
-        <span class="ios-tag muted">传奇</span>
-        ${u.variant ? `<span class="ios-tag rune">${u.variant}</span>` : ""}
-      </div>
+      <span class="item-detail-kicker">
+        <span>传奇</span>
+        ${u.variant ? `<span style="color:var(--poe-list-rune);font-weight:600">· ${u.variant}</span>` : ""}
+      </span>
       <span></span>
       <div style="text-align:right"><button class="sheet-close-orb" style="margin-left:auto" data-close-sheet="1">${ICO.close}</button></div>
     </div>
-    <div class="sheet-body" style="padding-top:0">
-      <div class="detail-official-card">
-        <div class="item-detail-title-block" style="padding-bottom:8px">
-          <div class="item-detail-title" style="color:var(--poe-list-unique)">${u.name}</div>
-          <div class="item-detail-sub" style="color:var(--poe-list-unique)">${u.base}</div>
-        </div>
-        <div class="detail-art-clean">
-          <img src="${u.icon}" width="48" height="48" alt=""/>
-        </div>
-        <div style="text-align:center;font-size:12.5px;color:var(--ios-label-2);line-height:1.58">
-          ${u.props.map(([k,v]) => `<div><span style="color:var(--ios-label-3)">${k}：</span><span style="color:var(--ios-label);font-weight:500">${v}</span></div>`).join("")}
-          ${(u.implicits || []).map(im => `<div style="color:var(--poe-list-magic);margin-top:4px">${im}</div>`).join("")}
-        </div>
-        <div class="detail-glow-line ${isRunic ? "runic" : "unique"}"></div>
-        <div style="text-align:center;font-size:13.5px;color:var(--poe-list-magic);line-height:1.62">
-          ${u.mods.map(m => `<div>${m}</div>`).join("")}
-        </div>
-        <div style="text-align:center;font-size:12px;font-style:italic;color:var(--poe-list-unique);opacity:0.78;margin-top:10px">${u.flavour}</div>
+    <div class="sheet-body" style="padding:0 20px 22px">
+      <div class="item-detail-title-block">
+        <div class="item-detail-title" style="color:var(--poe-list-unique)">${u.name}</div>
+        <div class="item-detail-sub" style="color:var(--poe-list-unique)">${u.base}</div>
       </div>
+      <div class="detail-art-clean">
+        <img src="${u.icon}" width="48" height="48" alt=""/>
+      </div>
+      <div style="text-align:center;font-size:12.5px;color:var(--ios-label-2);line-height:1.58">
+        ${u.props.map(([k,v]) => `<div><span style="color:var(--ios-label-3)">${k}：</span><span style="color:var(--ios-label);font-weight:500">${v}</span></div>`).join("")}
+        ${(u.implicits || []).map(im => `<div style="color:var(--poe-list-magic);margin-top:4px">${im}</div>`).join("")}
+      </div>
+      <div class="detail-glow-line ${isRunic ? "runic" : "unique"}"></div>
+      <div style="text-align:center;font-size:13.5px;color:var(--poe-list-magic);line-height:1.65">
+        ${u.mods.map(m => `<div>${m}</div>`).join("")}
+      </div>
+      <div style="text-align:center;font-size:12px;font-style:italic;color:var(--poe-list-unique);opacity:0.78;margin-top:10px">${u.flavour}</div>
 
-      <div class="detail-kpi-grid" style="margin-bottom:12px">
-        <div class="detail-kpi-box"><div style="font-size:11px;color:var(--ios-label-3)">现价</div><div style="font-size:15.5px;font-weight:750;color:var(--ios-accent-bright);font-variant-numeric:tabular-nums">${u.price}</div></div>
-        <div class="detail-kpi-box"><div style="font-size:11px;color:var(--ios-label-3)">7 日趋势</div><div style="font-size:15.5px;font-weight:750;color:${u.trend >= 0 ? "var(--ios-green)" : "var(--ios-red)"};font-variant-numeric:tabular-nums">${u.trend >= 0 ? "+" : ""}${u.trend}%</div></div>
-        <div class="detail-kpi-box"><div style="font-size:11px;color:var(--ios-label-3)">在售数量</div><div style="font-size:15.5px;font-weight:750;color:var(--ios-label);font-variant-numeric:tabular-nums">${u.listings}</div></div>
+      <div class="sheet-hairline"></div>
+      <div class="detail-kpi-strip" style="margin-bottom:14px">
+        <div class="detail-kpi-cell">
+          <span style="font-size:11px;color:var(--ios-label-3)">现价</span>
+          <span style="font-size:16px;font-weight:750;color:var(--ios-accent-bright);font-variant-numeric:tabular-nums">${u.price}</span>
+        </div>
+        <div class="detail-kpi-cell">
+          <span style="font-size:11px;color:var(--ios-label-3)">7 日趋势</span>
+          <span style="font-size:16px;font-weight:750;color:${u.trend >= 0 ? "var(--ios-green)" : "var(--ios-red)"};font-variant-numeric:tabular-nums">${u.trend >= 0 ? "+" : ""}${u.trend}%</span>
+        </div>
+        <div class="detail-kpi-cell">
+          <span style="font-size:11px;color:var(--ios-label-3)">在售数量</span>
+          <span style="font-size:16px;font-weight:750;color:var(--ios-label);font-variant-numeric:tabular-nums">${u.listings}</span>
+        </div>
       </div>
       <button class="ios-primary-btn" style="height:46px" data-go-close="market-results">在市集搜索</button>
     </div>
   `;
 }
 
-// Unified Detail Sheet 3: Skill Gem (aligned with iOS 27 sheet shell, official centered text & colors, no icon halo)
+// Unified Detail Sheet 3: Skill Gem (Apple HIG zero-nested-box sheet, official centered typography, no icon halo)
 function renderGemDetailSheet() {
   return `
     <div class="item-detail-topbar">
-      <span style="text-align:left"><span class="ios-tag muted">技能宝石</span></span>
+      <span class="item-detail-kicker">技能宝石</span>
       <span></span>
       <div style="text-align:right"><button class="sheet-close-orb" style="margin-left:auto" data-close-sheet="1">${ICO.close}</button></div>
     </div>
-    <div class="sheet-body" style="padding-top:0">
-      <div class="detail-official-card" style="margin-bottom:0">
-        <div class="item-detail-title-block" style="padding-bottom:8px">
-          <div class="item-detail-title" style="color:var(--poe-list-gem)">剔骨</div>
-          <div class="item-detail-sub" style="color:var(--poe-list-gem)">攻击 · 近战 · 斩击 · 物理</div>
-        </div>
-        <div class="detail-art-clean">
-          <img src="${ASSET("skill-icons/duelistkillzone.webp")}" width="46" height="46" alt=""/>
-        </div>
-        <div style="max-width:250px;margin:0 auto;font-size:12.5px;line-height:1.68;font-variant-numeric:tabular-nums">
-          <div style="display:flex;justify-content:space-between"><span style="color:var(--ios-label-3)">魔力消耗</span><span style="color:var(--ios-label);font-weight:500">24</span></div>
-          <div style="display:flex;justify-content:space-between"><span style="color:var(--ios-label-3)">攻击伤害</span><span style="color:var(--ios-label);font-weight:500">基础伤害的 265%</span></div>
-          <div style="display:flex;justify-content:space-between"><span style="color:var(--ios-label-3)">需求</span><span style="color:var(--ios-label);font-weight:500">等级 72, 148 敏捷</span></div>
-        </div>
-        <div class="detail-glow-line gem"></div>
-        <div style="text-align:center;font-size:13px;color:var(--ios-label-2);line-height:1.6;margin-bottom:10px">
-          瞬步切入前方区域并发动交叉斩击，对流血目标造成额外终结伤害。
-        </div>
-        <div style="text-align:center;font-size:13.5px;color:var(--poe-list-magic);line-height:1.62">
-          <div>对处于流血状态的敌人总伤害提高 35%</div>
-          <div>品质 +20%：攻击速度提高 10%</div>
-        </div>
+    <div class="sheet-body" style="padding:0 20px 24px">
+      <div class="item-detail-title-block">
+        <div class="item-detail-title" style="color:var(--poe-list-gem)">剔骨</div>
+        <div class="item-detail-sub" style="color:var(--poe-list-gem)">攻击 · 近战 · 斩击 · 物理</div>
+      </div>
+      <div class="detail-art-clean">
+        <img src="${ASSET("skill-icons/duelistkillzone.webp")}" width="46" height="46" alt=""/>
+      </div>
+      <div style="max-width:250px;margin:0 auto;font-size:12.5px;line-height:1.72;font-variant-numeric:tabular-nums">
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--ios-label-3)">魔力消耗</span><span style="color:var(--ios-label);font-weight:500">24</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--ios-label-3)">攻击伤害</span><span style="color:var(--ios-label);font-weight:500">基础伤害的 265%</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--ios-label-3)">需求</span><span style="color:var(--ios-label);font-weight:500">等级 72, 148 敏捷</span></div>
+      </div>
+      <div class="detail-glow-line gem"></div>
+      <div style="text-align:center;font-size:13px;color:var(--ios-label-2);line-height:1.62;margin-bottom:10px">
+        瞬步切入前方区域并发动交叉斩击，对流血目标造成额外终结伤害。
+      </div>
+      <div style="text-align:center;font-size:13.5px;color:var(--poe-list-magic);line-height:1.65">
+        <div>对处于流血状态的敌人总伤害提高 35%</div>
+        <div>品质 +20%：攻击速度提高 10%</div>
       </div>
     </div>
   `;
 }
 
-// Unified Detail Sheet 4: Market Listing (iOS 27 sheet shell + official centered 3-column layout, no icon halo)
+// Unified Detail Sheet 4: Market Listing (Apple HIG zero-nested-box sheet, official centered 3-column typography, no icon halo)
 function renderMarketListingSheet() {
   const item = POT_DATA.marketListings.find(x => x.id === state.sheetPayload) || POT_DATA.marketListings[0];
   const isUnique = item.rarity === "Unique";
@@ -2291,73 +2285,78 @@ function renderMarketListingSheet() {
 
   return `
     <div class="item-detail-topbar">
-      <div style="display:flex;align-items:center;gap:5px">
-        <span class="ios-tag muted">${isUnique ? "传奇" : "稀有"}</span>
-        ${item.variant ? `<span class="ios-tag rune">${item.variant}</span>` : ""}
-      </div>
+      <span class="item-detail-kicker">
+        <span>${isUnique ? "传奇" : "稀有"}</span>
+        ${item.variant ? `<span style="color:var(--poe-list-rune);font-weight:600">· ${item.variant}</span>` : ""}
+      </span>
       <span></span>
       <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px">
-        <button class="ios-tag ${state.marketShowTiers ? "gold" : "muted"}" style="height:28px;padding:0 10px;border-radius:999px;font-size:11.5px" data-action="toggle-market-tiers">${state.marketShowTiers ? "阶数 · 开" : "阶数"}</button>
+        <button class="detail-toggle-text ${state.marketShowTiers ? "active" : ""}" data-action="toggle-market-tiers">${state.marketShowTiers ? "阶数 · 开" : "阶数"}</button>
         <button class="sheet-close-orb" style="width:28px;height:28px" data-close-sheet="1">${ICO.close}</button>
       </div>
     </div>
-    <div class="sheet-body" style="padding:0 16px 18px">
-      <div class="detail-official-card">
-        <div class="item-detail-title-block" style="padding-bottom:6px">
-          <div class="item-detail-title" style="color:${titleColor}">${item.name}</div>
-          <div class="item-detail-sub" style="color:${titleColor}">${item.base}</div>
-        </div>
+    <div class="sheet-body" style="padding:0 18px 20px">
+      <div class="item-detail-title-block" style="padding-bottom:6px">
+        <div class="item-detail-title" style="color:${titleColor}">${item.name}</div>
+        <div class="item-detail-sub" style="color:${titleColor}">${item.base}</div>
+      </div>
 
-        <div class="detail-art-clean" style="margin-bottom:6px">
-          <img src="${item.icon}" width="42" height="42" alt=""/>
-          <div style="display:flex;flex-direction:column;gap:3px;text-align:left">
-            <div style="font-size:11.5px;color:var(--ios-label-3);font-family:var(--font-mono)">iLv ${item.ilvl}${item.dps ? ` · <span style="color:var(--ios-accent-bright);font-weight:650">DPS ${item.dps}</span>` : ""}</div>
-            ${item.sockets.length ? `<div style="display:flex;gap:5px">${item.sockets.map(s => s ? `<img src="${s}" width="16" height="16" alt=""/>` : `<span style="width:14px;height:14px;border-radius:50%;border:1.5px solid #8a734b;display:inline-block"></span>`).join("")}</div>` : ""}
-          </div>
-        </div>
-
-        <div style="text-align:center;font-size:12px;color:var(--ios-label-2);line-height:1.48;font-variant-numeric:tabular-nums">
-          ${item.props.map(([k,v,aug]) => `<div><span style="color:var(--ios-label-3)">${k}：</span><span style="color:${aug ? "var(--poe-list-magic)" : "var(--ios-label)"};font-weight:500">${v}</span></div>`).join("")}
-          <div style="margin-top:3px"><span style="color:var(--ios-label-3)">需求：</span><span style="color:var(--ios-label);font-weight:500">${item.req}</span></div>
-          ${item.implicit ? `<div style="color:var(--poe-list-magic);margin-top:4px">${item.implicit}</div>` : ""}
-          ${item.runeMod ? `<div style="color:var(--poe-list-rune);margin-top:2px">${item.runeMod}</div>` : ""}
-        </div>
-
-        <div class="detail-glow-line ${tone}" style="margin:8px 10px"></div>
-
-        <div style="display:flex;flex-direction:column;gap:2px">
-          ${allMods.map(m => {
-            const left = m.veiled ? "后?" : m.tier ? `${m.side === "prefix" ? "前" : "后"}T${m.tier}` : "";
-            const color = m.src === "fractured" ? "var(--poe-list-fractured)" : m.src === "desecrated" ? "var(--poe-list-desecrated)" : m.src === "crafted" ? "var(--poe-list-crafted)" : "var(--poe-list-magic)";
-            const bg = m.src === "fractured" ? "rgba(201,179,126,0.10)" : m.src === "desecrated" ? "rgba(154,199,62,0.10)" : m.src === "crafted" ? "rgba(180,180,255,0.10)" : "transparent";
-            return `
-              <div class="detail-3col-mod ${state.marketShowTiers ? "" : "plain"}" style="background:${bg}">
-                ${state.marketShowTiers ? `<span style="font-family:var(--font-mono);font-size:10.5px;font-weight:650;color:${m.tier === 1 ? "var(--ios-accent-bright)" : "var(--ios-label-3)"}">${left}</span>` : ""}
-                <span style="text-align:center;font-size:12.5px;color:${color}">${m.veiled ? "░░ 未显现的渎灵后缀 ░░" : m.text}${m.src === "fractured" ? "（分裂）" : ""}</span>
-                ${state.marketShowTiers ? `<span style="text-align:right;font-family:var(--font-mono);font-size:10px;color:var(--ios-label-3)">${m.range || ""}</span>` : ""}
-              </div>
-            `;
-          }).join("")}
+      <div class="detail-art-clean" style="margin-bottom:6px">
+        <img src="${item.icon}" width="42" height="42" alt=""/>
+        <div style="display:flex;flex-direction:column;gap:3px;text-align:left">
+          <div style="font-size:11.5px;color:var(--ios-label-3);font-family:var(--font-mono)">iLv ${item.ilvl}${item.dps ? ` · <span style="color:var(--ios-label);font-weight:650">DPS ${item.dps}</span>` : ""}</div>
+          ${item.sockets.length ? `<div style="display:flex;gap:5px">${item.sockets.map(s => s ? `<img src="${s}" width="16" height="16" alt=""/>` : `<span style="width:14px;height:14px;border-radius:50%;border:1.5px solid #8a734b;display:inline-block"></span>`).join("")}</div>` : ""}
         </div>
       </div>
 
-      <div class="detail-price-strip">
-        <img src="${item.priceIcon}" width="24" height="24" alt=""/>
-        <span style="font-size:19px;font-weight:750;color:var(--ios-accent-bright);font-variant-numeric:tabular-nums">${item.priceAmount}</span>
-        <span style="font-size:13.5px;color:var(--ios-label-2)">${item.priceCur}</span>
-        <span style="margin-left:auto;font-size:12px;color:var(--ios-label-3)">${item.fee || ""}</span>
+      <div style="text-align:center;font-size:12.5px;color:var(--ios-label-2);line-height:1.5;font-variant-numeric:tabular-nums">
+        ${item.props.map(([k,v,aug]) => `<div><span style="color:var(--ios-label-3)">${k}：</span><span style="color:${aug ? "var(--poe-list-magic)" : "var(--ios-label)"};font-weight:500">${v}</span></div>`).join("")}
+        <div style="margin-top:3px"><span style="color:var(--ios-label-3)">需求：</span><span style="color:var(--ios-label);font-weight:500">${item.req}</span></div>
+        ${item.implicit ? `<div style="color:var(--poe-list-magic);margin-top:5px">${item.implicit}</div>` : ""}
+        ${item.runeMod ? `<div style="color:var(--poe-list-rune);margin-top:2px">${item.runeMod}</div>` : ""}
       </div>
 
-      <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ios-label-2);margin-bottom:9px;padding:0 2px">
-        <span style="width:7px;height:7px;border-radius:50%;background:var(--ios-green)"></span>
-        <span>${item.seller}</span>
-        <span style="color:var(--ios-label-3)">· ${item.instant ? "即刻购买" : "在线"} · ${item.ago}</span>
+      <div class="detail-glow-line ${tone}" style="margin:9px 14px"></div>
+
+      <div style="display:flex;flex-direction:column;gap:2.5px">
+        ${allMods.map(m => {
+          const left = m.veiled ? "后?" : m.tier ? `${m.side === "prefix" ? "前" : "后"}T${m.tier}` : "";
+          const color = m.src === "fractured" ? "var(--poe-list-fractured)" : m.src === "desecrated" ? "var(--poe-list-desecrated)" : m.src === "crafted" ? "var(--poe-list-crafted)" : "var(--poe-list-magic)";
+          return `
+            <div class="detail-3col-mod ${state.marketShowTiers ? "" : "plain"}">
+              ${state.marketShowTiers ? `<span style="font-family:var(--font-mono);font-size:10.5px;font-weight:650;color:${m.tier === 1 ? "var(--ios-accent-bright)" : "var(--ios-label-3)"}">${left}</span>` : ""}
+              <span style="text-align:center;font-size:13px;line-height:1.42;color:${color}">${m.veiled ? "░░ 未显现的渎灵后缀 ░░" : m.text}${m.src === "fractured" ? "（分裂）" : ""}</span>
+              ${state.marketShowTiers ? `<span style="text-align:right;font-family:var(--font-mono);font-size:10px;color:var(--ios-label-3)">${m.range || ""}</span>` : ""}
+            </div>
+          `;
+        }).join("")}
       </div>
 
-      <div class="detail-action-row" style="margin-bottom:8px">
-        <button class="detail-sec-action" data-go-close="market-build">${ICO.searchSm}<span>找相似</span></button>
-        <button class="detail-sec-action" data-go-close="craft-sim">${ICO.hammer}<span>放进做装</span></button>
-        <button class="detail-sec-action" data-action="copy-listing-link">${state.marketCopied ? ICO.check : ICO.link}<span>${state.marketCopied ? "已复制" : "复制链接"}</span></button>
+      <div class="sheet-hairline" style="margin:12px 0 10px"></div>
+
+      <!-- Borderless Price + Seller Row (zero background color block) -->
+      <div class="detail-price-row">
+        <div style="display:flex;align-items:center;gap:7px">
+          <img src="${item.priceIcon}" width="24" height="24" alt=""/>
+          <span style="font-size:20px;font-weight:750;color:var(--ios-accent-bright);font-variant-numeric:tabular-nums">${item.priceAmount}</span>
+          <span style="font-size:13.5px;color:var(--ios-label-2)">${item.priceCur}</span>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--ios-label-3)">
+          ${item.fee ? `<div>${item.fee}</div>` : ""}
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ios-label-3);padding:0 2px">
+        <span style="width:6.5px;height:6.5px;border-radius:50%;background:var(--ios-green)"></span>
+        <span style="color:var(--ios-label-2)">${item.seller}</span>
+        <span>· ${item.instant ? "即刻购买" : "在线"} · ${item.ago}</span>
+      </div>
+
+      <!-- Single Hairline Secondary Actions Row -->
+      <div class="detail-ghost-actions">
+        <button class="detail-ghost-btn" data-go-close="market-build">${ICO.searchSm}<span>找相似</span></button>
+        <button class="detail-ghost-btn" data-go-close="craft-sim">${ICO.hammer}<span>放进做装</span></button>
+        <button class="detail-ghost-btn" data-action="copy-listing-link">${state.marketCopied ? ICO.check : ICO.link}<span>${state.marketCopied ? "已复制" : "复制链接"}</span></button>
       </div>
 
       <button class="ios-primary-btn ${state.marketTraveled ? "success" : ""}" style="height:46px" data-action="travel-hideout">
