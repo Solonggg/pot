@@ -646,6 +646,7 @@ struct CraftScreen: View {
     @State private var classes: [String: CraftClass] = [:]
     /// 底部固定操作坞当前通货分组（基础 / 稀有 / 定向 / 插槽）
     @State private var dockSectionKey: String = "ios.craft.groupBasic"
+    @State private var retrySpin = 0
     @Namespace private var dockTabIndicator
 
     var body: some View {
@@ -653,7 +654,7 @@ struct CraftScreen: View {
         NavigationStack {
             VStack(spacing: 0) {
                 baseToolBar
-                if let b = model.blocked { Banner(systemName: "exclamationmark.circle", text: b) }
+                if let b = model.blocked { Banner(systemName: "exclamationmark.circle.fill", text: b) }
                 if let engine = model.engine {
                     let chances = model.cachedChances
                     // 上半区：固定黑曜石物品舞台
@@ -690,9 +691,11 @@ struct CraftScreen: View {
                     .accessibilityLabel(store.t("ios.craft.undo"))
 
                     Button {
+                        retrySpin += 1
                         withAnimation(Motion.snappy) { model.retry(reason: reason) }
                     } label: {
                         Image(systemName: "arrow.clockwise")
+                            .symbolEffect(.rotate, value: retrySpin)
                     }
                     .disabled(!model.canRetry)
                     .accessibilityLabel(store.t("ios.craft.retry"))
@@ -700,7 +703,7 @@ struct CraftScreen: View {
                     Button {
                         withAnimation(Motion.snappy) { model.load(store.gameData) }
                     } label: {
-                        Image(systemName: "arrow.counterclockwise")
+                        Image(systemName: "trash")
                     }
                     .disabled(!canReset)
                     .accessibilityLabel(store.t("ios.craft.reset"))

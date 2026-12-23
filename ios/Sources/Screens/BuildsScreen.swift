@@ -151,7 +151,7 @@ struct BuildsScreen: View {
                         )
                         if filtered.isEmpty {
                             EmptyState(
-                                systemName: "shield.slash",
+                                systemName: (query.isEmpty && !hasFilter) ? "tray.fill" : "magnifyingglass",
                                 title: store.t("builds.empty.list"),
                                 detail: ""
                             )

@@ -13,7 +13,7 @@ struct PotApp: App {
         WindowGroup {
             Group {
                 if store.dbUnavailable {
-                    EmptyState(systemName: "exclamationmark.triangle", title: store.t("ios.db.unavailable"), detail: "")
+                    EmptyState(systemName: "exclamationmark.triangle.fill", title: store.t("ios.db.unavailable"), detail: "")
                         .frame(maxHeight: .infinity, alignment: .top)
                 } else {
                     rootTabs

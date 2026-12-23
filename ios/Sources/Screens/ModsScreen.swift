@@ -232,7 +232,9 @@ struct ModsScreen: View {
     /// 区间摘要行 32：金色图标与文字 · 右侧清除。
     private var rangeBar: some View {
         HStack(spacing: 6) {
-            Image(systemName: "line.3.horizontal.decrease").font(.system(size: 12))
+            Image(systemName: "line.3.horizontal.decrease.circle.fill")
+                .font(.system(size: 13.5))
+                .symbolRenderingMode(.hierarchical)
             Text(store.t("ios.mods.ilvlRange", ["min": range.min.map { "\($0)" } ?? "", "max": range.max.map { "\($0)" } ?? ""]))
                 .font(.system(size: 12).monospacedDigit())
             Spacer(minLength: 0)

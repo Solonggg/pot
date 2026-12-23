@@ -2211,9 +2211,13 @@ struct PassiveTreeBlueprintCard: View {
                     Spacer()
                     if hasTree && ascendancyId != nil {
                         Button { openFull(asc: true, skill: nil) } label: {
-                            Text("\(store.t("builds.passive.ascTree")) ↗")
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(Palette.gold)
+                            HStack(spacing: 3) {
+                                Text(store.t("builds.passive.ascTree"))
+                                Image(systemName: "arrow.up.right")
+                                    .font(.system(size: 9.5, weight: .semibold))
+                            }
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Palette.gold)
                         }
                         .buttonStyle(.plain)
                     }
@@ -2451,9 +2455,13 @@ struct PassiveTreeBlueprintCard: View {
                     .foregroundStyle(Palette.fg)
                 Spacer()
                 Button { openFull(asc: node.ascendancyId != nil, skill: node.skill) } label: {
-                    Text("\(store.t("builds.passive.openFull")) ↗")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Palette.gold)
+                    HStack(spacing: 3) {
+                        Text(store.t("builds.passive.openFull"))
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.system(size: 9.5, weight: .semibold))
+                    }
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Palette.gold)
                 }
                 .buttonStyle(.plain)
                 Button { inspectedSkill = nil } label: {
@@ -2940,8 +2948,9 @@ private struct PassiveTreeFullScreenView: View {
                         .buttonStyle(.plain)
 
                         Button { summaryOpen = true } label: {
-                            Image(systemName: "list.bullet.rectangle")
+                            Image(systemName: "chart.bar.doc.horizontal")
                                 .font(.system(size: 14, weight: .medium))
+                                .symbolRenderingMode(.hierarchical)
                                 .foregroundStyle(ObsidianStage.fg)
                                 .frame(width: 36, height: 36)
                         }

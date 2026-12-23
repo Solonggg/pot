@@ -113,7 +113,7 @@ struct PricesScreen: View {
                 VStack(spacing: 0) {
                     if partialFailed > 0 {
                         Banner(
-                            systemName: "exclamationmark.triangle",
+                            systemName: "exclamationmark.triangle.fill",
                             text: store.lang == .en
                                 ? "\(partialFailed) categories failed to load"
                                 : store.lang == .tw
@@ -124,7 +124,7 @@ struct PricesScreen: View {
                         )
                     }
                     if league.fellBack, !store.league.isEmpty {
-                        Banner(systemName: "exclamationmark.triangle",
+                        Banner(systemName: "exclamationmark.triangle.fill",
                                text: store.t("prices.leagueFellBack", ["global": store.league, "league": league.value]))
                     }
                     CompactSearchFilterBar(
@@ -161,7 +161,7 @@ struct PricesScreen: View {
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button { Task { await sync() } } label: {
-                        Image(systemName: "arrow.triangle.2.circlepath")
+                        Image(systemName: "arrow.trianglehead.2.clockwise")
                             .symbolEffect(.rotate, options: .repeat(.continuous), isActive: syncing)
                     }
                     .accessibilityLabel(store.t("prices.sync.now"))
@@ -214,14 +214,14 @@ struct PricesScreen: View {
             }
             .padding(.horizontal, 16)
         } else if let error {
-            EmptyState(systemName: "icloud.slash", title: store.t("prices.loadFail"), detail: error,
+            EmptyState(systemName: "icloud.slash.fill", title: store.t("prices.loadFail"), detail: error,
                        actionTitle: store.t("ios.error.retry")) { retry() }
         } else if offline && syncedAt == nil && entries.isEmpty {
             EmptyState(systemName: "wifi.slash", title: store.t("prices.loadFail"), detail: store.t("ios.offline.noCache"),
                        actionTitle: store.t("ios.error.retry")) { retry() }
         } else if list.isEmpty {
             if search.isEmpty {
-                EmptyState(systemName: "tray", title: store.t("prices.empty"), detail: store.t("ios.prices.emptyHint"))
+                EmptyState(systemName: "tray.fill", title: store.t("prices.empty"), detail: store.t("ios.prices.emptyHint"))
             } else {
                 EmptyState(systemName: "magnifyingglass", title: store.t("ios.search.noMatch"), detail: store.t("ios.search.noMatchHint"))
             }

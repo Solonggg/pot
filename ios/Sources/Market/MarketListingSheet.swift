@@ -461,7 +461,9 @@ struct MarketListingSheet: View {
     private func ghostAction(_ icon: String, _ title: String, _ perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
             HStack(spacing: 5) {
-                Image(systemName: icon).font(.system(size: 13.5, weight: .medium))
+                Image(systemName: icon)
+                    .font(.system(size: 13.5, weight: .medium))
+                    .contentTransition(.symbolEffect(.replace))
                 Text(title).font(.system(size: 13, weight: .medium)).lineLimit(1)
             }
             .foregroundStyle(Palette.fg2)

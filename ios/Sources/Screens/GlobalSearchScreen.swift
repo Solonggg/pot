@@ -175,24 +175,24 @@ struct GlobalSearchScreen: View {
                 shortcutRow("chart.line.uptrend.xyaxis", store.t("prices.kindCurrency"), Palette.gold) {
                     store.economySection = "currency"; store.tab = "economy"
                 }
-                Hairline(indent: 52)
+                Hairline(indent: 54)
                 shortcutRow("sparkles", store.t("prices.kindUnique"), Palette.unique) {
                     store.economySection = "unique"; store.tab = "economy"
                 }
-                Hairline(indent: 52)
-                shortcutRow("bag", store.t("ios.market.tab"), Palette.gold) {
+                Hairline(indent: 54)
+                shortcutRow("storefront", store.t("ios.market.tab"), Palette.gold) {
                     store.economySection = "market"; store.tab = "economy"
                 }
-                Hairline(indent: 52)
+                Hairline(indent: 54)
                 shortcutRow(asset: "TabBuilds", store.t("view.builds.title"), Palette.ember) {
                     store.tab = "builds"
                 }
-                Hairline(indent: 52)
-                shortcutRow("hammer", store.t("view.craftsim.title"), Palette.magic) {
+                Hairline(indent: 54)
+                shortcutRow("hammer.fill", store.t("view.craftsim.title"), Palette.magic) {
                     store.tab = "craft"
                 }
-                Hairline(indent: 52)
-                shortcutRow("list.bullet.rectangle", store.t("view.mods.title"), Palette.gem) {
+                Hairline(indent: 54)
+                shortcutRow("text.magnifyingglass", store.t("view.mods.title"), Palette.gem) {
                     store.codexSection = "mods"; store.tab = "codex"
                 }
             }
@@ -203,16 +203,13 @@ struct GlobalSearchScreen: View {
     private func shortcutRow(_ icon: String, _ title: String, _ tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 28)
+                SoftIconBadge(systemName: icon, color: tint)
                 Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.fg)
                 Spacer()
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, 14)
-            .frame(height: 50)
+            .frame(height: 52)
         }
         .buttonStyle(RowPressStyle())
     }
@@ -220,19 +217,13 @@ struct GlobalSearchScreen: View {
     private func shortcutRow(asset: String, _ title: String, _ tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(asset)
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 17, height: 17)
-                    .foregroundStyle(tint)
-                    .frame(width: 28)
+                SoftIconBadge(asset: asset, color: tint)
                 Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.fg)
                 Spacer()
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, 14)
-            .frame(height: 50)
+            .frame(height: 52)
         }
         .buttonStyle(RowPressStyle())
     }

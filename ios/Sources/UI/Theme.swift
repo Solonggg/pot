@@ -386,8 +386,10 @@ struct CompactSearchFilterBar: View {
             if let filterTitle, let onFilterTap {
                 Button(action: onFilterTap) {
                     HStack(spacing: 5) {
-                        Image(systemName: filterSystemImage ?? "line.3.horizontal.decrease")
-                            .font(.system(size: 12, weight: .medium))
+                        Image(systemName: filterSystemImage ?? (filterActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease"))
+                            .font(.system(size: (filterActive && filterSystemImage == nil) ? 13.5 : 12, weight: .medium))
+                            .symbolRenderingMode(.hierarchical)
+                            .contentTransition(.symbolEffect(.replace))
                         Text(filterTitle)
                             .font(.system(size: 13, weight: filterActive ? .semibold : .medium))
                             .lineLimit(1)
@@ -570,6 +572,41 @@ struct PrimaryButton: View {
     }
 }
 
+/// iOS 27 原生列表柔和圆角图标底块（28×28pt + .hierarchical 分层符号，复用于设置页与全局搜索快捷入口）
+struct SoftIconBadge: View {
+    let systemName: String?
+    let assetName: String?
+    let color: Color
+
+    init(systemName: String, color: Color) {
+        self.systemName = systemName
+        self.assetName = nil
+        self.color = color
+    }
+
+    init(asset: String, color: Color) {
+        self.systemName = nil
+        self.assetName = asset
+        self.color = color
+    }
+
+    var body: some View {
+        Group {
+            if let systemName {
+                Image(systemName: systemName)
+            } else if let assetName {
+                Image(assetName)
+            }
+        }
+        .font(.system(size: 14.5, weight: .semibold))
+        .symbolRenderingMode(.hierarchical)
+        .foregroundStyle(color)
+        .frame(width: 28, height: 28)
+        .background(color.opacity(Alpha.tint), in: continuousRect(7.5))
+        .overlay(continuousRect(7.5).strokeBorder(color.opacity(0.24), lineWidth: 0.5))
+    }
+}
+
 /// 提示条：圆角胶囊条，柔和警示色
 struct Banner: View {
     let systemName: String
@@ -579,7 +616,9 @@ struct Banner: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            Image(systemName: systemName).font(.system(size: 12.5, weight: .medium))
+            Image(systemName: systemName)
+                .font(.system(size: 14, weight: .medium))
+                .symbolRenderingMode(.hierarchical)
             Text(text).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
             Spacer(minLength: 4)
             if let actionTitle, let onAction {
@@ -601,7 +640,7 @@ struct Banner: View {
     }
 }
 
-/// 空态
+/// 空态（对齐 Apple iOS 26/27 ContentUnavailableView 分层符号比例）
 struct EmptyState: View {
     let systemName: String
     let title: String
@@ -612,10 +651,11 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: systemName)
-                .font(.system(size: 36, weight: .ultraLight))
-                .foregroundStyle(Palette.faint)
-                .frame(width: 48, height: 48)
-            Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.fg2).padding(.top, 8)
+                .font(.system(size: 38, weight: .medium))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(Palette.muted)
+                .frame(width: 52, height: 52)
+            Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.fg2).padding(.top, 6)
             if !detail.isEmpty {
                 Text(detail).font(.system(size: 13)).foregroundStyle(Palette.muted)
             }

@@ -12,6 +12,7 @@ struct MarketResultsView: View {
     let onBack: () -> Void
     let onEdit: () -> Void
     let onSimilar: (MarketQuery) -> Void
+    @State private var refreshSpin = 0
 
     private var classCode: String? { session.query.classCode ?? session.query.category.flatMap { MarketText.classCode(for: $0, data: store.gameData) } }
     private var watched: Bool { store.market.watch(for: session.query, league: session.league) != nil }
@@ -32,13 +33,17 @@ struct MarketResultsView: View {
                 } label: {
                     Image(systemName: watched ? "star.fill" : "star")
                         .foregroundStyle(watched ? Palette.gold : Palette.fg)
+                        .contentTransition(.symbolEffect(.replace))
+                        .symbolEffect(.bounce, value: watched)
                 }
                 .accessibilityLabel(store.t(watched ? "ios.market.unwatch" : "ios.market.watch"))
 
                 Button {
+                    refreshSpin += 1
                     rerun { await session.run(store.tradeApi, query: session.query, league: session.league, sort: session.sort) }
                 } label: {
                     Image(systemName: "arrow.clockwise")
+                        .symbolEffect(.rotate, value: refreshSpin)
                 }
                 .accessibilityLabel(store.t("ios.market.refresh"))
             }
@@ -83,11 +88,11 @@ struct MarketResultsView: View {
             .padding(16)
             .frame(maxHeight: .infinity)
         } else if let error = session.error {
-            EmptyState(systemName: "exclamationmark.triangle", title: store.t("ios.market.failed"), detail: errorText(error),
+            EmptyState(systemName: "exclamationmark.triangle.fill", title: store.t("ios.market.failed"), detail: errorText(error),
                        actionTitle: store.t("ios.error.retry")) { rerun { await session.run(store.tradeApi, query: session.query, league: session.league, sort: session.sort) } }
                 .frame(maxHeight: .infinity, alignment: .top)
         } else if session.results.isEmpty {
-            EmptyState(systemName: "tray", title: store.t("ios.market.empty"), detail: "", actionTitle: store.t("ios.market.editSearch"), action: onEdit)
+            EmptyState(systemName: "tray.fill", title: store.t("ios.market.empty"), detail: "", actionTitle: store.t("ios.market.editSearch"), action: onEdit)
                 .frame(maxHeight: .infinity, alignment: .top)
         } else {
             ScrollView {

@@ -12,13 +12,13 @@ struct SettingsScreen: View {
         ScrollView {
             VStack(spacing: 0) {
                 group(store.t("ios.settings.section.general")) {
-                    row(store.t("ios.settings.displayLang")) {
+                    row(store.t("ios.settings.displayLang"), icon: "globe", iconColor: .blue) {
                         PotSegment(options: [(Lang.cn, "简中"), (Lang.tw, "繁中"), (Lang.en, "English")],
                                    selection: Binding(get: { store.lang }, set: { store.setLang($0) }))
                     }
-                    Hairline(indent: 14)
+                    Hairline(indent: 54)
                     Button { showLeagues() } label: {
-                        row(store.t("app.league")) {
+                        row(store.t("app.league"), icon: "flag.fill", iconColor: Palette.gold) {
                             Text(store.league).font(.system(size: 15).monospacedDigit()).foregroundStyle(Palette.fg2)
                             if leagues.items.first(where: { $0.value == store.league })?.isCurrent == true {
                                 Text(store.t("ios.settings.leagueCurrent")).font(.system(size: 12)).foregroundStyle(Palette.muted)
@@ -30,7 +30,7 @@ struct SettingsScreen: View {
                 }
                 group(store.t("ios.settings.section.market")) {
                     accountRow
-                    Hairline(indent: 14)
+                    Hairline(indent: 54)
                     defenseRow
                 }
                 group(store.t("ios.settings.section.dataShort")) {
@@ -51,9 +51,9 @@ struct SettingsScreen: View {
                     manifestUpdateRow
                 }
                 group(store.t("ios.settings.section.notes")) {
-                    textRow(store.t("settings.system.sourcesTitle"), store.t("settings.system.sourcesDesc"))
-                    Hairline(indent: 14)
-                    textRow(store.t("settings.system.disclaimerTitle"), store.t("settings.system.disclaimerDesc"))
+                    textRow(store.t("settings.system.sourcesTitle"), store.t("settings.system.sourcesDesc"), icon: "info.circle.fill", iconColor: Palette.muted)
+                    Hairline(indent: 54)
+                    textRow(store.t("settings.system.disclaimerTitle"), store.t("settings.system.disclaimerDesc"), icon: "doc.plaintext.fill", iconColor: Palette.muted)
                 }
                 FootNote(lines: ["Pot \(appVersion)"])
             }
@@ -81,7 +81,8 @@ struct SettingsScreen: View {
         let up = store.dataUpdater
         let canInstall = up.checkResult?.hasUpdate == true && up.checkResult?.schemaCompatible == true
         let status = manifestStatusText(up)
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
+            SoftIconBadge(systemName: "arrow.down.circle.fill", color: Palette.gem)
             VStack(alignment: .leading, spacing: 2) {
                 Text(store.t("ios.settings.data.updateTitle")).font(.system(size: 15)).foregroundStyle(Palette.fg)
                 if let status {
@@ -149,8 +150,8 @@ struct SettingsScreen: View {
     /// 官网账号：未登录点了打开登录页；已登录显示账号名与退出
     @ViewBuilder private var accountRow: some View {
         if let name = store.trade.accountName {
-            HStack(spacing: 10) {
-                Circle().fill(Palette.success).frame(width: 8, height: 8)
+            HStack(spacing: 12) {
+                SoftIconBadge(systemName: "person.crop.circle.fill", color: Palette.success)
                 Text(store.t("ios.settings.tradeAccount") + " · " + name).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
                 Spacer(minLength: 8)
                 Button { Task { await store.trade.logout() } } label: {
@@ -159,16 +160,17 @@ struct SettingsScreen: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 14).frame(minHeight: 50)
+            .padding(.horizontal, 14).frame(minHeight: 52)
         } else {
             Button { store.tradeLoginShown = true } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
+                    SoftIconBadge(systemName: "person.crop.circle.fill", color: Palette.success)
                     Text(store.t("ios.settings.tradeAccount")).font(.system(size: 15)).foregroundStyle(Palette.fg)
                     Spacer(minLength: 8)
                     Text(store.t("ios.settings.tradeLogin")).font(.system(size: 14)).foregroundStyle(Palette.gold).fixedSize()
                     chevron
                 }
-                .padding(.horizontal, 14).frame(height: 50).contentShape(Rectangle())
+                .padding(.horizontal, 14).frame(height: 52).contentShape(Rectangle())
             }
             .buttonStyle(RowPressStyle())
         }
@@ -177,7 +179,10 @@ struct SettingsScreen: View {
     /// 防御偏好：护甲 / 闪避 / 能量护盾多选
     private var defenseRow: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(store.t("ios.settings.defensePref")).font(.system(size: 15)).foregroundStyle(Palette.fg)
+            HStack(spacing: 12) {
+                SoftIconBadge(systemName: "shield.lefthalf.filled", color: Palette.magic)
+                Text(store.t("ios.settings.defensePref")).font(.system(size: 15)).foregroundStyle(Palette.fg)
+            }
             @Bindable var market = store.market
             DefensePicker(selection: $market.defensePref)
         }
@@ -203,15 +208,16 @@ struct SettingsScreen: View {
         .padding(.top, 16)
     }
 
-    /// 设置行 48：左标题 15，右侧控件。
-    private func row<V: View>(_ title: String, @ViewBuilder trailing: () -> V) -> some View {
+    /// 设置行 52：左 28pt 柔和圆角图标 + 标题 15，右侧控件。
+    private func row<V: View>(_ title: String, icon: String, iconColor: Color, @ViewBuilder trailing: () -> V) -> some View {
         HStack(spacing: 12) {
+            SoftIconBadge(systemName: icon, color: iconColor)
             Text(title).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
             Spacer(minLength: 8)
             trailing()
         }
         .padding(.horizontal, 14)
-        .frame(height: 50)
+        .frame(height: 52)
     }
 
     /// 信息行 44：右侧 13 灰值。
@@ -225,8 +231,8 @@ struct SettingsScreen: View {
         .frame(height: 48)
     }
 
-    /// 说明行 44：点开弹层看全文。
-    private func textRow(_ title: String, _ text: String) -> some View {
+    /// 说明行 52：左 28pt 柔和圆角图标，点开弹层看全文。
+    private func textRow(_ title: String, _ text: String, icon: String, iconColor: Color) -> some View {
         Button {
             store.present {
                 VStack(alignment: .leading, spacing: 12) {
@@ -241,12 +247,13 @@ struct SettingsScreen: View {
             }
         } label: {
             HStack(spacing: 12) {
+                SoftIconBadge(systemName: icon, color: iconColor)
                 Text(title).font(.system(size: 15)).foregroundStyle(Palette.fg)
                 Spacer(minLength: 8)
                 chevron
             }
             .padding(.horizontal, 14)
-            .frame(height: 48)
+            .frame(height: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPressStyle())
