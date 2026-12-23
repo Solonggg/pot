@@ -149,11 +149,11 @@ const HIG_NOTES = {
   },
   "market-results": {
     title: "市集 · 搜索结果页",
-    summary: "结果卡片直接沿用详情页的官方居中排版与三栏词缀结构（前T1 | 居中正文 | 数值范围），列表与详情视觉 100% 连贯且克制零多余色块。",
+    summary: "结果卡片直接沿用详情页的官方居中排版：左列轻标前/后 T 阶，居中词缀行内随值附带等宽淡色范围，列表与详情视觉 100% 同构。",
     rules: [
-      "每张结果卡顶部一行呈现无光晕物品原画、iLv/DPS/插槽与右侧价格，主体直接采用官方居中标题、属性、光丝与三栏词缀",
-      "点开挂单弹层后内容直接承载于 iOS 27 液态玻璃画布（无卡片套卡片、无黄色价格底框、无三块黑底按钮），视觉极度通透",
-      "次级操作（找相似 / 放进做装 / 复制链接）收敛为一行轻细线操作栏，整张弹层仅保留 1 枚金色主 CTA 按钮"
+      "数值范围直接紧跟词缀数值行内显示（如 附加 38(34–42) 至 71(64–74) 点物理伤害），单行居中不折行",
+      "右侧保留与左列等宽的对称留白，确保所有词缀文本严格视觉居中；暗金无阶数时自动铺满整行居中",
+      "点开挂单弹层可一键切换「阶数 · 开 / 阶数」同步显隐 T 阶与行内范围，整窗仅留 1 枚金色主 CTA"
     ],
     apis: ["NavigationStack", ".toolbar { ToolbarItemGroup }", "Button(role: .close)", ".sheet"]
   },
@@ -730,6 +730,20 @@ function renderMarketBuild() {
   `;
 }
 
+function renderModBodyHtml(m, showRanges) {
+  if (m.veiled) return "░░ 未显现的渎灵后缀 ░░";
+  let core = "";
+  if (showRanges && Array.isArray(m.rich) && m.rich.length) {
+    core = m.rich.map(seg => seg.startsWith("(") && seg.endsWith(")")
+      ? `<span class="mod-range">${seg}</span>`
+      : seg
+    ).join("");
+  } else {
+    core = m.text;
+  }
+  return core + (m.src === "fractured" ? "（分裂）" : "");
+}
+
 // -------------------------------------------------------------------------
 // PAGE 5: 市集 · 搜索结果页 (Push View)
 // -------------------------------------------------------------------------
@@ -782,7 +796,7 @@ function renderMarketResults() {
           const allMods = isUnique
             ? (item.uniqueMods || []).map(m => ({ ...m, side: null, tier: null, src: null }))
             : [...item.prefixes.map(m => ({ ...m, side: "prefix" })), ...item.suffixes.map(m => ({ ...m, side: "suffix" }))];
-          const hasCols = allMods.some(m => m.tier || m.veiled || m.range);
+          const hasTiers = allMods.some(m => m.tier || m.veiled);
           return `
             <div class="listing-card" data-open-sheet="sheet-market-listing" data-payload="${item.id}">
               <!-- Top Compact Meta + Price Strip -->
@@ -813,7 +827,7 @@ function renderMarketResults() {
                 </div>
               </div>
 
-              <!-- Official Centered Body (mirrors Detail Sheet) -->
+              <!-- Official Centered Body (mirrors Detail Sheet with inline roll ranges) -->
               <div class="listing-center-body">
                 <div class="listing-center-title" style="color:${titleColor}">${item.name}</div>
                 <div class="listing-center-sub" style="color:${titleColor}">
@@ -830,15 +844,15 @@ function renderMarketResults() {
 
                 <div class="detail-glow-line ${tone}" style="margin:8px 16px"></div>
 
-                <div style="display:flex;flex-direction:column;gap:2px">
+                <div style="display:flex;flex-direction:column;gap:2.5px">
                   ${allMods.map(m => {
                     const left = m.veiled ? "后?" : m.tier ? `${m.side === "prefix" ? "前" : "后"}T${m.tier}` : "";
                     const color = m.src === "fractured" ? "var(--poe-list-fractured)" : m.src === "desecrated" ? "var(--poe-list-desecrated)" : m.src === "crafted" ? "var(--poe-list-crafted)" : "var(--poe-list-magic)";
                     return `
-                      <div class="detail-3col-mod ${hasCols ? "" : "plain"}">
-                        ${hasCols ? `<span style="text-align:left;font-family:var(--font-mono);font-size:10.5px;font-weight:650;color:${m.tier === 1 ? "var(--ios-accent-bright)" : "var(--ios-label-3)"}">${left}</span>` : ""}
-                        <span style="text-align:center;font-size:12.5px;line-height:1.4;color:${color}">${m.veiled ? "░░ 未显现的渎灵后缀 ░░" : m.text}${m.src === "fractured" ? "（分裂）" : ""}</span>
-                        ${hasCols ? `<span style="text-align:right;font-family:var(--font-mono);font-size:10px;color:var(--ios-label-3)">${m.range || ""}</span>` : ""}
+                      <div class="detail-3col-mod ${hasTiers ? "" : "plain"}">
+                        ${hasTiers ? `<span style="text-align:left;font-family:var(--font-mono);font-size:10.5px;font-weight:650;color:${m.tier === 1 ? "var(--ios-accent-bright)" : "var(--ios-label-3)"}">${left}</span>` : ""}
+                        <span style="text-align:center;font-size:12.5px;line-height:1.42;color:${color}">${renderModBodyHtml(m, true)}</span>
+                        ${hasTiers ? `<span></span>` : ""}
                       </div>
                     `;
                   }).join("")}
@@ -2319,17 +2333,20 @@ function renderMarketListingSheet() {
       <div class="detail-glow-line ${tone}" style="margin:9px 14px"></div>
 
       <div style="display:flex;flex-direction:column;gap:2.5px">
-        ${allMods.map(m => {
-          const left = m.veiled ? "后?" : m.tier ? `${m.side === "prefix" ? "前" : "后"}T${m.tier}` : "";
-          const color = m.src === "fractured" ? "var(--poe-list-fractured)" : m.src === "desecrated" ? "var(--poe-list-desecrated)" : m.src === "crafted" ? "var(--poe-list-crafted)" : "var(--poe-list-magic)";
-          return `
-            <div class="detail-3col-mod ${state.marketShowTiers ? "" : "plain"}">
-              ${state.marketShowTiers ? `<span style="font-family:var(--font-mono);font-size:10.5px;font-weight:650;color:${m.tier === 1 ? "var(--ios-accent-bright)" : "var(--ios-label-3)"}">${left}</span>` : ""}
-              <span style="text-align:center;font-size:13px;line-height:1.42;color:${color}">${m.veiled ? "░░ 未显现的渎灵后缀 ░░" : m.text}${m.src === "fractured" ? "（分裂）" : ""}</span>
-              ${state.marketShowTiers ? `<span style="text-align:right;font-family:var(--font-mono);font-size:10px;color:var(--ios-label-3)">${m.range || ""}</span>` : ""}
-            </div>
-          `;
-        }).join("")}
+        ${(() => {
+          const showTierCols = state.marketShowTiers && allMods.some(m => m.tier || m.veiled);
+          return allMods.map(m => {
+            const left = m.veiled ? "后?" : m.tier ? `${m.side === "prefix" ? "前" : "后"}T${m.tier}` : "";
+            const color = m.src === "fractured" ? "var(--poe-list-fractured)" : m.src === "desecrated" ? "var(--poe-list-desecrated)" : m.src === "crafted" ? "var(--poe-list-crafted)" : "var(--poe-list-magic)";
+            return `
+              <div class="detail-3col-mod ${showTierCols ? "" : "plain"}">
+                ${showTierCols ? `<span style="text-align:left;font-family:var(--font-mono);font-size:10.5px;font-weight:650;color:${m.tier === 1 ? "var(--ios-accent-bright)" : "var(--ios-label-3)"}">${left}</span>` : ""}
+                <span style="text-align:center;font-size:13px;line-height:1.44;color:${color}">${renderModBodyHtml(m, state.marketShowTiers)}</span>
+                ${showTierCols ? `<span></span>` : ""}
+              </div>
+            `;
+          }).join("");
+        })()}
       </div>
 
       <div class="sheet-hairline" style="margin:12px 0 10px"></div>

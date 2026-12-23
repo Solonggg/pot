@@ -122,14 +122,14 @@ const POT_DATA = {
       runeMod: "物理伤害提高 40%",
       implicit: "弓类攻击额外发射 1 支箭矢",
       prefixes: [
-        { text: "物理伤害提高 174%", range: "170–179", tier: 1, src: "fractured" },
-        { text: "附加 38 至 71 点物理伤害", range: "34–42 / 64–74", tier: 1, src: null },
-        { text: "物理伤害提高 74%，命中值 +148", range: "70–79", tier: 2, src: null }
+        { text: "物理伤害提高 174%", rich: ["物理伤害提高 174", "(170–179)", "%"], tier: 1, src: "fractured" },
+        { text: "附加 38 至 71 点物理伤害", rich: ["附加 38", "(34–42)", " 至 71", "(64–74)", " 点物理伤害"], tier: 1, src: null },
+        { text: "物理伤害提高 74%，命中值 +148", rich: ["物理伤害提高 74", "(70–79)", "%，命中值 +148", "(145–174)"], tier: 2, src: null }
       ],
       suffixes: [
-        { text: "全部投射物技能等级 +4", range: "4", tier: 1, src: null },
-        { text: "攻击速度提高 24%", range: "23–25", tier: 1, src: null },
-        { text: "未显现的渎灵后缀", range: "", tier: null, src: "desecrated", veiled: true }
+        { text: "全部投射物技能等级 +4", rich: ["全部投射物技能等级 +4"], tier: 1, src: null },
+        { text: "攻击速度提高 24%", rich: ["攻击速度提高 24", "(23–25)", "%"], tier: 1, src: null },
+        { text: "未显现的渎灵后缀", rich: [], tier: null, src: "desecrated", veiled: true }
       ],
       flags: [],
       instant: true,
@@ -159,9 +159,9 @@ const POT_DATA = {
       prefixes: [],
       suffixes: [],
       uniqueMods: [
-        { text: "+116 所有属性", range: "85–120" },
-        { text: "击中伤害降低 4 点", range: "4" },
-        { text: "符炼：额外拥有 1 个增幅器插槽", range: "" }
+        { text: "+116 所有属性", rich: ["+116", "(85–120)", " 所有属性"] },
+        { text: "击中伤害降低 4 点", rich: ["击中伤害降低 4 点"] },
+        { text: "符炼：额外拥有 1 个增幅器插槽", rich: ["符炼：额外拥有 1 个增幅器插槽"] }
       ],
       flags: ["圣化"],
       instant: true,
@@ -188,12 +188,12 @@ const POT_DATA = {
       runeMod: "物理伤害提高 20%",
       implicit: "弓类攻击额外发射 1 支箭矢",
       prefixes: [
-        { text: "物理伤害提高 166%", range: "155–169", tier: 2, src: null },
-        { text: "附加 35 至 66 点物理伤害", range: "34–42 / 64–74", tier: 1, src: null }
+        { text: "物理伤害提高 166%", rich: ["物理伤害提高 166", "(155–169)", "%"], tier: 2, src: null },
+        { text: "附加 35 至 66 点物理伤害", rich: ["附加 35", "(34–42)", " 至 66", "(64–74)", " 点物理伤害"], tier: 1, src: null }
       ],
       suffixes: [
-        { text: "全部投射物技能等级 +4", range: "4", tier: 1, src: null },
-        { text: "暴击几率提高 3.4%", range: "3.1–3.6", tier: 2, src: "crafted" }
+        { text: "全部投射物技能等级 +4", rich: ["全部投射物技能等级 +4"], tier: 1, src: null },
+        { text: "暴击几率提高 3.4%", rich: ["暴击几率提高 3.4", "(3.1–3.6)", "%"], tier: 2, src: "crafted" }
       ],
       flags: ["已腐化"],
       instant: false,
