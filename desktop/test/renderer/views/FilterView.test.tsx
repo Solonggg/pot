@@ -83,9 +83,9 @@ const lastConfig = (): AppSettings['itemFilter'] => (saveMock.mock.calls.at(-1)!
 describe('FilterView', () => {
   it('改单元格档位只存差异', async () => {
     render(<FilterView />)
-    pick(screen.getByRole('combobox', { name: '知识卷轴 · 异界升级' }), 'E 普通')
+    pick(screen.getByRole('combobox', { name: '知识卷轴 · 异界升级' }), '隐藏')
     await vi.waitFor(() => expect(saveMock).toHaveBeenCalled())
-    expect(lastConfig()?.rules.wisdom).toEqual({ cells: ['E', 'E', 'hide', 'hide'] })
+    expect(lastConfig()?.rules.wisdom).toEqual({ cells: ['E', 'hide', 'E', 'E'] })
   })
 
   it('选中规则后添加条件', async () => {

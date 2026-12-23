@@ -161,8 +161,34 @@ describe('生成 .filter', () => {
     expect(text).not.toContain('# Pot ws-16')
   })
 
+  it('全部通货、玩法通货与换界石在四档默认配置下均不隐藏', () => {
+    const mustShowIds = new Set(
+      RULES.filter((r) => r.section === 'currency' || r.section === 'league' || r.id.startsWith('ws-')).map((r) => r.id)
+    )
+    const sampleItems = ['Crimson Iron', 'Scroll of Wisdom', 'Orb of Transmutation', 'Alchemy Shard', 'Greater Essence of Battle', 'Vision Rune']
+    for (const profile of ['story', 'early', 'late', 'speed'] as const) {
+      const bs = blocks(generateFilter(profile, EMPTY, NO_VOICE))
+      const hidden = bs.filter((b) => {
+        if (!b.startsWith('Hide # Pot ')) return false
+        const id = b.split('\r\n')[0].slice('Hide # Pot '.length)
+        return mustShowIds.has(id)
+      })
+      expect(hidden, `${profile} hid currency/waystone rules`).toEqual([])
+      for (const item of sampleItems) {
+        const hit = bs.find((b) => b.includes(`"${item}"`))
+        expect(hit, `${profile} missing ${item}`).toBeDefined()
+        expect(hit!.startsWith('Show'), `${profile} hid ${item}`).toBe(true)
+      }
+      if (profile !== 'story') {
+        const wsLow = bs.find((b) => b.startsWith('Show # Pot ws-low\r\n'))
+        expect(wsLow, `${profile} missing Show ws-low`).toBeDefined()
+      }
+    }
+  })
+
   it('分档组按显示下限拆成显示块和隐藏块', () => {
-    const text = generateFilter('late', EMPTY, NO_VOICE)
+    const config: ItemFilterConfig = { voicePack: null, rules: { essence: { cells: ['E', 'E', 'C', 'B'] } } }
+    const text = generateFilter('late', config, NO_VOICE)
     const ess = blocks(text).filter((b) => b.includes('# Pot essence'))
     expect(ess.find((b) => b.includes('"Essence of Delirium"'))!.startsWith('Show')).toBe(true)
     expect(ess.find((b) => b.includes('"Greater Essence of Battle"'))!.startsWith('Hide')).toBe(true)
