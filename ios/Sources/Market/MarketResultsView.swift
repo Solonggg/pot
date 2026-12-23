@@ -315,12 +315,9 @@ struct MarketListingCard: View {
             let sub = base?.name(store.lang) ?? item.baseType
             return (sub?.isEmpty == false && sub != cardTitle) ? sub : nil
         }
-        if item.rarity == "Rare" {
-            if store.lang == .en {
-                let baseName = base?.name(.en) ?? item.baseType
-                return (baseName?.isEmpty == false && baseName != cardTitle) ? baseName : nil
-            }
-            if let name = item.name, !name.isEmpty, name != cardTitle { return name }
+        if item.rarity == "Rare", store.lang == .en {
+            let baseName = base?.name(.en) ?? item.baseType
+            return (baseName?.isEmpty == false && baseName != cardTitle) ? baseName : nil
         }
         return nil
     }

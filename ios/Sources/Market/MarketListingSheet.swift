@@ -54,14 +54,9 @@ struct MarketListingSheet: View {
             let sub = base?.name(store.lang) ?? item.baseType
             return (sub?.isEmpty == false && sub != headerTitle) ? sub : nil
         }
-        if item.rarity == "Rare" {
-            if store.lang == .en {
-                let baseName = base?.name(.en) ?? item.baseType
-                return (baseName?.isEmpty == false && baseName != headerTitle) ? baseName : nil
-            }
-            if let name = item.name, !name.isEmpty, name != headerTitle {
-                return name
-            }
+        if item.rarity == "Rare", store.lang == .en {
+            let baseName = base?.name(.en) ?? item.baseType
+            return (baseName?.isEmpty == false && baseName != headerTitle) ? baseName : nil
         }
         return nil
     }
