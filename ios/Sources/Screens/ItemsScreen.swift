@@ -158,6 +158,7 @@ struct ItemsScreen: View {
             .scrollDismissesKeyboard(.immediately)
             .scrollEdgeEffectStyle(.soft, for: .top)
             .navigationTitle(store.t("view.items.title"))
+            .navigationSubtitle(store.lang == .en ? "\(shownCount) items" : "\(shownCount) 件")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -171,10 +172,8 @@ struct ItemsScreen: View {
                         store.codexSection = id
                     }
                 }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Text("\(shownCount)")
-                        .font(.system(size: 12, weight: .medium).monospacedDigit())
-                        .foregroundStyle(Palette.muted)
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { store.settingsShown = true } label: {
                         Image(systemName: "gearshape")
                     }

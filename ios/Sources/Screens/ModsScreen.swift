@@ -133,6 +133,7 @@ struct ModsScreen: View {
                         store.codexSection = id
                     }
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button { showIlvlSheet() } label: {
                         Text(hasRange ? "\(range.min.map(String.init) ?? "")~\(range.max.map(String.init) ?? "")" : "iLv")

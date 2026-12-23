@@ -53,9 +53,15 @@ struct ItemDetailSheet<HeaderTrailing: View, Body: View, Footer: View>: View {
     @ViewBuilder var bodyContent: Body
     @ViewBuilder var footer: Footer
 
+    @State private var topBarHeight: CGFloat = 52
+    @State private var scrollBodyHeight: CGFloat = 0
+
     var body: some View {
         VStack(spacing: 0) {
             topBar
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                    if h > 20 { topBarHeight = h }
+                }
             ScrollView {
                 VStack(spacing: 0) {
                     titleBlock
@@ -72,11 +78,15 @@ struct ItemDetailSheet<HeaderTrailing: View, Body: View, Footer: View>: View {
                         .padding(.horizontal, 18)
                     }
                 }
-                .padding(.bottom, 26)
+                .padding(.bottom, 24)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                    if h > 40 { scrollBodyHeight = h }
+                }
             }
             .scrollIndicators(.hidden)
         }
         .frame(maxWidth: .infinity)
+        .preference(key: SheetContentHeightKey.self, value: scrollBodyHeight > 0 ? topBarHeight + scrollBodyHeight + 16 : 0)
     }
 
     /// 顶栏：左纯文字轻标（如 传奇 · 符炼），右可选轻切换 + 原生圆形关闭按钮

@@ -211,7 +211,7 @@ struct RowPressStyle: ButtonStyle {
     }
 }
 
-/// 顶栏液态玻璃分段切换胶囊（用于行情 通货/暗金/市集、百科 物品/词缀、BD 1.0/STD 等）
+/// 顶栏液态玻璃分段切换胶囊（使用 fixedSize 防止被 ToolbarItem 挤压折叠，需配合 ToolbarItem.sharedBackgroundVisibility(.hidden)）
 struct GlassSectionSwitcher: View {
     let items: [(id: String, title: String)]
     let selected: String
@@ -226,15 +226,17 @@ struct GlassSectionSwitcher: View {
                     withAnimation(Motion.snappy) { onSelect(item.id) }
                 } label: {
                     Text(item.title)
-                        .font(.system(size: 13, weight: on ? .semibold : .medium))
+                        .font(.system(size: 13.5, weight: on ? .semibold : .medium))
                         .foregroundStyle(on ? Palette.fg : Palette.fg2)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .padding(.horizontal, 12)
                         .frame(height: 30)
                         .background {
                             if on {
                                 Capsule()
-                                    .fill(Palette.surface.opacity(0.9))
-                                    .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
+                                    .fill(Palette.surface.opacity(0.92))
+                                    .shadow(color: .black.opacity(0.14), radius: 4, y: 1)
                                     .matchedGeometryEffect(id: "glassSeg", in: thumb)
                             }
                         }
@@ -243,20 +245,40 @@ struct GlassSectionSwitcher: View {
                 .buttonStyle(.plain)
             }
         }
+        .fixedSize()
         .padding(3)
         .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 
-/// 弹层标准右上关闭按钮（iOS 26/27 原生 Button(role: .close) 语义）
+/// 弹层标准右上关闭按钮：工具栏内走原生 Button(role: .close)，自定义头部显式渲染同款圆形液态玻璃 × 图标
 struct SheetCloseButton: View {
+    var inToolbar: Bool = false
     let action: () -> Void
 
     var body: some View {
-        Button(role: .close, action: action)
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .controlSize(.small)
+        if inToolbar {
+            Button(role: .close, action: action)
+        } else {
+            Button(action: action) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                    .frame(width: 32, height: 32)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .circle)
+            .accessibilityLabel("Close")
+        }
+    }
+}
+
+/// 弹层内容真实高度偏好键：让原生 .sheet 精准贴合内容，不再浪费半屏空白
+struct SheetContentHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }
 

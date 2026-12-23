@@ -223,7 +223,7 @@ struct TradeLoginView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    SheetCloseButton { dismiss() }
+                    SheetCloseButton(inToolbar: true) { dismiss() }
                 }
             }
         }

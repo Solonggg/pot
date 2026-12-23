@@ -599,9 +599,17 @@ struct MarketBuildView: View {
             .buttonStyle(.plain)
             .disabled(blocked != nil || draft.isEmpty)
         }
-        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 10)
-        .background(.bar)
-        .overlay(alignment: .top) { Hairline() }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
+        .background(
+            LinearGradient(
+                colors: [Palette.bg.opacity(0), Palette.bg.opacity(0.92), Palette.bg],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+        )
     }
 }
 

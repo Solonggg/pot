@@ -160,11 +160,10 @@ enum MarketText {
 
 struct MarketScreen: View {
     @Environment(AppStore.self) private var store
-    private enum Page: Hashable { case build, results }
+    private enum Page: Hashable { case build(fresh: Bool), results }
     @State private var stack: [Page] = []
     @State private var session = MarketSession()
     @State private var draft = MarketQuery()
-    @State private var newSearch = true
     @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
@@ -180,10 +179,10 @@ struct MarketScreen: View {
             )
             .navigationDestination(for: Page.self) { page in
                 switch page {
-                case .build:
+                case .build(let isFresh):
                     MarketBuildView(
                         draft: $draft,
-                        fresh: newSearch,
+                        fresh: isFresh,
                         onCancel: pop,
                         onSearch: { run(draft, league: store.league) }
                     )
@@ -222,9 +221,8 @@ struct MarketScreen: View {
 
     private func openBuild(_ q: MarketQuery, fresh: Bool) {
         draft = q
-        newSearch = fresh
-        stack.removeAll { $0 == .build }
-        stack.append(.build)
+        stack.removeAll { if case .build = $0 { return true }; return false }
+        stack.append(.build(fresh: fresh))
     }
 
     private func pop() {
@@ -274,6 +272,7 @@ private struct MarketHome: View {
         .scrollPosition($position)
         .scrollEdgeEffectStyle(.soft, for: .top)
         .navigationTitle(store.t("ios.market.tab"))
+        .navigationSubtitle(store.league)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -288,14 +287,8 @@ private struct MarketHome: View {
                     store.economySection = id
                 }
             }
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { store.settingsShown = true } label: {
-                    Text(store.league)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(Palette.gold)
-                        .lineLimit(1)
-                        .frame(maxWidth: 112)
-                }
+            .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .topBarTrailing) {
                 Button { store.settingsShown = true } label: {
                     Image(systemName: "gearshape")
                 }

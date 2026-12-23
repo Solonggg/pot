@@ -591,14 +591,14 @@ struct CraftScreen: View {
                     let chances = engine.addChances(model.item)
                     // 上半区：固定黑曜石物品舞台
                     ScrollView {
-                        VStack(spacing: 12) {
+                        VStack(spacing: 8) {
                             CraftItemCard(model: model, className: variantTitle)
                             removedList
                             utilityStrip(engine: engine, chances: chances)
                         }
                         .padding(.horizontal, 16)
-                        .padding(.top, 4)
-                        .padding(.bottom, 12)
+                        .padding(.top, 2)
+                        .padding(.bottom, 10)
                     }
                     .scrollEdgeEffectStyle(.soft, for: .top)
                     .frame(maxHeight: .infinity)
@@ -883,7 +883,7 @@ struct CraftScreen: View {
         }
         let hasGradedFamily = kinds.contains { $0.grades.count > 1 }
         let tiles = kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
-        let dockGridHeight: CGFloat = 224
+        let dockGridHeight: CGFloat = 200
         let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
 
         return GlassEffectContainer {
@@ -979,7 +979,7 @@ struct CraftScreen: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 68)
+            .frame(height: 60)
             .opacity(on ? 1 : Alpha.disabled)
             .contentShape(continuousRect(Radius.md))
         }

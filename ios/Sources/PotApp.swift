@@ -31,6 +31,7 @@ struct PotApp: App {
 
     private var rootTabs: some View {
         @Bindable var store = store
+        let searchTitle = store.lang == .en ? "Search" : store.lang == .tw ? "搜尋" : "搜索"
         return TabView(selection: $store.tab) {
             Tab(store.t("ios.economy.tab"), systemImage: "chart.line.uptrend.xyaxis", value: "economy") {
                 EconomyHubView()
@@ -44,10 +45,11 @@ struct PotApp: App {
             Tab(store.t("ios.codex.tab"), systemImage: "book.closed", value: "codex") {
                 CodexHubView()
             }
-            Tab(value: "search", role: .search) {
+            Tab(searchTitle, systemImage: "magnifyingglass", value: "search", role: .search) {
                 GlobalSearchScreen()
             }
         }
+        .tabViewSearchActivation(.searchTabSelection)
         .tabBarMinimizeBehavior(.onScrollDown)
         .id(store.dataRevision)
         .sheet(isPresented: $store.settingsShown) {
@@ -72,27 +74,46 @@ struct PotApp: App {
     }
 }
 
-/// 原生 iOS 27 液态玻璃弹层包装：自动呈现抓手、同心 34pt 圆角与平滑高度自适应，绝不堆砌嵌套色块。
+/// 原生 iOS 27 液态玻璃弹层包装：动态测量内容真实高度，使弹层紧密贴合内容，超长时平滑上拉至全屏。
 private struct NativeSheetWrapper: View {
     let item: SheetItem
+    @State private var measuredHeight: CGFloat = 0
+
+    private var detents: Set<PresentationDetent> {
+        if measuredHeight > 120 {
+            let clamped = min(max(measuredHeight, 260), 740)
+            if clamped < 680 {
+                return [.height(clamped), .large]
+            }
+            return [.fraction(0.88), .large]
+        }
+        return item.edgeToEdge ? [.fraction(0.70), .large] : [.medium, .large]
+    }
 
     var body: some View {
         Group {
             if item.edgeToEdge {
                 item.view
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .onPreferenceChange(SheetContentHeightKey.self) { h in
+                        if h > 120, abs(h - measuredHeight) > 4 { measuredHeight = h }
+                    }
             } else {
                 ScrollView {
                     item.view
                         .padding(.horizontal, 18)
-                        .padding(.top, 16)
-                        .padding(.bottom, 24)
+                        .padding(.top, 18)
+                        .padding(.bottom, 26)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                            let target = h + 16
+                            if target > 120, abs(target - measuredHeight) > 4 { measuredHeight = target }
+                        }
                 }
                 .scrollIndicators(.hidden)
             }
         }
-        .presentationDetents(item.edgeToEdge ? [.large] : [.medium, .large])
+        .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(Radius.sheet)
         .presentationContentInteraction(.scrolls)

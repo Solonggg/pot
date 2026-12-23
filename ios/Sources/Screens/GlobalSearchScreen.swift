@@ -161,6 +161,7 @@ struct GlobalSearchScreen: View {
                     Button { store.settingsShown = true } label: {
                         Image(systemName: "gearshape")
                     }
+                    .accessibilityLabel(store.t("view.settings.title"))
                 }
             }
         }

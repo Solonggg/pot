@@ -123,6 +123,7 @@ struct PricesScreen: View {
             .scrollDismissesKeyboard(.immediately)
             .scrollEdgeEffectStyle(.soft, for: .top)
             .navigationTitle(navTitle)
+            .navigationSubtitle(pricesSubtitle(syncing))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -137,13 +138,8 @@ struct PricesScreen: View {
                         store.economySection = id
                     }
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    if let short = syncShort(syncing) {
-                        Text(short)
-                            .font(.system(size: 11).monospacedDigit())
-                            .foregroundStyle(Palette.muted)
-                            .lineLimit(1)
-                    }
                     Button { Task { await sync() } } label: {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .symbolEffect(.rotate, options: .repeat(.continuous), isActive: syncing)
@@ -305,6 +301,13 @@ struct PricesScreen: View {
         case .flat: Palette.muted
         }
         return Text(trendLabel(pct)).foregroundColor(color)
+    }
+
+    private func pricesSubtitle(_ syncing: Bool) -> String {
+        var parts: [String] = []
+        if let short = syncShort(syncing) { parts.append(short) }
+        if !league.value.isEmpty { parts.append(league.value) }
+        return parts.joined(separator: " · ")
     }
 
     private func syncShort(_ syncing: Bool) -> String? {

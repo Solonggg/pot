@@ -166,6 +166,7 @@ struct BuildsScreen: View {
                 }
             }
             .navigationTitle(store.t("view.builds.title"))
+            .navigationSubtitle(store.lang == .en ? "\(filtered.count) builds" : store.lang == .tw ? "\(filtered.count) 個流派" : "\(filtered.count) 个流派")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -179,10 +180,8 @@ struct BuildsScreen: View {
                         track = next
                     }
                 }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Text("\(filtered.count)")
-                        .font(.system(size: 12, weight: .medium).monospacedDigit())
-                        .foregroundStyle(Palette.muted)
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { store.settingsShown = true } label: {
                         Image(systemName: "gearshape")
                     }

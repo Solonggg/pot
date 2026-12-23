@@ -54,19 +54,19 @@ struct CraftItemCard: View {
             }
 
             if item.rarity != .normal {
-                Rectangle().fill(ObsidianStage.hairline).frame(height: 0.5).padding(.vertical, 12)
-                VStack(alignment: .leading, spacing: 14) {
+                Rectangle().fill(ObsidianStage.hairline).frame(height: 0.5).padding(.vertical, 9)
+                VStack(alignment: .leading, spacing: 10) {
                     side(.prefix)
                     side(.suffix)
                 }
             }
 
             if !item.sockets.isEmpty {
-                Rectangle().fill(ObsidianStage.hairline).frame(height: 0.5).padding(.vertical, 12)
+                Rectangle().fill(ObsidianStage.hairline).frame(height: 0.5).padding(.vertical, 9)
                 sockets
             }
         }
-        .padding(16)
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             LinearGradient(colors: [ObsidianStage.bgTop, ObsidianStage.bgBottom], startPoint: .top, endPoint: .bottom),
@@ -161,7 +161,7 @@ struct CraftItemCard: View {
                 }
             }
             .padding(.horizontal, isNew ? 8 : 0)
-            .padding(.vertical, isNew ? 6 : 3)
+            .padding(.vertical, isNew ? 5 : 2)
             .background(isNew ? ObsidianStage.goldTint : .clear, in: continuousRect(Radius.sm))
             .padding(.horizontal, isNew ? -8 : 0)
             .contentShape(Rectangle())

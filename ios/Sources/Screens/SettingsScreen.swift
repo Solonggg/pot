@@ -64,7 +64,7 @@ struct SettingsScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                SheetCloseButton { store.settingsShown = false }
+                SheetCloseButton(inToolbar: true) { store.settingsShown = false }
             }
         }
         .task {

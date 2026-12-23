@@ -3009,7 +3009,7 @@ private struct PassiveTreeFullScreenView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    SheetCloseButton { summaryOpen = false }
+                    SheetCloseButton(inToolbar: true) { summaryOpen = false }
                 }
             }
         }
