@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pot · iOS 27 Liquid Glass 全页面原型</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-topbar">
+      <div class="studio-brand">
+        <div class="studio-brand-mark">P</div>
+        <h1>Pot · iOS 27 原型</h1>
+        <span class="studio-badge">Liquid Glass · 12 页面 + 23 弹层</span>
+      </div>
+      <div class="studio-controls">
+        <div class="studio-seg" id="ctrl-mode">
+          <button data-mode="single" class="active">单机交互</button>
+          <button data-mode="gallery">全页画廊 (All)</button>
+        </div>
+        <div class="studio-seg" id="ctrl-theme">
+          <button data-theme="dark" class="active">深色 Dark</button>
+          <button data-theme="light">浅色 Light</button>
+        </div>
+        <div class="studio-seg" id="ctrl-glass">
+          <span class="studio-seg-label">玻璃强度</span>
+          <button data-glass="clear">通透 Clear</button>
+          <button data-glass="default" class="active">均衡</button>
+          <button data-glass="tinted">着色 Tinted</button>
+          <button data-glass="solid">降低透明</button>
+        </div>
+        <div class="studio-seg" id="ctrl-inspector">
+          <button data-insp="toggle" class="active">HIG 规范对照</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="studio-body" id="studio-body">
+      <aside class="studio-sidebar" id="studio-sidebar"></aside>
+      <main class="studio-stage" id="studio-stage"></main>
+      <aside class="studio-inspector" id="studio-inspector"></aside>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

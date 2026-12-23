@@ -1,0 +1,2451 @@
+/* Pot iOS 27 — Liquid Glass Design System & Prototype Studio
+ * Strictly follows Apple iOS 26/27 Human Interface Guidelines:
+ *  - Functional Layer Rule: Liquid Glass on navigation, toolbars, floating tab bar, search orb, sheets & HUDs ONLY.
+ *  - Content Layer Rule: Solid/high-contrast inset grouped surfaces for lists, cards & data density.
+ *  - iOS 27 Liquid Glass Strength adaptation: Clear | Default | Tinted | Reduce Transparency.
+ *  - Concentric corner radii (Display -> Sheet -> Card -> Control -> Pill).
+ *  - Full Dark & Light Mode parity while keeping PoE2 Game Fidelity Domains authentic.
+ */
+
+:root {
+  --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Studio chrome */
+  --studio-bg: #0c0d10;
+  --studio-panel: #14161b;
+  --studio-panel-2: #1b1e25;
+  --studio-border: rgba(255, 255, 255, 0.08);
+  --studio-fg: #f3f4f6;
+  --studio-muted: #94a3b8;
+  --studio-accent: #e4b868;
+
+  /* PoE2 Semantic Game Fidelity Tokens (constant across themes for player muscle memory) */
+  --poe-magic: #8b9eff;
+  --poe-rare: #f2d874;
+  --poe-unique: #e8833a;
+  --poe-gem: #49cca8;
+  --poe-rune: #8fc0e8;
+  --poe-enchant: #b8daf2;
+  --poe-crafted: #b4b4ff;
+  --poe-fractured: #c9b37e;
+  --poe-desecrated: #9ac73e;
+  --poe-corrupted: #ff6961;
+  --poe-fire: #e3745b;
+  --poe-cold: #74aee0;
+  --poe-lightning: #ffd700;
+  --poe-chaos: #d66eb8;
+  --poe-ws1: #4dc8ff;
+  --poe-ws2: #ff9f43;
+
+  /* Concentric Radii (Apple HIG iOS 26/27) */
+  --r-bezel: 54px;
+  --r-screen: 48px;
+  --r-sheet: 34px;
+  --r-card: 20px;
+  --r-tile: 14px;
+  --r-control: 12px;
+  --r-sm: 8px;
+  --r-xs: 5px;
+  --r-pill: 999px;
+}
+
+/* ============================================================
+ * iOS 27 DARK APPEARANCE (Default: Obsidian + Warm Gold Accent)
+ * ============================================================ */
+.ios-root[data-theme="dark"] {
+  --ios-bg: #09090b;
+  --ios-bg-grouped: #09090b;
+  --ios-surface: #16161a;
+  --ios-surface-2: #1f1f24;
+  --ios-surface-3: #2a2a31;
+  --ios-row-press: rgba(255, 255, 255, 0.07);
+  --ios-sep: rgba(255, 255, 255, 0.09);
+  --ios-sep-strong: rgba(255, 255, 255, 0.14);
+
+  --ios-label: #f5f5f7;
+  --ios-label-2: rgba(235, 235, 245, 0.78);
+  --ios-label-3: rgba(235, 235, 245, 0.50);
+  --ios-label-4: rgba(235, 235, 245, 0.30);
+
+  --ios-accent: #e5b864;
+  --ios-accent-bright: #ffdf96;
+  --ios-accent-soft: rgba(229, 184, 100, 0.18);
+  --ios-accent-fg: #12100b;
+  --ios-green: #30d158;
+  --ios-red: #ff453a;
+  --ios-orange: #ff9f0a;
+  --ios-blue: #0a84ff;
+  --ios-ember: #ff5c54;
+
+  /* PoE text on regular lists (readable on dark) */
+  --poe-list-unique: #f2964e;
+  --poe-list-rare: #f2d874;
+  --poe-list-magic: #8fa3ff;
+  --poe-list-gem: #4cd4ae;
+  --poe-list-fractured: #c9b37e;
+  --poe-list-desecrated: #9ac73e;
+  --poe-list-rune: #8fc0e8;
+  --poe-list-crafted: #b4b4ff;
+
+  /* Liquid Glass Material (Balanced default) */
+  --glass-bg: rgba(34, 34, 40, 0.62);
+  --glass-bg-elevated: rgba(42, 42, 50, 0.72);
+  --glass-pill-active: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.19);
+  --glass-rim-top: rgba(255, 255, 255, 0.34);
+  --glass-rim-bottom: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --glass-blur: 28px;
+  --glass-sat: 185%;
+  --glass-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.0) 62%, rgba(255, 255, 255, 0.06) 100%);
+  --edge-fade-top: linear-gradient(180deg, rgba(9, 9, 11, 0.94) 0%, rgba(9, 9, 11, 0.78) 68%, rgba(9, 9, 11, 0) 100%);
+  --edge-fade-bottom: linear-gradient(0deg, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.58) 55%, rgba(9, 9, 11, 0) 100%);
+  --sheet-bg: rgba(26, 26, 31, 0.88);
+  --sheet-scrim: rgba(0, 0, 0, 0.52);
+  --status-color: #ffffff;
+}
+
+/* ============================================================
+ * iOS 27 LIGHT APPEARANCE (Pure Apple HIG Light + Warm Bronze)
+ * ============================================================ */
+.ios-root[data-theme="light"] {
+  --ios-bg: #f2f2f7;
+  --ios-bg-grouped: #f2f2f7;
+  --ios-surface: #ffffff;
+  --ios-surface-2: #f4f4f8;
+  --ios-surface-3: #e9e9ef;
+  --ios-row-press: rgba(0, 0, 0, 0.045);
+  --ios-sep: rgba(60, 60, 67, 0.12);
+  --ios-sep-strong: rgba(60, 60, 67, 0.18);
+
+  --ios-label: #1c1c1e;
+  --ios-label-2: rgba(28, 28, 30, 0.76);
+  --ios-label-3: rgba(60, 60, 67, 0.60);
+  --ios-label-4: rgba(60, 60, 67, 0.36);
+
+  --ios-accent: #9a6216;
+  --ios-accent-bright: #7d4c0c;
+  --ios-accent-soft: rgba(154, 98, 22, 0.13);
+  --ios-accent-fg: #ffffff;
+  --ios-green: #248a3d;
+  --ios-red: #d70015;
+  --ios-orange: #c96a00;
+  --ios-blue: #007aff;
+  --ios-ember: #d73a32;
+
+  /* High-contrast PoE rarity colors on light grouped lists */
+  --poe-list-unique: #b85610;
+  --poe-list-rare: #8a6400;
+  --poe-list-magic: #3b4cca;
+  --poe-list-gem: #0e7c66;
+  --poe-list-fractured: #856318;
+  --poe-list-desecrated: #49750c;
+  --poe-list-rune: #1969a0;
+  --poe-list-crafted: #5050c2;
+
+  /* Liquid Glass Material (Light Balanced) */
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.78);
+  --glass-pill-active: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.78);
+  --glass-rim-top: rgba(255, 255, 255, 0.96);
+  --glass-rim-bottom: rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --glass-blur: 28px;
+  --glass-sat: 190%;
+  --glass-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.18) 40%, rgba(255, 255, 255, 0.0) 65%, rgba(255, 255, 255, 0.35) 100%);
+  --edge-fade-top: linear-gradient(180deg, rgba(242, 242, 247, 0.96) 0%, rgba(242, 242, 247, 0.80) 68%, rgba(242, 242, 247, 0) 100%);
+  --edge-fade-bottom: linear-gradient(0deg, rgba(242, 242, 247, 0.94) 0%, rgba(242, 242, 247, 0.56) 55%, rgba(242, 242, 247, 0) 100%);
+  --sheet-bg: rgba(246, 246, 250, 0.92);
+  --sheet-scrim: rgba(15, 23, 42, 0.32);
+  --status-color: #1c1c1e;
+}
+
+/* ============================================================
+ * iOS 27 LIQUID GLASS STRENGTH SLIDER OVERRIDES
+ * (Settings > Appearance > Liquid Glass: Clear <-> Tinted <-> Reduce Transparency)
+ * ============================================================ */
+.ios-root[data-theme="dark"][data-glass="clear"] {
+  --glass-bg: rgba(34, 34, 42, 0.34);
+  --glass-bg-elevated: rgba(42, 42, 52, 0.44);
+  --glass-pill-active: rgba(255, 255, 255, 0.18);
+  --glass-blur: 18px;
+  --glass-sat: 220%;
+  --glass-rim-top: rgba(255, 255, 255, 0.48);
+  --sheet-bg: rgba(24, 24, 30, 0.74);
+}
+.ios-root[data-theme="light"][data-glass="clear"] {
+  --glass-bg: rgba(255, 255, 255, 0.38);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.50);
+  --glass-blur: 18px;
+  --glass-sat: 220%;
+  --glass-rim-top: rgba(255, 255, 255, 1);
+  --sheet-bg: rgba(248, 248, 252, 0.78);
+}
+
+.ios-root[data-theme="dark"][data-glass="tinted"] {
+  --glass-bg: rgba(26, 26, 32, 0.86);
+  --glass-bg-elevated: rgba(32, 32, 39, 0.92);
+  --glass-pill-active: rgba(229, 184, 100, 0.24);
+  --glass-blur: 36px;
+  --glass-sat: 140%;
+  --sheet-bg: rgba(24, 24, 29, 0.96);
+}
+.ios-root[data-theme="light"][data-glass="tinted"] {
+  --glass-bg: rgba(248, 248, 252, 0.88);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.94);
+  --glass-pill-active: rgba(154, 98, 22, 0.15);
+  --glass-blur: 36px;
+  --glass-sat: 130%;
+  --sheet-bg: rgba(246, 246, 250, 0.97);
+}
+
+.ios-root[data-glass="solid"] {
+  --glass-blur: 0px;
+  --glass-sat: 100%;
+  --glass-sheen: none;
+}
+.ios-root[data-theme="dark"][data-glass="solid"] {
+  --glass-bg: #1e1e24;
+  --glass-bg-elevated: #25252d;
+  --glass-border: rgba(255, 255, 255, 0.24);
+  --sheet-bg: #18181d;
+}
+.ios-root[data-theme="light"][data-glass="solid"] {
+  --glass-bg: #ffffff;
+  --glass-bg-elevated: #ffffff;
+  --glass-border: rgba(15, 23, 42, 0.18);
+  --sheet-bg: #f5f5f9;
+}
+
+/* ============================================================
+ * BASE & STUDIO WORKSPACE LAYOUT
+ * ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--studio-bg);
+  color: var(--studio-fg);
+  font-family: var(--font-sf);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+.studio-shell {
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr);
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Studio Top Bar */
+.studio-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+  background: var(--studio-panel);
+  border-bottom: 1px solid var(--studio-border);
+  z-index: 20;
+}
+
+.studio-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.studio-brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #d7a64f, #8f5c1a);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+  color: #141008;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.studio-brand h1 {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.studio-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--studio-accent);
+  background: rgba(228, 184, 104, 0.14);
+  border: 1px solid rgba(228, 184, 104, 0.25);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.studio-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.studio-seg {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--studio-border);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.studio-seg button {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--studio-muted);
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.studio-seg button:hover {
+  color: var(--studio-fg);
+}
+
+.studio-seg button.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-weight: 600;
+}
+
+.studio-seg-label {
+  font-size: 11px;
+  color: var(--studio-muted);
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+/* Studio Body */
+.studio-body {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr) 316px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.studio-body.gallery-mode {
+  grid-template-columns: 1fr;
+}
+
+.studio-body.gallery-mode .studio-sidebar,
+.studio-body.gallery-mode .studio-inspector {
+  display: none;
+}
+
+.studio-body.hide-inspector {
+  grid-template-columns: 264px minmax(0, 1fr);
+}
+.studio-body.hide-inspector .studio-inspector {
+  display: none;
+}
+
+/* Left Page & Sheet Directory */
+.studio-sidebar {
+  background: var(--studio-panel);
+  border-right: 1px solid var(--studio-border);
+  overflow-y: auto;
+  padding: 12px 10px 28px;
+}
+
+.dir-group {
+  margin-bottom: 14px;
+}
+
+.dir-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--studio-muted);
+  padding: 4px 10px 6px;
+}
+
+.dir-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #d1d5db;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.dir-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+}
+
+.dir-item.active {
+  background: rgba(228, 184, 104, 0.16);
+  color: #ffe2a3;
+  font-weight: 600;
+}
+
+.dir-item-sub {
+  font-size: 10.5px;
+  color: var(--studio-muted);
+  font-family: var(--font-mono);
+}
+
+.dir-item.active .dir-item-sub {
+  color: rgba(255, 226, 163, 0.72);
+}
+
+.dir-sheets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px 8px 0;
+}
+
+.dir-sheet-btn {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  transition: all 0.14s ease;
+}
+
+.dir-sheet-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff;
+}
+
+.dir-sheet-btn.active {
+  background: rgba(228, 184, 104, 0.20);
+  border-color: rgba(228, 184, 104, 0.4);
+  color: #ffe2a3;
+}
+
+/* Center Stage */
+.studio-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 18px 24px;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(229, 184, 100, 0.07), transparent 45%),
+    radial-gradient(circle at 80% 82%, rgba(76, 155, 255, 0.06), transparent 45%),
+    var(--studio-bg);
+}
+
+/* Right HIG Inspector */
+.studio-inspector {
+  background: var(--studio-panel);
+  border-left: 1px solid var(--studio-border);
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.insp-section {
+  margin-bottom: 18px;
+}
+
+.insp-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--studio-muted);
+  margin-bottom: 8px;
+}
+
+.insp-card {
+  background: var(--studio-panel-2);
+  border: 1px solid var(--studio-border);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #d6dae3;
+}
+
+.insp-card h3 {
+  font-size: 14px;
+  font-weight: 650;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.insp-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insp-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+
+.insp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--studio-accent);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.insp-code-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.insp-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(10, 132, 255, 0.14);
+  border: 1px solid rgba(10, 132, 255, 0.26);
+  color: #8cc8ff;
+}
+
+.insp-sheet-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.insp-sheet-chip {
+  font-size: 11.5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(228, 184, 104, 0.12);
+  border: 1px solid rgba(228, 184, 104, 0.25);
+  color: #ffe09e;
+  transition: all 0.14s ease;
+}
+
+.insp-sheet-chip:hover {
+  background: rgba(228, 184, 104, 0.22);
+}
+
+/* ============================================================
+ * ALL-PAGES GALLERY MODE
+ * ============================================================ */
+.gallery-grid {
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 28px 22px;
+  padding: 24px 28px 60px;
+  align-self: start;
+}
+
+.gallery-section-banner {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 8px 4px 4px;
+  border-bottom: 1px solid var(--studio-border);
+}
+
+.gallery-section-banner h2 {
+  font-size: 15px;
+  font-weight: 650;
+  color: #fff;
+}
+
+.gallery-section-banner span {
+  font-size: 12px;
+  color: var(--studio-muted);
+}
+
+.gallery-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.gallery-card-meta {
+  width: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.gallery-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.gallery-card-tag {
+  font-size: 11px;
+  color: var(--studio-muted);
+  font-family: var(--font-mono);
+}
+
+.gallery-phone-wrap {
+  width: 300px;
+  height: 651px;
+  position: relative;
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.gallery-card:hover .gallery-phone-wrap {
+  transform: translateY(-4px);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), 0 0 0 1.5px rgba(229, 184, 100, 0.55);
+}
+
+.gallery-phone-scale {
+  width: 393px;
+  height: 852px;
+  transform: scale(0.76335);
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+/* ============================================================
+ * iPHONE 17 PRO DEVICE HARDWARE FRAME (393 × 852 pt)
+ * ============================================================ */
+.iphone-frame {
+  position: relative;
+  width: 413px;
+  height: 872px;
+  padding: 10px;
+  border-radius: 58px;
+  background: linear-gradient(145deg, #32343a 0%, #17181c 48%, #2a2c32 100%);
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.72),
+    0 8px 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.8);
+  flex-shrink: 0;
+}
+
+.iphone-screen {
+  position: relative;
+  width: 393px;
+  height: 852px;
+  border-radius: var(--r-screen);
+  overflow: hidden;
+  background: var(--ios-bg);
+  color: var(--ios-label);
+  font-family: var(--font-sf);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+
+/* iOS Status Bar + Dynamic Island */
+.ios-statusbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 60;
+  pointer-events: none;
+  color: var(--status-color);
+}
+
+.ios-time {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  width: 68px;
+}
+
+.dynamic-island {
+  width: 120px;
+  height: 34px;
+  border-radius: 999px;
+  background: #000000;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 11px;
+}
+
+.island-lens {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #24375a, #080c14 70%);
+  box-shadow: inset 0 0 2px rgba(100, 160, 255, 0.45);
+}
+
+.ios-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 74px;
+  justify-content: flex-end;
+}
+
+/* Home Indicator */
+.ios-home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 136px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ios-label);
+  opacity: 0.34;
+  z-index: 95;
+  pointer-events: none;
+}
+
+/* ============================================================
+ * CORE iOS 27 LIQUID GLASS MATERIAL PRIMITIVES
+ * ============================================================ */
+.lg-surface {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 0.75px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-rim-top),
+    inset 0 -0.75px 0 var(--glass-rim-bottom);
+}
+
+.lg-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+}
+
+/* Grouped Glass Toolbar Pill (iOS 26/27 contiguous nav button cluster) */
+.lg-bar-group {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  gap: 2px;
+}
+
+.lg-icon-btn {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ios-label);
+  transition: background 0.16s ease, transform 0.14s ease, color 0.16s ease;
+}
+
+.lg-icon-btn:active {
+  transform: scale(0.92);
+  background: var(--glass-pill-active);
+}
+
+.lg-icon-btn.accent {
+  color: var(--ios-accent);
+}
+
+.lg-icon-btn.muted {
+  color: var(--ios-label-2);
+}
+
+.lg-icon-btn.disabled {
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.lg-circle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ios-label);
+  flex-shrink: 0;
+  transition: transform 0.14s ease;
+}
+
+.lg-circle-btn:active {
+  transform: scale(0.92);
+}
+
+.lg-pill-btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 590;
+  color: var(--ios-label);
+  white-space: nowrap;
+  transition: transform 0.14s ease;
+}
+
+.lg-pill-btn:active {
+  transform: scale(0.95);
+}
+
+.lg-pill-btn.active {
+  color: var(--ios-accent-bright);
+  border-color: rgba(229, 184, 100, 0.38);
+}
+
+.ios-root[data-theme="light"] .lg-pill-btn.active {
+  background: rgba(154, 98, 22, 0.14);
+}
+
+.lg-text-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ios-label);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Native iOS 27 Glass Segmented Control */
+.lg-segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  gap: 2px;
+}
+
+.lg-segment.full {
+  display: flex;
+  width: 100%;
+}
+
+.lg-segment button {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ios-label-2);
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-segment button.active {
+  background: var(--glass-pill-active);
+  color: var(--ios-label);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), inset 0 0.75px 0 var(--glass-rim-top);
+}
+
+.lg-segment.compact button {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* ============================================================
+ * iOS 27 FLOATING NAVIGATION HEADER & SCROLL EDGE FADE
+ * ============================================================ */
+.ios-screen-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ios-bg);
+}
+
+.ios-nav-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 54px 16px 10px;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--edge-fade-top);
+}
+
+.ios-nav-top > * {
+  pointer-events: auto;
+}
+
+.ios-nav-row {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ios-inline-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ios-label);
+  max-width: 196px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.ios-inline-title.hidden {
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  pointer-events: none;
+}
+
+/* Main Scroll Container — full-bleed underneath floating Liquid Glass top & bottom chrome */
+.ios-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 102px;
+  padding-bottom: 112px;
+  scrollbar-width: none;
+}
+
+.ios-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ios-scroll.no-tabbar {
+  padding-bottom: 36px;
+}
+
+.ios-scroll.with-bottom-cta {
+  padding-bottom: 108px;
+}
+
+/* Large Title block inside scroll (iOS 27 HIG) */
+.ios-large-header {
+  padding: 4px 16px 12px;
+}
+
+.ios-large-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ios-large-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--ios-label);
+}
+
+.ios-large-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ios-label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filter & Search Sub-row */
+.ios-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+
+.ios-search-field {
+  flex: 1;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--ios-surface-2);
+  border: 0.5px solid var(--ios-sep);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ios-label-3);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.ios-search-field:focus-within {
+  border-color: var(--ios-accent);
+  background: var(--ios-surface);
+}
+
+.ios-search-field input {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  color: var(--ios-label);
+}
+
+.ios-search-field input::placeholder {
+  color: var(--ios-label-3);
+}
+
+.ios-filter-pill {
+  height: 38px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-sep);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ios-label-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ios-filter-pill.active {
+  background: var(--ios-accent-soft);
+  border-color: rgba(229, 184, 100, 0.34);
+  color: var(--ios-accent-bright);
+  font-weight: 600;
+}
+
+/* ============================================================
+ * iOS 27 FLOATING LIQUID GLASS TAB BAR + DETACHED SEARCH ORB
+ * (TabView + .tabBarMinimizeBehavior(.onScrollDown) + Tab(role: .search))
+ * ============================================================ */
+.ios-tabbar-dock {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 16px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 50;
+  pointer-events: none;
+  background: var(--edge-fade-bottom);
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ios-tabbar-dock > * {
+  pointer-events: auto;
+}
+
+.ios-tabbar-capsule {
+  flex: 1;
+  height: 60px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ios-tab-item {
+  position: relative;
+  z-index: 1;
+  height: 52px;
+  border-radius: var(--r-pill);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ios-label-2);
+  transition: color 0.18s ease, background 0.18s ease, transform 0.14s ease;
+}
+
+.ios-tab-item:active {
+  transform: scale(0.94);
+}
+
+.ios-tab-item.active {
+  color: var(--ios-accent);
+  background: var(--glass-pill-active);
+  box-shadow: inset 0 1px 0 var(--glass-rim-top), 0 2px 10px rgba(0, 0, 0, 0.14);
+}
+
+.ios-tab-item span {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.ios-tab-item.active span {
+  font-weight: 650;
+}
+
+/* Detached Circular Glass Search Button (Tab(role: .search)) */
+.ios-search-orb {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ios-label);
+  flex-shrink: 0;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ios-search-orb:active {
+  transform: scale(0.92);
+}
+
+/* Minimized state when scrolled down (.tabBarMinimizeBehavior(.onScrollDown)) */
+.ios-tabbar-dock.minimized {
+  padding-bottom: 24px;
+}
+
+.ios-tabbar-dock.minimized .ios-tabbar-capsule {
+  flex: 0 0 auto;
+  width: 156px;
+  height: 46px;
+  grid-template-columns: 1fr;
+  padding: 4px 14px;
+}
+
+.ios-tabbar-dock.minimized .ios-tab-item:not(.active) {
+  display: none;
+}
+
+.ios-tabbar-dock.minimized .ios-tab-item.active {
+  height: 38px;
+  flex-direction: row;
+  gap: 7px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ios-tabbar-dock.minimized .ios-tab-item.active span {
+  font-size: 13px;
+}
+
+.ios-tabbar-dock.minimized .ios-search-orb {
+  width: 46px;
+  height: 46px;
+}
+
+/* ============================================================
+ * CONTENT LAYER: CLEAN INSET GROUPED LISTS & CARDS (NO GLASS!)
+ * ============================================================ */
+.ios-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 7px;
+}
+
+.ios-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ios-label-3);
+  letter-spacing: -0.01em;
+}
+
+.ios-section-action {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ios-accent);
+}
+
+.ios-group-card {
+  margin: 0 16px;
+  background: var(--ios-surface);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  border: 0.5px solid var(--ios-sep);
+}
+
+.ios-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  text-align: left;
+  min-height: 54px;
+  position: relative;
+  transition: background 0.12s ease;
+}
+
+.ios-row:active {
+  background: var(--ios-row-press);
+}
+
+.ios-row + .ios-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 58px;
+  right: 0;
+  height: 0.5px;
+  background: var(--ios-sep);
+}
+
+.ios-row.indent-sm + .ios-row::before {
+  left: 16px;
+}
+
+.ios-row.indent-lg + .ios-row::before {
+  left: 96px;
+}
+
+.ios-row-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ios-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ios-row-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ios-row-title {
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--ios-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ios-row-title.unique { color: var(--poe-list-unique); }
+.ios-row-title.rare { color: var(--poe-list-rare); }
+.ios-row-title.gem { color: var(--poe-list-gem); }
+.ios-row-title.magic { color: var(--poe-list-magic); }
+
+.ios-row-sub {
+  font-size: 12.5px;
+  color: var(--ios-label-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.ios-row-trail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ios-price {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ios-accent-bright);
+}
+
+.ios-trend-up { font-size: 12px; font-weight: 550; color: var(--ios-green); }
+.ios-trend-down { font-size: 12px; font-weight: 550; color: var(--ios-red); }
+.ios-trend-flat { font-size: 12px; color: var(--ios-label-3); }
+
+.ios-chevron {
+  color: var(--ios-label-4);
+  flex-shrink: 0;
+}
+
+/* Subtle Semantic Badges */
+.ios-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ios-tag.rune {
+  color: #5eaee8;
+  background: rgba(143, 192, 232, 0.16);
+}
+.ios-root[data-theme="dark"] .ios-tag.rune { color: var(--poe-rune); }
+
+.ios-tag.gold {
+  color: var(--ios-accent-bright);
+  background: var(--ios-accent-soft);
+}
+.ios-tag.ember {
+  color: var(--ios-ember);
+  background: rgba(255, 92, 84, 0.15);
+}
+.ios-tag.prefix {
+  color: var(--poe-list-magic);
+  background: rgba(139, 158, 255, 0.15);
+}
+.ios-tag.suffix {
+  color: var(--ios-accent-bright);
+  background: var(--ios-accent-soft);
+}
+.ios-tag.pseudo {
+  color: var(--ios-label-2);
+  background: var(--ios-surface-3);
+}
+.ios-tag.fractured {
+  color: #c9b37e;
+  background: rgba(201, 179, 126, 0.16);
+}
+.ios-tag.desecrated {
+  color: #7ea82b;
+  background: rgba(154, 199, 62, 0.16);
+}
+.ios-root[data-theme="dark"] .ios-tag.desecrated { color: var(--poe-desecrated); }
+.ios-tag.crafted {
+  color: #7878e6;
+  background: rgba(180, 180, 255, 0.16);
+}
+.ios-root[data-theme="dark"] .ios-tag.crafted { color: var(--poe-crafted); }
+.ios-tag.danger {
+  color: var(--ios-red);
+  background: rgba(255, 69, 58, 0.14);
+}
+.ios-tag.success {
+  color: var(--ios-green);
+  background: rgba(48, 209, 88, 0.15);
+}
+.ios-tag.muted {
+  color: var(--ios-label-3);
+  background: var(--ios-surface-2);
+}
+
+/* Status Banner */
+.ios-banner {
+  margin: 0 16px 10px;
+  padding: 9px 12px;
+  border-radius: var(--r-tile);
+  background: rgba(255, 159, 10, 0.14);
+  color: var(--ios-orange);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.ios-banner-action {
+  margin-left: auto;
+  font-weight: 650;
+  color: var(--ios-accent-bright);
+}
+
+.ios-footnote {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ios-label-3);
+  padding: 16px 16px 6px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Horizontal Pill Scrollers */
+.ios-hscroll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ios-hscroll::-webkit-scrollbar { display: none; }
+
+.ios-chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-sep);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ios-label-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ios-chip.active {
+  background: var(--ios-accent-soft);
+  border-color: rgba(229, 184, 100, 0.36);
+  color: var(--ios-accent-bright);
+  font-weight: 600;
+}
+
+/* ============================================================
+ * MARKET HOME, BUILD, RESULTS & SWIPE ACTIONS
+ * ============================================================ */
+.paste-banner {
+  margin: 0 16px 6px;
+  padding: 10px 12px 10px 14px;
+  border-radius: var(--r-card);
+  background: var(--ios-accent-soft);
+  border: 0.5px solid rgba(229, 184, 100, 0.30);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.paste-banner-text {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ios-label);
+}
+
+.paste-banner-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--ios-accent);
+  color: var(--ios-accent-fg);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.cat-cell {
+  height: 46px;
+  border-radius: var(--r-tile);
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-sep);
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--ios-label);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.cat-cell:active {
+  transform: scale(0.96);
+  background: var(--ios-surface-2);
+}
+
+.fresh-badge {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  background: var(--ios-accent);
+  color: var(--ios-accent-fg);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* iOS 27 Native Swipe Action Demo Wrapper */
+.swipe-row-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.swipe-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: stretch;
+}
+
+.swipe-btn {
+  width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.swipe-btn.refresh { background: var(--ios-blue); }
+.swipe-btn.delete { background: var(--ios-red); }
+
+.swipe-content {
+  position: relative;
+  background: var(--ios-surface);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.swipe-row-wrap.swiped .swipe-content {
+  transform: translateX(-136px);
+}
+
+/* Market Results Summary + Histogram */
+.market-summary-card {
+  margin: 6px 16px 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-sep);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.histogram {
+  flex: 1;
+  height: 52px;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.histo-bar {
+  flex: 1;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--ios-accent-soft);
+}
+
+.histo-bar.peak {
+  background: var(--ios-accent);
+}
+
+/* Market Listing Card */
+.listing-card {
+  margin: 0 16px 12px;
+  padding: 13px 14px 12px;
+  border-radius: var(--r-card);
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-sep);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.listing-card:active {
+  transform: scale(0.985);
+}
+
+.listing-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.listing-sec {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.listing-sec-lbl {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ios-label-4);
+  padding-top: 2px;
+}
+
+.listing-sec-lbl.prefix { color: var(--poe-list-magic); }
+.listing-sec-lbl.suffix { color: var(--ios-accent); }
+
+.listing-props-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.listing-mod-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.42;
+  padding: 2px 5px;
+  margin: 0 -5px;
+  border-radius: 6px;
+}
+
+.listing-mod-line.fractured { background: rgba(201, 179, 126, 0.10); }
+.listing-mod-line.desecrated { background: rgba(154, 199, 62, 0.10); }
+
+.listing-mod-tier {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ios-label-3);
+  white-space: nowrap;
+}
+
+.listing-mod-tier.top { color: var(--ios-accent-bright); }
+
+.listing-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+/* Market Build Form Controls */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepper-btn {
+  width: 34px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--ios-surface-2);
+  border: 0.5px solid var(--ios-sep);
+  color: var(--ios-accent);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stepper-val {
+  min-width: 54px;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ios-label);
+}
+
+.stepper-val.none {
+  color: var(--ios-label-3);
+  font-weight: 500;
+}
+
+.defense-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.defense-btn {
+  height: 38px;
+  border-radius: var(--r-control);
+  background: var(--ios-surface-2);
+  border: 0.5px solid var(--ios-sep);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ios-label-2);
+}
+
+.defense-btn.active {
+  background: var(--ios-accent-soft);
+  border-color: rgba(229, 184, 100, 0.42);
+  color: var(--ios-accent-bright);
+  font-weight: 600;
+}
+
+/* Floating Bottom CTA Dock (Market Build) */
+.ios-bottom-cta-dock {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 14px 16px 32px;
+  background: var(--edge-fade-bottom);
+  z-index: 45;
+}
+
+.ios-primary-btn {
+  width: 100%;
+  height: 50px;
+  border-radius: var(--r-pill);
+  background: var(--ios-accent);
+  color: var(--ios-accent-fg);
+  font-size: 16px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 22px rgba(229, 184, 100, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.ios-primary-btn:active {
+  transform: scale(0.98);
+}
+
+.ios-primary-btn.success {
+  background: var(--ios-green);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(48, 209, 88, 0.3);
+}
+
+/* ============================================================
+ * BUILDS LIST, DETAIL & PASSIVE TREE (GAME FIDELITY DOMAIN)
+ * ============================================================ */
+.portrait-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 0.5px solid var(--ios-sep-strong);
+}
+
+.build-hero-card {
+  margin: 0 16px 10px;
+  padding: 13px 14px;
+  border-radius: var(--r-card);
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-sep);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.build-ratings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ios-label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.build-ratings b {
+  color: var(--ios-label-2);
+  font-weight: 600;
+}
+
+.notes-card {
+  margin: 0 16px 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-card);
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-sep);
+}
+
+.skill-group-row {
+  padding: 12px 14px;
+  position: relative;
+}
+
+.skill-group-row.primary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--ios-accent);
+}
+
+.skill-group-row + .skill-group-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 0;
+  height: 0.5px;
+  background: var(--ios-sep);
+}
+
+.support-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 34px;
+}
+
+.support-chip {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: var(--ios-surface-2);
+  border: 0.5px solid var(--ios-sep);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ios-label-2);
+}
+
+/* Passive Tree Mini & Fullscreen (Always Obsidian Star-Map Game Fidelity) */
+.passive-canvas-box {
+  position: relative;
+  width: 100%;
+  height: 212px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, #1e170e 0%, #0d0a07 62%, #070504 100%);
+  border: 0.75px solid rgba(229, 184, 100, 0.26);
+  cursor: pointer;
+}
+
+.passive-fullscreen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%, #1b140c 0%, #0c0907 58%, #060504 100%);
+  overflow: hidden;
+  color: #f5f2eb;
+  /* Adaptive dark Liquid Glass over obsidian star-map regardless of global light/dark mode */
+  --glass-bg: rgba(28, 28, 35, 0.64);
+  --glass-pill-active: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-rim-top: rgba(255, 255, 255, 0.36);
+  --glass-rim-bottom: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.56);
+  --glass-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 40%, transparent 65%);
+}
+
+.passive-hud-top {
+  position: absolute;
+  top: 56px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.passive-hud-top > * {
+  pointer-events: auto;
+}
+
+.passive-hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.passive-hud-pill {
+  height: 40px;
+  padding: 0 12px 0 6px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.passive-fab {
+  position: absolute;
+  right: 16px;
+  bottom: 34px;
+  height: 46px;
+  padding: 5px 14px 5px 6px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffe29d;
+  z-index: 30;
+}
+
+.passive-node-card {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 32px;
+  padding: 14px 16px;
+  border-radius: 24px;
+  z-index: 35;
+}
+
+/* ============================================================
+ * CRAFTING SIMULATOR (STAGE + FLOATING LIQUID GLASS CURRENCY DOCK)
+ * ============================================================ */
+.craft-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--ios-bg);
+}
+
+.craft-stage-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 104px 16px 14px;
+  scrollbar-width: none;
+}
+.craft-stage-scroll::-webkit-scrollbar { display: none; }
+
+/* Crafting Item Card — Game Fidelity Obsidian Stage (consistent in both Dark & Light!) */
+.craft-item-stage {
+  border-radius: 22px;
+  padding: 16px;
+  background: linear-gradient(180deg, #1b1814 0%, #141210 100%);
+  border: 0.75px solid rgba(229, 184, 100, 0.22);
+  color: #f5f2eb;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+}
+
+.craft-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.craft-divider {
+  height: 0.5px;
+  background: rgba(255, 248, 236, 0.10);
+  margin: 12px 0;
+}
+
+.craft-affix-row {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 9px;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+
+.craft-affix-row:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.craft-affix-row.is-new {
+  background: rgba(229, 184, 100, 0.16);
+}
+
+.craft-empty-slot {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  font-size: 12.5px;
+  color: rgba(235, 235, 245, 0.34);
+  text-align: left;
+}
+
+.craft-utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 4px 2px;
+  gap: 8px;
+}
+
+/* Floating Liquid Glass Currency Dock above Tab Bar */
+.craft-dock-wrap {
+  padding: 0 12px 98px;
+  z-index: 30;
+}
+
+.craft-dock-glass {
+  border-radius: 26px;
+  padding: 8px 10px 10px;
+}
+
+.craft-orb-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.craft-orb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.craft-orb-tile {
+  position: relative;
+  z-index: 1;
+  height: 62px;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+
+.craft-orb-tile:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.ios-root[data-theme="light"] .craft-orb-tile:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.craft-orb-tile:active {
+  transform: scale(0.93);
+  background: var(--glass-pill-active);
+}
+
+.craft-orb-tile.disabled {
+  opacity: 0.32;
+}
+
+.craft-orb-icon-wrap {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+
+.craft-orb-grade {
+  position: absolute;
+  right: -7px;
+  bottom: -2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ios-label);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.craft-orb-name {
+  font-size: 10.5px;
+  font-weight: 550;
+  color: var(--ios-label);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 2px;
+}
+
+.craft-orb-price {
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ios-accent);
+}
+
+/* ============================================================
+ * MODS CODEX ACCORDION
+ * ============================================================ */
+.mod-section-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  background: var(--ios-surface);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ios-label);
+}
+
+.mod-side-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px 6px;
+  font-size: 12px;
+  font-weight: 650;
+  background: var(--ios-surface-2);
+}
+
+.mod-side-bar .bar-pip {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.mod-tier-panel {
+  background: var(--ios-surface-2);
+  padding: 6px 14px 8px 34px;
+  border-top: 0.5px solid var(--ios-sep);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mod-tier-row {
+  display: grid;
+  grid-template-columns: 28px 40px 36px minmax(0, 1fr);
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+ * iOS 27 LIQUID GLASS SHEETS & GAME-FIDELITY ITEM DETAIL CHROME
+ * ============================================================ */
+.ios-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--sheet-scrim);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  animation: fadeIn 0.2s ease;
+}
+
+.ios-sheet {
+  position: relative;
+  max-height: 86%;
+  margin: 0 8px 8px;
+  border-radius: var(--r-sheet);
+  background: var(--sheet-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 0.75px solid var(--glass-border);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--glass-rim-top);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Game-Fidelity Edge-to-Edge Item/Market Detail Sheet (always Obsidian + Rarity Glow) */
+.ios-sheet.game-detail {
+  max-height: 91%;
+  background: #141311;
+  color: #f5f2eb;
+  border-color: rgba(255, 248, 236, 0.14);
+}
+
+.sheet-grabber {
+  width: 38px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: var(--ios-label-4);
+  margin: 9px auto 4px;
+  flex-shrink: 0;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 16px 12px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.sheet-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--ios-label);
+}
+
+.sheet-close-orb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ios-surface-2);
+  border: 0.5px solid var(--ios-sep);
+  color: var(--ios-label-2);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sheet-done-pill {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--ios-accent);
+  color: var(--ios-accent-fg);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.sheet-body {
+  overflow-y: auto;
+  padding: 0 16px 26px;
+  scrollbar-width: none;
+}
+.sheet-body::-webkit-scrollbar { display: none; }
+
+.sheet-pill-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sheet-pill {
+  height: 35px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-sep);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ios-label);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sheet-pill.active {
+  background: var(--ios-accent-soft);
+  border-color: rgba(229, 184, 100, 0.45);
+  color: var(--ios-accent-bright);
+  font-weight: 600;
+}
+
+.sheet-pill .cnt {
+  font-size: 11.5px;
+  color: var(--ios-label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Official PoE2 Centered Item Detail Chrome inside iOS 27 Sheet */
+.detail-tone-band {
+  position: relative;
+  padding: 10px 16px 14px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.detail-tone-band.unique {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(224, 118, 44, 0.30), transparent 72%),
+    linear-gradient(180deg, #24140a 0%, #18110c 60%, #141311 100%);
+}
+.detail-tone-band.runic {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(74, 168, 255, 0.30), transparent 72%),
+    radial-gradient(circle at 6% 65%, rgba(86, 186, 255, 0.24), transparent 45%),
+    radial-gradient(circle at 94% 65%, rgba(86, 186, 255, 0.24), transparent 45%),
+    linear-gradient(180deg, #0d1d34 0%, #101622 60%, #141311 100%);
+}
+.detail-tone-band.rare {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(232, 200, 86, 0.25), transparent 72%),
+    linear-gradient(180deg, #231d0e 0%, #18150f 60%, #141311 100%);
+}
+.detail-tone-band.currency {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(212, 196, 158, 0.22), transparent 72%),
+    linear-gradient(180deg, #211d16 0%, #171512 60%, #141311 100%);
+}
+.detail-tone-band.gem {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(44, 198, 184, 0.25), transparent 72%),
+    linear-gradient(180deg, #0d2220 0%, #101817 60%, #141311 100%);
+}
+
+.detail-glow-line {
+  height: 1px;
+  margin: 12px 14px;
+  background: linear-gradient(90deg, transparent 4%, rgba(229, 184, 100, 0.45) 50%, transparent 96%);
+}
+
+.detail-glow-line.unique {
+  background: linear-gradient(90deg, transparent 4%, rgba(232, 131, 58, 0.45) 50%, transparent 96%);
+}
+.detail-glow-line.runic {
+  background: linear-gradient(90deg, transparent 4%, rgba(114, 196, 255, 0.50) 50%, transparent 96%);
+}
+.detail-glow-line.gem {
+  background: linear-gradient(90deg, transparent 4%, rgba(73, 204, 168, 0.45) 50%, transparent 96%);
+}
+
+.detail-art-halo {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(229, 184, 100, 0.22) 0%, transparent 72%);
+}
+
+.detail-3col-mod {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: 6px;
+}
+
+.detail-3col-mod.plain {
+  grid-template-columns: 1fr;
+}
+
+.detail-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.detail-action-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.detail-sec-action {
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.065);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  color: rgba(235, 235, 245, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11.5px;
+}
+
+/* Global Search Liquid Glass Overlay */
+.search-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: var(--sheet-scrim);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 64px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: fadeIn 0.18s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(28px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
