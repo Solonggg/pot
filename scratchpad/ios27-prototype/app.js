@@ -827,19 +827,23 @@ function renderMarketResults() {
                 </div>
               </div>
 
-              <!-- Official Centered Body (mirrors Detail Sheet with inline roll ranges) -->
+              <!-- Official Centered Body (mirrors Detail Sheet with per-line props/req + inline roll ranges) -->
               <div class="listing-center-body">
                 <div class="listing-center-title" style="color:${titleColor}">${item.name}</div>
                 <div class="listing-center-sub" style="color:${titleColor}">
                   ${item.base}${item.variant ? ` · <span style="color:var(--poe-list-rune)">${item.variant}</span>` : ""}
                 </div>
+                ${item.flags.length ? `
+                  <div style="margin-top:4px;font-size:11.5px;font-weight:600;color:var(--ios-label-2)">
+                    ${item.flags.map(f => `<span style="color:${f.includes("腐化") ? "var(--ios-red)" : "var(--ios-label-2)"}">${f}</span>`).join('<span style="color:var(--ios-label-4)"> · </span>')}
+                  </div>
+                ` : ""}
 
                 <div class="listing-center-stats">
-                  <div>
-                    ${item.props.map(([k, v, aug]) => `<span><span style="color:var(--ios-label-3)">${k} </span><span style="color:${aug ? "var(--poe-list-magic)" : "var(--ios-label)"};font-weight:500">${v}</span></span>`).join('<span style="color:var(--ios-label-4)"> · </span>')}
-                  </div>
-                  ${item.implicit ? `<div style="color:var(--poe-list-magic);margin-top:3px">${item.implicit}</div>` : ""}
-                  ${item.runeMod ? `<div style="color:var(--poe-list-rune);margin-top:1px">${item.runeMod}</div>` : ""}
+                  ${item.props.map(([k, v, aug]) => `<div><span style="color:var(--ios-label-3)">${k}：</span><span style="color:${aug ? "var(--poe-list-magic)" : "var(--ios-label)"};font-weight:500">${v}</span></div>`).join("")}
+                  ${item.req ? `<div style="margin-top:4px"><span style="color:var(--ios-label-3)">需求：</span><span style="color:var(--ios-label);font-weight:500">${item.req}</span></div>` : ""}
+                  ${item.implicit ? `<div style="color:var(--poe-list-magic);margin-top:5px">${item.implicit}</div>` : ""}
+                  ${item.runeMod ? `<div style="color:var(--poe-list-rune);margin-top:2px">${item.runeMod}</div>` : ""}
                 </div>
 
                 <div class="detail-glow-line ${tone}" style="margin:8px 16px"></div>
@@ -864,7 +868,6 @@ function renderMarketResults() {
                 <div style="display:flex;align-items:center;gap:6px;min-width:0">
                   <span style="width:6px;height:6px;border-radius:50%;background:${item.online ? "var(--ios-green)" : "var(--ios-label-4)"};flex-shrink:0"></span>
                   <span style="color:var(--ios-label-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.seller}</span>
-                  ${item.flags.map(f => `<span style="font-size:11.5px;font-weight:550;color:${f.includes("腐化") ? "var(--ios-red)" : "var(--ios-label-2)"}">· ${f}</span>`).join("")}
                 </div>
                 <span style="font-weight:600;color:${item.instant ? "var(--ios-accent)" : "var(--ios-green)"};white-space:nowrap">${item.instant ? "即刻购买" : "在线"}</span>
               </div>
@@ -2322,6 +2325,12 @@ function renderMarketListingSheet() {
           ${item.sockets.length ? `<div style="display:flex;gap:5px">${item.sockets.map(s => s ? `<img src="${s}" width="16" height="16" alt=""/>` : `<span style="width:14px;height:14px;border-radius:50%;border:1.5px solid #8a734b;display:inline-block"></span>`).join("")}</div>` : ""}
         </div>
       </div>
+
+      ${item.flags.length ? `
+        <div style="text-align:center;font-size:12px;font-weight:600;color:var(--ios-label-2);margin-bottom:6px">
+          ${item.flags.map(f => `<span style="color:${f.includes("腐化") ? "var(--ios-red)" : "var(--ios-label-2)"}">${f}</span>`).join('<span style="color:var(--ios-label-4)"> · </span>')}
+        </div>
+      ` : ""}
 
       <div style="text-align:center;font-size:12.5px;color:var(--ios-label-2);line-height:1.5;font-variant-numeric:tabular-nums">
         ${item.props.map(([k,v,aug]) => `<div><span style="color:var(--ios-label-3)">${k}：</span><span style="color:${aug ? "var(--poe-list-magic)" : "var(--ios-label)"};font-weight:500">${v}</span></div>`).join("")}

@@ -1674,10 +1674,10 @@ input {
 }
 
 .listing-center-stats {
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--ios-label-2);
-  margin-top: 6px;
+  margin-top: 5px;
   font-variant-numeric: tabular-nums;
 }
 

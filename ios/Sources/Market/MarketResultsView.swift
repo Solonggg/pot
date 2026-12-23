@@ -1,7 +1,7 @@
 // 市集结果页（iOS 27 Liquid Glass + 详情同源居中排版挂单卡片）：
 //   - 原生 NavigationStack 推送页 + 工具栏收藏/刷新按钮；
 //   - 挂单卡片统一对齐官方 PoE2 居中排版：顶紧凑元信息条（左无光晕图标+iLv/DPS/插槽，右价格+时间）→ 居中稀有度标题/底材
-//     → 居中属性/固有/符文 → 渐隐稀有度光丝 → 「左无框前/后T阶 · 中居中正文（含行内淡色范围如 附加 38(34–42) 至 71(64–74)）· 右对称留白」→ 轻量无框卖家状态脚；
+//     → 逐行居中品质/属性/需求/附魔/固有/符文 → 渐隐稀有度光丝 → 「左无框前/后T阶 · 中居中正文（含行内淡色范围如 附加 38(34–42) 至 71(64–74)）· 右对称留白」→ 轻量无框卖家状态脚；
 //   - 完整保留长按价格、DPS/属性、任意显式词缀按该项排序与震动反馈。
 // author: wangjie
 import SwiftUI
@@ -133,7 +133,7 @@ struct MarketResultsView: View {
                     if session.sort.isDefaultPrice, let lowest {
                         let cur = MarketText.currency(lowest.currency, store)
                         HStack(spacing: 6) {
-                            BundleImage(path: cur.icon, size: 24)
+                            BundleImage(path: cur.icon, size: 24, sync: false)
                             Text(MarketText.num(lowest.amount)).font(.system(size: 22, weight: .bold).monospacedDigit()).foregroundStyle(Palette.goldBright)
                             Text(cur.name).font(.system(size: 13)).foregroundStyle(Palette.fg2)
                         }
@@ -328,24 +328,28 @@ struct MarketListingCard: View {
     var body: some View {
         let lines = MarketItemLines.of(item, classCode: resolvedClassCode, store)
         let explicit = orderedExplicit(lines)
+        let pseudo = lines.filter { $0.kind == "pseudo" }
         let fixed = lines.filter { ["enchant", "implicit", "bonded"].contains($0.kind) }
         let runes = lines.filter { $0.kind == "rune" }
         let props = MarketItemProp.of(item, store)
-        let hasUpper = !props.isEmpty || !fixed.isEmpty || !runes.isEmpty
+        let reqs = MarketText.requirementParts(item, store)
+        let hasReqs = reqs?.isEmpty == false
+        let hasUpper = !props.isEmpty || hasReqs || !fixed.isEmpty || !runes.isEmpty
+        let hasLower = !explicit.isEmpty || !pseudo.isEmpty
 
         VStack(spacing: 0) {
             topMetaStrip
             titleBlock
             flagsStrip
-            upperStatsBlock(props: props, fixed: fixed, runes: runes)
+            upperStatsBlock(props: props, reqs: reqs, fixed: fixed, runes: runes)
 
-            if !explicit.isEmpty {
+            if hasLower {
                 if hasUpper {
                     ItemDetailGlowDivider(tone: tone)
                 } else {
                     Spacer().frame(height: 6)
                 }
-                explicitBlock(explicit)
+                explicitBlock(explicit, pseudo: pseudo)
             }
 
             footerStrip
@@ -369,7 +373,7 @@ struct MarketListingCard: View {
         return HStack(alignment: .center, spacing: 10) {
             ItemDetailArtClean(size: 34) {
                 if let localIcon {
-                    BundleImage(path: localIcon, size: 34)
+                    BundleImage(path: localIcon, size: 34, sync: false)
                 } else if let remote = item.icon {
                     RemoteIcon(url: remote, size: 34)
                 } else {
@@ -429,7 +433,7 @@ struct MarketListingCard: View {
         return HStack(spacing: 4) {
             ForEach(Array(filled.enumerated()), id: \.offset) { _, s in
                 let hit = s.typeLine.flatMap { table[$0] }
-                BundleImage(path: hit?.icon, size: 15)
+                BundleImage(path: hit?.icon, size: 15, sync: false)
             }
             if total > filled.count {
                 ForEach(0..<(total - filled.count), id: \.self) { _ in
@@ -482,26 +486,24 @@ struct MarketListingCard: View {
     }
 
     @ViewBuilder
-    private func upperStatsBlock(props: [MarketItemProp], fixed: [MarketItemLine], runes: [MarketItemLine]) -> some View {
+    private func upperStatsBlock(props: [MarketItemProp], reqs: String?, fixed: [MarketItemLine], runes: [MarketItemLine]) -> some View {
         let sep = store.lang == .en ? ": " : "："
+        let hasReqs = reqs?.isEmpty == false
+
         if !props.isEmpty {
-            FlowLayout(spacing: 8) {
+            VStack(spacing: 2) {
                 ForEach(Array(props.enumerated()), id: \.offset) { _, p in
                     let sorted = p.sortKey != nil && p.sortKey == session.sort.key
                     HStack(spacing: 3) {
-                        Text(p.label + sep)
-                            .foregroundStyle(sorted ? Palette.gold : Palette.muted)
-                        Text(p.value)
-                            .fontWeight(sorted ? .semibold : .medium)
-                            .foregroundStyle(sorted ? Palette.goldBright : p.color)
-                            .monospacedDigit()
+                        Text("\(Text(p.label + sep).foregroundStyle(sorted ? Palette.gold : Palette.muted))\(Text(p.value).foregroundStyle(sorted ? Palette.goldBright : p.color).fontWeight(sorted ? .semibold : .medium))")
+                            .font(.system(size: 12.5).monospacedDigit())
+                            .multilineTextAlignment(.center)
                         if sorted {
                             Image(systemName: session.sort.desc ? "arrow.down" : "arrow.up")
                                 .font(.system(size: 9.5, weight: .semibold))
                                 .foregroundStyle(Palette.gold)
                         }
                     }
-                    .font(.system(size: 12))
                     .contentShape(Rectangle())
                     .modifier(SortPress(title: store.t("ios.market.sortByThis"), onOpen: onOpen, onSort: p.sortKey.map { key in { onSort(key) } }))
                 }
@@ -510,8 +512,16 @@ struct MarketListingCard: View {
             .padding(.top, 2)
         }
 
+        if let reqs, !reqs.isEmpty {
+            Text("\(Text(store.t("ios.market.req") + sep).foregroundStyle(Palette.muted))\(Text(reqs).foregroundStyle(Palette.fg).fontWeight(.medium))")
+                .font(.system(size: 12.5).monospacedDigit())
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.top, props.isEmpty ? 2 : 5)
+        }
+
         if !fixed.isEmpty {
-            VStack(spacing: 2) {
+            VStack(spacing: 2.5) {
                 ForEach(Array(fixed.enumerated()), id: \.offset) { _, l in
                     let color: Color = l.kind == "enchant" ? MarketItemColor.enchant
                         : l.kind == "bonded" ? PoeColor.rune.opacity(0.75) : Palette.magic
@@ -522,11 +532,11 @@ struct MarketListingCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.top, props.isEmpty ? 2 : 5)
+            .padding(.top, (props.isEmpty && !hasReqs) ? 2 : 6)
         }
 
         if !runes.isEmpty {
-            VStack(spacing: 2) {
+            VStack(spacing: 2.5) {
                 ForEach(Array(runes.enumerated()), id: \.offset) { _, l in
                     Text(l.line.text)
                         .font(.system(size: 12.5))
@@ -535,7 +545,7 @@ struct MarketListingCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.top, (props.isEmpty && fixed.isEmpty) ? 2 : 4)
+            .padding(.top, (props.isEmpty && !hasReqs && fixed.isEmpty) ? 2 : 5)
         }
     }
 
@@ -548,11 +558,33 @@ struct MarketListingCard: View {
         return prefixes + suffixes + others
     }
 
-    private func explicitBlock(_ explicit: [MarketItemLine]) -> some View {
+    private func explicitBlock(_ explicit: [MarketItemLine], pseudo: [MarketItemLine]) -> some View {
         let hasAnyTier = explicit.contains { $0.line.tier != nil || $0.kind == "veiled" }
         return VStack(spacing: 2) {
             ForEach(Array(explicit.enumerated()), id: \.offset) { _, l in
                 explicitModRow(l, reserveLeft: hasAnyTier)
+            }
+            if !pseudo.isEmpty {
+                VStack(spacing: 2) {
+                    ForEach(Array(pseudo.enumerated()), id: \.offset) { _, l in
+                        let sorted = l.line.sortKey != nil && l.line.sortKey == session.sort.key
+                        HStack(spacing: 3) {
+                            Text(l.line.text)
+                                .font(.system(size: 12, weight: sorted ? .semibold : .regular))
+                                .foregroundStyle(sorted ? Palette.goldBright : Palette.fg2)
+                                .multilineTextAlignment(.center)
+                            if sorted {
+                                Image(systemName: session.sort.desc ? "arrow.down" : "arrow.up")
+                                    .font(.system(size: 9.5, weight: .semibold))
+                                    .foregroundStyle(Palette.gold)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                        .modifier(SortPress(title: store.t("ios.market.sortByThis"), onOpen: onOpen, onSort: l.line.sortKey.map { key in { onSort(key) } }))
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, explicit.isEmpty ? 0 : 5)
             }
         }
     }
@@ -670,7 +702,7 @@ struct MarketListingCard: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(Palette.gold)
                 }
-                BundleImage(path: cur.icon, size: 19)
+                BundleImage(path: cur.icon, size: 19, sync: false)
                 Text(MarketText.num(p.amount))
                     .font(.system(size: 18, weight: .bold).monospacedDigit())
                     .foregroundStyle(Palette.goldBright)
