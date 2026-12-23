@@ -42,7 +42,7 @@ struct PotApp: App {
             Tab(store.t("ios.craft.tab"), systemImage: "hammer", value: "craft") {
                 CraftScreen()
             }
-            Tab(store.t("ios.codex.tab"), systemImage: "book.closed", value: "codex") {
+            Tab(store.t("ios.codex.tab"), systemImage: "text.book.closed", value: "codex") {
                 CodexHubView()
             }
             Tab(searchTitle, systemImage: "magnifyingglass", value: "search", role: .search) {
