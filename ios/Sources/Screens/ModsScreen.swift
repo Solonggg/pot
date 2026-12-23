@@ -27,6 +27,8 @@ struct ModsScreen: View {
     @State private var currencyAlias: [String: CurrencyAliasEntry] = [:]
     /// 异步切换基底序号：丢弃过期后台结果
     @State private var selectGen = 0
+    /// 缓存已过滤可见段，避免展开/折叠单行词缀时在 body 中反复重跑全池搜索与等级过滤
+    @State private var renderedSections: [RenderedSection] = []
 
     private var range: IlvlRange { CraftLogic.parseIlvlRange(minRaw, maxRaw) }
 
@@ -96,6 +98,10 @@ struct ModsScreen: View {
         }
     }
 
+    private func rebuildRenderedSections() {
+        renderedSections = buildRenderedSections()
+    }
+
     var body: some View {
         let hasRange = range.min != nil || range.max != nil
         NavigationStack {
@@ -149,6 +155,10 @@ struct ModsScreen: View {
         }
         .animation(Motion.snappy, value: hasRange)
         .onChange(of: store.topTick["mods"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
+        .onChange(of: search) { _, _ in rebuildRenderedSections() }
+        .onChange(of: minRaw) { _, _ in rebuildRenderedSections() }
+        .onChange(of: maxRaw) { _, _ in rebuildRenderedSections() }
+        .onChange(of: store.lang) { _, _ in rebuildRenderedSections() }
         .task { await load() }
     }
 
@@ -246,7 +256,7 @@ struct ModsScreen: View {
     // MARK: 分段 Inset Grouped 列表
 
     private var listBody: some View {
-        let shown = buildRenderedSections()
+        let shown = renderedSections
         return LazyVStack(spacing: 12) {
             ForEach(shown) { sec in
                 // 搜索时全部展开
@@ -458,6 +468,7 @@ struct ModsScreen: View {
             extraSections = loaded.sections
             blocks = loaded.blocks
             effects = loaded.effects
+            rebuildRenderedSections()
         }
     }
 
@@ -530,7 +541,11 @@ struct ModsScreen: View {
             extraSections = d.sections
             blocks = d.blocks
             effects = d.effects
+            rebuildRenderedSections()
         }
+        #if DEBUG
+        PerfProbe.shared.mark("mods_ready", extra: "normal=\(normalCount)")
+        #endif
         #if DEBUG
         let args = UserDefaults.standard
         if let open = args.string(forKey: "pot.modsOpen") {

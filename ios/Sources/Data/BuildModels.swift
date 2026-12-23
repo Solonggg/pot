@@ -177,12 +177,16 @@ struct PassiveEdge: Hashable, Sendable {
     }
 }
 
-struct PassiveTreeData: Sendable {
+struct PassiveTreeData: Sendable, Equatable {
     let version: String
     let nodes: [Int: PassiveNode]
     let edges: [PassiveEdge]
 
     static let empty = PassiveTreeData(version: "1.0.0", nodes: [:], edges: [])
+
+    static func == (lhs: PassiveTreeData, rhs: PassiveTreeData) -> Bool {
+        lhs.version == rhs.version && lhs.nodes.count == rhs.nodes.count && lhs.edges.count == rhs.edges.count
+    }
 }
 
 struct BuildStagePassiveMeta: Codable, Hashable, Sendable {

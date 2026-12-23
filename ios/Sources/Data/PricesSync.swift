@@ -62,6 +62,9 @@ final class PricesSync {
         PricesCache.read(from: cacheURL)?.meta
     }
 
+    /// 缓存文件地址（供后台线程一次性直读本地物价快照，零主线程反序列化）
+    nonisolated var cacheFileURL: URL { cacheURL }
+
     /// 仅读本地缓存的暗金物价索引（英文小写名 → 崇高石价）与当前神圣石汇率，供热门 Build 页零网络估价
     func cachedUniquePrices() -> (divinePrice: Double, byNameLower: [String: Double]) {
         guard let cache = PricesCache.read(from: cacheURL) else { return (0, [:]) }

@@ -153,10 +153,61 @@ final class CraftModel {
     /// 本机物价（崇高石计），没有缓存时为空
     private(set) var prices: [String: Double] = [:]
     private(set) var divinePrice = 0.0
+    /// 缓存当前物品的剩余词缀几率与通货格可用态，避免切通货分组/弹提示时在 body 中重复跑数百次 engine.check
+    private(set) var cachedChances: [(mod: SimMod, chance: Double)] = []
+    private(set) var cachedTileBlocks: [CraftTile: CraftBlock] = [:]
+    private(set) var cachedUsableSections: Set<String> = []
     private var rng = CraftRandom()
     private var loadTask: Task<Void, Never>?
+    private var chanceTask: Task<Void, Never>?
 
     var pools: CraftPools? { engine?.pools }
+
+    func refreshDerivedState(deferChances: Bool = true) {
+        guard let engine else {
+            chanceTask?.cancel()
+            cachedChances = []
+            cachedTileBlocks = [:]
+            cachedUsableSections = []
+            return
+        }
+        // 同步只算轻量的通货格可用状态（微秒级），重型 addChances 放后台线程算完回写，保证点通货动画零掉帧
+        var blocks: [CraftTile: CraftBlock] = [:]
+        var usableSecs = Set<String>()
+        for sec in CraftKind.sections {
+            for k in sec.kinds {
+                let applicable = (k != .contempt || CraftCatalog.contemptName(item.classCode) != nil)
+                    && (k != .bone || !CraftCatalog.boneGrades(item.classCode).isEmpty)
+                    && (k.socketCategory == nil || !options(k).isEmpty)
+                guard applicable else { continue }
+                for g in k.grades.indices {
+                    let t = CraftTile(kind: k, grade: g)
+                    if let b = computeFirstBlock(t) {
+                        blocks[t] = b
+                    } else {
+                        usableSecs.insert(sec.key)
+                    }
+                }
+            }
+        }
+        cachedTileBlocks = blocks
+        cachedUsableSections = usableSecs
+
+        chanceTask?.cancel()
+        if !deferChances {
+            cachedChances = engine.addChances(item)
+            return
+        }
+        let itemSnap = item
+        let engineRef = engine
+        chanceTask = Task {
+            let computed = await Task.detached(priority: .userInitiated) {
+                engineRef.addChances(itemSnap)
+            }.value
+            guard !Task.isCancelled else { return }
+            self.cachedChances = computed
+        }
+    }
 
     /// 按当前基底与物品等级重新开始：词缀池、图标表与物价缓存均在后台读取，避免阻塞主线程。
     func load(_ api: GameDataApi?, then: @escaping () -> Void = {}) {
@@ -181,6 +232,10 @@ final class CraftModel {
             blocked = nil
             if let fetchedIcons = loaded.1 { icons = fetchedIcons }
             applyPrices(loaded.2)
+            refreshDerivedState()
+            #if DEBUG
+            PerfProbe.shared.mark("craft_ready")
+            #endif
             then()
         }
     }
@@ -195,8 +250,12 @@ final class CraftModel {
 
     func config(_ k: CraftKind) -> CraftConfig { configs[k] ?? CraftConfig() }
 
-    /// 托盘这一格此刻不能用的原因（不带预兆）；带列表的（精髓、镶嵌物）任一选项能用即算能用。
+    /// 托盘这一格此刻不能用的原因（O(1) 命中派生缓存）
     func firstBlock(_ t: CraftTile) -> CraftBlock? {
+        cachedTileBlocks[t]
+    }
+
+    private func computeFirstBlock(_ t: CraftTile) -> CraftBlock? {
         guard let engine else { return .notForBase }
         var cfg = CraftConfig()
         cfg.grade = t.grade
@@ -266,7 +325,7 @@ final class CraftModel {
     /// 最后一步能否重试
     var canRetry: Bool { steps.last?.action != nil && !history.isEmpty }
 
-    func run(_ action: CraftAction, title: String, reason: (CraftBlock) -> String) {
+    func run(_ action: CraftAction, title: String, refresh: Bool = true, reason: (CraftBlock) -> String) {
         guard let engine else { return }
         if let b = engine.check(action, item) { blocked = reason(b); return }
         blocked = nil
@@ -281,6 +340,7 @@ final class CraftModel {
         }
         steps.append(CraftStep(title: title, events: out.events, action: retryable ? action : nil, unit: engine.costItems(action, before),
                                chance: engine.outcomeChance(action, before: before, events: out.events)))
+        if refresh { refreshDerivedState() }
     }
 
     /// 重试：回到上一步之前，用同样的通货与预兆再用一次；次数与花费记在这一步上。
@@ -293,6 +353,7 @@ final class CraftModel {
         lastEvents = out.events
         steps[steps.count - 1] = CraftStep(title: last.title, events: out.events, action: action, unit: last.unit, retries: last.retries + 1,
                                            chance: engine.outcomeChance(action, before: before, events: out.events))
+        refreshDerivedState()
     }
 
     /// 带入市集物品：在刚重新开始的物品上放好稀有度与词缀
@@ -307,6 +368,7 @@ final class CraftModel {
             if m.side == .prefix { it.prefixes.append(a) } else { it.suffixes.append(a) }
         }
         item = it
+        refreshDerivedState()
     }
 
     /// 手动添加指定 T 阶的词缀（用于预设底子词缀或直接组装目标词缀去市集查价）；支持回退，不计通货消耗。
@@ -345,6 +407,7 @@ final class CraftModel {
         lastEvents = events
         blocked = nil
         steps.append(CraftStep(title: title, events: events, action: nil, unit: [], chance: nil))
+        refreshDerivedState()
         return true
     }
 
@@ -377,6 +440,7 @@ final class CraftModel {
         lastEvents = [.added(updated)]
         blocked = nil
         steps.append(CraftStep(title: title, events: [.added(updated)], action: nil, unit: [], chance: nil))
+        refreshDerivedState()
         return true
     }
 
@@ -413,6 +477,7 @@ final class CraftModel {
         lastEvents = events
         blocked = nil
         steps.append(CraftStep(title: title, events: events, action: nil, unit: [], chance: nil))
+        refreshDerivedState()
         return true
     }
 
@@ -435,6 +500,7 @@ final class CraftModel {
         lastEvents = [.removed(removed)]
         blocked = nil
         steps.append(CraftStep(title: title, events: [.removed(removed)], action: nil, unit: [], chance: nil))
+        refreshDerivedState()
         return true
     }
 
@@ -453,6 +519,7 @@ final class CraftModel {
         steps.removeLast()
         lastEvents = []
         blocked = nil
+        refreshDerivedState()
     }
 }
 
@@ -588,7 +655,7 @@ struct CraftScreen: View {
                 baseToolBar
                 if let b = model.blocked { Banner(systemName: "exclamationmark.circle", text: b) }
                 if let engine = model.engine {
-                    let chances = engine.addChances(model.item)
+                    let chances = model.cachedChances
                     // 上半区：固定黑曜石物品舞台
                     ScrollView {
                         VStack(spacing: 8) {
@@ -647,7 +714,7 @@ struct CraftScreen: View {
         }
         .animation(Motion.snappy, value: model.blocked)
         .animation(Motion.snappy, value: model.item.affixes.isEmpty)
-        .task { setup() }
+        .task { await setup() }
         .onChange(of: model.item.rarity) { old, next in
             if old != .rare && next == .rare && dockSectionKey == "ios.craft.groupBasic" {
                 dockSectionKey = "ios.craft.groupRare"
@@ -750,9 +817,12 @@ struct CraftScreen: View {
         .padding(.horizontal, 4)
     }
 
-    private func setup() {
-        guard model.variant == nil else { return }
-        let list = (try? store.gameData?.craftClasses()) ?? []
+    private func setup() async {
+        guard model.variant == nil, let api = store.gameData else { return }
+        let list = await Task.detached(priority: .userInitiated) {
+            (try? api.craftClasses()) ?? []
+        }.value
+        guard !Task.isCancelled else { return }
         classes = Dictionary(list.map { ($0.code, $0) }, uniquingKeysWith: { a, _ in a })
         model.variant = CraftLogic.firstAvailableVariant(groups: CraftLogic.craftGroups(list), available: list.map(\.code))
         #if DEBUG
@@ -892,12 +962,7 @@ struct CraftScreen: View {
                 HStack(spacing: 2) {
                     ForEach(CraftKind.sections, id: \.key) { sec in
                         let on = sec.key == dockSectionKey
-                        let secKinds = sec.kinds.filter {
-                            ($0 != .contempt || CraftCatalog.contemptName(model.item.classCode) != nil)
-                                && ($0 != .bone || !CraftCatalog.boneGrades(model.item.classCode).isEmpty)
-                                && ($0.socketCategory == nil || !model.options($0).isEmpty)
-                        }
-                        let hasUsable = secKinds.contains { k in k.grades.indices.contains { model.firstBlock(CraftTile(kind: k, grade: $0)) == nil } }
+                        let hasUsable = model.cachedUsableSections.contains(sec.key)
                         Button {
                             withAnimation(Motion.snappy) { dockSectionKey = sec.key }
                         } label: {
@@ -962,7 +1027,7 @@ struct CraftScreen: View {
         let unitPrice = !t.kind.needsPick ? model.prices[iconName].map { formatPrice($0, model.divinePrice) } : nil
         return Button { tap(t) } label: {
             VStack(spacing: 3) {
-                BundleImage(path: model.icons[iconName], size: 32, sync: true)
+                BundleImage(path: model.icons[iconName], size: 32, sync: false)
                     .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
                     .overlay(alignment: .bottomTrailing) { if t.grade > 0 { gradeMark(t.grade) } }
                 Text(t.kind.title(store, classCode: model.item.classCode, grade: t.grade))
@@ -1097,8 +1162,9 @@ struct CraftScreen: View {
         ]
         for a in seq {
             guard let engine = model.engine else { return }
-            model.run(a, title: CraftText.stepTitle(a, model.item, engine, store), reason: reason)
+            model.run(a, title: CraftText.stepTitle(a, model.item, engine, store), refresh: false, reason: reason)
         }
+        model.refreshDerivedState()
         switch state {
         case let s where s.hasPrefix("sheet-"):
             if let kind = CraftKind(rawValue: String(s.dropFirst(6))) { store.present { CraftUseSheet(model: model, tile: CraftTile(kind: kind, grade: 0)) } }

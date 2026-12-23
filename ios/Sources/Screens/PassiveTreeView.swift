@@ -338,12 +338,22 @@ private final class PassiveTreeAssetEngine: @unchecked Sendable {
         return nil
     }
 
-    /// 后台线程强制预解码 WebP（preparingForDisplay），彻底杜绝主线程首帧解压卡顿
+    /// 后台线程一次性将 WebP 光栅化为未压缩 BGRA 内存位图：
+    /// 彻底避免后续数百次 CGImage.cropping(to:) 反复触发 ImageIO 在主/后台线程整张重解 WebP（消除 446ms 卡顿与 >7s 烘焙阻塞）
     private func decodeImageOffMain(_ rel: String) -> (ui: UIImage, cg: CGImage)? {
-        guard let p = resolvePath(rel), let raw = UIImage(contentsOfFile: p) else { return nil }
-        let decoded = raw.preparingForDisplay() ?? raw
-        guard let cg = decoded.cgImage ?? raw.cgImage else { return nil }
-        return (decoded, cg)
+        guard let p = resolvePath(rel),
+              let raw = UIImage(contentsOfFile: p),
+              let srcCG = raw.cgImage else { return nil }
+        let w = srcCG.width, h = srcCG.height
+        guard w > 0, h > 0 else { return nil }
+        let cs = CGColorSpaceCreateDeviceRGB()
+        let info = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: info) else {
+            return (raw, srcCG)
+        }
+        ctx.draw(srcCG, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let rasterCG = ctx.makeImage() else { return (raw, srcCG) }
+        return (UIImage(cgImage: rasterCG, scale: 1.0, orientation: .up), rasterCG)
     }
 
     var isCoreReady: Bool {
@@ -458,19 +468,54 @@ private final class PassiveTreeAssetEngine: @unchecked Sendable {
 
         bakeLock.lock()
         defer { bakeLock.unlock() }
-        lock.lock()
-        if staticBackdropKey == key && staticBackdropUI != nil {
-            lock.unlock()
-            return false
-        }
-        let hasCore = meta != nil && skillsCG != nil && frameCG != nil
-        lock.unlock()
-        guard hasCore else { return false }
+        let snap: (meta: PassiveAtlasMeta, skillsDis: CGImage?, frame: CGImage, mastery: CGImage?)? = {
+            lock.lock()
+            defer { lock.unlock() }
+            if staticBackdropKey == key && staticBackdropUI != nil { return nil }
+            guard let meta, let frameCG else { return nil }
+            return (meta, skillsDisabledCG ?? skillsCG, frameCG, masteryCG)
+        }()
+        guard let snap else { return false }
 
         let idx = index(for: tree)
         let scale = Double(staticMainPixelSize) / staticMainSpan
         let ox = -staticMainMin * scale
         let oy = -staticMainMin * scale
+
+        // 全程在局部缓存中按需裁剪，烘焙循环内 0 次 lock.lock()，彻底杜绝与主线程 PassiveSpriteThumbView 的锁竞争
+        var localMastery: [String: CGImage] = [:]
+        var localFrame: [String: CGImage] = [:]
+        var localSkill: [String: CGImage] = [:]
+
+        func resolveMastery(_ path: String?) -> CGImage? {
+            guard let path, let sheet = snap.mastery else { return nil }
+            if let hit = localMastery[path] { return hit }
+            guard let r = snap.meta.mastery[path], r.count == 4,
+                  let cg = sheet.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3])) else { return nil }
+            localMastery[path] = cg
+            return cg
+        }
+        func resolveFrame(_ fKey: String) -> CGImage? {
+            if let hit = localFrame[fKey] { return hit }
+            guard let r = snap.meta.frames[fKey], r.count == 4,
+                  let cg = snap.frame.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3])) else { return nil }
+            localFrame[fKey] = cg
+            return cg
+        }
+        func resolveSkill(_ icon: String?, kind: String) -> CGImage? {
+            guard let icon, let sheet = snap.skillsDis else { return nil }
+            let k: String? = if kind == "keystone" {
+                ["keystoneActive:\(icon)", "notableActive:\(icon)", "normalActive:\(icon)"].first { snap.meta.skills[$0] != nil }
+            } else {
+                ["notableActive:\(icon)", "normalActive:\(icon)"].first { snap.meta.skills[$0] != nil }
+            }
+            guard let k else { return nil }
+            if let hit = localSkill[k] { return hit }
+            guard let r = snap.meta.skills[k], r.count == 4,
+                  let cg = sheet.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3])) else { return nil }
+            localSkill[k] = cg
+            return cg
+        }
 
         let fmt = UIGraphicsImageRendererFormat()
         fmt.scale = 1.0
@@ -482,14 +527,14 @@ private final class PassiveTreeAssetEngine: @unchecked Sendable {
 
         let rawImg = renderer.image { rctx in
             let ctx = rctx.cgContext
-            ctx.interpolationQuality = .medium
+            ctx.interpolationQuality = .low
 
             // 1. 435 个暗态 Mastery 簇心星纹
             let mSz = CGFloat(425.0 * scale)
             ctx.saveGState()
             ctx.setAlpha(0.14)
             for mn in idx.masteryNodes {
-                guard let cg = masteryCG(mn.icon) else { continue }
+                guard let cg = resolveMastery(mn.icon) else { continue }
                 let px = CGFloat(mn.x * scale + ox)
                 let py = CGFloat(mn.y * scale + oy)
                 drawCGImageYDown(ctx, cg, in: CGRect(x: px - mSz / 2, y: py - mSz / 2, width: mSz, height: mSz))
@@ -509,56 +554,54 @@ private final class PassiveTreeAssetEngine: @unchecked Sendable {
             ctx.strokePath()
             ctx.restoreGState()
 
-            // 3. 4,916 个未点官方节点（先小点，再大点/珠宝，最后基石）
-            let sortedNodes = idx.mainNodes.sorted { a, b in
-                backdropPriority(a.kind) < backdropPriority(b.kind)
-            }
-            for n in sortedNodes {
+            // 3a. 4,300+ 未点小点在 1536 概览图上半径仅 3.7px，合并单次 CGPath 填充+描边（较逐点 clip+drawImage 提速 ~50x，放大近景自动切全高清贴图）
+            let smallDots = CGMutablePath()
+            var largeNodes: [PassiveNode] = []
+            largeNodes.reserveCapacity(700)
+            let smallR = CGFloat(worldRadius(for: "small") * scale * 0.84)
+            for n in idx.mainNodes {
                 if n.kind == "class_start" { continue }
+                if n.kind == "small" {
+                    let px = CGFloat(n.x * scale + ox)
+                    let py = CGFloat(n.y * scale + oy)
+                    smallDots.addEllipse(in: CGRect(x: px - smallR, y: py - smallR, width: smallR * 2, height: smallR * 2))
+                } else {
+                    largeNodes.append(n)
+                }
+            }
+            ctx.saveGState()
+            ctx.addPath(smallDots)
+            ctx.setFillColor(red: 0.14, green: 0.115, blue: 0.088, alpha: 1.0)
+            ctx.fillPath()
+            ctx.addPath(smallDots)
+            ctx.setStrokeColor(red: 0.56, green: 0.47, blue: 0.35, alpha: 0.65)
+            ctx.setLineWidth(1.0)
+            ctx.strokePath()
+            ctx.restoreGState()
+
+            // 3b. 大点 / 珠宝 / 基石保留完整官方贴图圆章与框体（仅 ~600 个）
+            largeNodes.sort { backdropPriority($0.kind) < backdropPriority($1.kind) }
+            for n in largeNodes {
                 let px = CGFloat(n.x * scale + ox)
                 let py = CGFloat(n.y * scale + oy)
                 let r = CGFloat(worldRadius(for: n.kind) * scale)
-
-                if n.kind == "small" {
-                    // 小点在 1536 纹理上直径约 7.4px：先画暗态图标圆章再叠官方小点青铜框
-                    if let iconCG = skillCG(icon: n.icon, kind: n.kind, active: false) {
-                        let ir = r * 0.68
-                        let iconRect = CGRect(x: px - ir, y: py - ir, width: ir * 2, height: ir * 2)
-                        ctx.saveGState()
-                        ctx.addEllipse(in: iconRect)
-                        ctx.clip()
-                        drawCGImageYDown(ctx, iconCG, in: iconRect)
-                        ctx.restoreGState()
-                    } else {
-                        let dotRect = CGRect(x: px - r * 0.72, y: py - r * 0.72, width: r * 1.44, height: r * 1.44)
-                        ctx.setFillColor(red: 0.15, green: 0.125, blue: 0.095, alpha: 1.0)
-                        ctx.fillEllipse(in: dotRect)
-                    }
-                    if let fCG = frameCG("PSSkillFrame") {
-                        let aspect = CGFloat(fCG.height) / max(1, CGFloat(fCG.width))
-                        let fw = r * 2.08
-                        let fh = fw * aspect
-                        drawCGImageYDown(ctx, fCG, in: CGRect(x: px - fw / 2, y: py - fh / 2, width: fw, height: fh))
-                    }
-                } else {
-                    if n.kind != "jewel",
-                       let iconCG = skillCG(icon: n.icon, kind: n.kind, active: false) {
-                        let ratio: CGFloat = n.kind == "keystone" ? 0.62 : 0.68
-                        let ir = r * ratio
-                        let iconRect = CGRect(x: px - ir, y: py - ir, width: ir * 2, height: ir * 2)
-                        ctx.saveGState()
-                        ctx.addEllipse(in: iconRect)
-                        ctx.clip()
-                        drawCGImageYDown(ctx, iconCG, in: iconRect)
-                        ctx.restoreGState()
-                    }
-                    let fKey = pickFrameKey(kind: n.kind, isActive: false, isAnoint: false, isBlighted: n.isBlighted)
-                    if let fCG = frameCG(fKey) {
-                        let aspect = CGFloat(fCG.height) / max(1, CGFloat(fCG.width))
-                        let fw = r * 2.08
-                        let fh = fw * aspect
-                        drawCGImageYDown(ctx, fCG, in: CGRect(x: px - fw / 2, y: py - fh / 2, width: fw, height: fh))
-                    }
+                if n.kind != "jewel",
+                   let iconCG = resolveSkill(n.icon, kind: n.kind) {
+                    let ratio: CGFloat = n.kind == "keystone" ? 0.62 : 0.68
+                    let ir = r * ratio
+                    let iconRect = CGRect(x: px - ir, y: py - ir, width: ir * 2, height: ir * 2)
+                    ctx.saveGState()
+                    ctx.addEllipse(in: iconRect)
+                    ctx.clip()
+                    drawCGImageYDown(ctx, iconCG, in: iconRect)
+                    ctx.restoreGState()
+                }
+                let fKey = pickFrameKey(kind: n.kind, isActive: false, isAnoint: false, isBlighted: n.isBlighted)
+                if let fCG = resolveFrame(fKey) {
+                    let aspect = CGFloat(fCG.height) / max(1, CGFloat(fCG.width))
+                    let fw = r * 2.08
+                    let fh = fw * aspect
+                    drawCGImageYDown(ctx, fCG, in: CGRect(x: px - fw / 2, y: py - fh / 2, width: fw, height: fh))
                 }
             }
         }
@@ -1058,7 +1101,7 @@ final class PassiveTreeAtlasCache {
         if coreWarmTask == nil && (!isCoreReady || (!isBackdropReady && !tree.nodes.isEmpty)) {
             coreWarmTask = Task {
                 let engine = PassiveTreeAssetEngine.shared
-                let coreOk = await Task.detached(priority: .utility) {
+                let coreOk = await Task.detached(priority: .userInitiated) {
                     engine.loadCoreBlocking()
                 }.value
                 if coreOk && !isCoreReady {
@@ -1066,7 +1109,7 @@ final class PassiveTreeAtlasCache {
                     readyRevision += 1
                 }
                 if coreOk && !tree.nodes.isEmpty {
-                    let baked = await Task.detached(priority: .utility) {
+                    let baked = await Task.detached(priority: .userInitiated) {
                         engine.bakeStaticMainBackdropIfNeeded(tree: tree)
                     }.value
                     if baked || engine.hasBackdrop {
@@ -1957,17 +2000,18 @@ private struct AsyncMiniTreePreview: View {
     let lang: Lang
 
     @State private var rendered: UIImage?
-    @State private var measuredWidth: CGFloat = 340
+    @State private var measuredWidth: CGFloat = 0
 
     private var atlas: PassiveTreeAtlasCache { PassiveTreeAtlasCache.shared }
 
     private var cacheKey: String {
-        let w = max(200, Int(measuredWidth.rounded()))
+        guard measuredWidth > 16 else { return "" }
+        let w = Int(measuredWidth.rounded())
         return "\(stageId)|\(isAsc ? "asc" : "main")|\(lang.rawValue)|\(w)x220"
     }
 
     var body: some View {
-        let cached = PassiveTreeAssetEngine.shared.cachedMiniPreview(key: cacheKey)
+        let cached = cacheKey.isEmpty ? nil : PassiveTreeAssetEngine.shared.cachedMiniPreview(key: cacheKey)
         let displayImg = cached ?? rendered
 
         GeometryReader { geo in
@@ -1986,6 +2030,9 @@ private struct AsyncMiniTreePreview: View {
                 }
             }
             .onAppear {
+                #if DEBUG
+                PerfProbe.shared.mark("passive_mini_appear", extra: "w=\(Int(geo.size.width))")
+                #endif
                 if geo.size.width > 16 { measuredWidth = geo.size.width }
             }
             .onChange(of: geo.size.width) { _, w in
@@ -1996,9 +2043,16 @@ private struct AsyncMiniTreePreview: View {
         .clipShape(continuousRect(Radius.md))
         .overlay(continuousRect(Radius.md).strokeBorder(Palette.goldLine, lineWidth: 0.7))
         .task(id: cacheKey) {
+            guard !cacheKey.isEmpty else { return }
+            #if DEBUG
+            PerfProbe.shared.mark("passive_mini_task_start", extra: "key=\(cacheKey)")
+            #endif
             atlas.warmUpIfNeeded(tree: tree, ascendancyId: ascendancyId)
             if let hit = PassiveTreeAssetEngine.shared.cachedMiniPreview(key: cacheKey) {
                 rendered = hit
+                #if DEBUG
+                PerfProbe.shared.mark("passive_mini_ready", extra: "hit=1")
+                #endif
                 return
             }
             let req = MiniPreviewRequest(
@@ -2014,7 +2068,7 @@ private struct AsyncMiniTreePreview: View {
                 ascendancyId: ascendancyId,
                 isAsc: isAsc,
                 lang: lang,
-                width: Double(max(200, measuredWidth)),
+                width: Double(measuredWidth),
                 height: 220
             )
             let img = await Task.detached(priority: .userInitiated) {
@@ -2022,6 +2076,9 @@ private struct AsyncMiniTreePreview: View {
             }.value
             if !Task.isCancelled, let img {
                 rendered = img
+                #if DEBUG
+                PerfProbe.shared.mark("passive_mini_ready")
+                #endif
             }
         }
     }
@@ -2448,6 +2505,102 @@ struct PassiveTreeBlueprintCard: View {
 
 // MARK: - 第 2 层：全屏官网级 120fps 原生双指缩放天赋星图
 
+@MainActor
+@Observable
+private final class PassiveTreeCamera {
+    var pan: CGPoint = .zero
+    var zoom: Double = 0.05
+}
+
+/// 独立承载 120fps 星图画布与平移/双指缩放手势，隔离 camera.pan/zoom 读写，避免每帧拖动触发外层 Liquid Glass HUD 重绘
+private struct PassiveTreeCanvasLayer: View {
+    let tree: PassiveTreeData
+    let index: PassiveTreeIndex
+    let prepared: FullScreenPreparedData
+    let atlas: PassiveTreeAtlasCache
+    let classCode: String
+    let ascendancyId: String?
+    let anointSkill: Int?
+    let isAscMode: Bool
+    let focusOnly: Bool
+    let showWs1: Bool
+    let showWs2: Bool
+    let selectedSkill: Int?
+    let lang: Lang
+    let camera: PassiveTreeCamera
+    let onTap: (CGPoint) -> Void
+    let onSizeAppear: (CGSize) -> Void
+    let onSizeChange: (CGSize) -> Void
+
+    @State private var dragStartPan: CGPoint?
+    @State private var pinchStartZoom: Double?
+    @State private var pinchStartPan: CGPoint?
+
+    var body: some View {
+        GeometryReader { geo in
+            Canvas { context, size in
+                let _ = atlas.readyRevision
+                drawFullScreenOfficialTree(
+                    context: &context,
+                    size: size,
+                    tree: tree,
+                    index: index,
+                    prepared: prepared,
+                    atlas: atlas,
+                    classCode: classCode,
+                    ascendancyId: ascendancyId,
+                    anointSkill: anointSkill,
+                    isAscMode: isAscMode,
+                    focusOnly: focusOnly,
+                    showWs1: showWs1,
+                    showWs2: showWs2,
+                    selectedSkill: selectedSkill,
+                    lang: lang,
+                    pan: camera.pan,
+                    zoom: camera.zoom
+                )
+            }
+            .ignoresSafeArea()
+            .gesture(
+                DragGesture(minimumDistance: 2)
+                    .onChanged { val in
+                        if dragStartPan == nil { dragStartPan = camera.pan }
+                        guard let base = dragStartPan else { return }
+                        camera.pan = CGPoint(x: base.x + val.translation.width, y: base.y + val.translation.height)
+                    }
+                    .onEnded { _ in dragStartPan = nil }
+            )
+            .simultaneousGesture(
+                MagnifyGesture()
+                    .onChanged { val in
+                        if pinchStartZoom == nil {
+                            pinchStartZoom = camera.zoom
+                            pinchStartPan = camera.pan
+                        }
+                        guard let z0 = pinchStartZoom, let p0 = pinchStartPan else { return }
+                        let nextZoom = max(0.014, min(0.42, z0 * Double(val.magnification)))
+                        let cx = Double(geo.size.width) * 0.5
+                        let cy = Double(geo.size.height) * 0.5
+                        let wx = (cx - p0.x) / z0
+                        let wy = (cy - p0.y) / z0
+                        camera.zoom = nextZoom
+                        camera.pan = CGPoint(x: cx - wx * nextZoom, y: cy - wy * nextZoom)
+                    }
+                    .onEnded { _ in
+                        pinchStartZoom = nil
+                        pinchStartPan = nil
+                    }
+            )
+            .simultaneousGesture(
+                SpatialTapGesture()
+                    .onEnded { val in onTap(val.location) }
+            )
+            .onAppear { onSizeAppear(geo.size) }
+            .onChange(of: geo.size) { _, next in onSizeChange(next) }
+        }
+    }
+}
+
 private struct PassiveTreeFullScreenView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -2473,11 +2626,7 @@ private struct PassiveTreeFullScreenView: View {
 
     @State private var prepared: FullScreenPreparedData = .empty
     @State private var canvasSize: CGSize = CGSize(width: 390, height: 660)
-    @State private var pan: CGPoint = .zero
-    @State private var zoom: Double = 0.05
-    @State private var dragStartPan: CGPoint?
-    @State private var pinchStartZoom: Double?
-    @State private var pinchStartPan: CGPoint?
+    @State private var camera = PassiveTreeCamera()
 
     init(
         tree: PassiveTreeData,
@@ -2517,78 +2666,33 @@ private struct PassiveTreeFullScreenView: View {
         let atlas = PassiveTreeAtlasCache.shared
         let idx = atlas.index(for: tree)
 
-        GeometryReader { geo in
-            ZStack {
-                TreePalette.bgObsidian.ignoresSafeArea()
+        ZStack {
+            TreePalette.bgObsidian.ignoresSafeArea()
 
-                Canvas { context, size in
-                    let _ = atlas.readyRevision
-                    drawFullScreenOfficialTree(
-                        context: &context,
-                        size: size,
-                        tree: tree,
-                        index: idx,
-                        prepared: prepared,
-                        atlas: atlas,
-                        classCode: classCode,
-                        ascendancyId: ascendancyId,
-                        anointSkill: stage.passiveMeta?.anointSkill,
-                        isAscMode: isAscMode,
-                        focusOnly: focusOnly,
-                        showWs1: showWs1,
-                        showWs2: showWs2,
-                        selectedSkill: selectedSkill,
-                        lang: store.lang,
-                        pan: pan,
-                        zoom: zoom
-                    )
-                }
-                .ignoresSafeArea()
-                .gesture(
-                    DragGesture(minimumDistance: 2)
-                        .onChanged { val in
-                            if dragStartPan == nil { dragStartPan = pan }
-                            guard let base = dragStartPan else { return }
-                            pan = CGPoint(x: base.x + val.translation.width, y: base.y + val.translation.height)
-                        }
-                        .onEnded { _ in dragStartPan = nil }
-                )
-                .simultaneousGesture(
-                    MagnifyGesture()
-                        .onChanged { val in
-                            if pinchStartZoom == nil {
-                                pinchStartZoom = zoom
-                                pinchStartPan = pan
-                            }
-                            guard let z0 = pinchStartZoom, let p0 = pinchStartPan else { return }
-                            let nextZoom = max(0.014, min(0.42, z0 * Double(val.magnification)))
-                            let cx = Double(geo.size.width) * 0.5
-                            let cy = Double(geo.size.height) * 0.5
-                            let wx = (cx - p0.x) / z0
-                            let wy = (cy - p0.y) / z0
-                            zoom = nextZoom
-                            pan = CGPoint(x: cx - wx * nextZoom, y: cy - wy * nextZoom)
-                        }
-                        .onEnded { _ in
-                            pinchStartZoom = nil
-                            pinchStartPan = nil
-                        }
-                )
-                .simultaneousGesture(
-                    SpatialTapGesture()
-                        .onEnded { val in
-                            handleTap(at: val.location, index: idx)
-                        }
-                )
-                .onAppear {
-                    canvasSize = geo.size
-                    fitCamera(to: initialFocusSkill.flatMap { tree.nodes[$0] }, size: geo.size, index: idx)
-                }
-                .onChange(of: geo.size) { _, next in
-                    canvasSize = next
-                }
+            PassiveTreeCanvasLayer(
+                tree: tree,
+                index: idx,
+                prepared: prepared,
+                atlas: atlas,
+                classCode: classCode,
+                ascendancyId: ascendancyId,
+                anointSkill: stage.passiveMeta?.anointSkill,
+                isAscMode: isAscMode,
+                focusOnly: focusOnly,
+                showWs1: showWs1,
+                showWs2: showWs2,
+                selectedSkill: selectedSkill,
+                lang: store.lang,
+                camera: camera,
+                onTap: { loc in handleTap(at: loc, index: idx) },
+                onSizeAppear: { size in
+                    canvasSize = size
+                    fitCamera(to: initialFocusSkill.flatMap { tree.nodes[$0] }, size: size, index: idx)
+                },
+                onSizeChange: { next in canvasSize = next }
+            )
 
-                // 全屏星盘上方悬浮 iOS 27 Liquid Glass HUD 与底部控制层
+            // 全屏星盘上方悬浮 iOS 27 Liquid Glass HUD 与底部控制层
                 VStack(spacing: 0) {
                     topControls
                     if searchOpen {
@@ -2648,7 +2752,6 @@ private struct PassiveTreeFullScreenView: View {
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
-            }
         }
         .preferredColorScheme(.dark)
         .onAppear {
@@ -3018,9 +3121,9 @@ private struct PassiveTreeFullScreenView: View {
     }
 
     private func handleTap(at loc: CGPoint, index: PassiveTreeIndex) {
-        let wx = (Double(loc.x) - Double(pan.x)) / zoom
-        let wy = (Double(loc.y) - Double(pan.y)) / zoom
-        let queryR = max(200.0, 28.0 / zoom)
+        let wx = (Double(loc.x) - Double(camera.pan.x)) / camera.zoom
+        let wy = (Double(loc.y) - Double(camera.pan.y)) / camera.zoom
+        let queryR = max(200.0, 28.0 / camera.zoom)
         let candidates: [PassiveNode]
         if isAscMode {
             candidates = index.ascNodes(for: ascendancyId)
@@ -3034,7 +3137,7 @@ private struct PassiveTreeFullScreenView: View {
         var bestDist = Double.infinity
         for n in candidates {
             if n.kind == "class_start" { continue }
-            let hitR = max(worldRadius(for: n.kind) * 1.25, 24.0 / zoom)
+            let hitR = max(worldRadius(for: n.kind) * 1.25, 24.0 / camera.zoom)
             let d = hypot(n.x - wx, n.y - wy)
             if d <= hitR && d < bestDist {
                 bestDist = d
@@ -3058,14 +3161,14 @@ private struct PassiveTreeFullScreenView: View {
         let h = max(1.0, Double(size.height))
         if let target {
             let z = isAscMode ? 0.16 : 0.12
-            zoom = z
-            pan = CGPoint(x: w / 2.0 - target.x * z, y: h / 2.0 - target.y * z)
+            camera.zoom = z
+            camera.pan = CGPoint(x: w / 2.0 - target.x * z, y: h / 2.0 - target.y * z)
             return
         }
         if isAscMode, let wheel = index.ascWheel(for: ascendancyId) {
             let z = max(0.025, min(0.24, min(w, h) / (wheel.radius * 2.48)))
-            zoom = z
-            pan = CGPoint(x: w / 2.0 - wheel.cx * z, y: h / 2.0 - wheel.cy * z)
+            camera.zoom = z
+            camera.pan = CGPoint(x: w / 2.0 - wheel.cx * z, y: h / 2.0 - wheel.cy * z)
             return
         }
         let allocated = Set(stage.passiveNodes)
@@ -3081,7 +3184,7 @@ private struct PassiveTreeFullScreenView: View {
         let z = max(0.016, min(0.18, min(w / max(1.0, bounds.maxX - bounds.minX), h / max(1.0, bounds.maxY - bounds.minY)) * 0.88))
         let cx = (bounds.minX + bounds.maxX) / 2.0
         let cy = (bounds.minY + bounds.maxY) / 2.0
-        zoom = z
-        pan = CGPoint(x: w / 2.0 - cx * z, y: h / 2.0 - cy * z)
+        camera.zoom = z
+        camera.pan = CGPoint(x: w / 2.0 - cx * z, y: h / 2.0 - cy * z)
     }
 }

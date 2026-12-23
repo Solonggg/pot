@@ -189,7 +189,7 @@ struct Hairline: View {
     }
 }
 
-/// iOS 27 Inset Grouped 实面分组卡片（内容层绝不套玻璃，20pt 连续同心圆角 + 0.5pt 极细结构线）
+/// iOS 27 Inset Grouped 实面分组卡片（适合短列表/设置分组；百行以上长列表请用 LazyVStack + InsetGroupedRow 以保持完整虚拟化与 120Hz 零离屏裁剪）
 struct InsetCard<Content: View>: View {
     @ViewBuilder var content: Content
 
@@ -198,6 +198,37 @@ struct InsetCard<Content: View>: View {
             .background(Palette.surface, in: continuousRect(Radius.lg))
             .overlay(continuousRect(Radius.lg).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
             .clipShape(continuousRect(Radius.lg))
+    }
+}
+
+/// 120Hz 长列表专用虚拟化 Inset Grouped 单行容器（直接放在 LazyVStack 中：仅首尾行做圆角，零整表 offscreen clipPass）
+struct InsetGroupedRow<Content: View>: View {
+    let isFirst: Bool
+    let isLast: Bool
+    var dividerIndent: CGFloat = 58
+    @ViewBuilder var content: Content
+
+    private var shape: UnevenRoundedRectangle {
+        let top: CGFloat = isFirst ? Radius.lg : 0
+        let bot: CGFloat = isLast ? Radius.lg : 0
+        return UnevenRoundedRectangle(
+            topLeadingRadius: top,
+            bottomLeadingRadius: bot,
+            bottomTrailingRadius: bot,
+            topTrailingRadius: top,
+            style: .continuous
+        )
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !isFirst {
+                Hairline(indent: dividerIndent)
+            }
+            content
+        }
+        .background(Palette.surface, in: shape)
+        .clipShape(shape)
     }
 }
 
@@ -749,21 +780,24 @@ struct BundleImage: View {
     }
 }
 
-/// 本地图片内存缓存（64MB NSCache + 热更新叠加支持 + 后台批预热）。
-@MainActor
+/// 本地图片内存缓存（64MB 线程安全 NSCache + 热更新叠加支持 + 后台零主线程跳转预热）。
 enum BundleImages {
-    private static let cache: NSCache<NSString, UIImage> = {
+    nonisolated(unsafe) private static let cache: NSCache<NSString, UIImage> = {
         let c = NSCache<NSString, UIImage>()
         c.totalCostLimit = 64 * 1024 * 1024
         return c
     }()
-    private static var missing: Set<String> = []
-    private static var overlayEnabled: Bool = GameDataStore.activePointer() != nil
+    private static let stateLock = NSLock()
+    nonisolated(unsafe) private static var missing: Set<String> = []
+    nonisolated(unsafe) private static var overlayEnabled: Bool = GameDataStore.activePointer() != nil
 
     static func invalidate() {
         cache.removeAllObjects()
-        missing.removeAll()
-        overlayEnabled = GameDataStore.activePointer() != nil
+        let hasOverlay = GameDataStore.activePointer() != nil
+        stateLock.withLock {
+            missing.removeAll()
+            overlayEnabled = hasOverlay
+        }
     }
 
     static func cached(_ path: String) -> UIImage? {
@@ -771,17 +805,18 @@ enum BundleImages {
     }
 
     static func warmUp(_ paths: [String]) {
-        let unique = Array(Set(paths.filter { !$0.isEmpty && cache.object(forKey: $0 as NSString) == nil && !missing.contains($0) }))
+        let (useOverlay, missSnapshot) = stateLock.withLock { (overlayEnabled, missing) }
+        let unique = Array(Set(paths.filter { !$0.isEmpty && cache.object(forKey: $0 as NSString) == nil && !missSnapshot.contains($0) }))
         guard !unique.isEmpty else { return }
-        let useOverlay = overlayEnabled
         let overlayBase = useOverlay ? GameDataStore.assetsURL() : nil
         let bundleBase = Bundle.main.resourceURL
         Task.detached(priority: .utility) {
             for path in unique {
+                if cache.object(forKey: path as NSString) != nil { continue }
                 let overlayPath = overlayBase?.appendingPathComponent(path).path
                 let bundlePath = bundleBase?.appendingPathComponent(path).path
                 if let img = Self.decodeFile(overlayPath: overlayPath, bundlePath: bundlePath) {
-                    await MainActor.run { Self.store(img, for: path) }
+                    Self.store(img, for: path)
                 }
             }
         }
@@ -789,15 +824,15 @@ enum BundleImages {
 
     static func loadAsync(_ path: String) async -> UIImage? {
         if let hit = cache.object(forKey: path as NSString) { return hit }
-        if missing.contains(path) { return nil }
-        let useOverlay = overlayEnabled
+        let (useOverlay, isMissing) = stateLock.withLock { (overlayEnabled, missing.contains(path)) }
+        if isMissing { return nil }
         let overlayPath = useOverlay ? GameDataStore.assetsURL().appendingPathComponent(path).path : nil
         let bundlePath = Bundle.main.resourceURL?.appendingPathComponent(path).path
         let decoded: UIImage? = await Task.detached(priority: .userInitiated) {
             Self.decodeFile(overlayPath: overlayPath, bundlePath: bundlePath)
         }.value
         guard let decoded else {
-            missing.insert(path)
+            stateLock.withLock { _ = missing.insert(path) }
             return nil
         }
         store(decoded, for: path)
@@ -806,11 +841,12 @@ enum BundleImages {
 
     static func load(_ path: String) -> UIImage? {
         if let hit = cache.object(forKey: path as NSString) { return hit }
-        if missing.contains(path) { return nil }
-        let overlayPath = overlayEnabled ? GameDataStore.assetsURL().appendingPathComponent(path).path : nil
+        let (useOverlay, isMissing) = stateLock.withLock { (overlayEnabled, missing.contains(path)) }
+        if isMissing { return nil }
+        let overlayPath = useOverlay ? GameDataStore.assetsURL().appendingPathComponent(path).path : nil
         let bundlePath = Bundle.main.resourceURL?.appendingPathComponent(path).path
         guard let decoded = Self.decodeFile(overlayPath: overlayPath, bundlePath: bundlePath) else {
-            missing.insert(path)
+            stateLock.withLock { _ = missing.insert(path) }
             return nil
         }
         store(decoded, for: path)
@@ -837,7 +873,7 @@ enum BundleImages {
 /// 远程图片内存 + 磁盘共享缓存
 @MainActor
 enum RemoteImageCache {
-    private static let cache: NSCache<NSString, UIImage> = {
+    nonisolated(unsafe) private static let cache: NSCache<NSString, UIImage> = {
         let c = NSCache<NSString, UIImage>()
         c.totalCostLimit = 64 * 1024 * 1024
         return c

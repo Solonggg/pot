@@ -78,10 +78,30 @@ struct PricesScreen: View {
     }
 
     private func rebuildRows() {
-        builtRows = entries.map { e in
+        builtRows = Self.makeRows(
+            entries: entries,
+            lang: store.lang,
+            unique: unique,
+            rows: rows,
+            alias: alias,
+            currencyDetails: currencyDetails,
+            baseNames: baseNames
+        )
+    }
+
+    private nonisolated static func makeRows(
+        entries: [PriceEntry],
+        lang: Lang,
+        unique: Bool,
+        rows: ItemRowIndex,
+        alias: [String: CurrencyAliasEntry],
+        currencyDetails: [String: CurrencyDetail],
+        baseNames: [String: CurrencyAliasEntry]
+    ) -> [Row] {
+        entries.map { e in
             Row(entry: e,
-                name: displayPriceName(rows, e.name, store.lang, alias: alias, details: currencyDetails),
-                base: e.baseType.map { displayPriceBase(rows, $0, store.lang, alias: alias, baseNames: baseNames) },
+                name: displayPriceName(rows, e.name, lang, alias: alias, details: currencyDetails),
+                base: e.baseType.map { displayPriceBase(rows, $0, lang, alias: alias, baseNames: baseNames) },
                 variant: unique ? uniqueVariantKind(baseType: e.baseType) : nil)
         }
     }
@@ -206,10 +226,10 @@ struct PricesScreen: View {
                 EmptyState(systemName: "magnifyingglass", title: store.t("ios.search.noMatch"), detail: store.t("ios.search.noMatchHint"))
             }
         } else {
-            InsetCard {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(list.enumerated()), id: \.element.id) { idx, r in
-                        if idx > 0 { Hairline(indent: 58) }
+            LazyVStack(spacing: 0) {
+                ForEach(list.indices, id: \.self) { idx in
+                    let r = list[idx]
+                    InsetGroupedRow(isFirst: idx == 0, isLast: idx == list.count - 1, dividerIndent: 58) {
                         Button { showDetail(r) } label: { row(r) }
                             .buttonStyle(RowPressStyle())
                     }
@@ -377,8 +397,9 @@ struct PricesScreen: View {
             let d = uniqueDetails[e.name]
             let variant = uniqueVariantKind(baseType: e.baseType)
             let variantBaseLines: [Line]
-            if variant != nil, let baseEn = e.baseType, let bd = baseDetails[baseEn] {
-                variantBaseLines = pickLines(bd.en.lines, bd.cn?.lines, bd.tw?.lines)
+            if variant != nil, let baseEn = e.baseType {
+                let bd = baseDetails[baseEn] ?? (try? store.gameData?.baseDetailsByEn())?[baseEn]
+                variantBaseLines = bd.map { pickLines($0.en.lines, $0.cn?.lines, $0.tw?.lines) } ?? []
             } else {
                 variantBaseLines = []
             }
@@ -401,22 +422,34 @@ struct PricesScreen: View {
         token += 1
     }
 
-    private func loadNames() async {
-        guard !namesLoaded, let db = store.gameData else { return }
+    private func loadNames(needUnique: Bool = false) async {
+        guard let db = store.gameData else { return }
+        let loadUniqueNow = needUnique || unique
+        if namesLoaded && (!loadUniqueNow || !uniqueDetails.isEmpty) { return }
         if let existing = namesTask {
             await existing.value
-            return
+            if !loadUniqueNow || !uniqueDetails.isEmpty { return }
         }
+        let needBaseCore = !namesLoaded
+        let needUniqCore = loadUniqueNow && uniqueDetails.isEmpty
         let t = Task {
+            // 通货冷启动仅读通货所需轻量表，不解析 800 条暗金 JSON 详情与 2,000 条底材详情；切到暗金再按需后台加载
             let loaded = await Task.detached(priority: .userInitiated) {
-                ((try? db.currencyAlias()) ?? [:], ItemRowIndex((try? db.tradeItemRows()) ?? []),
-                 (try? db.currencyDetails()) ?? [:], (try? db.uniqueDetails()) ?? [:],
-                 (try? db.baseNamesByEn()) ?? [:], (try? db.baseDetailsByEn()) ?? [:],
-                 (try? db.itemSearchKeys()) ?? [:])
+                let a = needBaseCore ? ((try? db.currencyAlias()) ?? [:]) : nil
+                let r = needBaseCore ? ItemRowIndex((try? db.tradeItemRows()) ?? []) : nil
+                let c = needBaseCore ? ((try? db.currencyDetails()) ?? [:]) : nil
+                let k = needBaseCore ? ((try? db.itemSearchKeys()) ?? [:]) : nil
+                let u = needUniqCore ? ((try? db.uniqueDetails()) ?? [:]) : nil
+                let b = needUniqCore ? ((try? db.baseNamesByEn()) ?? [:]) : nil
+                return (a, r, c, k, u, b)
             }.value
-            (alias, rows, currencyDetails, uniqueDetails, baseNames, baseDetails, searchKeys) = loaded
+            if let a = loaded.0 { alias = a }
+            if let r = loaded.1 { rows = r }
+            if let c = loaded.2 { currencyDetails = c }
+            if let k = loaded.3 { searchKeys = k }
+            if let u = loaded.4 { uniqueDetails = u }
+            if let b = loaded.5 { baseNames = b }
             namesLoaded = true
-            rebuildRows()
         }
         namesTask = t
         await t.value
@@ -425,7 +458,11 @@ struct PricesScreen: View {
 
     private func loadMeta() async {
         let sync = store.pricesSync
-        if meta == nil, let cached = sync.cachedMeta() { meta = cached }
+        let cacheURL = sync.cacheFileURL
+        if meta == nil {
+            let cached = await Task.detached(priority: .userInitiated) { PricesCache.read(from: cacheURL)?.meta }.value
+            if !Task.isCancelled, let cached, meta == nil { meta = cached }
+        }
         do {
             let fresh = try await store.pricesApi.meta(preferLeague: store.league)
             meta = fresh
@@ -451,6 +488,62 @@ struct PricesScreen: View {
             loading = false
             return
         }
+
+        // 快速路径：全部目标分类都在本地同联盟缓存命中时，后台一次读出并直接和名称表并行装配，避免串行等待 TaskGroup 往返主线程
+        let cacheURL = sync.cacheFileURL
+        #if DEBUG
+        PerfProbe.shared.mark("prices_list_start", extra: "league=\(value) cats=\(targets.count)")
+        #endif
+        let fastHit: (entries: [PriceEntry], counts: [String: Int], syncedAt: String?)? = await Task.detached(priority: .userInitiated) {
+            guard let cache = PricesCache.read(from: cacheURL), cache.league == value else { return nil }
+            var flat: [PriceEntry] = []
+            for catId in targets {
+                guard let list = cache.data[cacheKey(kind, catId)] else { return nil }
+                flat.append(contentsOf: list)
+            }
+            let sorted = flat.enumerated().sorted {
+                $0.element.currentPrice != $1.element.currentPrice
+                    ? $0.element.currentPrice > $1.element.currentPrice : $0.offset < $1.offset
+            }.map(\.element)
+            let prefix = kind.rawValue + "|"
+            var counts: [String: Int] = [:]
+            for (k, list) in cache.data where k.hasPrefix(prefix) {
+                counts[String(k.dropFirst(prefix.count))] = list.count
+            }
+            return (sorted, counts, cache.syncedAt)
+        }.value
+        guard !Task.isCancelled else { return }
+
+        if let fastHit {
+            error = nil
+            partialFailed = 0
+            syncedAt = fastHit.syncedAt
+            categoryCounts = fastHit.counts
+            entries = fastHit.entries
+            await loadNames(needUnique: kind == .unique)
+            guard !Task.isCancelled else { return }
+            let curLang = store.lang, isUniq = kind == .unique
+            let curRows = rows, curAlias = alias, curDetails = currencyDetails, curBases = baseNames
+            let built = await Task.detached(priority: .userInitiated) {
+                Self.makeRows(entries: fastHit.entries, lang: curLang, unique: isUniq, rows: curRows, alias: curAlias, currencyDetails: curDetails, baseNames: curBases)
+            }.value
+            guard !Task.isCancelled else { return }
+            builtRows = built
+            live.entries = Dictionary(fastHit.entries.map { ($0.category + "|" + $0.id, $0) }) { a, _ in a }
+            loading = false
+            #if DEBUG
+            PerfProbe.shared.mark("prices_ready", extra: "rows=\(built.count) fast=1")
+            if autoDetail, let first = shown.first {
+                autoDetail = false
+                showDetail(first)
+            } else if autoCatSheet {
+                autoCatSheet = false
+                showCategorySheet()
+            }
+            #endif
+            return
+        }
+
         loading = true
         error = nil
         partialFailed = 0
@@ -521,6 +614,9 @@ struct PricesScreen: View {
         rebuildRows()
         live.entries = Dictionary(entries.map { ($0.category + "|" + $0.id, $0) }) { a, _ in a }
         loading = false
+        #if DEBUG
+        PerfProbe.shared.mark("prices_ready", extra: "rows=\(builtRows.count)")
+        #endif
         #if DEBUG
         if autoDetail, let first = shown.first {
             autoDetail = false

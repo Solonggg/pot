@@ -108,7 +108,7 @@ struct ItemCardView<Footer: View>: View {
     private var artStrip: some View {
         ItemDetailArtClean(size: 48) {
             if let icon = card.icon {
-                BundleImage(path: icon, size: 48, sync: true)
+                BundleImage(path: icon, size: 48, sync: false)
             } else if let url = card.remoteIcon {
                 RemoteIcon(url: url, size: 48)
             } else {

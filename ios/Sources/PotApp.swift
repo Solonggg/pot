@@ -74,7 +74,7 @@ struct PotApp: App {
     }
 }
 
-/// 原生 iOS 27 液态玻璃弹层包装：动态测量内容真实高度，使弹层紧密贴合内容，超长时平滑上拉至全屏。
+/// 原生 iOS 27 液态玻璃弹层包装：单次测量内容真实高度并无跳变锁定 detent，超长时平滑上拉至全屏。
 private struct NativeSheetWrapper: View {
     let item: SheetItem
     @State private var measuredHeight: CGFloat = 0
@@ -90,13 +90,22 @@ private struct NativeSheetWrapper: View {
         return item.edgeToEdge ? [.fraction(0.70), .large] : [.medium, .large]
     }
 
+    private func latchHeight(_ h: CGFloat) {
+        guard h > 120, abs(h - measuredHeight) > 8 else { return }
+        var tx = Transaction()
+        tx.disablesAnimations = measuredHeight == 0
+        withTransaction(tx) {
+            measuredHeight = h
+        }
+    }
+
     var body: some View {
         Group {
             if item.edgeToEdge {
                 item.view
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .onPreferenceChange(SheetContentHeightKey.self) { h in
-                        if h > 120, abs(h - measuredHeight) > 4 { measuredHeight = h }
+                        latchHeight(h)
                     }
             } else {
                 ScrollView {
@@ -106,8 +115,7 @@ private struct NativeSheetWrapper: View {
                         .padding(.bottom, 26)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
-                            let target = h + 16
-                            if target > 120, abs(target - measuredHeight) > 4 { measuredHeight = target }
+                            latchHeight(h + 16)
                         }
                 }
                 .scrollIndicators(.hidden)
@@ -120,19 +128,22 @@ private struct NativeSheetWrapper: View {
     }
 }
 
-/// 行情域容器：懒挂载「通货/暗金物价」与「国际服市集」，大标题玻璃分段一键切换且互不丢失滚动位置
+/// 行情域容器：双向懒挂载（直进市集时不偷偷挂载物价页，消除首屏额外 DB/网络竞争）
 private struct EconomyHubView: View {
     @Environment(AppStore.self) private var store
+    @State private var visitedPrices = false
     @State private var visitedMarket = false
 
     private var showMarket: Bool { store.economySection == "market" }
 
     var body: some View {
         ZStack {
-            PricesScreen()
-                .opacity(showMarket ? 0 : 1)
-                .allowsHitTesting(!showMarket)
-                .accessibilityHidden(showMarket)
+            if visitedPrices || !showMarket {
+                PricesScreen()
+                    .opacity(showMarket ? 0 : 1)
+                    .allowsHitTesting(!showMarket)
+                    .accessibilityHidden(showMarket)
+            }
             if visitedMarket || showMarket {
                 MarketScreen()
                     .opacity(showMarket ? 1 : 0)
@@ -141,23 +152,28 @@ private struct EconomyHubView: View {
             }
         }
         .animation(Motion.snappy, value: showMarket)
-        .onChange(of: showMarket, initial: true) { _, on in if on { visitedMarket = true } }
+        .onChange(of: showMarket, initial: true) { _, on in
+            if on { visitedMarket = true } else { visitedPrices = true }
+        }
     }
 }
 
-/// 百科域容器：懒挂载「物品与宝石」与「词缀池」，玻璃分段一键切换且互不丢失滚动位置
+/// 百科域容器：双向懒挂载（直进词缀时不偷偷加载 3,000+ 物品表）
 private struct CodexHubView: View {
     @Environment(AppStore.self) private var store
+    @State private var visitedItems = false
     @State private var visitedMods = false
 
     private var showMods: Bool { store.codexSection == "mods" }
 
     var body: some View {
         ZStack {
-            ItemsScreen()
-                .opacity(showMods ? 0 : 1)
-                .allowsHitTesting(!showMods)
-                .accessibilityHidden(showMods)
+            if visitedItems || !showMods {
+                ItemsScreen()
+                    .opacity(showMods ? 0 : 1)
+                    .allowsHitTesting(!showMods)
+                    .accessibilityHidden(showMods)
+            }
             if visitedMods || showMods {
                 ModsScreen()
                     .opacity(showMods ? 1 : 0)
@@ -166,6 +182,8 @@ private struct CodexHubView: View {
             }
         }
         .animation(Motion.snappy, value: showMods)
-        .onChange(of: showMods, initial: true) { _, on in if on { visitedMods = true } }
+        .onChange(of: showMods, initial: true) { _, on in
+            if on { visitedMods = true } else { visitedItems = true }
+        }
     }
 }

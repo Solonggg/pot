@@ -89,6 +89,8 @@ struct BuildsScreen: View {
     @State private var selectedEntry: BuildEntry?
     @State private var divinePrice: Double = 0
     @State private var uniquePrices: [String: Double] = [:]
+    @State private var cachedFiltered: [BuildEntry] = []
+    @State private var cachedCosts: [String: BuildStageCost] = [:]
 
     private var classes: [String] {
         var seen = Set<String>()
@@ -107,8 +109,21 @@ struct BuildsScreen: View {
         return counts
     }
 
-    private var filtered: [BuildEntry] {
-        filterBuilds(catalog: catalog, track: track, scope: scope, classCode: classFilter, query: query)
+    private var filtered: [BuildEntry] { cachedFiltered }
+
+    private func rebuildFiltered() {
+        cachedFiltered = filterBuilds(catalog: catalog, track: track, scope: scope, classCode: classFilter, query: query)
+    }
+
+    private func rebuildCosts() {
+        var out: [String: BuildStageCost] = [:]
+        out.reserveCapacity(catalog.entries.count)
+        for entry in catalog.entries {
+            if let budgetStage = entry.stages.first(where: { $0.stageKey == "endgame_budget" }) ?? entry.stages.first {
+                out[entry.id] = computeStageUniqueCost(stage: budgetStage, uniques: catalog.uniques, priceByNameLower: uniquePrices, divinePrice: divinePrice)
+            }
+        }
+        cachedCosts = out
     }
 
     private var isStandard: Bool { track == "standard" }
@@ -142,11 +157,12 @@ struct BuildsScreen: View {
                             )
                             .padding(.top, 40)
                         } else {
-                            InsetCard {
-                                LazyVStack(spacing: 0) {
-                                    ForEach(Array(filtered.enumerated()), id: \.element.id) { idx, entry in
-                                        if let arch = catalog.archetypeById[entry.archetypeId] {
-                                            if idx > 0 { Hairline(indent: 100) }
+                            let list = filtered
+                            LazyVStack(spacing: 0) {
+                                ForEach(list.indices, id: \.self) { idx in
+                                    let entry = list[idx]
+                                    if let arch = catalog.archetypeById[entry.archetypeId] {
+                                        InsetGroupedRow(isFirst: idx == 0, isLast: idx == list.count - 1, dividerIndent: 100) {
                                             buildRow(entry: entry, arch: arch)
                                         }
                                     }
@@ -207,7 +223,11 @@ struct BuildsScreen: View {
         }
         .animation(Motion.snappy, value: isStandard)
         .task { await loadData() }
-        .onChange(of: store.league) { _, _ in refreshPrices() }
+        .onChange(of: track) { _, _ in rebuildFiltered() }
+        .onChange(of: scope) { _, _ in rebuildFiltered() }
+        .onChange(of: classFilter) { _, _ in rebuildFiltered() }
+        .onChange(of: query) { _, _ in rebuildFiltered() }
+        .onChange(of: store.league) { _, _ in Task { await refreshPricesAsync() } }
     }
 
     private var seasonLeagueAbbrev: String {
@@ -233,17 +253,14 @@ struct BuildsScreen: View {
     private func buildRow(entry: BuildEntry, arch: BuildArchetype) -> some View {
         let portraitPath = buildAscendancyIconPath(arch.ascendancy.en, fallbackClass: arch.classCode)
         let mainGem = entry.mainSkillId.flatMap { catalog.gems[$0] }
-        let budgetStage = entry.stages.first { $0.stageKey == "endgame_budget" } ?? entry.stages.first
-        let cost = budgetStage.map {
-            computeStageUniqueCost(stage: $0, uniques: catalog.uniques, priceByNameLower: uniquePrices, divinePrice: divinePrice)
-        }
+        let cost = cachedCosts[entry.id]
         let isEndgameOnly = entry.transitionType == "endgame_only"
 
         return Button { selectedEntry = entry } label: {
             HStack(spacing: 12) {
                 HStack(spacing: 8) {
-                    ClassPortraitView(path: portraitPath, size: 40, cornerRadius: Radius.sm, sync: true)
-                    BundleImage(path: mainGem?.icon, size: 28, sync: true)
+                    ClassPortraitView(path: portraitPath, size: 40, cornerRadius: Radius.sm, sync: false)
+                    BundleImage(path: mainGem?.icon, size: 28, sync: false)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -296,19 +313,22 @@ struct BuildsScreen: View {
     }
 
     private func loadData() async {
-        refreshPrices()
         guard let api = store.gameData else { return }
-        let (loadedCatalog, loadedTree) = await Task.detached(priority: .userInitiated) {
+        let cacheURL = store.pricesSync.cacheFileURL
+        // 第一阶段：仅后台读 Builds 目录 + 缓存暗金价格，立即渲染列表（不再等待 5,600 节点天赋树阻塞首屏）
+        let (loadedCatalog, priceSnap) = await Task.detached(priority: .userInitiated) {
             let c = (try? api.buildsCatalog()) ?? .empty
-            let t = (try? api.passiveTree()) ?? .empty
-            return (c, t)
+            let p = Self.readUniquePricesOffMain(cacheURL: cacheURL)
+            return (c, p)
         }.value
+        guard !Task.isCancelled else { return }
         catalog = loadedCatalog
-        passiveTree = loadedTree
-        if !loadedTree.nodes.isEmpty {
-            PassiveTreeAtlasCache.shared.warmUpIfNeeded(tree: loadedTree)
-        }
+        divinePrice = priceSnap.divinePrice
+        uniquePrices = priceSnap.byNameLower
+        rebuildFiltered()
+        rebuildCosts()
         #if DEBUG
+        PerfProbe.shared.mark("builds_ready", extra: "entries=\(loadedCatalog.entries.count)")
         if UserDefaults.standard.string(forKey: "pot.tab") == "builds" {
             if UserDefaults.standard.bool(forKey: "pot.detail"), selectedEntry == nil, let first = filtered.first {
                 selectedEntry = first
@@ -317,12 +337,58 @@ struct BuildsScreen: View {
             }
         }
         #endif
+
+        // 第二阶段：后台载入天赋树图谱与官方图集（绝不阻塞列表首屏）
+        let loadedTree = await Task.detached(priority: .userInitiated) {
+            (try? api.passiveTree()) ?? .empty
+        }.value
+        guard !Task.isCancelled else { return }
+        passiveTree = loadedTree
+        #if DEBUG
+        PerfProbe.shared.mark("passive_tree_db_ready", extra: "nodes=\(loadedTree.nodes.count)")
+        #endif
+        if !loadedTree.nodes.isEmpty {
+            PassiveTreeAtlasCache.shared.warmUpIfNeeded(tree: loadedTree)
+        }
     }
 
-    private func refreshPrices() {
-        let snap = store.pricesSync.cachedUniquePrices()
+    private func refreshPricesAsync() async {
+        let cacheURL = store.pricesSync.cacheFileURL
+        let snap = await Task.detached(priority: .userInitiated) {
+            Self.readUniquePricesOffMain(cacheURL: cacheURL)
+        }.value
+        guard !Task.isCancelled else { return }
         divinePrice = snap.divinePrice
         uniquePrices = snap.byNameLower
+        rebuildCosts()
+    }
+
+    private nonisolated static func readUniquePricesOffMain(cacheURL: URL) -> (divinePrice: Double, byNameLower: [String: Double]) {
+        guard let cache = PricesCache.read(from: cacheURL) else { return (0, [:]) }
+        let leagueMeta = cache.meta.leagues.first { $0.value == cache.league } ?? cache.meta.leagues.first
+        let divRate = leagueMeta?.divinePrice ?? 0
+        var byName: [String: Double] = [:]
+        var qtyByName: [String: Int] = [:]
+        var runeVariantByName: [String: Bool] = [:]
+        func isRuneVariant(_ base: String?) -> Bool {
+            guard let b = base?.lowercased() else { return false }
+            return b.hasPrefix("runeforged ") || b.hasPrefix("runemastered ")
+        }
+        for (k, entries) in cache.data where k.hasPrefix("unique|") {
+            for e in entries where e.currentPrice > 0 {
+                let key = e.name.lowercased()
+                let qty = e.quantity ?? 0
+                let nextRune = isRuneVariant(e.baseType)
+                let prevRune = runeVariantByName[key] ?? false
+                let preferNext = byName[key] == nil || (prevRune && !nextRune) || (prevRune == nextRune && qty > (qtyByName[key] ?? -1))
+                if preferNext {
+                    byName[key] = e.currentPrice
+                    qtyByName[key] = qty
+                    runeVariantByName[key] = nextRune
+                }
+            }
+        }
+        return (divRate, byName)
     }
 }
 

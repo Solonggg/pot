@@ -140,7 +140,7 @@ struct MarketListingSheet: View {
         return HStack(alignment: .center, spacing: 10) {
             ItemDetailArtClean(size: 44) {
                 if let localIcon {
-                    BundleImage(path: localIcon, size: 44, sync: true)
+                    BundleImage(path: localIcon, size: 44, sync: false)
                 } else if let remote = item.icon {
                     RemoteIcon(url: remote, size: 44)
                 } else {
@@ -183,7 +183,7 @@ struct MarketListingSheet: View {
         return HStack(spacing: 5) {
             ForEach(Array(filled.enumerated()), id: \.offset) { _, s in
                 let hit = s.typeLine.flatMap { table[$0] }
-                BundleImage(path: hit?.icon, size: 17, sync: true)
+                BundleImage(path: hit?.icon, size: 17, sync: false)
             }
             if total > filled.count {
                 ForEach(0..<(total - filled.count), id: \.self) { _ in
@@ -407,7 +407,7 @@ struct MarketListingSheet: View {
         if let p = listing.price {
             let cur = MarketText.currency(p.currency, store)
             HStack(alignment: .firstTextBaseline, spacing: 7) {
-                BundleImage(path: cur.icon, size: 24, sync: true)
+                BundleImage(path: cur.icon, size: 24, sync: false)
                     .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 4 }
                 Text(MarketText.num(p.amount))
                     .font(.system(size: 20, weight: .bold).monospacedDigit())

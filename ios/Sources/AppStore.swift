@@ -103,6 +103,9 @@ final class AppStore {
     var dbUnavailable: Bool { gameData == nil }
 
     init() {
+        #if DEBUG
+        let initStart = CFAbsoluteTimeGetCurrent()
+        #endif
         let settings = SettingsApi()
         let api = PricesApi()
         // 优先打开热更新生效库，失败回退随包 game.db
@@ -128,12 +131,21 @@ final class AppStore {
         #endif
         hasLaunchLeagueOverride = leagueOverride
         tradeApi.web = trade
-        // 优先对照本地有效物价缓存联盟（兼容新赛季首日先于 game.db 切换），否则对照随包 game.db
-        if let cached = pricesSync.cachedMeta(), !cached.leagues.isEmpty {
-            reconcileLeague(validLeagues: cached.leagues.map(\.value))
-        } else {
-            reconcileLeagueFromGameData(data)
+        // 冷启动避免在主线程同步反序列化整份 prices-cache.json：已有 league 时跳过同步磁盘读，仅缺省为空时再兜底校验
+        if league.isEmpty {
+            if let cached = pricesSync.cachedMeta(), !cached.leagues.isEmpty {
+                reconcileLeague(validLeagues: cached.leagues.map(\.value))
+            } else {
+                reconcileLeagueFromGameData(data)
+            }
         }
+        #if DEBUG
+        if PerfProbe.enabled {
+            let ms = (CFAbsoluteTimeGetCurrent() - initStart) * 1000
+            PerfProbe.shared.startIfNeeded()
+            PerfProbe.shared.mark("app_store_init_done", extra: String(format: "dur=%.1fms", ms))
+        }
+        #endif
     }
 
     func setLang(_ value: Lang) {
@@ -227,34 +239,15 @@ final class AppStore {
         Self.warmUp(next)
     }
 
-    /// 后台预读大表 + 预热首屏高频本地图标（职业头像、BD 主技能、核心做装通货），进页零闪烁
+    /// 延迟后台预热非首屏高频表与图标：先让出首屏 SQLite 与主线程 600ms，再低优先级错峰预热，不加载重型天赋树（进 BD 页再按需载入）
     private static func warmUp(_ data: GameDataApi?) {
         guard let data else { return }
-        Task.detached(priority: .utility) {
+        Task.detached(priority: .background) {
+            try? await Task.sleep(for: .milliseconds(600))
             _ = try? data.currencyAlias()
-            _ = try? data.tradeItemRows()
             _ = try? data.currencyDetails()
-            _ = try? data.uniqueDetails()
-            _ = try? data.itemDetails()
             _ = try? data.marketClasses()
-            _ = try? data.marketItems()
-            _ = try? data.marketPseudoStats()
-            let builds = try? data.buildsCatalog()
             let itemIcons = (try? data.itemIcons()) ?? [:]
-            _ = try? data.passiveTree()
-
-            var iconPaths: [String] = []
-            if let builds {
-                for a in builds.archetypes {
-                    iconPaths.append(buildClassIconPath(a.classCode))
-                    iconPaths.append(buildAscendancyIconPath(a.ascendancy.en, fallbackClass: a.classCode))
-                }
-                for e in builds.entries {
-                    if let sid = e.mainSkillId, let icon = builds.gems[sid]?.icon {
-                        iconPaths.append(icon)
-                    }
-                }
-            }
             let coreCurrencies = [
                 "Orb of Transmutation", "Greater Orb of Transmutation", "Perfect Orb of Transmutation",
                 "Orb of Augmentation", "Greater Orb of Augmentation", "Perfect Orb of Augmentation",
@@ -263,11 +256,30 @@ final class AppStore {
                 "Chaos Orb", "Greater Chaos Orb", "Perfect Chaos Orb",
                 "Orb of Annulment", "Fracturing Orb", "Artificer's Orb"
             ]
+            var iconPaths: [String] = []
             for name in coreCurrencies {
                 if let p = itemIcons[name] { iconPaths.append(p) }
             }
-            let warmList = iconPaths
-            await MainActor.run { BundleImages.warmUp(warmList) }
+            BundleImages.warmUp(iconPaths)
+
+            try? await Task.sleep(for: .milliseconds(600))
+            _ = try? data.tradeItemRows()
+            _ = try? data.uniqueDetails()
+            _ = try? data.marketItems()
+            _ = try? data.marketPseudoStats()
+            if let builds = try? data.buildsCatalog() {
+                var buildIcons: [String] = []
+                for a in builds.archetypes {
+                    buildIcons.append(buildClassIconPath(a.classCode))
+                    buildIcons.append(buildAscendancyIconPath(a.ascendancy.en, fallbackClass: a.classCode))
+                }
+                for e in builds.entries {
+                    if let sid = e.mainSkillId, let icon = builds.gems[sid]?.icon {
+                        buildIcons.append(icon)
+                    }
+                }
+                BundleImages.warmUp(buildIcons)
+            }
         }
     }
 }

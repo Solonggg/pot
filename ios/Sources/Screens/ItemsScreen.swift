@@ -133,19 +133,17 @@ struct ItemsScreen: View {
                             ForEach(Array(shown.enumerated()), id: \.element.cls) { idx, s in
                                 if cls == "all" || !search.isEmpty {
                                     sectionTitle(s.cls, s.items.count)
-                                        .padding(.top, idx > 0 ? 6 : 0)
+                                        .padding(.top, idx > 0 ? 10 : 0)
                                 }
-                                InsetCard {
-                                    LazyVStack(spacing: 0) {
-                                        ForEach(Array(s.items.enumerated()), id: \.element.id) { rowIdx, item in
-                                            if rowIdx > 0 { Hairline(indent: 58) }
-                                            Button { showDetail(item) } label: { row(item) }
-                                                .buttonStyle(RowPressStyle())
-                                        }
+                                ForEach(s.items.indices, id: \.self) { rowIdx in
+                                    let item = s.items[rowIdx]
+                                    InsetGroupedRow(isFirst: rowIdx == 0, isLast: rowIdx == s.items.count - 1, dividerIndent: 58) {
+                                        Button { showDetail(item) } label: { row(item) }
+                                            .buttonStyle(RowPressStyle())
                                     }
+                                    .padding(.horizontal, 16)
+                                    .padding(.bottom, rowIdx == s.items.count - 1 ? 10 : 0)
                                 }
-                                .padding(.horizontal, 16)
-                                .padding(.bottom, 10)
                             }
                         }
                         .padding(.bottom, 18)
@@ -310,6 +308,9 @@ struct ItemsScreen: View {
         #endif
         loaded = true
         await updateShown()
+        #if DEBUG
+        PerfProbe.shared.mark("items_ready", extra: "count=\(shownCount)")
+        #endif
         #if DEBUG
         if args.bool(forKey: "pot.detail"), args.string(forKey: "pot.tab") == "items", let first = shownSections.first?.items.first { showDetail(first) }
         #endif
