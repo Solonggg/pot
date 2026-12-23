@@ -312,7 +312,7 @@ struct MarketBuildView: View {
                 }
                 .buttonStyle(.plain)
             }
-            let set = marketFilterSet(classCode: classCode)
+            let set = marketFilterSet(classCode: classCode, isUnique: draft.isUniqueTarget)
             if let kind = set.defense, draft.type == nil, draft.name == nil {
                 defenseSection(kind)
             }
@@ -464,10 +464,19 @@ struct MarketBuildView: View {
                 Hairline()
                 HStack {
                     Text(store.t("ios.market.rarity")).font(.system(size: 14.5)).foregroundStyle(Palette.fg)
-                    Spacer()
+                    Spacer(minLength: 6)
                     PotSegment(options: [("any", store.t("ios.market.rarityAny")), ("rare", store.t("ios.market.rarityRare")),
-                                         ("nonunique", store.t("ios.market.rarityNonUnique"))],
-                               selection: Binding(get: { draft.rarity ?? "any" }, set: { v in edit { $0.rarity = v == "any" ? nil : v } }))
+                                         ("unique", store.t("ios.market.rarityUnique")), ("nonunique", store.t("ios.market.rarityNonUnique"))],
+                               selection: Binding(get: { draft.rarity ?? "any" }, set: { v in
+                                   edit {
+                                       $0.rarity = v == "any" ? nil : v
+                                       if v == "unique" {
+                                           $0.flags?["fractured_item"] = nil
+                                           $0.flags?["desecrated"] = nil
+                                           if $0.flags?.isEmpty == true { $0.flags = nil }
+                                       }
+                                   }
+                               }))
                 }
                 .padding(.horizontal, 14).frame(height: 50)
             }

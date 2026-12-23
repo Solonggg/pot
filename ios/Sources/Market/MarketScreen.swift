@@ -97,16 +97,17 @@ enum MarketText {
     }
 
     /// 防御类型、物品属性、物品状态的短标签：「闪避+能量护盾」「每秒物理伤害 ≥ 300」「已腐化 · 否」
-    @MainActor static func filterChips(_ q: MarketQuery, _ store: AppStore) -> [String] {
-        let set = marketFilterSet(classCode: q.classCode ?? q.category.flatMap { classCode(for: $0, data: store.gameData) })
+    @MainActor static func filterChips(_ q: MarketQuery, _ store: AppStore, includeCorrupted: Bool = true) -> [String] {
+        let set = marketFilterSet(classCode: q.classCode ?? q.category.flatMap { classCode(for: $0, data: store.gameData) }, isUnique: q.isUniqueTarget)
         var out: [String] = []
         if let d = q.defense { out.append(d.map { store.t("ios.market.f." + $0) }.joined(separator: "+")) }
         for def in set.attrs + set.more {
             guard let r = q.ranges?[def.key], let v = def.atMost ? r.max : r.min else { continue }
             out.append(store.t(def.label) + (def.atMost ? " ≤ " : " ≥ ") + num(v) + (def.percent ? "%" : ""))
         }
-        if q.flags?["twice_corrupted"] == true { out.append(store.t("ios.market.f.twiceCorrupted")) }
+        if includeCorrupted, q.flags?["twice_corrupted"] == true { out.append(store.t("ios.market.f.twiceCorrupted")) }
         for def in set.flags {
+            if !includeCorrupted && def.id == "corrupted" { continue }
             guard let on = q.flags?[def.id] else { continue }
             out.append(store.t(def.label) + " · " + store.t(on ? "ios.market.yes" : "ios.market.no"))
         }

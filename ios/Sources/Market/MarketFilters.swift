@@ -60,50 +60,63 @@ private let fractured = MarketFlagDef(id: "fractured_item", label: "ios.market.f
 /// 能开插槽的至少有 1 个，从 2 起才有筛选意义
 private let sockets = MarketRangeDef(key: "equipment_filters.rune_sockets", label: "ios.market.f.sockets", values: [2, 3, 4, 5, 6], bounds: 2...6)
 
-/// 物品类别 → 常用条件；没有类别时为空
-func marketFilterSet(classCode: String?) -> MarketFilterSet {
-    guard let code = classCode else { return MarketFilterSet() }
-    let gear = [corrupted, sanctified, fractured]
-    if attackWeapons.contains(code) {
-        return MarketFilterSet(
-            attrs: [range("pdps", "ios.market.f.pdps", [100, 200, 300, 400, 500]), range("edps", "ios.market.f.edps", [100, 200, 300]), sockets, quality],
-            flags: gear,
-            more: [range("aps", "ios.market.f.aps", [1.2, 1.3, 1.4, 1.5]),
-                   MarketRangeDef(key: "equipment_filters.crit", label: "ios.market.f.crit", values: [6, 8, 10], percent: true), reqLevel])
+/// 物品类别 → 常用条件；未限定类别或兜底类别仍保留通用「被腐化」筛选；传奇物品隐藏不适用的分裂/渎灵并确保始终包含「被腐化」
+func marketFilterSet(classCode: String?, isUnique: Bool = false) -> MarketFilterSet {
+    var set: MarketFilterSet
+    if let code = classCode {
+        let gear = [corrupted, sanctified, fractured]
+        if attackWeapons.contains(code) {
+            set = MarketFilterSet(
+                attrs: [range("pdps", "ios.market.f.pdps", [100, 200, 300, 400, 500]), range("edps", "ios.market.f.edps", [100, 200, 300]), sockets, quality],
+                flags: gear,
+                more: [range("aps", "ios.market.f.aps", [1.2, 1.3, 1.4, 1.5]),
+                       MarketRangeDef(key: "equipment_filters.crit", label: "ios.market.f.crit", values: [6, 8, 10], percent: true), reqLevel])
+        } else {
+            switch code {
+            case "Wand", "Staff":
+                set = MarketFilterSet(attrs: [sockets, quality], flags: gear, more: [reqLevel])
+            case "Sceptre":
+                set = MarketFilterSet(attrs: [range("spirit", "ios.market.f.spirit", [100, 120, 140, 160]), sockets, quality], flags: gear, more: [reqLevel])
+            case _ where armours.contains(code):
+                set = MarketFilterSet(attrs: [sockets, quality], flags: gear,
+                                      more: [range("ward", "ios.market.f.ward", [100, 200, 300]), reqLevel], defense: .free)
+            case "TowerShield", "Targe", "CrestShield":
+                set = MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true), sockets, quality],
+                                      flags: gear, more: [reqLevel], defense: .shield)
+            case "Buckler":
+                set = MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true),
+                                              range("ev", "ios.market.f.ev", [100, 200, 300, 400]), sockets, quality], flags: gear, more: [reqLevel])
+            case "Focus":
+                set = MarketFilterSet(attrs: [range("es", "ios.market.f.es", [50, 100, 150, 200]), sockets, quality], flags: gear, more: [reqLevel])
+            case "Quiver":
+                set = MarketFilterSet(flags: gear, more: [reqLevel])
+            case _ where jewellery.contains(code):
+                set = MarketFilterSet(attrs: [quality], flags: [corrupted, sanctified, desecrated, fractured], more: [reqLevel])
+            case _ where jewels.contains(code):
+                set = MarketFilterSet(flags: [corrupted, desecrated, fractured])
+            case "LifeFlask", "ManaFlask":
+                set = MarketFilterSet(attrs: [quality], flags: [corrupted])
+            case "Charm":
+                set = MarketFilterSet(attrs: [quality], flags: [corrupted])
+            case _ where code.hasSuffix("Tablet") || code.hasSuffix("Relic"):
+                set = MarketFilterSet(flags: [corrupted])
+            case _ where code.hasPrefix("Waystone"):
+                set = MarketFilterSet(attrs: [quality], flags: [corrupted, desecrated])
+            default:
+                set = MarketFilterSet(flags: [corrupted])
+            }
+        }
+    } else {
+        set = MarketFilterSet(flags: [corrupted])
     }
-    switch code {
-    case "Wand", "Staff":
-        return MarketFilterSet(attrs: [sockets, quality], flags: gear, more: [reqLevel])
-    case "Sceptre":
-        return MarketFilterSet(attrs: [range("spirit", "ios.market.f.spirit", [100, 120, 140, 160]), sockets, quality], flags: gear, more: [reqLevel])
-    case _ where armours.contains(code):
-        return MarketFilterSet(attrs: [sockets, quality], flags: gear,
-                               more: [range("ward", "ios.market.f.ward", [100, 200, 300]), reqLevel], defense: .free)
-    case "TowerShield", "Targe", "CrestShield":
-        return MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true), sockets, quality],
-                               flags: gear, more: [reqLevel], defense: .shield)
-    case "Buckler":
-        return MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true),
-                                       range("ev", "ios.market.f.ev", [100, 200, 300, 400]), sockets, quality], flags: gear, more: [reqLevel])
-    case "Focus":
-        return MarketFilterSet(attrs: [range("es", "ios.market.f.es", [50, 100, 150, 200]), sockets, quality], flags: gear, more: [reqLevel])
-    case "Quiver":
-        return MarketFilterSet(flags: gear, more: [reqLevel])
-    case _ where jewellery.contains(code):
-        return MarketFilterSet(attrs: [quality], flags: [corrupted, sanctified, desecrated, fractured], more: [reqLevel])
-    case _ where jewels.contains(code):
-        return MarketFilterSet(flags: [corrupted, desecrated, fractured])
-    case "LifeFlask", "ManaFlask":
-        return MarketFilterSet(attrs: [quality])
-    case "Charm":
-        return MarketFilterSet(attrs: [quality], flags: [corrupted])
-    case _ where code.hasSuffix("Tablet") || code.hasSuffix("Relic"):
-        return MarketFilterSet(flags: [corrupted])
-    case _ where code.hasPrefix("Waystone"):
-        return MarketFilterSet(attrs: [quality], flags: [corrupted, desecrated])
-    default:
-        return MarketFilterSet()
+
+    if isUnique {
+        set.flags = set.flags.filter { $0.id != "fractured_item" && $0.id != "desecrated" }
+        if !set.flags.contains(where: { $0.id == "corrupted" }) {
+            set.flags.insert(corrupted, at: 0)
+        }
     }
+    return set
 }
 
 /// 拆分后的盾牌大类各自固定的防御组合（与交易站 armour.shield 配合精准限定塔盾/圆盾/纹章盾）
@@ -211,9 +224,12 @@ func marketSortOptions(classCode: String?, results: [TradeResult] = []) -> [Mark
 }
 
 extension MarketQuery {
-    /// 换类别时：去掉新类别用不上的属性与状态；护甲类按防御偏好预选（选了底材或传奇不预选），独立盾牌类锁定自身固有防御组合
+    /// 是否正在搜索暗金/传奇物品
+    var isUniqueTarget: Bool { rarity == "unique" || name != nil }
+
+    /// 换类别或切换稀有度时：去掉当前目标用不上的属性与状态；护甲类按防御偏好预选（选了底材或传奇不预选），独立盾牌类锁定自身固有防御组合
     mutating func applyClass(_ code: String?, defensePref: [String]) {
-        let set = marketFilterSet(classCode: code)
+        let set = marketFilterSet(classCode: code, isUnique: isUniqueTarget)
         let keys = set.rangeKeys
         ranges = ranges?.filter { keys.contains($0.key) }
         if ranges?.isEmpty == true { ranges = nil }

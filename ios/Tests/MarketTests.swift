@@ -102,6 +102,18 @@ struct MarketQueryTests {
         #expect(marketFilterSet(classCode: "Helmet").attrs.first?.values == [2, 3, 4, 5, 6])
         #expect(marketFilterSet(classCode: "Ring").flags.map(\.id) == ["corrupted", "sanctified", "desecrated", "fractured_item"])
         #expect(marketFilterSet(classCode: nil).attrs.isEmpty)
+        #expect(marketFilterSet(classCode: nil).flags.map(\.id) == ["corrupted"])
+        #expect(marketFilterSet(classCode: "LifeFlask").flags.map(\.id) == ["corrupted"])
+        #expect(marketFilterSet(classCode: "ManaFlask").flags.map(\.id) == ["corrupted"])
+
+        // 暗金物品：任意类别（含药剂与未收录新暗金 nil 类别）均支持「被腐化」且剔除不适用的分裂/渎灵
+        #expect(marketFilterSet(classCode: "Belt", isUnique: true).flags.map(\.id) == ["corrupted", "sanctified"])
+        #expect(marketFilterSet(classCode: "LifeFlask", isUnique: true).flags.map(\.id) == ["corrupted"])
+        #expect(marketFilterSet(classCode: nil, isUnique: true).flags.map(\.id) == ["corrupted"])
+        var uniqueQ = MarketQuery(category: "flask.life", classCode: "LifeFlask", type: "Ultimate Life Flask", name: "Olroth's Resolve", rarity: "unique")
+        uniqueQ.flags = ["corrupted": false, "fractured_item": true, "desecrated": true]
+        uniqueQ.applyClass("LifeFlask", defensePref: ["ev"])
+        #expect(uniqueQ.flags == ["corrupted": false])
     }
 
     @Test func 手填数字空为不限且收进范围() {

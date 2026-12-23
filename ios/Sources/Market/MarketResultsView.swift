@@ -53,11 +53,16 @@ struct MarketResultsView: View {
     private func rerun(_ work: @escaping @MainActor () async -> Void) { Task { await work() } }
 
     private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let corruptedDef = marketFilterSet(classCode: classCode, isUnique: session.query.isUniqueTarget)
+            .flags.first { $0.id == "corrupted" }
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 chip(MarketText.target(session.query, store))
+                if let corruptedDef {
+                    corruptedMenuChip(twice: corruptedDef.twice)
+                }
                 ForEach(session.query.conds, id: \.statId) { c in chip(MarketText.cond(c, store, classCode: classCode)) }
-                ForEach(MarketText.filterChips(session.query, store), id: \.self) { chip($0) }
+                ForEach(MarketText.filterChips(session.query, store, includeCorrupted: corruptedDef == nil), id: \.self) { chip($0) }
                 chip(MarketText.mode(session.query.mode, store))
                 if let max = session.query.priceMax {
                     chip("≤ \(MarketText.num(max)) \(MarketText.currency(session.query.priceCurrency, store).name)")
@@ -66,6 +71,63 @@ struct MarketResultsView: View {
             .padding(.horizontal, 16)
         }
         .frame(height: 44)
+    }
+
+    /// 结果页一键切换是否腐化（暗金直达搜索与常规搜索均可直接过滤，并与条件页保持同步）
+    private func corruptedMenuChip(twice: Bool) -> some View {
+        let current: String = {
+            if twice, session.query.flags?["twice_corrupted"] == true { return "twice" }
+            if let on = session.query.flags?["corrupted"] { return on ? "yes" : "no" }
+            return "any"
+        }()
+        let active = current != "any"
+        let title: String = switch current {
+        case "yes": store.t("ios.market.f.corrupted") + " · " + store.t("ios.market.yes")
+        case "no": store.t("ios.market.f.corrupted") + " · " + store.t("ios.market.no")
+        case "twice": store.t("ios.market.f.twiceCorrupted")
+        default: store.t("ios.market.f.corrupted")
+        }
+        let apply: (String) -> Void = { next in
+            guard next != current else { return }
+            var q = session.query
+            q.raw = nil
+            var f = q.flags ?? [:]
+            f["corrupted"] = next == "yes" ? true : next == "no" ? false : nil
+            if twice { f["twice_corrupted"] = next == "twice" ? true : nil }
+            q.flags = f.isEmpty ? nil : f
+            rerun { await session.run(store.tradeApi, query: q, league: session.league, sort: session.sort) }
+        }
+        return Menu {
+            menuChoice(store.t("ios.market.noLimit"), selected: current == "any") { apply("any") }
+            menuChoice(store.t("ios.market.f.corrupted") + " · " + store.t("ios.market.yes"), selected: current == "yes") { apply("yes") }
+            menuChoice(store.t("ios.market.f.corrupted") + " · " + store.t("ios.market.no"), selected: current == "no") { apply("no") }
+            if twice {
+                menuChoice(store.t("ios.market.f.twiceCorrupted"), selected: current == "twice") { apply("twice") }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(title).lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9.5, weight: .semibold))
+            }
+            .font(.system(size: 13, weight: active ? .semibold : .regular))
+            .foregroundStyle(active ? Palette.goldBright : Palette.fg2)
+            .padding(.horizontal, 12).frame(height: 32)
+            .background(active ? Palette.goldTint : Palette.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(active ? Palette.goldLine : Palette.borderSoft, lineWidth: 0.5))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func menuChoice(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            if selected {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
     }
 
     private func chip(_ title: String) -> some View {

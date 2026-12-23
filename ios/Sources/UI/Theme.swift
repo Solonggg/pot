@@ -725,6 +725,8 @@ struct PotSegment<Value: Hashable>: View {
                     Text(option.title)
                         .font(.system(size: 12.5, weight: on ? .semibold : .regular))
                         .foregroundStyle(on ? accent(option.value) : Palette.fg2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                         .padding(.horizontal, 10)
                         .frame(height: 28)
                         .background {
