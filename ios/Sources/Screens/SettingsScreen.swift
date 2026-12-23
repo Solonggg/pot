@@ -9,62 +9,64 @@ struct SettingsScreen: View {
     @State private var leagues = LeagueList()
 
     var body: some View {
-        VStack(spacing: 0) {
-            NavBar(title: store.t("view.settings.title"))
-                .overlay(alignment: .leading) {
-                    NavIconButton(systemName: "chevron.left", label: store.t("ios.nav.back")) { store.settingsShown = false }
-                }
-            ScrollView {
-                VStack(spacing: 0) {
-                    group(store.t("ios.settings.section.general")) {
-                        row(store.t("ios.settings.displayLang")) {
-                            PotSegment(options: [(Lang.cn, "简中"), (Lang.tw, "繁中"), (Lang.en, "English")],
-                                       selection: Binding(get: { store.lang }, set: { store.setLang($0) }))
-                        }
-                        Hairline(indent: 14)
-                        Button { showLeagues() } label: {
-                            row(store.t("app.league")) {
-                                Text(store.league).font(.system(size: 15).monospacedDigit()).foregroundStyle(Palette.fg2)
-                                if leagues.items.first(where: { $0.value == store.league })?.isCurrent == true {
-                                    Text(store.t("ios.settings.leagueCurrent")).font(.system(size: 12)).foregroundStyle(Palette.muted)
-                                }
-                                chevron
+        ScrollView {
+            VStack(spacing: 0) {
+                group(store.t("ios.settings.section.general")) {
+                    row(store.t("ios.settings.displayLang")) {
+                        PotSegment(options: [(Lang.cn, "简中"), (Lang.tw, "繁中"), (Lang.en, "English")],
+                                   selection: Binding(get: { store.lang }, set: { store.setLang($0) }))
+                    }
+                    Hairline(indent: 14)
+                    Button { showLeagues() } label: {
+                        row(store.t("app.league")) {
+                            Text(store.league).font(.system(size: 15).monospacedDigit()).foregroundStyle(Palette.fg2)
+                            if leagues.items.first(where: { $0.value == store.league })?.isCurrent == true {
+                                Text(store.t("ios.settings.leagueCurrent")).font(.system(size: 12)).foregroundStyle(Palette.muted)
                             }
+                            chevron
                         }
-                        .buttonStyle(RowPressStyle())
                     }
-                    group(store.t("ios.settings.section.market")) {
-                        accountRow
-                        Hairline(indent: 14)
-                        defenseRow
-                    }
-                    group(store.t("ios.settings.section.dataShort")) {
-                        if let gv = meta["game_version"], !gv.isEmpty {
-                            infoRow(store.t("ios.settings.data.gameVersion"), gv)
-                            Hairline(indent: 14)
-                        }
-                        if let rev = meta["data_rev"], !rev.isEmpty {
-                            infoRow(store.t("ios.settings.data.rev"), rev)
-                            Hairline(indent: 14)
-                        }
-                        infoRow(store.t("ios.settings.data.modifier"), version("modifier"))
-                        Hairline(indent: 14)
-                        infoRow(store.t("ios.settings.data.craft"), version("craft"))
-                        Hairline(indent: 14)
-                        infoRow(store.t("ios.settings.data.schema"), "v\(meta["user_version"] ?? "-")")
-                        Hairline(indent: 14)
-                        manifestUpdateRow
-                    }
-                    group(store.t("ios.settings.section.notes")) {
-                        textRow(store.t("settings.system.sourcesTitle"), store.t("settings.system.sourcesDesc"))
-                        Hairline(indent: 14)
-                        textRow(store.t("settings.system.disclaimerTitle"), store.t("settings.system.disclaimerDesc"))
-                    }
-                    FootNote(lines: ["Pot \(appVersion)"])
+                    .buttonStyle(RowPressStyle())
                 }
+                group(store.t("ios.settings.section.market")) {
+                    accountRow
+                    Hairline(indent: 14)
+                    defenseRow
+                }
+                group(store.t("ios.settings.section.dataShort")) {
+                    if let gv = meta["game_version"], !gv.isEmpty {
+                        infoRow(store.t("ios.settings.data.gameVersion"), gv)
+                        Hairline(indent: 14)
+                    }
+                    if let rev = meta["data_rev"], !rev.isEmpty {
+                        infoRow(store.t("ios.settings.data.rev"), rev)
+                        Hairline(indent: 14)
+                    }
+                    infoRow(store.t("ios.settings.data.modifier"), version("modifier"))
+                    Hairline(indent: 14)
+                    infoRow(store.t("ios.settings.data.craft"), version("craft"))
+                    Hairline(indent: 14)
+                    infoRow(store.t("ios.settings.data.schema"), "v\(meta["user_version"] ?? "-")")
+                    Hairline(indent: 14)
+                    manifestUpdateRow
+                }
+                group(store.t("ios.settings.section.notes")) {
+                    textRow(store.t("settings.system.sourcesTitle"), store.t("settings.system.sourcesDesc"))
+                    Hairline(indent: 14)
+                    textRow(store.t("settings.system.disclaimerTitle"), store.t("settings.system.disclaimerDesc"))
+                }
+                FootNote(lines: ["Pot \(appVersion)"])
             }
         }
         .background(Palette.bg)
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .navigationTitle(store.t("view.settings.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                SheetCloseButton { store.settingsShown = false }
+            }
+        }
         .task {
             meta = (try? store.gameData?.meta()) ?? [:]
             #if DEBUG
@@ -103,9 +105,9 @@ struct SettingsScreen: View {
                 } label: {
                     Text(store.t("ios.settings.data.updateNow"))
                         .font(.system(size: 13.5, weight: .semibold))
-                        .foregroundStyle(Palette.bgDeep)
-                        .padding(.horizontal, 12).frame(height: 32)
-                        .background(Palette.gold, in: continuousRect(Radius.sm))
+                        .foregroundStyle(Palette.goldButtonFg)
+                        .padding(.horizontal, 14).frame(height: 32)
+                        .background(Palette.gold, in: Capsule())
                 }
                 .buttonStyle(.plain)
             } else {
@@ -113,8 +115,8 @@ struct SettingsScreen: View {
                     Text(store.t("ios.settings.data.check"))
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundStyle(Palette.goldBright)
-                        .padding(.horizontal, 12).frame(height: 32)
-                        .background(Palette.goldTint, in: continuousRect(Radius.sm))
+                        .padding(.horizontal, 14).frame(height: 32)
+                        .background(Palette.goldTint, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -191,13 +193,11 @@ struct SettingsScreen: View {
         return "\(info?["CFBundleShortVersionString"] as? String ?? "-") (\(info?["CFBundleVersion"] as? String ?? "-"))"
     }
 
-    /// 设置分组：12.5 灰小标题 + 去硬框圆角 12 锻铁面卡片，左右留 16。
+    /// 设置分组：iOS 27 Inset Grouped 实面卡片（20pt 同心圆角 + 0.5pt 结构线）
     private func group<V: View>(_ title: String, @ViewBuilder _ content: () -> V) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Palette.muted).padding(.horizontal, 18)
-            VStack(spacing: 0) { content() }
-                .background(Palette.surface, in: continuousRect(Radius.lg))
-                .clipShape(continuousRect(Radius.lg))
+            InsetCard { content() }
                 .padding(.horizontal, 16)
         }
         .padding(.top, 16)
@@ -230,7 +230,11 @@ struct SettingsScreen: View {
         Button {
             store.present {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
+                    HStack {
+                        Text(title).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.fg)
+                        Spacer()
+                        SheetCloseButton { store.dismissSheet() }
+                    }
                     Text(text).font(.system(size: 14)).foregroundStyle(Palette.fg2).lineSpacing(4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -297,13 +301,16 @@ private struct LeaguePicker: View {
     let list: LeagueList
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text(store.t("app.league")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
-                .frame(height: 32)
-            if list.stale {
-                Text(store.t("ios.settings.leagueListStale")).font(.system(size: 12)).foregroundStyle(Palette.warn).padding(.bottom, 8)
+        VStack(spacing: 12) {
+            HStack {
+                Text(store.t("app.league")).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.fg)
+                Spacer()
+                SheetCloseButton { store.dismissSheet() }
             }
-            VStack(spacing: 0) {
+            if list.stale {
+                Text(store.t("ios.settings.leagueListStale")).font(.system(size: 12)).foregroundStyle(Palette.warn)
+            }
+            InsetCard {
                 ForEach(Array(list.items.enumerated()), id: \.offset) { i, l in
                     if i > 0 { Hairline(indent: 16) }
                     Button {
@@ -326,8 +333,6 @@ private struct LeaguePicker: View {
                     .buttonStyle(RowPressStyle())
                 }
             }
-            .background(Palette.surface3)
-            .clipShape(continuousRect(Radius.md))
         }
     }
 }

@@ -1,7 +1,7 @@
-// 物品详情内容（官方 PoE2 居中骨架 × Pot iOS 瓦尔玄铁风格，复用于物品库、实时物价与热门 BD 详情弹层）：
-//   - 顶部铺满官方稀有度色谱氛围头栏（暗金熔铜 / 1.0 符锻蓝晶 / 通货羊皮 / 宝石翡翠），无横幅贴图与嵌套外框；
-//   - 居中展示物品原画、逐行基础属性、需求、固有词缀，仅在属性与显式词缀间留一道极淡稀有度光丝；
-//   - 字体与语义色 100% 沿用 App 统一 Token（Palette / PoeColor + 系统无衬线与等宽数字）。
+// 物品详情内容（Apple iOS 27 零色块套娃弹层 × 官方 PoE2 居中骨架，复用于物品库、实时物价、BD 与全局搜索）：
+//   - 直接承载于系统液态玻璃弹层，无内嵌卡片框、无图标背景光晕、无厚重渐变头栏；
+//   - 完整保留官方居中原画、逐行属性、需求、固有词缀、渐隐稀有度光丝、显式词缀与暗金斜体风味；
+//   - 颜色 100% 路由至自适应 Palette / PoeColor，深浅双模均清晰高对比。
 // author: wangjie
 import SwiftUI
 
@@ -43,7 +43,7 @@ struct ItemCardView<Footer: View>: View {
     var category: String?
     /// 是否存在底部附加内容（决定是否绘制底部结构细线）
     var hasFooter: Bool = true
-    /// 卡片末尾的附加内容（物价页接三列行情、BD 页接查市集按钮）
+    /// 卡片末尾的附加内容（物价页接无框三列 KPI、BD/暗金接查市集主按钮）
     @ViewBuilder var footer: Footer
 
     private var tone: ItemDetailTone {
@@ -65,7 +65,6 @@ struct ItemCardView<Footer: View>: View {
         return (!s.props.isEmpty || !s.implicits.isEmpty) ? s : nil
     }
 
-    /// 顶部氛围头栏的副标题：暗金显示底材名，其余若有外部类别且非通货/宝石则放顶行轻标
     private var headerSubtitle: String? {
         if let base = card.base, !base.isEmpty { return base }
         return nil
@@ -73,8 +72,12 @@ struct ItemCardView<Footer: View>: View {
 
     private var headerContext: String? {
         if let category, !category.isEmpty { return category }
-        if card.style == .gem { return store.t("items.group.gem") }
-        return nil
+        switch card.style {
+        case .unique: return store.t("prices.kindUnique")
+        case .currency: return store.t("prices.kindCurrency")
+        case .gem: return store.t("items.group.gem")
+        case .normal: return nil
+        }
     }
 
     var body: some View {
@@ -84,10 +87,11 @@ struct ItemCardView<Footer: View>: View {
             title: card.name,
             subtitle: headerSubtitle,
             contextLabel: headerContext,
+            variantLabel: card.variant?.label(store.lang),
             hasFooter: hasFooter
         ) {
             VStack(spacing: 0) {
-                artStrip(s)
+                artStrip
                 if card.style == .gem {
                     gemBody(s)
                 } else {
@@ -99,27 +103,22 @@ struct ItemCardView<Footer: View>: View {
         }
     }
 
-    // MARK: 居中原画区（透明图标 + 稀有度微光晕 + 可选符文变体微标）
+    // MARK: 居中无光晕透明原画
 
-    private func artStrip(_ s: CardSections) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            ItemDetailArtHalo(tone: tone, size: 54) {
-                if let icon = card.icon {
-                    BundleImage(path: icon, size: 50, sync: true)
-                } else if let url = card.remoteIcon {
-                    RemoteIcon(url: url, size: 50)
-                } else {
-                    IconPlaceholder(size: 50)
-                }
-            }
-            if let v = card.variant {
-                UniqueVariantBadge(kind: v)
+    private var artStrip: some View {
+        ItemDetailArtClean(size: 48) {
+            if let icon = card.icon {
+                BundleImage(path: icon, size: 48, sync: true)
+            } else if let url = card.remoteIcon {
+                RemoteIcon(url: url, size: 48)
+            } else {
+                IconPlaceholder(size: 48)
             }
         }
         .padding(.bottom, 10)
     }
 
-    // MARK: 技能宝石正文（居中标签 → 居中紧凑参数 → 轻光丝 → 技能说明与词缀）
+    // MARK: 技能宝石正文
 
     @ViewBuilder
     private func gemBody(_ s: CardSections) -> some View {
@@ -140,7 +139,7 @@ struct ItemCardView<Footer: View>: View {
                     gemPropRow(r.label.isEmpty ? nil : Text(r.label), Text(r.items.joined(separator: ", ")))
                 }
             }
-            .frame(maxWidth: 280)
+            .frame(maxWidth: 270)
         }
 
         let hasLower = !s.desc.isEmpty || !s.implicits.isEmpty || !s.groups.isEmpty || !s.flavour.isEmpty
@@ -152,7 +151,7 @@ struct ItemCardView<Footer: View>: View {
             VStack(spacing: 4) {
                 ForEach(Array(s.desc.enumerated()), id: \.offset) { _, line in
                     styled(line.s ?? [], "desc")
-                        .font(.system(size: 12.5))
+                        .font(.system(size: 13))
                         .lineSpacing(3)
                         .multilineTextAlignment(.center)
                 }
@@ -202,7 +201,7 @@ struct ItemCardView<Footer: View>: View {
         .font(.system(size: 12.5).monospacedDigit())
     }
 
-    // MARK: 常规 / 暗金 / 通货正文（官方逐行居中属性 → 需求/固有 → 一道轻光丝 → 居中显式词缀 → 斜体风味）
+    // MARK: 常规 / 暗金 / 通货正文
 
     @ViewBuilder
     private func itemBody(_ s: CardSections) -> some View {
@@ -232,12 +231,12 @@ struct ItemCardView<Footer: View>: View {
                         reqRow(r)
                     }
                 }
-                .padding(.top, (!s.props.isEmpty || s.category != nil) ? 8 : 0)
+                .padding(.top, (!s.props.isEmpty || s.category != nil) ? 6 : 0)
             }
 
             if let vs = variantSections {
                 variantBaseBlock(vs)
-                    .padding(.top, 9)
+                    .padding(.top, 8)
             }
 
             if !s.implicits.isEmpty {
@@ -246,7 +245,7 @@ struct ItemCardView<Footer: View>: View {
                         centeredModRow(line)
                     }
                 }
-                .padding(.top, 9)
+                .padding(.top, 8)
             }
         }
 
@@ -276,27 +275,26 @@ struct ItemCardView<Footer: View>: View {
             VStack(spacing: 4) {
                 ForEach(Array(s.desc.enumerated()), id: \.offset) { _, line in
                     styled(line.s ?? [], "desc")
-                        .font(.system(size: 12.5))
+                        .font(.system(size: 13))
                         .lineSpacing(3)
                         .multilineTextAlignment(.center)
                 }
             }
             .padding(.top, s.groups.isEmpty ? 0 : 10)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 8)
         }
 
         if !s.flavour.isEmpty {
             Text(s.flavour.joined(separator: "\n"))
                 .font(.system(size: 12.5).italic())
                 .lineSpacing(3)
-                .foregroundStyle(Palette.unique.opacity(0.68))
+                .foregroundStyle(Palette.unique.opacity(0.76))
                 .multilineTextAlignment(.center)
                 .padding(.top, (s.groups.isEmpty && s.desc.isEmpty) ? 0 : 12)
                 .padding(.horizontal, 8)
         }
     }
 
-    /// 官方逐行居中属性（如 `格擋機率：31%`）
     private func centeredPropRow(_ p: CardProp) -> some View {
         let sep = store.lang == .en ? ": " : "："
         return Group {
@@ -326,13 +324,12 @@ struct ItemCardView<Footer: View>: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// 1.0 符文变体（Runeforged / Runemastered）底材属性与固有词缀，使用 PoeColor.rune 轻底色融入居中节奏
+    /// 1.0 符文变体底材属性（零色块，直接以符文青轻标题融入居中节奏）
     private func variantBaseBlock(_ vs: CardSections) -> some View {
         VStack(spacing: 3) {
             Text(store.t("ios.card.variantBase"))
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(PoeColor.rune)
-                .padding(.bottom, 1)
             ForEach(Array(vs.props.enumerated()), id: \.offset) { _, p in
                 centeredPropRow(p)
             }
@@ -340,10 +337,7 @@ struct ItemCardView<Footer: View>: View {
                 centeredModRow(line)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
         .frame(maxWidth: .infinity)
-        .background(PoeColor.rune.opacity(Alpha.tintSubtle), in: continuousRect(Radius.md))
     }
 
     private func centeredModRow(_ line: Line) -> some View {

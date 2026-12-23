@@ -1,7 +1,7 @@
-// 市集挂单详情（官方 PoE2 居中骨架 × Pot iOS 瓦尔玄铁风格）：
-//   - 顶部铺满官方稀有度色谱氛围头栏（含 1.0 符锻/符炼蓝晶头栏）与右上轻量「阶数」切换胶囊；
-//   - 正文保留官方逐行居中属性、需求、附魔/固有/符文，仅在显式词缀上方留一道轻淡稀有度光丝；
-//   - 显式词缀采用「左：无框前/后 T 阶 · 中：居中正文 · 右：无括号数值范围」三栏对齐布局，底部 1:1 沿用 Pot iOS 原生价格/卖家/操作栏。
+// 市集挂单详情（Apple iOS 27 零色块套娃液态玻璃弹层 × 官方 PoE2 居中排版）：
+//   - 无内嵌卡片框、无图标光晕、无底色价格块、无三块深色次级按钮，整窗仅保留 1 枚主操作胶囊；
+//   - 显式词缀采用「左无框前/后 T 阶 · 中居中正文（行内随值淡色范围如 附加 38(34–42) 至 71(64–74)）· 右对称留白」；
+//   - 右上「阶数 · 开 / 阶数」同步显隐 T 阶与行内范围。
 // author: wangjie
 import SwiftUI
 
@@ -102,6 +102,7 @@ struct MarketListingSheet: View {
             title: headerTitle,
             subtitle: headerSubtitle,
             contextLabel: headerContext,
+            variantLabel: variant?.label(store.lang),
             hasFooter: true
         ) {
             if showToggle {
@@ -118,39 +119,39 @@ struct MarketListingSheet: View {
                 flavourSection
             }
         } footer: {
-            VStack(alignment: .leading, spacing: 10) {
-                priceBox
-                seller
-                actions
+            VStack(alignment: .leading, spacing: 8) {
+                priceRow
+                sellerRow
+                ghostActionsBar
+                primaryButton
             }
         }
         .onDisappear { travelTask?.cancel() }
     }
 
-    // MARK: 原画、物品等级/DPS 与插槽区
+    // MARK: 无光晕透明原画、物品等级/DPS 与插槽区
 
     private var artAndMetaStrip: some View {
         let localIcon = MarketItemTitle.icon(item, base, store)
         let dps: Double? = (item.properties?.contains(where: { $0.type == 9 || $0.type == 10 }) == true) ? item.extended?.dps : nil
         let totalSockets = item.sockets?.count ?? 0
-        let hasMeta = variant != nil || item.ilvl != nil || dps != nil || totalSockets > 0
+        let hasMeta = item.ilvl != nil || dps != nil || totalSockets > 0
 
-        return HStack(alignment: .center, spacing: 12) {
-            ItemDetailArtHalo(tone: tone, size: 54) {
+        return HStack(alignment: .center, spacing: 10) {
+            ItemDetailArtClean(size: 44) {
                 if let localIcon {
-                    BundleImage(path: localIcon, size: 50, sync: true)
+                    BundleImage(path: localIcon, size: 44, sync: true)
                 } else if let remote = item.icon {
-                    RemoteIcon(url: remote, size: 50)
+                    RemoteIcon(url: remote, size: 44)
                 } else {
-                    IconPlaceholder(size: 50)
+                    IconPlaceholder(size: 44)
                 }
             }
 
             if hasMeta {
-                VStack(alignment: .leading, spacing: 5) {
-                    if variant != nil || item.ilvl != nil || dps != nil {
+                VStack(alignment: .leading, spacing: 4) {
+                    if item.ilvl != nil || dps != nil {
                         HStack(spacing: 6) {
-                            if let variant { UniqueVariantBadge(kind: variant) }
                             if let ilvl = item.ilvl {
                                 Text(store.t("ios.market.ilvl", ["n": "\(ilvl)"]))
                                     .font(.system(size: 11.5, design: .monospaced).monospacedDigit())
@@ -162,7 +163,7 @@ struct MarketListingSheet: View {
                                 }
                                 Text("\(store.t("ios.market.dps")) \(MarketText.num(dps))")
                                     .font(.system(size: 11.5, weight: .semibold, design: .monospaced).monospacedDigit())
-                                    .foregroundStyle(Palette.goldBright)
+                                    .foregroundStyle(Palette.fg)
                             }
                         }
                     }
@@ -172,10 +173,9 @@ struct MarketListingSheet: View {
                 }
             }
         }
-        .padding(.bottom, 10)
+        .padding(.bottom, 8)
     }
 
-    /// 紧凑插槽展示（已插符文小图标 + 空插槽凹槽圈）
     private var compactSocketsRow: some View {
         let total = item.sockets?.count ?? 0
         let filled = item.socketedItems ?? []
@@ -183,19 +183,13 @@ struct MarketListingSheet: View {
         return HStack(spacing: 5) {
             ForEach(Array(filled.enumerated()), id: \.offset) { _, s in
                 let hit = s.typeLine.flatMap { table[$0] }
-                ZStack {
-                    Circle().fill(Color(hex: 0x0C0906)).frame(width: 21, height: 21)
-                    Circle().strokeBorder(PoeColor.rune.opacity(0.45), lineWidth: 1).frame(width: 21, height: 21)
-                    BundleImage(path: hit?.icon, size: 15, sync: true)
-                }
+                BundleImage(path: hit?.icon, size: 17, sync: true)
             }
             if total > filled.count {
                 ForEach(0..<(total - filled.count), id: \.self) { _ in
                     Circle()
-                        .fill(RadialGradient(colors: [Color(hex: 0x0C0906), Color(hex: 0x2B2318)],
-                                             center: UnitPoint(x: 0.5, y: 0.4), startRadius: 0, endRadius: 9))
-                        .overlay(Circle().strokeBorder(Color(hex: 0x7A6440), lineWidth: 1.25))
-                        .frame(width: 19, height: 19)
+                        .strokeBorder(Color(hex: 0x8A734B), lineWidth: 1.4)
+                        .frame(width: 15, height: 15)
                 }
             }
         }
@@ -205,17 +199,15 @@ struct MarketListingSheet: View {
     private var flagsStrip: some View {
         let flags = MarketItemFlags.of(item, store)
         if !flags.isEmpty {
-            HStack(spacing: 6) {
-                ForEach(flags, id: \.text) { f in
+            HStack(spacing: 8) {
+                ForEach(Array(flags.enumerated()), id: \.offset) { idx, f in
+                    if idx > 0 { Text("·").foregroundStyle(Palette.faint) }
                     Text(f.text)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(f.bad ? MarketItemColor.badText : Palette.fg2)
-                        .padding(.horizontal, 7)
-                        .frame(height: 20)
-                        .background(f.bad ? MarketItemColor.badTint : Palette.muted.opacity(0.14), in: continuousRect(Radius.xs))
                 }
             }
-            .padding(.bottom, 10)
+            .padding(.bottom, 8)
         }
     }
 
@@ -233,7 +225,7 @@ struct MarketListingSheet: View {
             VStack(spacing: 2) {
                 ForEach(Array(props.enumerated()), id: \.offset) { _, p in
                     Text("\(Text(p.label + sep).foregroundStyle(Palette.muted))\(Text(p.value).foregroundStyle(p.color).fontWeight(.medium))")
-                        .font(.system(size: 13).monospacedDigit())
+                        .font(.system(size: 12.5).monospacedDigit())
                         .multilineTextAlignment(.center)
                 }
             }
@@ -243,7 +235,7 @@ struct MarketListingSheet: View {
             Text("\(Text(store.t("ios.market.req") + sep).foregroundStyle(Palette.muted))\(Text(reqs).foregroundStyle(Palette.fg).fontWeight(.medium))")
                 .font(.system(size: 12.5).monospacedDigit())
                 .multilineTextAlignment(.center)
-                .padding(.top, props.isEmpty ? 0 : 8)
+                .padding(.top, props.isEmpty ? 0 : 6)
         }
 
         if !fixed.isEmpty {
@@ -258,7 +250,7 @@ struct MarketListingSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.top, (props.isEmpty && reqs == nil) ? 0 : 9)
+            .padding(.top, (props.isEmpty && reqs == nil) ? 0 : 7)
         }
 
         if !runes.isEmpty {
@@ -271,11 +263,11 @@ struct MarketListingSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.top, (props.isEmpty && reqs == nil && fixed.isEmpty) ? 0 : 9)
+            .padding(.top, (props.isEmpty && reqs == nil && fixed.isEmpty) ? 0 : 6)
         }
     }
 
-    // MARK: 显式词缀（一道轻淡稀有度光丝 → 左前T1 · 中居中词缀 · 右无括号范围）
+    // MARK: 显式词缀（一道渐隐光丝 → 左前/后T阶 · 中居中正文含行内淡色范围 · 右对称留白）
 
     @ViewBuilder
     private func explicitSection(_ allLines: [MarketItemLine], explicit: [MarketItemLine]) -> some View {
@@ -291,7 +283,7 @@ struct MarketListingSheet: View {
             ItemDetailGlowDivider(tone: tone)
 
             let hasAnyTier = explicit.contains { $0.line.tier != nil || $0.kind == "veiled" }
-            VStack(spacing: 3) {
+            VStack(spacing: 2.5) {
                 ForEach(Array(explicit.enumerated()), id: \.offset) { _, l in
                     explicitRow(l, reserveLeft: hasAnyTier)
                 }
@@ -320,7 +312,6 @@ struct MarketListingSheet: View {
     private func explicitRow(_ l: MarketItemLine, reserveLeft: Bool) -> some View {
         let line = l.line
         let textColor = l.source.map(MarketItemColor.text) ?? Palette.magic
-        let tint = l.source.map(MarketItemColor.tint)
 
         let leftText: String? = {
             if l.kind == "veiled" {
@@ -342,30 +333,31 @@ struct MarketListingSheet: View {
             return Palette.muted
         }()
 
-        let ranges = l.kind == "veiled" ? [] : ItemDetailModFormat.ranges(from: line.segments)
+        let sourceSuffix: String? = l.source.map { src in
+            let tag = store.t(MarketItemColor.label(src))
+            return store.lang == .en ? " (\(tag))" : "（\(tag)）"
+        }
 
         return ItemDetailModRow(
             leftText: leftText,
             leftColor: leftColor,
-            rightRanges: ranges,
             reserveLeftColumn: reserveLeft,
-            showColumns: showTiers,
-            tint: tint
+            showColumns: showTiers
         ) {
             if l.kind == "veiled" {
                 MarketVeil(label: store.t(line.side == "prefix" ? "ios.craft.unrevealedPrefix" : "ios.craft.unrevealedSuffix"))
             } else {
-                let clean = ItemDetailModFormat.cleanText(from: line.segments)
-                let bodyText: String = {
-                    guard let src = l.source else { return clean }
-                    let tag = store.t(MarketItemColor.label(src))
-                    return store.lang == .en ? "\(clean) (\(tag))" : "\(clean)（\(tag)）"
-                }()
-                Text(bodyText)
-                    .font(.system(size: 13.5))
-                    .foregroundStyle(textColor)
-                    .lineSpacing(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                ItemDetailModFormat.inlineText(
+                    segments: line.segments,
+                    fallback: line.text,
+                    bodyColor: textColor,
+                    rangeColor: Palette.muted,
+                    fontSize: 13,
+                    showRanges: showTiers,
+                    sourceSuffix: sourceSuffix
+                )
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -381,7 +373,7 @@ struct MarketListingSheet: View {
             .padding(.top, 4)
     }
 
-    // MARK: 暗金斜体风味文字（非英文优先读本地 game.db 译文，兜底交易站原文）
+    // MARK: 暗金斜体风味文字
 
     @ViewBuilder
     private var flavourSection: some View {
@@ -390,7 +382,7 @@ struct MarketListingSheet: View {
             Text(lines.joined(separator: "\n"))
                 .font(.system(size: 12.5).italic())
                 .lineSpacing(3)
-                .foregroundStyle(Palette.unique.opacity(0.68))
+                .foregroundStyle(Palette.unique.opacity(0.76))
                 .multilineTextAlignment(.center)
                 .padding(.top, 12)
                 .padding(.horizontal, 8)
@@ -409,96 +401,106 @@ struct MarketListingSheet: View {
             .filter { !$0.isEmpty }
     }
 
-    // MARK: Pot iOS 原生底部价格、卖家与操作区（100% 沿用 Palette.goldTint / Palette.whisper / Palette.gold）
+    // MARK: 零色块底部：无框价格行 + 卖家行 + 细线次级操作栏 + 单一主操作胶囊
 
-    @ViewBuilder private var priceBox: some View {
+    @ViewBuilder private var priceRow: some View {
         if let p = listing.price {
             let cur = MarketText.currency(p.currency, store)
-            HStack(spacing: 8) {
-                BundleImage(path: cur.icon, size: 26, sync: true)
-                Text(MarketText.num(p.amount)).font(.system(size: 20, weight: .bold).monospacedDigit()).foregroundStyle(Palette.goldBright)
-                Text(cur.name).font(.system(size: 14)).foregroundStyle(Palette.fg2)
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                BundleImage(path: cur.icon, size: 24, sync: true)
+                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 4 }
+                Text(MarketText.num(p.amount))
+                    .font(.system(size: 20, weight: .bold).monospacedDigit())
+                    .foregroundStyle(Palette.goldBright)
+                Text(cur.name)
+                    .font(.system(size: 13.5))
+                    .foregroundStyle(Palette.fg2)
                 if p.currency != "divine", let d = rates.divine(p) {
-                    Text("≈ \(MarketText.num(d)) " + MarketText.currency("divine", store).name).font(.system(size: 12.5)).foregroundStyle(Palette.muted)
+                    Text("≈ \(MarketText.num(d)) " + MarketText.currency("divine", store).name)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Palette.muted)
                 }
-                Spacer(minLength: 0)
+                Spacer(minLength: 4)
                 if let fee = listing.fee {
-                    Text(store.t("ios.market.fee", ["n": MarketText.num(Double(fee))])).font(.system(size: 12.5)).foregroundStyle(Palette.muted)
+                    Text(store.t("ios.market.fee", ["n": MarketText.num(Double(fee))]))
+                        .font(.system(size: 12).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
                 }
             }
-            .padding(.horizontal, 12).padding(.vertical, 10)
-            .background(Palette.goldTint, in: continuousRect(Radius.md))
         }
     }
 
-    private var seller: some View {
-        HStack(spacing: 8) {
-            Circle().fill(listing.account.online != nil ? Palette.success : Palette.faint).frame(width: 8, height: 8)
-            Text(listing.account.name).font(.system(size: 13)).foregroundStyle(Palette.fg2).lineLimit(1)
+    private var sellerRow: some View {
+        HStack(spacing: 6) {
+            Circle().fill(listing.account.online != nil ? Palette.success : Palette.faint).frame(width: 7, height: 7)
+            Text(listing.account.name).font(.system(size: 12.5)).foregroundStyle(Palette.fg2).lineLimit(1)
             Text("· " + store.t(listing.instant ? "ios.market.modeInstant" : "ios.market.modeOnline") + " · " + MarketText.relative(listing.indexed, store))
-                .font(.system(size: 13)).foregroundStyle(Palette.muted).lineLimit(1)
+                .font(.system(size: 12.5)).foregroundStyle(Palette.muted).lineLimit(1)
             Spacer(minLength: 0)
         }
     }
 
-    private var actions: some View {
+    /// 单行细线次级操作栏（零堆叠色块）
+    private var ghostActionsBar: some View {
         let importable = craftImport
-        return VStack(spacing: 10) {
-            HStack(spacing: 8) {
-                action("plus.magnifyingglass", store.t("ios.market.similar")) { onSimilar(similarQuery()) }
-                action("hammer", store.t("ios.market.toCraft")) { if let importable { toCraft(importable) } }
-                    .disabled(importable == nil).opacity(importable == nil ? 0.4 : 1)
-                action(copied == "link" ? "checkmark" : "link", store.t(copied == "link" ? "ios.market.copied" : "ios.market.copyLink")) {
+        return VStack(spacing: 0) {
+            Hairline()
+            HStack(spacing: 0) {
+                ghostAction("magnifyingglass", store.t("ios.market.similar")) { onSimilar(similarQuery()) }
+                Rectangle().fill(Palette.borderSoft).frame(width: 0.5, height: 18)
+                ghostAction("hammer", store.t("ios.market.toCraft")) { if let importable { toCraft(importable) } }
+                    .disabled(importable == nil).opacity(importable == nil ? 0.36 : 1)
+                Rectangle().fill(Palette.borderSoft).frame(width: 0.5, height: 18)
+                ghostAction(copied == "link" ? "checkmark" : "link", store.t(copied == "link" ? "ios.market.copied" : "ios.market.copyLink")) {
                     UIPasteboard.general.url = link
                     copied = "link"
                 }
                 .disabled(link == nil)
             }
-            primary
+            .frame(height: 44)
+            Hairline()
         }
-        .padding(.top, 2)
+        .padding(.vertical, 2)
     }
 
-    private func action(_ icon: String, _ title: String, _ perform: @escaping () -> Void) -> some View {
+    private func ghostAction(_ icon: String, _ title: String, _ perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
-            VStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 17))
-                Text(title).font(.system(size: 12.5))
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.system(size: 13.5, weight: .medium))
+                Text(title).font(.system(size: 13, weight: .medium)).lineLimit(1)
             }
             .foregroundStyle(Palette.fg2)
-            .frame(maxWidth: .infinity).frame(height: 54)
-            .background(Palette.whisper, in: continuousRect(Radius.md))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
-    @ViewBuilder private var primary: some View {
-        let label = { (title: String, done: Bool) in
-            Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.bgDeep)
-                .frame(maxWidth: .infinity).frame(height: 48)
-                .background(done ? Palette.success : Palette.gold, in: continuousRect(Radius.lg))
-        }
+    @ViewBuilder private var primaryButton: some View {
         if !listing.instant, let whisper = listing.whisper {
-            Button {
+            PrimaryButton(
+                title: store.t(copied == "whisper" ? "ios.market.whisperCopied" : "ios.market.copyWhisper"),
+                fill: copied == "whisper" ? Palette.success : Palette.gold
+            ) {
                 UIPasteboard.general.string = whisper
                 copied = "whisper"
-            } label: { label(store.t(copied == "whisper" ? "ios.market.whisperCopied" : "ios.market.copyWhisper"), copied == "whisper") }
-            .buttonStyle(.plain)
+            }
+            .padding(.top, 2)
         } else if listing.instant {
             VStack(spacing: 6) {
-                Button {
+                PrimaryButton(
+                    title: store.t(traveled == true ? "ios.market.hideoutSent" : traveled == false ? "ios.market.hideoutSending" : "ios.market.hideout"),
+                    fill: traveled == true ? Palette.success : Palette.gold
+                ) {
                     travelTask?.cancel()
                     travelTask = Task { await travel() }
-                } label: {
-                    label(store.t(traveled == true ? "ios.market.hideoutSent" : traveled == false ? "ios.market.hideoutSending" : "ios.market.hideout"), traveled == true)
                 }
-                .buttonStyle(.plain)
                 .disabled(traveled != nil)
                 if let travelError {
                     Text(travelError).font(.system(size: 12)).foregroundStyle(Palette.dangerText)
                 }
             }
+            .padding(.top, 2)
             .confirmationDialog(store.t("ios.market.needLogin"), isPresented: $askLogin, titleVisibility: .visible) {
                 Button(store.t("ios.market.loginAction")) { store.tradeLoginShown = true }
                 Button(store.t("ios.market.cancel"), role: .cancel) {}
@@ -508,10 +510,8 @@ struct MarketListingSheet: View {
         }
     }
 
-    /// 前往藏身处：
-    /// - 本地无登录态时先静默校验一次 WebKit 会话，避免有效 Cookie 误弹登录；
-    /// - 缺少凭据或旧凭据过期（5 分钟 TTL）时按 queryId 重取最新 hideout_token 重试一次；
-    /// - 遇 401/403 先核实 /api/profile：仅会话真的失效才弹窗重新登录，已登录时透出官网真实原因，杜绝无限重登循环。
+    // MARK: 前往藏身处
+
     private func travel() async {
         traveled = false
         travelError = nil
@@ -554,7 +554,6 @@ struct MarketListingSheet: View {
                 try await store.tradeApi.travel(token: activeToken)
                 traveled = true
             } catch let e as TradeError {
-                // 已有凭据超过 5 分钟 TTL 失效时，自动按 id 重取一次最新凭据并重试
                 if !refreshed, case .http(let code, _) = e, code == 400 || code == 403 || code == 404,
                    let fresh = try? await fetchFreshToken(), fresh != activeToken {
                     try await store.tradeApi.travel(token: fresh)
@@ -586,9 +585,8 @@ struct MarketListingSheet: View {
         }
     }
 
-    // MARK: - 找相似与放进做装
+    // MARK: 找相似与放进做装
 
-    /// 同类别、同稀有度，词缀条件取各条所在阶的下限（没有阶的跳过），最多 6 条
     private func similarQuery() -> MarketQuery {
         var q = MarketQuery()
         q.classCode = classCode
@@ -607,7 +605,6 @@ struct MarketListingSheet: View {
         return q
     }
 
-    /// 能带进模拟做装：稀有 / 魔法 / 普通的非传奇，底材在本地库、词缀都能对上本地词缀
     private var craftImport: CraftImport? {
         guard item.rarity != "Unique", let base, let data = store.gameData else { return nil }
         return CraftImport.from(item, base: base, data: data)

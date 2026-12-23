@@ -168,30 +168,35 @@ struct MarketScreen: View {
     @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
-        ZStack {
-            MarketHome(onNew: { openBuild(MarketQuery(), fresh: true) },
-                       onCategory: { c in
-                           var q = MarketQuery(category: c.category, classCode: c.code)
-                           q.applyClass(c.code, defensePref: store.market.defensePref)
-                           openBuild(q, fresh: false)
-                       },
-                       onRun: { q, league in run(q, league: league) })
-            ForEach(stack, id: \.self) { page in
-                Group {
-                    switch page {
-                    case .build:
-                        MarketBuildView(draft: $draft, fresh: newSearch, onCancel: pop, onSearch: { run(draft, league: store.league) })
-                    case .results:
-                        MarketResultsView(session: session, onBack: pop,
-                                          onEdit: { openBuild(session.query, fresh: false) },
-                                          onSimilar: { q in openBuild(q, fresh: false) })
-                    }
+        NavigationStack(path: $stack) {
+            MarketHome(
+                onNew: { openBuild(MarketQuery(), fresh: true) },
+                onCategory: { c in
+                    var q = MarketQuery(category: c.category, classCode: c.code)
+                    q.applyClass(c.code, defensePref: store.market.defensePref)
+                    openBuild(q, fresh: false)
+                },
+                onRun: { q, league in run(q, league: league) }
+            )
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .build:
+                    MarketBuildView(
+                        draft: $draft,
+                        fresh: newSearch,
+                        onCancel: pop,
+                        onSearch: { run(draft, league: store.league) }
+                    )
+                case .results:
+                    MarketResultsView(
+                        session: session,
+                        onBack: pop,
+                        onEdit: { openBuild(session.query, fresh: false) },
+                        onSimilar: { q in openBuild(q, fresh: false) }
+                    )
                 }
-                .background(Palette.bg)
-                .transition(.move(edge: .trailing))
             }
         }
-        .animation(Motion.standard, value: stack)
         .onChange(of: store.marketRequest, initial: true) { _, req in
             guard let req else { return }
             store.marketRequest = nil
@@ -222,7 +227,9 @@ struct MarketScreen: View {
         stack.append(.build)
     }
 
-    private func pop() { _ = stack.popLast() }
+    private func pop() {
+        if !stack.isEmpty { _ = stack.popLast() }
+    }
 
     private func run(_ q: MarketQuery, league: String) {
         store.market.addRecent(q)
@@ -252,45 +259,49 @@ private struct MarketHome: View {
     private var isMarketVisible: Bool { store.tab == "economy" && store.economySection == "market" }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HeaderTitleSwitcher(
-                items: [
-                    ("currency", store.t("prices.kindCurrency")),
-                    ("unique", store.t("prices.kindUnique")),
-                    ("market", store.t("ios.market.tab"))
-                ],
-                selected: "market",
-                onSelect: { id in store.economySection = id }
-            ) {
-                HStack(spacing: 2) {
-                    Button { store.settingsShown = true } label: {
-                        Text(store.league)
-                            .font(.system(size: 11.5, weight: .medium))
-                            .foregroundStyle(Palette.gold)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .padding(.horizontal, 9)
-                            .frame(maxWidth: 136)
-                            .frame(height: 26)
-                            .background(Palette.surface, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
-                }
+        ScrollView {
+            VStack(spacing: 0) {
+                searchEntry
+                if hasLink { pasteBanner }
+                if !store.market.watches.isEmpty { watches }
+                if !store.market.recents.isEmpty { recents }
+                categories
             }
-            ScrollView {
-                VStack(spacing: 0) {
-                    searchEntry
-                    if hasLink { pasteBanner }
-                    if !store.market.watches.isEmpty { watches }
-                    if !store.market.recents.isEmpty { recents }
-                    categories
-                }
-                .padding(.bottom, 24)
-            }
-            .scrollPosition($position)
+            .padding(.top, 2)
+            .padding(.bottom, 28)
         }
         .background(Palette.bg)
+        .scrollPosition($position)
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .navigationTitle(store.t("ios.market.tab"))
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                GlassSectionSwitcher(
+                    items: [
+                        ("currency", store.t("prices.kindCurrency")),
+                        ("unique", store.t("prices.kindUnique")),
+                        ("market", store.t("ios.market.tab"))
+                    ],
+                    selected: store.economySection
+                ) { id in
+                    store.economySection = id
+                }
+            }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button { store.settingsShown = true } label: {
+                    Text(store.league)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Palette.gold)
+                        .lineLimit(1)
+                        .frame(maxWidth: 112)
+                }
+                Button { store.settingsShown = true } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel(store.t("view.settings.title"))
+            }
+        }
         .onChange(of: store.topTick["market"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
         .onChange(of: scenePhase) { _, p in if p == .active { hasLink = UIPasteboard.general.hasURLs } }
         .onChange(of: isMarketVisible) { _, on in if on { hasLink = UIPasteboard.general.hasURLs } }
@@ -302,20 +313,21 @@ private struct MarketHome: View {
 
     private var searchEntry: some View {
         Button(action: onNew) {
-            HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(Palette.muted)
-                Text(store.t("ios.market.searchPrompt")).font(.system(size: 14)).foregroundStyle(Palette.muted).lineLimit(1)
+            HStack(spacing: 7) {
+                Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .medium)).foregroundStyle(Palette.muted)
+                Text(store.t("ios.market.searchPrompt")).font(.system(size: 14.5)).foregroundStyle(Palette.muted).lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 11)
-            .frame(height: 36)
-            .background(Palette.surface, in: continuousRect(Radius.md))
-            .contentShape(Rectangle())
+            .padding(.horizontal, 14)
+            .frame(height: 38)
+            .background(Palette.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(Palette.borderSoft, lineWidth: 0.5))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
         .padding(.top, 2)
-        .padding(.bottom, 8)
+        .padding(.bottom, 10)
     }
 
     private var pasteBanner: some View {
@@ -327,16 +339,17 @@ private struct MarketHome: View {
             PasteButton(payloadType: URL.self) { urls in
                 Task { @MainActor in openLink(urls.first) }
             }
-            .buttonBorderShape(.roundedRectangle(radius: Radius.sm))
+            .buttonBorderShape(.capsule)
             .labelStyle(.titleOnly)
             .tint(Palette.gold)
         }
         .padding(.leading, 14)
-        .padding(.trailing, 6)
+        .padding(.trailing, 8)
         .frame(minHeight: 48)
-        .background(Palette.goldTint, in: continuousRect(Radius.md))
+        .background(Palette.goldTint, in: continuousRect(Radius.lg))
+        .overlay(continuousRect(Radius.lg).strokeBorder(Palette.goldLine, lineWidth: 0.5))
         .padding(.horizontal, 16)
-        .padding(.top, 10)
+        .padding(.bottom, 6)
     }
 
     private func openLink(_ url: URL?) {
@@ -359,15 +372,15 @@ private struct MarketHome: View {
             if busy { ProgressView().controlSize(.small).tint(Palette.gold) }
             if let action {
                 Button(action: perform) {
-                    Text(action).font(.system(size: 13)).foregroundStyle(Palette.gold).frame(height: 40).padding(.horizontal, 4).contentShape(Rectangle())
+                    Text(action).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.gold).frame(height: 36).padding(.horizontal, 4).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(busy)
             }
         }
-        .padding(.horizontal, 16)
-        .frame(height: 44)
-        .padding(.top, 8)
+        .padding(.horizontal, 18)
+        .frame(height: 38)
+        .padding(.top, 10)
     }
 
     private var watches: some View {
@@ -375,31 +388,53 @@ private struct MarketHome: View {
             sectionHead(store.t("ios.market.watches"), count: store.market.watches.count, action: store.t("ios.market.refreshAll"), busy: refreshing) {
                 Task { await refresh(force: true) }
             }
-            ForEach(store.market.watches) { w in
-                Button { onRun(w.query, w.league) } label: { watchRow(w) }
-                    .buttonStyle(RowPressStyle())
-                    .contextMenu {
-                        Button(role: .destructive) { store.market.removeWatch(w.id) } label: {
-                            Label(store.t("ios.market.unwatch"), systemImage: "star.slash")
+            InsetCard {
+                ForEach(Array(store.market.watches.enumerated()), id: \.element.id) { idx, w in
+                    if idx > 0 { Hairline(indent: 62) }
+                    Button { onRun(w.query, w.league) } label: { watchRow(w) }
+                        .buttonStyle(RowPressStyle())
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                store.market.removeWatch(w.id)
+                            } label: {
+                                Label(store.t("ios.market.unwatch"), systemImage: "star.slash")
+                            }
                         }
-                    }
-                Hairline(indent: 64)
+                        .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                            Button {
+                                Task { await refreshOne(w) }
+                            } label: {
+                                Label(store.t("ios.market.refresh"), systemImage: "arrow.clockwise")
+                            }
+                            .tint(Palette.gold)
+                        }
+                        .contextMenu {
+                            Button { Task { await refreshOne(w) } } label: {
+                                Label(store.t("ios.market.refresh"), systemImage: "arrow.clockwise")
+                            }
+                            Button(role: .destructive) { store.market.removeWatch(w.id) } label: {
+                                Label(store.t("ios.market.unwatch"), systemImage: "star.slash")
+                            }
+                        }
+                }
             }
+            .ios27SwipeContainer()
+            .padding(.horizontal, 16)
         }
     }
 
     private func watchRow(_ w: MarketWatch) -> some View {
         HStack(spacing: 12) {
-            BundleImage(path: MarketText.icon(w.query, store), size: 36)
+            BundleImage(path: MarketText.icon(w.query, store), size: 34)
             VStack(alignment: .leading, spacing: 3) {
-                Text(MarketText.title(w.query, store)).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
+                Text(MarketText.title(w.query, store)).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.fg).lineLimit(1)
                 Text(watchSub(w)).font(.system(size: 12.5)).foregroundStyle(Palette.muted).lineLimit(1)
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 4) {
                 if w.fresh > 0 {
                     Text(store.t("ios.market.fresh", ["n": "\(w.fresh)"]))
-                        .font(.system(size: 11.5, weight: .bold)).foregroundStyle(Palette.bgDeep)
+                        .font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.goldButtonFg)
                         .padding(.horizontal, 6).frame(minWidth: 20, minHeight: 20)
                         .background(Palette.gold, in: Capsule())
                 }
@@ -408,9 +443,9 @@ private struct MarketHome: View {
                 }
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .frame(minHeight: 64)
+        .frame(minHeight: 62)
     }
 
     private func watchSub(_ w: MarketWatch) -> String {
@@ -437,8 +472,9 @@ private struct MarketHome: View {
                                     .lineLimit(1)
                             }
                             .padding(.horizontal, 12)
-                            .frame(height: 32)
+                            .frame(height: 33)
                             .background(Palette.surface, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Palette.borderSoft, lineWidth: 0.5))
                             .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
@@ -467,11 +503,22 @@ private struct MarketHome: View {
     private func categoryButton(_ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Palette.fg2).lineLimit(1)
-                .frame(maxWidth: .infinity).frame(height: 42)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
-                .contentShape(Rectangle())
+                .frame(maxWidth: .infinity).frame(height: 44)
+                .background(Palette.surface, in: continuousRect(Radius.md))
+                .overlay(continuousRect(Radius.md).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
+                .contentShape(continuousRect(Radius.md))
         }
         .buttonStyle(.plain)
+    }
+
+    private func refreshOne(_ w: MarketWatch) async {
+        guard store.tradeApi.limiter.remaining("search") > 1 else { return }
+        guard let r = try? await store.tradeApi.search(league: w.league, query: w.query, sort: .byPrice) else { return }
+        guard !Task.isCancelled else { return }
+        let first = (try? await store.tradeApi.fetch(ids: Array(r.result.prefix(1)), queryId: r.id))?.first
+        guard !Task.isCancelled else { return }
+        let lowest = first?.listing.price.map { MarketPriceTag(amount: $0.amount, currency: $0.currency) }
+        store.market.updateWatch(w.id, ids: r.result, total: r.total, lowest: lowest)
     }
 
     /// 刷新关注：只刷超过 10 分钟没刷的（强制时全部），搜索余量低于 3 次时停，留给用户手动搜
@@ -493,7 +540,7 @@ private struct MarketHome: View {
     }
 }
 
-/// 全部类别（按分组排布的无硬框通透胶囊，支持高亮当前类别与「任意物品」）
+/// 全部类别（按分组排布的通透胶囊，带原生关闭钮）
 struct MarketClassPicker: View {
     @Environment(AppStore.self) private var store
     let classes: [MarketClass]
@@ -532,19 +579,20 @@ struct MarketClassPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
+            HStack(spacing: 8) {
                 Text(store.t("ios.market.pickClass"))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Palette.fg)
                 Spacer()
                 if allowAny, let onPickAny {
                     SheetPill(title: store.t("ios.market.anyItem"), selected: selectedCode == nil, action: onPickAny)
                 }
+                SheetCloseButton { store.dismissSheet() }
             }
             ForEach(grouped, id: \.id) { section in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(store.t(section.titleKey))
-                        .font(.system(size: 12))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(Palette.muted)
                     FlowLayout(spacing: 8) {
                         ForEach(section.items) { c in

@@ -34,11 +34,11 @@ struct CraftItemCard: View {
                         Text("\(CraftText.rarity(item.rarity, store)) · iLv \(item.itemLevel)")
                         if let c = model.totalCost, c > 0 {
                             Text("· \(store.t("ios.craft.spent", ["cost": formatPrice(c, model.divinePrice)]))")
-                                .foregroundStyle(Palette.gold)
+                                .foregroundStyle(ObsidianStage.gold)
                         }
                     }
                     .font(.system(size: 12).monospacedDigit())
-                    .foregroundStyle(Palette.muted)
+                    .foregroundStyle(ObsidianStage.muted)
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { store.present { CraftBaseSheet(model: model) } }
@@ -46,7 +46,7 @@ struct CraftItemCard: View {
                 Spacer(minLength: 6)
 
                 if model.canManualAdd() {
-                    SmallAction(title: "+ " + store.t("ios.craft.manualAddShort")) {
+                    SmallAction(title: "+ " + store.t("ios.craft.manualAddShort"), darkStage: true) {
                         let preferSide: AffixSide = model.canManualAdd(side: .prefix) ? .prefix : .suffix
                         store.present { CraftManualAffixSheet(model: model, initialSide: preferSide) }
                     }
@@ -54,7 +54,7 @@ struct CraftItemCard: View {
             }
 
             if item.rarity != .normal {
-                Hairline().padding(.vertical, 12)
+                Rectangle().fill(ObsidianStage.hairline).frame(height: 0.5).padding(.vertical, 12)
                 VStack(alignment: .leading, spacing: 14) {
                     side(.prefix)
                     side(.suffix)
@@ -62,43 +62,48 @@ struct CraftItemCard: View {
             }
 
             if !item.sockets.isEmpty {
-                Hairline().padding(.vertical, 12)
+                Rectangle().fill(ObsidianStage.hairline).frame(height: 0.5).padding(.vertical, 12)
                 sockets
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: continuousRect(Radius.lg))
+        .background(
+            LinearGradient(colors: [ObsidianStage.bgTop, ObsidianStage.bgBottom], startPoint: .top, endPoint: .bottom),
+            in: continuousRect(22)
+        )
+        .overlay(continuousRect(22).strokeBorder(ObsidianStage.rim, lineWidth: 0.8))
+        .shadow(color: .black.opacity(0.22), radius: 14, y: 6)
         .accessibilityAction(named: store.t("ios.craft.pickBase")) { store.present { CraftBaseSheet(model: model) } }
     }
 
     private var nameColor: Color {
         switch item.rarity {
-        case .normal: Palette.fg
-        case .magic: Palette.magic
-        case .rare: Palette.rare
+        case .normal: ObsidianStage.fg
+        case .magic: ObsidianStage.magic
+        case .rare: ObsidianStage.rare
         }
     }
 
-    // MARK: 词缀分区（零嵌套灰盒 · 零逐行横线 · 零虚线框）
+    // MARK: 词缀分区（黑曜石游戏还原舞台，深浅模式下均高可读）
 
     private func side(_ s: AffixSide) -> some View {
         let cap = model.engine?.cap(item, s) ?? 0
         let used = model.engine?.used(item, s) ?? 0
-        let accent = s == .prefix ? Palette.magic : Palette.gold
+        let accent = s == .prefix ? ObsidianStage.magic : ObsidianStage.gold
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(store.t(s == .prefix ? "ios.craft.prefix" : "ios.craft.suffix"))
                     .font(.system(size: 11.5, weight: .semibold))
-                    .foregroundStyle(accent.opacity(0.9))
+                    .foregroundStyle(accent.opacity(0.92))
                 Text("\(used)/\(cap)")
                     .font(.system(size: 11).monospacedDigit())
-                    .foregroundStyle(Palette.faint)
+                    .foregroundStyle(ObsidianStage.faint)
                 Spacer()
                 if s == .prefix {
                     Text(store.t("ios.craft.tierLegend"))
                         .font(.system(size: 11))
-                        .foregroundStyle(Palette.faint)
+                        .foregroundStyle(ObsidianStage.faint)
                 }
             }
 
@@ -116,10 +121,10 @@ struct CraftItemCard: View {
                         HStack(spacing: 7) {
                             Image(systemName: "plus.circle")
                                 .font(.system(size: 11))
-                                .foregroundStyle(Palette.faint.opacity(0.75))
+                                .foregroundStyle(ObsidianStage.faint)
                             Text(store.t(s == .prefix ? "ios.craft.emptyPrefix" : "ios.craft.emptySuffix"))
                                 .font(.system(size: 12.5))
-                                .foregroundStyle(Palette.faint)
+                                .foregroundStyle(ObsidianStage.faint)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 3)
@@ -132,7 +137,7 @@ struct CraftItemCard: View {
     }
 
     private func affixRow(_ a: Affix) -> some View {
-        let color = a.crafted ? PoeColor.crafted : a.desecrated ? PoeColor.desecrated : a.fractured ? PoeColor.fractured : Palette.magic
+        let color = a.crafted ? ObsidianStage.crafted : a.desecrated ? ObsidianStage.desecrated : a.fractured ? ObsidianStage.fractured : ObsidianStage.magic
         let isNew = highlighted.contains(a.id)
         return Button {
             store.present { CraftAffixEditSheet(model: model, affix: a) }
@@ -145,29 +150,39 @@ struct CraftItemCard: View {
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if isNew { badge(store.t("ios.craft.badgeNew")) }
-                if a.fractured { TagLabel(text: store.t("ios.craft.tagFractured"), color: PoeColor.fractured) }
-                if a.crafted { TagLabel(text: store.t("ios.craft.tagCrafted"), color: PoeColor.crafted) }
-                if a.desecrated { TagLabel(text: store.t("ios.craft.tagDesecrated"), color: PoeColor.desecrated) }
+                if a.fractured { stageTag(store.t("ios.craft.tagFractured"), color: ObsidianStage.fractured) }
+                if a.crafted { stageTag(store.t("ios.craft.tagCrafted"), color: ObsidianStage.crafted) }
+                if a.desecrated { stageTag(store.t("ios.craft.tagDesecrated"), color: ObsidianStage.desecrated) }
                 if a.mod.tier > 0 {
                     Text("T\(a.mod.tier) · \(a.mod.ilvl)")
                         .font(.system(size: 11.5).monospacedDigit())
-                        .foregroundStyle(Palette.muted)
+                        .foregroundStyle(ObsidianStage.muted)
                         .fixedSize()
                 }
             }
             .padding(.horizontal, isNew ? 8 : 0)
             .padding(.vertical, isNew ? 6 : 3)
-            .background(isNew ? Palette.goldTint : .clear, in: continuousRect(Radius.sm))
+            .background(isNew ? ObsidianStage.goldTint : .clear, in: continuousRect(Radius.sm))
             .padding(.horizontal, isNew ? -8 : 0)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
+    private func stageTag(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.system(size: 10.5, weight: .semibold))
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .padding(.horizontal, 6)
+            .frame(height: 18)
+            .background(ObsidianStage.whisper, in: continuousRect(Radius.xs))
+    }
+
     private func badge(_ text: String) -> some View {
-        Text(text).font(.system(size: 10, weight: .semibold)).foregroundStyle(Palette.bgDeep)
+        Text(text).font(.system(size: 10, weight: .semibold)).foregroundStyle(Color(hex: 0x12100B))
             .padding(.horizontal, 5).frame(height: 16)
-            .background(Palette.gold, in: continuousRect(Radius.xs))
+            .background(ObsidianStage.gold, in: continuousRect(Radius.xs))
     }
 
     private func unrevealedRow(_ u: Unrevealed) -> some View {
@@ -176,15 +191,15 @@ struct CraftItemCard: View {
             HStack {
                 Text(CraftText.unrevealed(u.side, store))
                     .font(.system(size: 14))
-                    .foregroundStyle(PoeColor.desecrated)
+                    .foregroundStyle(ObsidianStage.desecrated)
                 Spacer()
                 if u.options.isEmpty {
-                    SmallAction(title: store.t("ios.craft.reveal")) {
+                    SmallAction(title: store.t("ios.craft.reveal"), darkStage: true) {
                         withAnimation(Motion.snappy) { model.run(.revealRoll, title: store.t("ios.craft.reveal"), reason: reason) }
                     }
                 } else if u.echoes {
                     let echoes = CraftText.currency(CraftCatalog.omenEchoes, store)
-                    SmallAction(title: store.t("ios.craft.reroll", ["name": echoes])) {
+                    SmallAction(title: store.t("ios.craft.reroll", ["name": echoes]), darkStage: true) {
                         withAnimation(Motion.snappy) { model.run(.revealRoll, title: echoes, reason: reason) }
                     }
                 }
@@ -196,12 +211,12 @@ struct CraftItemCard: View {
                     HStack(alignment: .top, spacing: 6) {
                         Text(CraftText.mod(m, store.lang))
                             .font(.system(size: 13))
-                            .foregroundStyle(Palette.magic)
+                            .foregroundStyle(ObsidianStage.magic)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        if m.pool == "desecrated" { TagLabel(text: store.t("ios.craft.estimated"), color: PoeColor.desecrated) }
+                        if m.pool == "desecrated" { stageTag(store.t("ios.craft.estimated"), color: ObsidianStage.desecrated) }
                     }
                     .padding(10)
-                    .background(Palette.whisper, in: continuousRect(Radius.sm))
+                    .background(ObsidianStage.whisper, in: continuousRect(Radius.sm))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -222,7 +237,7 @@ struct CraftItemCard: View {
                         .lineLimit(2)
                     Spacer(minLength: 0)
                 }
-                .foregroundStyle(s == nil ? Palette.faint : PoeColor.crafted)
+                .foregroundStyle(s == nil ? ObsidianStage.faint : ObsidianStage.crafted)
             }
         }
     }
@@ -283,10 +298,13 @@ struct CraftChancePanel: View {
                 }
                 .buttonStyle(.plain)
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.fg)
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.fg)
+                        Text(summary).font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(1)
+                    }
                     Spacer(minLength: 4)
-                    Text(summary).font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(1)
+                    SheetCloseButton { store.dismissSheet() }
                 }
                 .padding(.bottom, 10)
             }
@@ -386,17 +404,21 @@ struct CraftChancePanel: View {
     }
 }
 
-/// 卡内小按钮：26 高连续圆角 sm，浅金底无硬框。
+/// 卡内胶囊小按钮（支持黑曜石做装舞台与常规页面自适应）
 struct SmallAction: View {
     let title: String
+    var darkStage: Bool = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.goldBright)
-                .padding(.horizontal, 10).frame(height: 26)
-                .background(Palette.goldTint, in: continuousRect(Radius.sm))
-                .contentShape(continuousRect(Radius.sm))
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(darkStage ? ObsidianStage.goldBright : Palette.goldBright)
+                .padding(.horizontal, 11)
+                .frame(height: 28)
+                .background(darkStage ? ObsidianStage.goldTint : Palette.goldTint, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }

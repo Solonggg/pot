@@ -582,32 +582,69 @@ struct CraftScreen: View {
     @Namespace private var dockTabIndicator
 
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
-            baseToolBar
-            if let b = model.blocked { Banner(systemName: "exclamationmark.circle", text: b) }
-            if let engine = model.engine {
-                let chances = engine.addChances(model.item)
-                // 上半区：固定物品舞台（始终停留在主视野内，不被通货栏顶出屏幕）
-                ScrollView {
-                    VStack(spacing: 12) {
-                        CraftItemCard(model: model, className: variantTitle)
-                        removedList
-                        utilityStrip(engine: engine, chances: chances)
+        let canReset = !model.steps.isEmpty || !model.item.affixes.isEmpty || model.item.rarity != .normal || !model.item.sockets.isEmpty
+        NavigationStack {
+            VStack(spacing: 0) {
+                baseToolBar
+                if let b = model.blocked { Banner(systemName: "exclamationmark.circle", text: b) }
+                if let engine = model.engine {
+                    let chances = engine.addChances(model.item)
+                    // 上半区：固定黑曜石物品舞台
+                    ScrollView {
+                        VStack(spacing: 12) {
+                            CraftItemCard(model: model, className: variantTitle)
+                            removedList
+                            utilityStrip(engine: engine, chances: chances)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 4)
+                        .padding(.bottom, 12)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 6)
-                    .padding(.bottom, 16)
-                }
-                .frame(maxHeight: .infinity)
+                    .scrollEdgeEffectStyle(.soft, for: .top)
+                    .frame(maxHeight: .infinity)
 
-                // 下半区：与全站同源的深邃通透 4 组通货操作坞（下划线切签 + 无方块底透明原画）
-                fixedCurrencyDock
-            } else {
-                Spacer(minLength: 0)
+                    // 下半区：iOS 27 悬浮液态玻璃 4 组通货操作坞
+                    fixedCurrencyDock
+                } else {
+                    Spacer(minLength: 0)
+                }
+            }
+            .background(Palette.bg)
+            .navigationTitle(store.t("view.craftsim.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        withAnimation(Motion.snappy) { model.undo() }
+                    } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                    }
+                    .disabled(model.history.isEmpty)
+                    .accessibilityLabel(store.t("ios.craft.undo"))
+
+                    Button {
+                        withAnimation(Motion.snappy) { model.retry(reason: reason) }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .disabled(!model.canRetry)
+                    .accessibilityLabel(store.t("ios.craft.retry"))
+
+                    Button {
+                        withAnimation(Motion.snappy) { model.load(store.gameData) }
+                    } label: {
+                        Image(systemName: "arrow.counterclockwise")
+                    }
+                    .disabled(!canReset)
+                    .accessibilityLabel(store.t("ios.craft.reset"))
+
+                    Button { store.settingsShown = true } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(store.t("view.settings.title"))
+                }
             }
         }
-        .background(Palette.bg)
         .animation(Motion.snappy, value: model.blocked)
         .animation(Motion.snappy, value: model.item.affixes.isEmpty)
         .task { setup() }
@@ -671,9 +708,9 @@ struct CraftScreen: View {
             Button {
                 store.present {
                     VStack(alignment: .leading, spacing: 12) {
-                        HStack(alignment: .firstTextBaseline) {
+                        HStack(alignment: .center, spacing: 8) {
                             Text(store.t("ios.craft.steps"))
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.system(size: 18, weight: .semibold))
                                 .foregroundStyle(Palette.fg)
                             Spacer()
                             if let spentStr {
@@ -681,6 +718,7 @@ struct CraftScreen: View {
                                     .font(.system(size: 12.5, weight: .semibold).monospacedDigit())
                                     .foregroundStyle(Palette.goldBright)
                             }
+                            SheetCloseButton { store.dismissSheet() }
                         }
                         if model.steps.isEmpty {
                             Text(store.t("ios.craft.stepsEmpty"))
@@ -735,66 +773,14 @@ struct CraftScreen: View {
 
     private var reason: (CraftBlock) -> String { { CraftText.block($0, store) } }
 
-    // MARK: 顶栏 + 底材工具行（与行情/BD/百科三页 100% 统一节奏：44pt 大标题 + 36pt 单行工具栏）
+    // MARK: 底材胶囊工具行 + 查市集快捷入口
 
-    private var topBar: some View {
-        HStack(spacing: 0) {
-            Text(store.t("view.craftsim.title"))
-                .font(.system(size: 21, weight: .bold))
-                .foregroundStyle(Palette.fg)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-
-            Spacer(minLength: 8)
-
-            HStack(spacing: 0) {
-                craftNavButton("arrow.uturn.backward", label: store.t("ios.craft.undo"),
-                               tint: model.history.isEmpty ? Palette.faint : Palette.gold,
-                               disabled: model.history.isEmpty) {
-                    withAnimation(Motion.snappy) { model.undo() }
-                }
-                craftNavButton("arrow.clockwise", label: store.t("ios.craft.retry"),
-                               tint: model.canRetry ? Palette.gold : Palette.faint,
-                               disabled: !model.canRetry) {
-                    withAnimation(Motion.snappy) { model.retry(reason: reason) }
-                }
-                let canReset = !model.steps.isEmpty || !model.item.affixes.isEmpty || model.item.rarity != .normal || !model.item.sockets.isEmpty
-                craftNavButton("arrow.counterclockwise", label: store.t("ios.craft.reset"),
-                               tint: canReset ? Palette.muted : Palette.faint,
-                               disabled: !canReset) {
-                    withAnimation(Motion.snappy) { model.load(store.gameData) }
-                }
-                NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) {
-                    store.settingsShown = true
-                }
-            }
-        }
-        .padding(.leading, 16)
-        .padding(.trailing, 6)
-        .frame(height: 44)
-        .background(Palette.bgDeep)
-    }
-
-    private func craftNavButton(_ systemName: String, label: String, tint: Color, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 16, weight: .regular))
-                .foregroundStyle(tint)
-                .frame(width: 36, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .accessibilityLabel(label)
-    }
-
-    /// 第二行底材选择 + 查市集快捷入口：严格对齐 CompactSearchFilterBar（36pt 高 · Palette.surface · Radius.md）
     private var baseToolBar: some View {
         HStack(spacing: 8) {
             Button { store.present { CraftBaseSheet(model: model) } } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "line.3.horizontal.decrease")
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(Palette.muted)
                     Text(variantTitle.isEmpty ? store.t("ios.craft.pickBase") : variantTitle)
                         .font(.system(size: 14, weight: .medium))
@@ -806,23 +792,25 @@ struct CraftScreen: View {
                         .lineLimit(1)
                     Spacer(minLength: 4)
                 }
-                .padding(.horizontal, 12)
-                .frame(height: 36)
+                .padding(.horizontal, 14)
+                .frame(height: 38)
                 .frame(maxWidth: .infinity)
-                .background(Palette.surface, in: continuousRect(Radius.md))
-                .contentShape(continuousRect(Radius.md))
+                .background(Palette.surface, in: Capsule())
+                .overlay(Capsule().strokeBorder(Palette.borderSoft, lineWidth: 0.5))
+                .contentShape(Capsule())
             }
             .buttonStyle(.plain)
 
             if !model.item.affixes.isEmpty {
                 Button(action: openMarketFromCraft) {
                     Text(store.t("ios.market.checkPrice"))
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Palette.goldBright)
-                        .padding(.horizontal, 12)
-                        .frame(height: 36)
-                        .background(Palette.goldTint, in: continuousRect(Radius.md))
-                        .contentShape(continuousRect(Radius.md))
+                        .padding(.horizontal, 14)
+                        .frame(height: 38)
+                        .background(Palette.goldTint, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Palette.goldLine, lineWidth: 0.5))
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
@@ -830,9 +818,8 @@ struct CraftScreen: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 2)
+        .padding(.top, 6)
         .padding(.bottom, 8)
-        .background(Palette.bgDeep)
     }
 
     private var variantTitle: String {
@@ -896,72 +883,77 @@ struct CraftScreen: View {
         }
         let hasGradedFamily = kinds.contains { $0.grades.count > 1 }
         let tiles = kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
-        // 固定三行高度，避免在基础 / 稀有 / 定向 / 插槽之间切换时底部通货台上下跳动
-        let dockGridHeight: CGFloat = 232
+        let dockGridHeight: CGFloat = 224
         let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
 
-        return VStack(spacing: 0) {
-            Hairline()
-
-            // 与全站 UnderlineTabs 同源的轻量化下划线分组栏（零灰胶囊、无标签底分割线）
-            HStack(spacing: 0) {
-                ForEach(CraftKind.sections, id: \.key) { sec in
-                    let on = sec.key == dockSectionKey
-                    let secKinds = sec.kinds.filter {
-                        ($0 != .contempt || CraftCatalog.contemptName(model.item.classCode) != nil)
-                            && ($0 != .bone || !CraftCatalog.boneGrades(model.item.classCode).isEmpty)
-                            && ($0.socketCategory == nil || !model.options($0).isEmpty)
-                    }
-                    let hasUsable = secKinds.contains { k in k.grades.indices.contains { model.firstBlock(CraftTile(kind: k, grade: $0)) == nil } }
-                    Button {
-                        withAnimation(Motion.snappy) { dockSectionKey = sec.key }
-                    } label: {
-                        Text(shortDockTitle(sec.key))
-                            .font(.system(size: 13, weight: on ? .semibold : .regular))
-                            .foregroundStyle(on ? Palette.goldBright : hasUsable ? Palette.muted : Palette.faint)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 36)
-                            .overlay(alignment: .bottom) {
-                                if on {
-                                    RoundedRectangle(cornerRadius: 1)
-                                        .fill(Palette.gold)
-                                        .frame(width: 28, height: 2)
-                                        .matchedGeometryEffect(id: "dockTab", in: dockTabIndicator)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 12)
-
-            // 纯净透明通货台：含分档通货（基础/稀有）按同类别竖排（普通→高阶→完美一列），单档通货按 4 列网格
-            ScrollView(showsIndicators: false) {
-                Group {
-                    if hasGradedFamily {
-                        HStack(alignment: .top, spacing: 6) {
-                            ForEach(kinds) { k in
-                                VStack(spacing: 6) {
-                                    ForEach(k.grades.indices, id: \.self) { g in
-                                        tile(CraftTile(kind: k, grade: g))
+        return GlassEffectContainer {
+            VStack(spacing: 0) {
+                // 4 组胶囊分段切换（基础 / 稀有 / 定向 / 插槽）
+                HStack(spacing: 2) {
+                    ForEach(CraftKind.sections, id: \.key) { sec in
+                        let on = sec.key == dockSectionKey
+                        let secKinds = sec.kinds.filter {
+                            ($0 != .contempt || CraftCatalog.contemptName(model.item.classCode) != nil)
+                                && ($0 != .bone || !CraftCatalog.boneGrades(model.item.classCode).isEmpty)
+                                && ($0.socketCategory == nil || !model.options($0).isEmpty)
+                        }
+                        let hasUsable = secKinds.contains { k in k.grades.indices.contains { model.firstBlock(CraftTile(kind: k, grade: $0)) == nil } }
+                        Button {
+                            withAnimation(Motion.snappy) { dockSectionKey = sec.key }
+                        } label: {
+                            Text(shortDockTitle(sec.key))
+                                .font(.system(size: 12.5, weight: on ? .semibold : .medium))
+                                .foregroundStyle(on ? Palette.goldBright : hasUsable ? Palette.fg2 : Palette.faint)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 30)
+                                .background {
+                                    if on {
+                                        Capsule()
+                                            .fill(Palette.surface.opacity(0.92))
+                                            .shadow(color: .black.opacity(0.10), radius: 3, y: 1)
+                                            .matchedGeometryEffect(id: "dockTab", in: dockTabIndicator)
                                     }
                                 }
-                                .frame(maxWidth: .infinity)
-                            }
+                                .contentShape(Capsule())
                         }
-                    } else {
-                        LazyVGrid(columns: cols, spacing: 6) {
-                            ForEach(tiles) { t in tile(t) }
-                        }
+                        .buttonStyle(.plain)
                     }
                 }
+                .padding(3)
+                .background(Palette.whisper, in: Capsule())
                 .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.top, 10)
+                .padding(.bottom, 4)
+
+                // 纯净透明通货台：含分档通货（基础/稀有）按同类别竖排（普通→高阶→完美一列），单档通货按 4 列网格
+                ScrollView(showsIndicators: false) {
+                    Group {
+                        if hasGradedFamily {
+                            HStack(alignment: .top, spacing: 6) {
+                                ForEach(kinds) { k in
+                                    VStack(spacing: 6) {
+                                        ForEach(k.grades.indices, id: \.self) { g in
+                                            tile(CraftTile(kind: k, grade: g))
+                                        }
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                }
+                            }
+                        } else {
+                            LazyVGrid(columns: cols, spacing: 6) {
+                                ForEach(tiles) { t in tile(t) }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                }
+                .frame(height: dockGridHeight)
             }
-            .frame(height: dockGridHeight)
+            .glassEffect(.regular, in: continuousRect(26))
         }
-        .background(Palette.bgDeep)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
     }
 
     private func tile(_ t: CraftTile) -> some View {

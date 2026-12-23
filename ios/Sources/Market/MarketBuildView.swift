@@ -21,19 +21,29 @@ struct MarketBuildView: View {
     private var typing: Bool { !text.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        VStack(spacing: 0) {
-            NavBar(title: store.t(fresh ? "ios.market.newSearch" : "ios.market.editSearch")) {
-                textButton(store.t("ios.market.clear")) { edit { $0 = MarketQuery() } }.padding(.trailing, 6)
-            }
-            .overlay(alignment: .leading) { textButton(store.t("ios.market.cancel")) { leave(onCancel) }.padding(.leading, 6) }
-            searchField
-            ScrollView {
+        ScrollView {
+            VStack(spacing: 0) {
+                searchField
                 if typing { suggestions } else { editor }
             }
-            .scrollDismissesKeyboard(.interactively)
-            searchBar
         }
         .background(Palette.bg)
+        .scrollDismissesKeyboard(.interactively)
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .safeAreaInset(edge: .bottom) { searchBar }
+        .navigationTitle(store.t(fresh ? "ios.market.newSearch" : "ios.market.editSearch"))
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button(store.t("ios.market.cancel")) { leave(onCancel) }
+                    .foregroundStyle(Palette.muted)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(store.t("ios.market.clear")) { edit { $0 = MarketQuery() } }
+                    .foregroundStyle(Palette.gold)
+            }
+        }
         .task { if fresh { focused = true } }
     }
 
@@ -58,28 +68,29 @@ struct MarketBuildView: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(Palette.muted)
+        HStack(spacing: 7) {
+            Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .medium)).foregroundStyle(Palette.muted)
             TextField("", text: $text, prompt: Text(store.t("ios.market.searchPrompt")).foregroundStyle(Palette.muted))
-                .font(.system(size: 14)).foregroundStyle(Palette.fg).tint(Palette.gold)
+                .font(.system(size: 14.5)).foregroundStyle(Palette.fg).tint(Palette.gold)
                 .focused($focused).submitLabel(.done).autocorrectionDisabled().textInputAutocapitalization(.never)
                 .onSubmit { focused = false }
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(Palette.muted)
-                        .frame(width: 36, height: 36).contentShape(Rectangle())
+                        .frame(width: 34, height: 34).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(store.t("ios.search.clear"))
             }
         }
-        .padding(.leading, 11)
-        .frame(height: 36)
-        .background(Palette.surface, in: continuousRect(Radius.md))
-        .overlay(continuousRect(Radius.md).strokeBorder(focused ? Palette.goldLine : .clear, lineWidth: 0.6))
+        .padding(.leading, 13)
+        .padding(.trailing, text.isEmpty ? 12 : 4)
+        .frame(height: 38)
+        .background(Palette.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(focused ? Palette.goldLine : Palette.borderSoft, lineWidth: 0.5))
         .padding(.horizontal, 16)
-        .padding(.top, 2)
-        .padding(.bottom, 8)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
     }
 
     // MARK: - 建议
@@ -428,9 +439,7 @@ struct MarketBuildView: View {
     }
 
     private func card<C: View>(@ViewBuilder _ content: () -> C) -> some View {
-        VStack(spacing: 0) { content() }
-            .background(Palette.surface, in: continuousRect(Radius.lg))
-            .clipShape(continuousRect(Radius.lg))
+        InsetCard { content() }
             .padding(.horizontal, 16)
     }
 
@@ -522,8 +531,8 @@ struct MarketBuildView: View {
                         custom = nil
                         customFocused = false
                     } label: {
-                        Text(store.t("ios.market.done")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.bgDeep)
-                            .padding(.horizontal, 16).frame(height: 40).background(Palette.gold, in: RoundedRectangle(cornerRadius: 8))
+                        Text(store.t("ios.market.done")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.goldButtonFg)
+                            .padding(.horizontal, 16).frame(height: 40).background(Palette.gold, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -582,15 +591,16 @@ struct MarketBuildView: View {
                 store.t("ios.market.search")
             }
             Button { leave(onSearch) } label: {
-                Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.bgDeep)
+                Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.goldButtonFg)
                     .frame(maxWidth: .infinity).frame(height: 48)
-                    .background(Palette.gold.opacity(blocked == nil && !draft.isEmpty ? 1 : Alpha.disabled), in: continuousRect(Radius.lg))
+                    .background(Palette.gold.opacity(blocked == nil && !draft.isEmpty ? 1 : Alpha.disabled), in: Capsule())
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .disabled(blocked != nil || draft.isEmpty)
         }
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 10)
-        .background(Palette.bgDeep)
+        .background(.bar)
         .overlay(alignment: .top) { Hairline() }
     }
 }
@@ -800,21 +810,13 @@ struct MarketStatPickerSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text(store.t("ios.market.addCond"))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Palette.fg)
                 if let classTitle {
                     TagLabel(text: classTitle, color: Palette.gold)
                 }
                 Spacer()
-                Button { store.dismissSheet() } label: {
-                    Text(store.t("ios.market.done"))
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Palette.goldBright)
-                        .padding(.horizontal, 10)
-                        .frame(height: 30)
-                        .background(Palette.goldTint, in: Capsule())
-                }
-                .buttonStyle(.plain)
+                SheetCloseButton { store.dismissSheet() }
             }
 
             if classCode == nil {
@@ -857,9 +859,10 @@ struct MarketStatPickerSheet: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 10)
-            .frame(height: 36)
-            .background(Palette.surface3, in: continuousRect(Radius.md))
+            .padding(.horizontal, 12)
+            .frame(height: 38)
+            .background(Palette.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(Palette.borderSoft, lineWidth: 0.5))
 
             if classCode != nil && (hasPrefix || hasSuffix) {
                 PotSegment(options: sideTabs, selection: $sideTab)

@@ -1993,8 +1993,8 @@ private struct AsyncMiniTreePreview: View {
             }
         }
         .frame(height: 220)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.goldLine, lineWidth: 0.7))
+        .clipShape(continuousRect(Radius.md))
+        .overlay(continuousRect(Radius.md).strokeBorder(Palette.goldLine, lineWidth: 0.7))
         .task(id: cacheKey) {
             atlas.warmUpIfNeeded(tree: tree, ascendancyId: ascendancyId)
             if let hit = PassiveTreeAssetEngine.shared.cachedMiniPreview(key: cacheKey) {
@@ -2122,11 +2122,11 @@ struct PassiveTreeBlueprintCard: View {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
                                 .font(.system(size: 10))
                         }
-                        .font(.system(size: 11.5, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Palette.goldBright)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Palette.goldTint, in: continuousRect(Radius.sm))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Palette.goldTint, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -2230,9 +2230,10 @@ struct PassiveTreeBlueprintCard: View {
                                 .lineLimit(2)
                         }
                     }
-                    .padding(12)
+                    .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface, in: continuousRect(Radius.md))
+                    .background(Palette.surface, in: continuousRect(Radius.lg))
+                    .overlay(continuousRect(Radius.lg).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
                 }
                 .buttonStyle(.plain)
             }
@@ -2427,8 +2428,9 @@ struct PassiveTreeBlueprintCard: View {
                 }
             }
         }
-        .padding(12)
-        .background(Palette.surface, in: continuousRect(Radius.md))
+        .padding(14)
+        .background(Palette.surface, in: continuousRect(Radius.lg))
+        .overlay(continuousRect(Radius.lg).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
     }
 
     private func toggleInspect(_ skill: Int) {
@@ -2515,96 +2517,103 @@ private struct PassiveTreeFullScreenView: View {
         let atlas = PassiveTreeAtlasCache.shared
         let idx = atlas.index(for: tree)
 
-        VStack(spacing: 0) {
-            topControls
-            if searchOpen {
-                SearchBar(text: $searchQuery, prompt: store.t("builds.passive.search"))
-                    .overlay(alignment: .trailing) {
-                        if !searchQuery.trimmingCharacters(in: .whitespaces).isEmpty {
-                            Text(store.t("builds.passive.matched", ["n": "\(prepared.searchMatches.count)"]))
-                                .font(.system(size: 11).monospacedDigit())
-                                .foregroundStyle(Palette.goldBright)
-                                .padding(.trailing, 46)
+        GeometryReader { geo in
+            ZStack {
+                TreePalette.bgObsidian.ignoresSafeArea()
+
+                Canvas { context, size in
+                    let _ = atlas.readyRevision
+                    drawFullScreenOfficialTree(
+                        context: &context,
+                        size: size,
+                        tree: tree,
+                        index: idx,
+                        prepared: prepared,
+                        atlas: atlas,
+                        classCode: classCode,
+                        ascendancyId: ascendancyId,
+                        anointSkill: stage.passiveMeta?.anointSkill,
+                        isAscMode: isAscMode,
+                        focusOnly: focusOnly,
+                        showWs1: showWs1,
+                        showWs2: showWs2,
+                        selectedSkill: selectedSkill,
+                        lang: store.lang,
+                        pan: pan,
+                        zoom: zoom
+                    )
+                }
+                .ignoresSafeArea()
+                .gesture(
+                    DragGesture(minimumDistance: 2)
+                        .onChanged { val in
+                            if dragStartPan == nil { dragStartPan = pan }
+                            guard let base = dragStartPan else { return }
+                            pan = CGPoint(x: base.x + val.translation.width, y: base.y + val.translation.height)
                         }
-                    }
-            }
-            Hairline()
-
-            GeometryReader { geo in
-                ZStack(alignment: .bottom) {
-                    Canvas { context, size in
-                        let _ = atlas.readyRevision
-                        drawFullScreenOfficialTree(
-                            context: &context,
-                            size: size,
-                            tree: tree,
-                            index: idx,
-                            prepared: prepared,
-                            atlas: atlas,
-                            classCode: classCode,
-                            ascendancyId: ascendancyId,
-                            anointSkill: stage.passiveMeta?.anointSkill,
-                            isAscMode: isAscMode,
-                            focusOnly: focusOnly,
-                            showWs1: showWs1,
-                            showWs2: showWs2,
-                            selectedSkill: selectedSkill,
-                            lang: store.lang,
-                            pan: pan,
-                            zoom: zoom
-                        )
-                    }
-                    .gesture(
-                        DragGesture(minimumDistance: 2)
-                            .onChanged { val in
-                                if dragStartPan == nil { dragStartPan = pan }
-                                guard let base = dragStartPan else { return }
-                                pan = CGPoint(x: base.x + val.translation.width, y: base.y + val.translation.height)
+                        .onEnded { _ in dragStartPan = nil }
+                )
+                .simultaneousGesture(
+                    MagnifyGesture()
+                        .onChanged { val in
+                            if pinchStartZoom == nil {
+                                pinchStartZoom = zoom
+                                pinchStartPan = pan
                             }
-                            .onEnded { _ in dragStartPan = nil }
-                    )
-                    .simultaneousGesture(
-                        MagnifyGesture()
-                            .onChanged { val in
-                                if pinchStartZoom == nil {
-                                    pinchStartZoom = zoom
-                                    pinchStartPan = pan
+                            guard let z0 = pinchStartZoom, let p0 = pinchStartPan else { return }
+                            let nextZoom = max(0.014, min(0.42, z0 * Double(val.magnification)))
+                            let cx = Double(geo.size.width) * 0.5
+                            let cy = Double(geo.size.height) * 0.5
+                            let wx = (cx - p0.x) / z0
+                            let wy = (cy - p0.y) / z0
+                            zoom = nextZoom
+                            pan = CGPoint(x: cx - wx * nextZoom, y: cy - wy * nextZoom)
+                        }
+                        .onEnded { _ in
+                            pinchStartZoom = nil
+                            pinchStartPan = nil
+                        }
+                )
+                .simultaneousGesture(
+                    SpatialTapGesture()
+                        .onEnded { val in
+                            handleTap(at: val.location, index: idx)
+                        }
+                )
+                .onAppear {
+                    canvasSize = geo.size
+                    fitCamera(to: initialFocusSkill.flatMap { tree.nodes[$0] }, size: geo.size, index: idx)
+                }
+                .onChange(of: geo.size) { _, next in
+                    canvasSize = next
+                }
+
+                // 全屏星盘上方悬浮 iOS 27 Liquid Glass HUD 与底部控制层
+                VStack(spacing: 0) {
+                    topControls
+                    if searchOpen {
+                        SearchBar(text: $searchQuery, prompt: store.t("builds.passive.search"))
+                            .overlay(alignment: .trailing) {
+                                if !searchQuery.trimmingCharacters(in: .whitespaces).isEmpty {
+                                    Text(store.t("builds.passive.matched", ["n": "\(prepared.searchMatches.count)"]))
+                                        .font(.system(size: 11).monospacedDigit())
+                                        .foregroundStyle(ObsidianStage.goldBright)
+                                        .padding(.trailing, 46)
                                 }
-                                guard let z0 = pinchStartZoom, let p0 = pinchStartPan else { return }
-                                let nextZoom = max(0.014, min(0.42, z0 * Double(val.magnification)))
-                                let cx = Double(geo.size.width) * 0.5
-                                let cy = Double(geo.size.height) * 0.5
-                                let wx = (cx - p0.x) / z0
-                                let wy = (cy - p0.y) / z0
-                                zoom = nextZoom
-                                pan = CGPoint(x: cx - wx * nextZoom, y: cy - wy * nextZoom)
                             }
-                            .onEnded { _ in
-                                pinchStartZoom = nil
-                                pinchStartPan = nil
-                            }
-                    )
-                    .simultaneousGesture(
-                        SpatialTapGesture()
-                            .onEnded { val in
-                                handleTap(at: val.location, index: idx)
-                            }
-                    )
-                    .onAppear {
-                        canvasSize = geo.size
-                        fitCamera(to: initialFocusSkill.flatMap { tree.nodes[$0] }, size: geo.size, index: idx)
-                    }
-                    .onChange(of: geo.size) { _, next in
-                        canvasSize = next
                     }
 
-                    // 右下角一键切换固定升华圆盘 FAB（未选中节点时悬浮）
+                    Spacer(minLength: 0)
+
+                    // 右下角一键切换固定升华圆盘 Liquid Glass FAB（未选中节点时悬浮）
                     if selectedSkill == nil, let ascId = ascendancyId {
                         HStack {
                             Spacer()
                             Button {
-                                isAscMode.toggle()
-                                selectedSkill = nil
+                                withAnimation(Motion.snappy) {
+                                    isAscMode.toggle()
+                                    selectedSkill = nil
+                                }
                             } label: {
                                 HStack(spacing: 7) {
                                     let _ = atlas.readyRevision
@@ -2617,33 +2626,31 @@ private struct PassiveTreeFullScreenView: View {
                                             .overlay(Circle().strokeBorder(TreePalette.goldBright, lineWidth: 0.8))
                                     }
                                     Text(isAscMode ? store.t("builds.passive.mainTree") : store.t("builds.passive.ascTree"))
-                                        .font(.system(size: 12, weight: .semibold))
+                                        .font(.system(size: 12.5, weight: .semibold))
                                         .foregroundStyle(TreePalette.goldBright)
                                 }
-                                .padding(.leading, 5)
-                                .padding(.trailing, 11)
-                                .padding(.vertical, 5)
-                                .background(Palette.surfaceGlass, in: Capsule())
-                                .overlay(Capsule().strokeBorder(Palette.goldLine, lineWidth: 0.6))
-                                .shadow(color: .black.opacity(0.45), radius: 12, y: 4)
+                                .padding(.leading, 6)
+                                .padding(.trailing, 13)
+                                .padding(.vertical, 6)
+                                .glassEffect(.regular.interactive(), in: .capsule)
+                                .shadow(color: .black.opacity(0.45), radius: 14, y: 5)
                             }
                             .buttonStyle(.plain)
                         }
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 16)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 14)
                     }
 
                     if let sid = selectedSkill, let node = tree.nodes[sid] {
                         floatingNodeSheet(node)
-                            .padding(.horizontal, 12)
+                            .padding(.horizontal, 14)
                             .padding(.bottom, 12)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
             }
-            .background(TreePalette.bgObsidian)
         }
-        .background(Palette.bgDeep.ignoresSafeArea())
+        .preferredColorScheme(.dark)
         .onAppear {
             stageKey = initialStageKey
             isAscMode = initialAscMode
@@ -2781,150 +2788,155 @@ private struct PassiveTreeFullScreenView: View {
         let mainPts = max(0, stage.passiveNodes.count - 1)
         let ascPts = max(0, stage.ascendancyNodes.count - 1)
         let idx = atlas.index(for: tree)
-        return VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Palette.fg)
-                        .frame(width: 34, height: 34)
-                        .background(Palette.surface2, in: Circle())
-                }
-                .buttonStyle(.plain)
+        return GlassEffectContainer(spacing: 8) {
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(ObsidianStage.fg)
+                            .frame(width: 38, height: 38)
+                            .glassEffect(.regular.interactive(), in: .circle)
+                    }
+                    .buttonStyle(.plain)
 
-                if let ascId = ascendancyId, let img = atlas.ascImage(ascId) {
-                    Image(uiImage: img)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 28, height: 28)
-                        .clipShape(Circle())
-                        .overlay(Circle().strokeBorder(Palette.gold, lineWidth: 0.8))
-                }
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(ascendancyLabel)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Palette.fg)
-                        .lineLimit(1)
-                    Text("\(store.t("builds.passive.points", ["n": "\(mainPts)"])) · \(store.t("builds.passive.ascPoints", ["n": "\(ascPts)"]))")
-                        .font(.system(size: 10.5).monospacedDigit())
-                        .foregroundStyle(Palette.muted)
-                }
-
-                Spacer()
-
-                Button { searchOpen.toggle() } label: {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 14))
-                        .foregroundStyle(searchOpen ? Palette.goldBright : Palette.fg2)
-                        .frame(width: 34, height: 34)
-                        .background(searchOpen ? Palette.goldTint : Palette.surface2, in: Circle())
-                }
-                .buttonStyle(.plain)
-
-                Button { summaryOpen = true } label: {
-                    Image(systemName: "list.bullet.rectangle")
-                        .font(.system(size: 14))
-                        .foregroundStyle(Palette.fg2)
-                        .frame(width: 34, height: 34)
-                        .background(Palette.surface2, in: Circle())
-                }
-                .buttonStyle(.plain)
-
-                Button { fitCamera(to: nil, size: canvasSize, index: idx) } label: {
-                    Image(systemName: "scope")
-                        .font(.system(size: 14))
-                        .foregroundStyle(Palette.fg2)
-                        .frame(width: 34, height: 34)
-                        .background(Palette.surface2, in: Circle())
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 12)
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    if stages.count > 1 {
-                        ForEach(orderedBuildStagesForDisplay(stages)) { st in
-                            let on = st.stageKey == stage.stageKey
-                            Button {
-                                stageKey = st.stageKey
-                                onSelectStage(st.stageKey)
-                            } label: {
-                                Text(store.t("builds.stage.\(st.stageKey)"))
-                                    .font(.system(size: 11.5, weight: on ? .semibold : .regular))
-                                    .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 5)
-                                    .background(on ? Palette.goldTint : Palette.surface2, in: Capsule())
-                                    .overlay(Capsule().strokeBorder(on ? Palette.gold : Palette.borderSoft, lineWidth: 0.6))
-                            }
-                            .buttonStyle(.plain)
+                    HStack(spacing: 7) {
+                        if let ascId = ascendancyId, let img = atlas.ascImage(ascId) {
+                            Image(uiImage: img)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 26, height: 26)
+                                .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(ObsidianStage.gold, lineWidth: 0.8))
+                        }
+                        VStack(alignment: .leading, spacing: 0.5) {
+                            Text(ascendancyLabel)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(ObsidianStage.fg)
+                                .lineLimit(1)
+                            Text("\(store.t("builds.passive.points", ["n": "\(mainPts)"])) · \(store.t("builds.passive.ascPoints", ["n": "\(ascPts)"]))")
+                                .font(.system(size: 10).monospacedDigit())
+                                .foregroundStyle(ObsidianStage.muted)
+                                .lineLimit(1)
                         }
                     }
+                    .padding(.leading, 6)
+                    .padding(.trailing, 12)
+                    .frame(height: 38)
+                    .glassEffect(.regular, in: .capsule)
 
-                    if ascendancyId != nil {
-                        Button { isAscMode.toggle() } label: {
-                            Text(isAscMode ? store.t("builds.passive.ascTree") : store.t("builds.passive.mainTree"))
-                                .font(.system(size: 11.5, weight: .semibold))
-                                .foregroundStyle(Palette.goldBright)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(Palette.goldTint, in: Capsule())
-                                .overlay(Capsule().strokeBorder(Palette.goldDim, lineWidth: 0.6))
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    Spacer(minLength: 4)
 
-                    if !isAscMode {
-                        Button { focusOnly.toggle() } label: {
-                            Text(focusOnly ? store.t("builds.passive.focusMode") : store.t("builds.passive.fullTree"))
-                                .font(.system(size: 11.5, weight: focusOnly ? .semibold : .regular))
-                                .foregroundStyle(focusOnly ? Palette.goldBright : Palette.fg2)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(focusOnly ? Palette.goldTint : Palette.surface2, in: Capsule())
-                                .overlay(Capsule().strokeBorder(focusOnly ? Palette.gold : Palette.borderSoft, lineWidth: 0.6))
+                    HStack(spacing: 2) {
+                        Button { withAnimation(Motion.snappy) { searchOpen.toggle() } } label: {
+                            Image(systemName: "magnifyingglass")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(searchOpen ? ObsidianStage.goldBright : ObsidianStage.fg)
+                                .frame(width: 36, height: 36)
                         }
                         .buttonStyle(.plain)
 
-                        if hasWs1 {
-                            Button { showWs1.toggle() } label: {
-                                Text(store.t("builds.passive.ws1"))
-                                    .font(.system(size: 11.5, weight: showWs1 ? .semibold : .regular))
-                                    .foregroundStyle(showWs1 ? TreePalette.ws1Edge : Palette.muted)
-                                    .padding(.horizontal, 9)
-                                    .padding(.vertical, 5)
-                                    .background(Palette.surface2, in: Capsule())
-                                    .overlay(Capsule().strokeBorder(showWs1 ? TreePalette.ws1Edge : Palette.borderSoft, lineWidth: 0.6))
-                            }
-                            .buttonStyle(.plain)
+                        Button { summaryOpen = true } label: {
+                            Image(systemName: "list.bullet.rectangle")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(ObsidianStage.fg)
+                                .frame(width: 36, height: 36)
                         }
-                        if hasWs2 {
-                            Button { showWs2.toggle() } label: {
-                                Text(store.t("builds.passive.ws2"))
-                                    .font(.system(size: 11.5, weight: showWs2 ? .semibold : .regular))
-                                    .foregroundStyle(showWs2 ? TreePalette.ws2Edge : Palette.muted)
-                                    .padding(.horizontal, 9)
-                                    .padding(.vertical, 5)
-                                    .background(Palette.surface2, in: Capsule())
-                                    .overlay(Capsule().strokeBorder(showWs2 ? TreePalette.ws2Edge : Palette.borderSoft, lineWidth: 0.6))
-                            }
-                            .buttonStyle(.plain)
+                        .buttonStyle(.plain)
+
+                        Button { fitCamera(to: nil, size: canvasSize, index: idx) } label: {
+                            Image(systemName: "scope")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(ObsidianStage.fg)
+                                .frame(width: 36, height: 36)
                         }
+                        .buttonStyle(.plain)
                     }
+                    .padding(.horizontal, 4)
+                    .frame(height: 38)
+                    .glassEffect(.regular.interactive(), in: .capsule)
                 }
                 .padding(.horizontal, 12)
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        if stages.count > 1 {
+                            ForEach(orderedBuildStagesForDisplay(stages)) { st in
+                                let on = st.stageKey == stage.stageKey
+                                Button {
+                                    stageKey = st.stageKey
+                                    onSelectStage(st.stageKey)
+                                } label: {
+                                    Text(store.t("builds.stage.\(st.stageKey)"))
+                                        .font(.system(size: 12, weight: on ? .semibold : .medium))
+                                        .foregroundStyle(on ? ObsidianStage.goldBright : ObsidianStage.fg.opacity(0.85))
+                                        .padding(.horizontal, 11)
+                                        .frame(height: 30)
+                                        .glassEffect(on ? .regular.tint(ObsidianStage.gold.opacity(0.28)).interactive() : .regular.interactive(), in: .capsule)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+
+                        if ascendancyId != nil {
+                            Button { withAnimation(Motion.snappy) { isAscMode.toggle() } } label: {
+                                Text(isAscMode ? store.t("builds.passive.ascTree") : store.t("builds.passive.mainTree"))
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(ObsidianStage.goldBright)
+                                    .padding(.horizontal, 11)
+                                    .frame(height: 30)
+                                    .glassEffect(.regular.tint(ObsidianStage.gold.opacity(0.24)).interactive(), in: .capsule)
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        if !isAscMode {
+                            Button { focusOnly.toggle() } label: {
+                                Text(focusOnly ? store.t("builds.passive.focusMode") : store.t("builds.passive.fullTree"))
+                                    .font(.system(size: 12, weight: focusOnly ? .semibold : .medium))
+                                    .foregroundStyle(focusOnly ? ObsidianStage.goldBright : ObsidianStage.fg.opacity(0.85))
+                                    .padding(.horizontal, 11)
+                                    .frame(height: 30)
+                                    .glassEffect(focusOnly ? .regular.tint(ObsidianStage.gold.opacity(0.24)).interactive() : .regular.interactive(), in: .capsule)
+                            }
+                            .buttonStyle(.plain)
+
+                            if hasWs1 {
+                                Button { showWs1.toggle() } label: {
+                                    Text(store.t("builds.passive.ws1"))
+                                        .font(.system(size: 12, weight: showWs1 ? .semibold : .medium))
+                                        .foregroundStyle(showWs1 ? TreePalette.ws1Edge : ObsidianStage.muted)
+                                        .padding(.horizontal, 10)
+                                        .frame(height: 30)
+                                        .glassEffect(showWs1 ? .regular.tint(TreePalette.ws1Edge.opacity(0.22)).interactive() : .regular.interactive(), in: .capsule)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            if hasWs2 {
+                                Button { showWs2.toggle() } label: {
+                                    Text(store.t("builds.passive.ws2"))
+                                        .font(.system(size: 12, weight: showWs2 ? .semibold : .medium))
+                                        .foregroundStyle(showWs2 ? TreePalette.ws2Edge : ObsidianStage.muted)
+                                        .padding(.horizontal, 10)
+                                        .frame(height: 30)
+                                        .glassEffect(showWs2 ? .regular.tint(TreePalette.ws2Edge.opacity(0.22)).interactive() : .regular.interactive(), in: .capsule)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                }
             }
+            .padding(.top, 8)
+            .padding(.bottom, 4)
         }
-        .padding(.vertical, 8)
-        .background(Palette.bgDeep)
     }
 
     private func floatingNodeSheet(_ node: PassiveNode) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                PassiveSpriteThumbView(node: node, size: 24)
+                PassiveSpriteThumbView(node: node, size: 26)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
                         Text(passiveNodeKindLabel(node.kind, lang: store.lang))
@@ -2934,7 +2946,7 @@ private struct PassiveTreeFullScreenView: View {
                             .padding(.vertical, 2)
                             .background(Color(red: 0.25, green: 0.18, blue: 0.08), in: RoundedRectangle(cornerRadius: 4))
                         Text(node.name.pick(store.lang))
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.system(size: 14.5, weight: .bold))
                             .foregroundStyle(TreePalette.goldBright)
                             .lineLimit(1)
                     }
@@ -2945,39 +2957,33 @@ private struct PassiveTreeFullScreenView: View {
                     }
                 }
                 Spacer()
-                Button { selectedSkill = nil } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color(white: 0.7))
-                        .frame(width: 28, height: 28)
-                }
-                .buttonStyle(.plain)
+                SheetCloseButton { withAnimation(Motion.snappy) { selectedSkill = nil } }
             }
             ForEach(Array(node.stats(store.lang).enumerated()), id: \.offset) { _, line in
                 Text("• \(line)")
                     .font(.system(size: 12.5))
-                    .foregroundStyle(Palette.magic)
+                    .foregroundStyle(ObsidianStage.magic)
             }
             if let recipe = node.recipe, !recipe.isEmpty {
                 HStack(spacing: 5) {
                     Text("\(store.t("builds.passive.anoint")):")
                         .font(.system(size: 11))
-                        .foregroundStyle(Palette.muted)
+                        .foregroundStyle(ObsidianStage.muted)
                     ForEach(Array(recipe.enumerated()), id: \.offset) { _, code in
                         Text(formatAnointEmotion(code, lang: store.lang))
                             .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Palette.goldBright)
+                            .foregroundStyle(ObsidianStage.goldBright)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Palette.goldTint, in: continuousRect(Radius.xs))
+                            .background(ObsidianStage.goldTint, in: continuousRect(Radius.xs))
                     }
                 }
             }
         }
         .padding(14)
-        .background(Palette.surface2.opacity(0.96), in: continuousRect(Radius.lg))
-        .overlay(continuousRect(Radius.lg).strokeBorder(Palette.goldLine, lineWidth: 0.6))
-        .shadow(color: .black.opacity(0.50), radius: 18, y: 8)
+        .background(Color.black.opacity(0.42), in: continuousRect(Radius.lg))
+        .glassEffect(.regular, in: continuousRect(Radius.lg))
+        .shadow(color: .black.opacity(0.45), radius: 18, y: 8)
     }
 
     private var summarySheet: some View {
@@ -3003,11 +3009,12 @@ private struct PassiveTreeFullScreenView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(store.t("builds.passive.close")) { summaryOpen = false }
+                    SheetCloseButton { summaryOpen = false }
                 }
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationCornerRadius(Radius.sheet)
     }
 
     private func handleTap(at loc: CGPoint, index: PassiveTreeIndex) {

@@ -98,50 +98,55 @@ struct ModsScreen: View {
 
     var body: some View {
         let hasRange = range.min != nil || range.max != nil
-        VStack(spacing: 0) {
-            HeaderTitleSwitcher(
-                items: [
-                    ("items", store.t("view.items.title")),
-                    ("mods", store.t("view.mods.title"))
-                ],
-                selected: "mods",
-                onSelect: { id in store.codexSection = id }
-            ) {
-                HStack(spacing: 2) {
-                    Button { showIlvlSheet() } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "line.3.horizontal.decrease")
-                                .font(.system(size: 11))
-                            Text(hasRange ? "\(range.min.map(String.init) ?? "")~\(range.max.map(String.init) ?? "")" : "iLv")
-                                .font(.system(size: 11.5, weight: .medium).monospacedDigit())
-                        }
-                        .foregroundStyle(hasRange ? Palette.goldBright : Palette.gold)
-                        .padding(.horizontal, 9)
-                        .frame(height: 26)
-                        .background(hasRange ? Palette.goldTint : Palette.surface, in: Capsule())
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 0) {
+                    CompactSearchFilterBar(
+                        text: $search,
+                        prompt: store.t("mods.searchPlaceholder"),
+                        filterTitle: selectedLabel.isEmpty ? store.t("ios.mods.filter") : selectedLabel,
+                        filterActive: !selectedLabel.isEmpty,
+                        onFilterTap: showBasePickerSheet
+                    )
+                    if hasRange {
+                        rangeBar.transition(.move(edge: .top).combined(with: .opacity))
                     }
-                    .buttonStyle(.plain)
-                    NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
+                    listBody
+                }
+                .padding(.top, 2)
+            }
+            .background(Palette.bg)
+            .scrollPosition($position)
+            .scrollDismissesKeyboard(.immediately)
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .navigationTitle(store.t("view.mods.title"))
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    GlassSectionSwitcher(
+                        items: [
+                            ("items", store.t("view.items.title")),
+                            ("mods", store.t("view.mods.title"))
+                        ],
+                        selected: store.codexSection
+                    ) { id in
+                        store.codexSection = id
+                    }
+                }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { showIlvlSheet() } label: {
+                        Text(hasRange ? "\(range.min.map(String.init) ?? "")~\(range.max.map(String.init) ?? "")" : "iLv")
+                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(hasRange ? Palette.goldBright : Palette.gold)
+                    }
+                    Button { store.settingsShown = true } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(store.t("view.settings.title"))
                 }
             }
-            CompactSearchFilterBar(
-                text: $search,
-                prompt: store.t("mods.searchPlaceholder"),
-                filterTitle: selectedLabel.isEmpty ? store.t("ios.mods.filter") : selectedLabel,
-                filterActive: !selectedLabel.isEmpty,
-                onFilterTap: showBasePickerSheet
-            )
-            VStack(spacing: 0) {
-                if hasRange {
-                    rangeBar.transition(.move(edge: .top).combined(with: .opacity))
-                }
-                list
-            }
-            .frame(maxHeight: .infinity, alignment: .top)
-            .clipped()
-            .animation(Motion.snappy, value: hasRange)
         }
-        .background(Palette.bg)
+        .animation(Motion.snappy, value: hasRange)
         .onChange(of: store.topTick["mods"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
         .task { await load() }
     }
@@ -161,9 +166,13 @@ struct ModsScreen: View {
         }
         store.present {
             VStack(alignment: .leading, spacing: 14) {
-                Text(store.t("ios.mods.filter"))
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Palette.fg)
+                HStack {
+                    Text(store.t("ios.mods.filter"))
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Palette.fg)
+                    Spacer()
+                    SheetCloseButton { store.dismissSheet() }
+                }
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(curGroups, id: \.group) { g in
                         VStack(alignment: .leading, spacing: 6) {
@@ -222,40 +231,39 @@ struct ModsScreen: View {
                 .frame(height: 32)
         }
         .foregroundStyle(Palette.gold)
+        .padding(.horizontal, 14)
+        .frame(height: 34)
+        .background(Palette.goldTint, in: continuousRect(Radius.md))
         .padding(.horizontal, 16)
-        .frame(height: 32)
-        .background(Palette.goldTint)
+        .padding(.bottom, 8)
     }
 
     private func showIlvlSheet() {
         store.present { IlvlSheet(minRaw: $minRaw, maxRaw: $maxRaw) }
     }
 
-    // MARK: 分段列表
+    // MARK: 分段 Inset Grouped 列表
 
-    private var list: some View {
+    private var listBody: some View {
         let shown = buildRenderedSections()
-        return ScrollView {
-            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                ForEach(shown) { sec in
-                    // 搜索时全部展开
-                    let open = !collapsed.contains(sec.id) || !search.isEmpty
-                    Section {
-                        if open {
-                            ForEach(sec.parts) { part in
-                                partView(part)
-                            }
+        return LazyVStack(spacing: 12) {
+            ForEach(shown) { sec in
+                // 搜索时全部展开
+                let open = !collapsed.contains(sec.id) || !search.isEmpty
+                InsetCard {
+                    sectionHeader(sec, open: open)
+                    if open {
+                        ForEach(sec.parts) { part in
+                            Hairline()
+                            partView(part)
                         }
-                    } header: {
-                        sectionHeader(sec, open: open)
                     }
                 }
-                if shown.isEmpty { FootNote(lines: [store.t("mods.noMatch")]) }
-                FootNote(lines: [store.t("mods.affixCount", ["n": "\(normalCount)"])])
+                .padding(.horizontal, 16)
             }
+            if shown.isEmpty { FootNote(lines: [store.t("mods.noMatch")]) }
+            FootNote(lines: [store.t("mods.affixCount", ["n": "\(normalCount)"])])
         }
-        .scrollPosition($position)
-        .scrollDismissesKeyboard(.immediately)
     }
 
     private func sectionTitle(_ id: String) -> String {
@@ -301,13 +309,11 @@ struct ModsScreen: View {
                 Image(systemName: "chevron.down").font(.system(size: 13, weight: .light)).foregroundStyle(Palette.muted)
                     .rotationEffect(.degrees(open ? 180 : 0))
             }
-            .padding(.horizontal, 16)
-            .frame(height: 44)
-            .background(Palette.bg)
+            .padding(.horizontal, 14)
+            .frame(height: 46)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .overlay(alignment: .top) { Hairline() }
+        .buttonStyle(RowPressStyle())
     }
 
     @ViewBuilder
@@ -330,9 +336,9 @@ struct ModsScreen: View {
             Spacer()
         }
         .foregroundStyle(color)
-        .padding(.horizontal, 16)
-        .frame(height: 30)
-        .background(Palette.bg)
+        .padding(.horizontal, 14)
+        .frame(height: 32)
+        .background(Palette.surface2.opacity(0.6))
     }
 
     /// 行尾「n 阶 · a–b 级」，只有一阶时「a 级起」。
@@ -363,18 +369,18 @@ struct ModsScreen: View {
                 Spacer(minLength: 8)
                 Text(trailing).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.muted).lineLimit(1)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 14)
             .frame(height: 44)
         }
         .buttonStyle(RowPressStyle())
         if open {
             VStack(spacing: 0) { detail() }
                 .padding(.vertical, 4)
-                .background(Palette.surface)
+                .background(Palette.surface2.opacity(0.55))
                 .overlay(alignment: .top) { Hairline() }
                 .transition(.opacity)
         }
-        Hairline(indent: open ? 0 : 40)
+        Hairline(indent: open ? 0 : 38)
     }
 
     private func blockRow(_ part: String, _ b: ModBlock, weights: Bool) -> some View {
@@ -542,15 +548,17 @@ private struct IlvlSheet: View {
     @Binding var maxRaw: String
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text(store.t("mods.ilvl")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
-                .frame(height: 32)
+        VStack(spacing: 12) {
+            HStack {
+                Text(store.t("mods.ilvl")).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.fg)
+                Spacer()
+                SheetCloseButton { store.dismissSheet() }
+            }
             HStack(spacing: 8) {
                 field($minRaw, store.t("mods.ilvlMin"))
                 Text("~").font(.system(size: 15)).foregroundStyle(Palette.muted)
                 field($maxRaw, store.t("mods.ilvlMax"))
             }
-            .padding(.top, 8)
         }
     }
 

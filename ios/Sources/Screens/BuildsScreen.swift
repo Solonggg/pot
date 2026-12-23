@@ -122,40 +122,91 @@ struct BuildsScreen: View {
     }
 
     var body: some View {
-        ZStack {
-            VStack(spacing: 0) {
-                topHeader
-                CompactSearchFilterBar(
-                    text: $query,
-                    prompt: store.t("builds.search.placeholder"),
-                    filterTitle: filterPillTitle,
-                    filterActive: hasFilter,
-                    onFilterTap: showFilterSheet
-                )
-                buildsList
-            }
-            .background(Palette.bg)
-            .animation(Motion.snappy, value: isStandard)
-
-            if let entry = selectedEntry, let arch = catalog.archetypeById[entry.archetypeId] {
-                BuildDetailView(
-                    entry: entry,
-                    archetype: arch,
-                    catalog: catalog,
-                    passiveTree: passiveTree,
-                    divinePrice: divinePrice,
-                    uniquePrices: uniquePrices,
-                    onClose: { selectedEntry = nil },
-                    onSwitchTrack: { sibling in
-                        track = sibling.track
-                        selectedEntry = sibling
+        NavigationStack {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Color.clear.frame(height: 0).id("builds-top")
+                        CompactSearchFilterBar(
+                            text: $query,
+                            prompt: store.t("builds.search.placeholder"),
+                            filterTitle: filterPillTitle,
+                            filterActive: hasFilter,
+                            onFilterTap: showFilterSheet
+                        )
+                        if filtered.isEmpty {
+                            EmptyState(
+                                systemName: "shield.slash",
+                                title: store.t("builds.empty.list"),
+                                detail: ""
+                            )
+                            .padding(.top, 40)
+                        } else {
+                            InsetCard {
+                                LazyVStack(spacing: 0) {
+                                    ForEach(Array(filtered.enumerated()), id: \.element.id) { idx, entry in
+                                        if let arch = catalog.archetypeById[entry.archetypeId] {
+                                            if idx > 0 { Hairline(indent: 100) }
+                                            buildRow(entry: entry, arch: arch)
+                                        }
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                        }
                     }
-                )
-                .transition(.move(edge: .trailing))
-                .zIndex(2)
+                    .padding(.top, 2)
+                    .padding(.bottom, 24)
+                }
+                .background(Palette.bg)
+                .scrollDismissesKeyboard(.immediately)
+                .scrollEdgeEffectStyle(.soft, for: .top)
+                .onChange(of: store.topTick["builds"] ?? 0) { _, _ in
+                    withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("builds-top", anchor: .top) }
+                }
+            }
+            .navigationTitle(store.t("view.builds.title"))
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    GlassSectionSwitcher(
+                        items: [
+                            ("season", seasonLeagueAbbrev),
+                            ("standard", "STD")
+                        ],
+                        selected: track
+                    ) { next in
+                        track = next
+                    }
+                }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Text("\(filtered.count)")
+                        .font(.system(size: 12, weight: .medium).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                    Button { store.settingsShown = true } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(store.t("view.settings.title"))
+                }
+            }
+            .navigationDestination(item: $selectedEntry) { entry in
+                if let arch = catalog.archetypeById[entry.archetypeId] {
+                    BuildDetailView(
+                        entry: entry,
+                        archetype: arch,
+                        catalog: catalog,
+                        passiveTree: passiveTree,
+                        divinePrice: divinePrice,
+                        uniquePrices: uniquePrices,
+                        onSwitchTrack: { sibling in
+                            track = sibling.track
+                            selectedEntry = sibling
+                        }
+                    )
+                }
             }
         }
-        .animation(Motion.standard, value: selectedEntry?.id)
+        .animation(Motion.snappy, value: isStandard)
         .task { await loadData() }
         .onChange(of: store.league) { _, _ in refreshPrices() }
     }
@@ -164,53 +215,6 @@ struct BuildsScreen: View {
         let leagueId = catalog.entries.first(where: { $0.track == "season" })?.leagueId
         let abbr = buildLeagueAbbrev(leagueId)
         return abbr == "STD" ? "1.0" : abbr
-    }
-
-    private var topHeader: some View {
-        HStack(spacing: 8) {
-            Text(store.t("view.builds.title"))
-                .font(.system(size: 21, weight: .bold))
-                .foregroundStyle(Palette.fg)
-                .lineLimit(1)
-
-            Text("\(filtered.count)")
-                .font(.system(size: 12).monospacedDigit())
-                .foregroundStyle(Palette.muted)
-
-            Spacer(minLength: 4)
-
-            HStack(spacing: 2) {
-                trackTogglePill(title: seasonLeagueAbbrev, active: !isStandard) {
-                    withAnimation(Motion.snappy) { track = "season" }
-                }
-                trackTogglePill(title: "STD", active: isStandard) {
-                    withAnimation(Motion.snappy) { track = "standard" }
-                }
-            }
-            .padding(2)
-            .background(Palette.surface, in: Capsule())
-
-            NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) {
-                store.settingsShown = true
-            }
-        }
-        .padding(.leading, 16)
-        .padding(.trailing, 6)
-        .frame(height: 44)
-        .background(Palette.bgDeep)
-    }
-
-    private func trackTogglePill(title: String, active: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 11.5, weight: active ? .semibold : .medium).monospacedDigit())
-                .foregroundStyle(active ? Palette.goldBright : Palette.muted)
-                .padding(.horizontal, 9)
-                .frame(height: 24)
-                .background(active ? Palette.goldTint : Color.clear, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
     }
 
     private func showFilterSheet() {
@@ -225,38 +229,7 @@ struct BuildsScreen: View {
         }
     }
 
-    // MARK: - 极简无框 Build 列表
-
-    private var buildsList: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    Color.clear.frame(height: 0).id("builds-top")
-                    if filtered.isEmpty {
-                        EmptyState(
-                            systemName: "shield.slash",
-                            title: store.t("builds.empty.list"),
-                            detail: ""
-                        )
-                        .padding(.top, 40)
-                    } else {
-                        ForEach(filtered) { entry in
-                            if let arch = catalog.archetypeById[entry.archetypeId] {
-                                buildRow(entry: entry, arch: arch)
-                                Hairline(indent: 100)
-                            }
-                        }
-                    }
-                }
-                .padding(.bottom, 16)
-            }
-            .background(Palette.bg)
-            .scrollDismissesKeyboard(.immediately)
-            .onChange(of: store.topTick["builds"] ?? 0) { _, _ in
-                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("builds-top", anchor: .top) }
-            }
-        }
-    }
+    // MARK: - Build 列表行
 
     private func buildRow(entry: BuildEntry, arch: BuildArchetype) -> some View {
         let portraitPath = buildAscendancyIconPath(arch.ascendancy.en, fallbackClass: arch.classCode)
@@ -316,7 +289,7 @@ struct BuildsScreen: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .contentShape(Rectangle())
         }
@@ -372,9 +345,9 @@ private struct BuildsFilterSheet: View {
     var body: some View {
         let total = classCounts.values.reduce(0, +)
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
+            HStack(spacing: 8) {
                 Text(store.t("ios.builds.filterTitle"))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Palette.fg)
                 Spacer()
                 if scope != "all" || classFilter != "all" {
@@ -389,6 +362,7 @@ private struct BuildsFilterSheet: View {
                     }
                     .buttonStyle(.plain)
                 }
+                SheetCloseButton(action: onDismiss)
             }
 
             VStack(alignment: .leading, spacing: 8) {
@@ -456,8 +430,9 @@ private struct BuildsFilterSheet: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
-            .background(active ? Palette.goldTint : Palette.whisper, in: continuousRect(Radius.md))
-            .contentShape(Rectangle())
+            .background(active ? Palette.goldTint : Palette.surface, in: continuousRect(Radius.md))
+            .overlay(continuousRect(Radius.md).strokeBorder(active ? Palette.goldLine : Palette.borderSoft, lineWidth: 0.5))
+            .contentShape(continuousRect(Radius.md))
         }
         .buttonStyle(.plain)
     }
@@ -475,7 +450,6 @@ private struct BuildDetailView: View {
     let passiveTree: PassiveTreeData
     let divinePrice: Double
     let uniquePrices: [String: Double]
-    let onClose: () -> Void
     let onSwitchTrack: (BuildEntry) -> Void
 
     @State private var stageKey: String = "endgame_bis"
@@ -486,7 +460,6 @@ private struct BuildDetailView: View {
         return "skills"
     }() // skills | gear | passive
     @State private var notesExpanded: Bool = false
-    @Namespace private var tabIndicator
 
     private var defaultStageKey: String {
         entry.stages.first(where: { $0.stageKey == "endgame_bis" })?.stageKey
@@ -511,16 +484,12 @@ private struct BuildDetailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            detailNavBar
-            Hairline()
-
-            // 精简无框抬头 + 吸顶三页签与阶段切换（说明与避坑合并到下方滚动区内一起折叠）
-            compactHeroHeader
             stickyControlRow
 
             if let stage = activeStage {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        compactHeroCard
                         if detailTab != "passive" {
                             unifiedNotesCard(stage)
                         }
@@ -537,17 +506,41 @@ private struct BuildDetailView: View {
                                 onSelectStage: { nextKey in stageKey = nextKey }
                             )
                             .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
                         default:
                             skillsTabBody(stage)
                         }
                     }
-                    .padding(.bottom, 24)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
                 }
                 .background(Palette.bg)
+                .scrollEdgeEffectStyle(.soft, for: .top)
             }
         }
-        .background(Palette.bgDeep.ignoresSafeArea())
+        .background(Palette.bg)
+        .navigationTitle(entry.title.pick(store.lang))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let sibling = siblingTrack {
+                    let seasonLeague = entry.track == "season" ? entry.leagueId : sibling.leagueId
+                    let leagueAbbr = buildLeagueAbbrev(seasonLeague)
+                    let isStd = entry.track == "standard"
+                    Button {
+                        onSwitchTrack(sibling)
+                    } label: {
+                        Text(isStd ? (leagueAbbr == "STD" ? "1.0" : leagueAbbr) : "STD")
+                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(Palette.gold)
+                    }
+                }
+                if let url = buildNinjaURL(entry: entry, archetype: archetype) {
+                    Button { openURL(url) } label: {
+                        Image(systemName: "safari")
+                    }
+                }
+            }
+        }
         .onAppear {
             if !entry.stages.contains(where: { $0.stageKey == stageKey }) {
                 stageKey = defaultStageKey
@@ -572,105 +565,36 @@ private struct BuildDetailView: View {
         }
     }
 
-    private var detailNavBar: some View {
-        ZStack {
-            Text(entry.title.pick(store.lang))
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Palette.fg)
-                .lineLimit(1)
-                .padding(.horizontal, 80)
-
-            HStack(spacing: 4) {
-                Button(action: onClose) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Palette.gold)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-
-                Spacer()
-
-                if let sibling = siblingTrack {
-                    let seasonLeague = entry.track == "season" ? entry.leagueId : sibling.leagueId
-                    let leagueAbbr = buildLeagueAbbrev(seasonLeague)
-                    let isStd = entry.track == "standard"
-                    HStack(spacing: 2) {
-                        Button {
-                            if isStd { onSwitchTrack(sibling) }
-                        } label: {
-                            Text(leagueAbbr == "STD" ? "1.0" : leagueAbbr)
-                                .font(.system(size: 10.5, weight: !isStd ? .semibold : .medium).monospacedDigit())
-                                .foregroundStyle(!isStd ? Palette.goldBright : Palette.muted)
-                                .padding(.horizontal, 7)
-                                .frame(height: 22)
-                                .background(!isStd ? Palette.goldTint : Color.clear, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        Button {
-                            if !isStd { onSwitchTrack(sibling) }
-                        } label: {
-                            Text("STD")
-                                .font(.system(size: 10.5, weight: isStd ? .semibold : .medium).monospacedDigit())
-                                .foregroundStyle(isStd ? Palette.goldBright : Palette.muted)
-                                .padding(.horizontal, 7)
-                                .frame(height: 22)
-                                .background(isStd ? Palette.goldTint : Color.clear, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(2)
-                    .background(Palette.surface, in: Capsule())
-                }
-
-                if let url = buildNinjaURL(entry: entry, archetype: archetype) {
-                    Button { openURL(url) } label: {
-                        Image(systemName: "safari")
-                            .font(.system(size: 16))
-                            .foregroundStyle(Palette.gold)
-                            .frame(width: 40, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.trailing, 4)
-        }
-        .frame(height: 44)
-        .background(Palette.bgDeep)
-    }
-
-    private var compactHeroHeader: some View {
+    private var compactHeroCard: some View {
         let portraitPath = buildAscendancyIconPath(archetype.ascendancy.en, fallbackClass: archetype.classCode)
         let mainGem = entry.mainSkillId.flatMap { catalog.gems[$0] }
 
-        return HStack(spacing: 10) {
-            HStack(spacing: 8) {
-                ClassPortraitView(path: portraitPath, size: 42, cornerRadius: Radius.sm, sync: true)
-                BundleImage(path: mainGem?.icon, size: 30, sync: true)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text("\(buildClassLabel(archetype.classCode, store.lang)) · \(archetype.ascendancy.pick(store.lang))")
-                        .font(.system(size: 13.5, weight: .semibold))
-                        .foregroundStyle(Palette.gold)
-                    if entry.track == "season", let ninja = entry.ninjaStats {
-                        Text(String(format: "%.1f%%", ninja.sharePct))
-                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(ninja.sharePct >= 6.0 ? Palette.ember : Palette.goldBright)
-                    }
+        return InsetCard {
+            HStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    ClassPortraitView(path: portraitPath, size: 42, cornerRadius: Radius.sm, sync: true)
+                    BundleImage(path: mainGem?.icon, size: 30, sync: true)
                 }
-                Text("\(store.t("builds.rating.starter"))\(entry.ratings.starter) · \(store.t("builds.rating.clear"))\(entry.ratings.clear) · \(store.t("builds.rating.boss"))\(entry.ratings.boss) · \(store.t("builds.rating.tank"))\(entry.ratings.tank)")
-                    .font(.system(size: 12).monospacedDigit())
-                    .foregroundStyle(Palette.muted)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text("\(buildClassLabel(archetype.classCode, store.lang)) · \(archetype.ascendancy.pick(store.lang))")
+                            .font(.system(size: 13.5, weight: .semibold))
+                            .foregroundStyle(Palette.gold)
+                        if entry.track == "season", let ninja = entry.ninjaStats {
+                            Text(String(format: "%.1f%%", ninja.sharePct))
+                                .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(ninja.sharePct >= 6.0 ? Palette.ember : Palette.goldBright)
+                        }
+                    }
+                    Text("\(store.t("builds.rating.starter"))\(entry.ratings.starter) · \(store.t("builds.rating.clear"))\(entry.ratings.clear) · \(store.t("builds.rating.boss"))\(entry.ratings.boss) · \(store.t("builds.rating.tank"))\(entry.ratings.tank)")
+                        .font(.system(size: 12).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .padding(14)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
-        .background(Palette.bgDeep)
     }
 
     /// 合并阶段说明、流派概述、1.0 改动与避坑词缀的统一折叠卡片（置于滚动区内原地展开，不穿越上方区域）
@@ -795,44 +719,21 @@ private struct BuildDetailView: View {
                 .transition(.opacity)
             }
         }
-        .background(Palette.surface, in: continuousRect(Radius.md))
-        .clipShape(continuousRect(Radius.md))
+        .background(Palette.surface, in: continuousRect(Radius.lg))
+        .overlay(continuousRect(Radius.lg).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
+        .clipShape(continuousRect(Radius.lg))
         .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 4)
     }
 
-    /// 吸顶双控行：左侧「技能 / 装备 / 天赋」下划线页签 + 右侧「毕业 / 异界 / 开荒」胶囊（毕业在首位）
+    /// 吸顶双控行：左侧「技能 / 装备 / 天赋」胶囊分段 + 右侧「毕业 / 异界 / 开荒」阶段胶囊
     private var stickyControlRow: some View {
-        let tabs: [(id: String, title: String)] = [
+        let tabs: [(value: String, title: String)] = [
             ("skills", store.t("ios.builds.detail.skills")),
             ("gear", store.t("ios.builds.detail.gear")),
             ("passive", store.t("ios.builds.detail.passive"))
         ]
-        return HStack(alignment: .bottom, spacing: 8) {
-            HStack(spacing: 20) {
-                ForEach(tabs, id: \.id) { tab in
-                    let on = detailTab == tab.id
-                    Button {
-                        withAnimation(Motion.snappy) { detailTab = tab.id }
-                    } label: {
-                        Text(tab.title)
-                            .font(.system(size: 14.5, weight: on ? .semibold : .regular))
-                            .foregroundStyle(on ? Palette.goldBright : Palette.muted)
-                            .padding(.vertical, 9)
-                            .overlay(alignment: .bottom) {
-                                if on {
-                                    RoundedRectangle(cornerRadius: 1)
-                                        .fill(Palette.gold)
-                                        .frame(height: 2)
-                                        .matchedGeometryEffect(id: "bdTab", in: tabIndicator)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
+        return HStack(alignment: .center, spacing: 8) {
+            PotSegment(options: tabs, selection: $detailTab, accent: { _ in Palette.goldBright })
 
             Spacer(minLength: 4)
 
@@ -845,26 +746,27 @@ private struct BuildDetailView: View {
                                 .font(.system(size: 11.5, weight: on ? .semibold : .regular))
                                 .foregroundStyle(on ? Palette.goldBright : Palette.muted)
                                 .padding(.horizontal, 8)
-                                .frame(height: 24)
+                                .frame(height: 26)
                                 .background(on ? Palette.goldTint : Color.clear, in: Capsule())
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 .padding(2)
-                .background(Palette.surface2, in: Capsule())
-                .padding(.bottom, 6)
+                .background(Palette.surface, in: Capsule())
+                .overlay(Capsule().strokeBorder(Palette.borderSoft, lineWidth: 0.5))
             }
         }
         .padding(.horizontal, 16)
-        .background(Palette.bgDeep)
+        .padding(.vertical, 8)
+        .background(Palette.bg)
         .overlay(alignment: .bottom) { Hairline() }
     }
 
     // MARK: - 页签 1：技能（只列技能石与辅助石，主技能左侧金竖条 + 关键标记）
 
     private func skillsTabBody(_ stage: BuildStage) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        InsetCard {
             ForEach(Array(stage.skillGroups.enumerated()), id: \.offset) { idx, sg in
                 let isPrimary = sg.role == "main" || idx == 0
                 let activeGem = sg.activeItemId.flatMap { catalog.gems[$0] }
@@ -906,7 +808,7 @@ private struct BuildDetailView: View {
                         .padding(.leading, 32)
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 14)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .leading) {
@@ -917,9 +819,10 @@ private struct BuildDetailView: View {
                             .padding(.vertical, 12)
                     }
                 }
-                if idx < stage.skillGroups.count - 1 { Hairline(indent: 16) }
+                if idx < stage.skillGroups.count - 1 { Hairline(indent: 14) }
             }
         }
+        .padding(.horizontal, 16)
     }
 
     // MARK: - 页签 2：装备（按标准部位排序：主手→副手→头→胸→手→鞋→项链→戒指→腰带→药剂→珠宝，标明基底与关键词缀）
@@ -927,7 +830,7 @@ private struct BuildDetailView: View {
     private func gearTabBody(_ stage: BuildStage) -> some View {
         let sortedSlots = orderedBuildSlots(stage.slots)
         let cost = computeStageUniqueCost(stage: stage, uniques: catalog.uniques, priceByNameLower: uniquePrices, divinePrice: divinePrice)
-        return VStack(alignment: .leading, spacing: 0) {
+        return InsetCard {
             if cost.pricedCount > 0 {
                 HStack {
                     Text(store.t("builds.cost.required"))
@@ -938,8 +841,8 @@ private struct BuildDetailView: View {
                         .font(.system(size: 13, weight: .semibold).monospacedDigit())
                         .foregroundStyle(cost.requiredEx > 0 ? Palette.goldBright : Palette.success)
                 }
-                .padding(.horizontal, 16)
-                .frame(height: 36)
+                .padding(.horizontal, 14)
+                .frame(height: 38)
                 .overlay(alignment: .bottom) { Hairline() }
             }
 
@@ -949,9 +852,10 @@ private struct BuildDetailView: View {
                 } else {
                     rareSlotRow(sl)
                 }
-                if idx < sortedSlots.count - 1 { Hairline(indent: 16) }
+                if idx < sortedSlots.count - 1 { Hairline(indent: 14) }
             }
         }
+        .padding(.horizontal, 16)
     }
 
     private func uniqueSlotRow(_ sl: BuildSlotItem, unique u: BuildUniqueInfo, priceEx: Double?) -> some View {

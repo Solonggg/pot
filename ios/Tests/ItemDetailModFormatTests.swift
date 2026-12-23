@@ -1,5 +1,6 @@
 // 详情弹层词缀三栏格式化测试：左侧前/后缀阶数三语标签、右侧无括号范围与双段点伤拆分、干净正文还原。
 // author: wangjie
+import SwiftUI
 import Testing
 @testable import Pot
 
@@ -32,5 +33,33 @@ struct ItemDetailModFormatTests {
         ]
         #expect(ItemDetailModFormat.ranges(from: segs) == ["30–38", "55–68"])
         #expect(ItemDetailModFormat.cleanText(from: segs) == "附加 34 至 62 物理傷害")
+    }
+
+    @Test func inlineAttributedEmbedsRangesWithNonBreakingHyphenAndRespectsToggle() {
+        let segs = [
+            MarketModSeg(text: "附加 38", range: false),
+            MarketModSeg(text: "\u{2009}(34-42)", range: true),
+            MarketModSeg(text: " 至 71", range: false),
+            MarketModSeg(text: "\u{2009}(64-74)", range: true),
+            MarketModSeg(text: " 点物理伤害", range: false)
+        ]
+        let withRanges = ItemDetailModFormat.inlineAttributed(
+            segments: segs,
+            fallback: "",
+            bodyColor: .primary,
+            rangeColor: .secondary,
+            showRanges: true,
+            sourceSuffix: "（分裂）"
+        )
+        #expect(String(withRanges.characters) == "附加 38(34\u{2011}42) 至 71(64\u{2011}74) 点物理伤害（分裂）")
+
+        let withoutRanges = ItemDetailModFormat.inlineAttributed(
+            segments: segs,
+            fallback: "",
+            bodyColor: .primary,
+            rangeColor: .secondary,
+            showRanges: false
+        )
+        #expect(String(withoutRanges.characters) == "附加 38 至 71 点物理伤害")
     }
 }

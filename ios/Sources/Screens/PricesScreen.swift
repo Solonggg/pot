@@ -1,31 +1,24 @@
-// 实时物价（Pot iOS 3.0）：
-//   - 独立跟踪 activeKind（currency / unique），切往市集再切回时不清空、不误刷列表；
-//   - 「全部」分类加载未命中缓存时限流最多 3 并发 + 单类失败自动重试 1 次，部分失败显示明确横幅，绝不静默丢分类；
-//   - 分类弹层采用无描边 SheetPill 并展示每类实际条数；详情弹窗复用低色块透明图 ItemCardView + RemoteImageCache 零闪烁。
+// 实时物价（Pot iOS 27 Liquid Glass）：
+//   - 原生 NavigationStack 大标题 + 顶部玻璃分段切换（通货 / 暗金 / 市集）+ 连续工具栏玻璃胶囊 [同步 | 设置]；
+//   - 内容层采用 20pt 同心圆角 Inset Grouped 实面列表，零多余毛玻璃；
+//   - 详情弹窗零色块套娃，底部采用 Apple Stocks 无框三列竖细线 KPI 条。
 // author: wangjie
 import SwiftUI
 
 struct PricesScreen: View {
     @Environment(AppStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
-    /// 独立记录物价页当前大类（通货 / 暗金），避免切去市集（market）时误改 unique 触发重载或清空
     @State private var activeKind: PriceKind = .currency
     @State private var category = "all"
     @State private var search = ""
     @State private var meta: PriceMeta?
     @State private var entries: [PriceEntry] = []
-    /// 每个分类的实时条数（供分类选择弹层展示，直观核对数据完整性）
     @State private var categoryCounts: [String: Int] = [:]
-    /// 当前联盟上次全量同步时刻，nil 表示该联盟没有缓存
     @State private var syncedAt: String?
     @State private var loading = true
-    /// 非网络原因的失败文字
     @State private var error: String?
-    /// 「全部」加载时部分分类失败的个数（非 0 时展示可重试提示条，不再静默吞失败）
     @State private var partialFailed = 0
-    /// 最近一次请求因网络失败
     @State private var offline = false
-    /// 递增即重新取联盟分类与行情
     @State private var token = 0
     @State private var alias: [String: CurrencyAliasEntry] = [:]
     @State private var rows = ItemRowIndex([])
@@ -60,6 +53,13 @@ struct PricesScreen: View {
     private var divinePrice: Double { meta?.leagues.first { $0.value == league.value }?.divinePrice ?? 0 }
     private var isLoading: Bool { loading && entries.isEmpty }
 
+    private var navTitle: String {
+        if unique {
+            return store.lang == .en ? "Uniques" : store.lang == .tw ? "暗金行情" : "暗金行情"
+        }
+        return store.lang == .en ? "Currency" : store.lang == .tw ? "通貨行情" : "通货行情"
+    }
+
     private struct Row: Identifiable {
         let entry: PriceEntry
         let name: String
@@ -88,61 +88,74 @@ struct PricesScreen: View {
 
     var body: some View {
         let syncing = store.pricesSync.isSyncing
-        VStack(spacing: 0) {
-            HeaderTitleSwitcher(
-                items: [
-                    ("currency", store.t("prices.kindCurrency")),
-                    ("unique", store.t("prices.kindUnique")),
-                    ("market", store.t("ios.market.tab"))
-                ],
-                selected: store.economySection,
-                onSelect: { id in
-                    if id == "market" {
-                        store.economySection = "market"
-                    } else if id != store.economySection {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 0) {
+                    if partialFailed > 0 {
+                        Banner(
+                            systemName: "exclamationmark.triangle",
+                            text: store.lang == .en
+                                ? "\(partialFailed) categories failed to load"
+                                : store.lang == .tw
+                                    ? "\(partialFailed) 個分類載入失敗，數據可能不完整"
+                                    : "\(partialFailed) 个分类加载失败，数据可能不完整",
+                            actionTitle: store.t("ios.error.retry"),
+                            onAction: retry
+                        )
+                    }
+                    if league.fellBack, !store.league.isEmpty {
+                        Banner(systemName: "exclamationmark.triangle",
+                               text: store.t("prices.leagueFellBack", ["global": store.league, "league": league.value]))
+                    }
+                    CompactSearchFilterBar(
+                        text: $search,
+                        prompt: store.t("prices.searchPlaceholder"),
+                        filterTitle: currentCatLabel,
+                        filterActive: category != "all",
+                        onFilterTap: showCategorySheet
+                    )
+                    content
+                }
+                .padding(.top, 2)
+            }
+            .background(Palette.bg)
+            .scrollPosition($position)
+            .scrollDismissesKeyboard(.immediately)
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .navigationTitle(navTitle)
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    GlassSectionSwitcher(
+                        items: [
+                            ("currency", store.t("prices.kindCurrency")),
+                            ("unique", store.t("prices.kindUnique")),
+                            ("market", store.t("ios.market.tab"))
+                        ],
+                        selected: store.economySection
+                    ) { id in
                         store.economySection = id
                     }
                 }
-            ) {
-                HStack(spacing: 0) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
                     if let short = syncShort(syncing) {
                         Text(short)
                             .font(.system(size: 11).monospacedDigit())
                             .foregroundStyle(Palette.muted)
                             .lineLimit(1)
-                            .padding(.trailing, 2)
                     }
-                    NavIconButton(systemName: "arrow.triangle.2.circlepath", label: store.t("prices.sync.now")) { Task { await sync() } }
-                        .symbolEffect(.rotate, options: .repeat(.continuous), isActive: syncing)
-                    NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
+                    Button { Task { await sync() } } label: {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .symbolEffect(.rotate, options: .repeat(.continuous), isActive: syncing)
+                    }
+                    .accessibilityLabel(store.t("prices.sync.now"))
+                    Button { store.settingsShown = true } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(store.t("view.settings.title"))
                 }
             }
-            if partialFailed > 0 {
-                Banner(
-                    systemName: "exclamationmark.triangle",
-                    text: store.lang == .en
-                        ? "\(partialFailed) categories failed to load"
-                        : store.lang == .tw
-                            ? "\(partialFailed) 個分類載入失敗，數據可能不完整"
-                            : "\(partialFailed) 个分类加载失败，数据可能不完整",
-                    actionTitle: store.t("ios.error.retry"),
-                    onAction: retry
-                )
-            }
-            if league.fellBack, !store.league.isEmpty {
-                Banner(systemName: "exclamationmark.triangle",
-                       text: store.t("prices.leagueFellBack", ["global": store.league, "league": league.value]))
-            }
-            CompactSearchFilterBar(
-                text: $search,
-                prompt: store.t("prices.searchPlaceholder"),
-                filterTitle: currentCatLabel,
-                filterActive: category != "all",
-                onFilterTap: showCategorySheet
-            )
-            content
         }
-        .background(Palette.bg)
         .animation(Motion.snappy, value: partialFailed > 0)
         .animation(Motion.snappy, value: league.fellBack)
         .onChange(of: store.topTick["prices"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
@@ -177,52 +190,41 @@ struct PricesScreen: View {
     private var content: some View {
         let list = shown
         if isLoading {
-            VStack(spacing: 0) {
-                ForEach(0..<10, id: \.self) { _ in
+            InsetCard {
+                ForEach(0..<10, id: \.self) { i in
+                    if i > 0 { Hairline(indent: 58) }
                     skeletonRow
-                    Hairline(indent: 60)
                 }
-                Spacer(minLength: 0)
             }
-            .frame(maxHeight: .infinity)
-            .clipped()
+            .padding(.horizontal, 16)
         } else if let error {
-            filled {
-                EmptyState(systemName: "icloud.slash", title: store.t("prices.loadFail"), detail: error,
-                           actionTitle: store.t("ios.error.retry")) { retry() }
-            }
+            EmptyState(systemName: "icloud.slash", title: store.t("prices.loadFail"), detail: error,
+                       actionTitle: store.t("ios.error.retry")) { retry() }
         } else if offline && syncedAt == nil && entries.isEmpty {
-            filled {
-                EmptyState(systemName: "wifi.slash", title: store.t("prices.loadFail"), detail: store.t("ios.offline.noCache"),
-                           actionTitle: store.t("ios.error.retry")) { retry() }
-            }
+            EmptyState(systemName: "wifi.slash", title: store.t("prices.loadFail"), detail: store.t("ios.offline.noCache"),
+                       actionTitle: store.t("ios.error.retry")) { retry() }
         } else if list.isEmpty {
-            filled {
-                if search.isEmpty {
-                    EmptyState(systemName: "tray", title: store.t("prices.empty"), detail: store.t("ios.prices.emptyHint"))
-                } else {
-                    EmptyState(systemName: "magnifyingglass", title: store.t("ios.search.noMatch"), detail: store.t("ios.search.noMatchHint"))
-                }
+            if search.isEmpty {
+                EmptyState(systemName: "tray", title: store.t("prices.empty"), detail: store.t("ios.prices.emptyHint"))
+            } else {
+                EmptyState(systemName: "magnifyingglass", title: store.t("ios.search.noMatch"), detail: store.t("ios.search.noMatchHint"))
             }
         } else {
-            ScrollView {
+            InsetCard {
                 LazyVStack(spacing: 0) {
-                    ForEach(list) { r in
+                    ForEach(Array(list.enumerated()), id: \.element.id) { idx, r in
+                        if idx > 0 { Hairline(indent: 58) }
                         Button { showDetail(r) } label: { row(r) }
                             .buttonStyle(RowPressStyle())
-                        Hairline(indent: 60)
                     }
-                    FootNote(lines: [store.t("prices.footCount", ["n": "\(list.count)"]), store.t("prices.source")])
                 }
             }
-            .scrollPosition($position)
-            .scrollDismissesKeyboard(.immediately)
+            .padding(.horizontal, 16)
+            FootNote(lines: [
+                divinePrice > 0 ? "\(store.t("prices.footCount", ["n": "\(list.count)"])) · 1 div = \(toFixed(divinePrice, 1)) ex" : store.t("prices.footCount", ["n": "\(list.count)"]),
+                store.t("prices.source")
+            ])
         }
-    }
-
-    private func filled<V: View>(@ViewBuilder _ v: () -> V) -> some View {
-        ScrollView { v() }
-            .frame(maxHeight: .infinity)
     }
 
     private var skeletonRow: some View {
@@ -238,7 +240,7 @@ struct PricesScreen: View {
                 SkeletonBlock(width: 56, height: 10)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .frame(height: 58)
     }
 
@@ -277,7 +279,7 @@ struct PricesScreen: View {
                 }()
                 if !sub.isEmpty {
                     Text(sub)
-                        .font(.system(size: 12).monospacedDigit())
+                        .font(.system(size: 12.5).monospacedDigit())
                         .foregroundStyle(r.variant != nil ? Palette.fg2 : Palette.muted)
                         .lineLimit(1)
                 }
@@ -291,7 +293,7 @@ struct PricesScreen: View {
                     .font(.system(size: 12).monospacedDigit())
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .frame(height: 58)
     }
 
@@ -320,9 +322,13 @@ struct PricesScreen: View {
         let total = allCats.reduce(0) { $0 + (counts[$1.apiId] ?? 0) }
         store.present {
             VStack(alignment: .leading, spacing: 14) {
-                Text(store.t("ios.prices.catPicker"))
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Palette.fg)
+                HStack {
+                    Text(store.t("ios.prices.catPicker"))
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Palette.fg)
+                    Spacer()
+                    SheetCloseButton { store.dismissSheet() }
+                }
                 FlowLayout(spacing: 8) {
                     SheetPill(
                         title: store.t("prices.allCategories"),
@@ -430,9 +436,6 @@ struct PricesScreen: View {
         }
     }
 
-    /// 取当前分类行情：
-    /// - 命中缓存的分类瞬间读完；未命中缓存的分类限流最多 3 并发 + 单类失败自动重试 1 次；
-    /// - 部分失败时保留已成功数据并提示可一键重试，不再静默丢分类。
     private func loadList() async {
         guard meta != nil else { return }
         let value = league.value, kind = kind, sync = store.pricesSync
@@ -449,7 +452,6 @@ struct PricesScreen: View {
         error = nil
         partialFailed = 0
 
-        // 限制同时联网并发数为 3，避免多路突发触发 poe.ninja 限流或弱网大面积超时
         let maxConcurrent = 3
         var ordered = Array<Result<PriceSnapshot, any Error>?>(repeating: nil, count: targets.count)
         var nextIdx = 0
@@ -466,7 +468,6 @@ struct PricesScreen: View {
                     } catch is CancellationError {
                         return (idx, .failure(CancellationError()))
                     } catch {
-                        // 单类失败自动退避重试 1 次
                         try? await Task.sleep(for: .milliseconds(350))
                         guard !Task.isCancelled else { return (idx, .failure(CancellationError())) }
                         do {
@@ -500,7 +501,6 @@ struct PricesScreen: View {
         if oks.isEmpty, let e = failures.first(where: { !isNetwork($0) }) { error = message(e) }
         partialFailed = !oks.isEmpty ? failures.count : 0
 
-        // 统计各分类条数（缓存 + 本次结果合并，供分类弹层直观显示）
         var nextCounts = sync.cachedCategoryCounts(league: value, kind: kind)
         for (idx, res) in results.enumerated() {
             if case .success(let snap) = res, idx < targets.count {
@@ -513,7 +513,6 @@ struct PricesScreen: View {
             $0.element.currentPrice != $1.element.currentPrice
                 ? $0.element.currentPrice > $1.element.currentPrice : $0.offset < $1.offset
         }.map(\.element)
-        // 确保译名与详情词条先于行构建与详情弹窗就绪，杜绝缓存命中快于读库导致的英文回退或空正文
         await loadNames()
         guard !Task.isCancelled else { return }
         rebuildRows()
@@ -567,7 +566,7 @@ private final class PriceLive {
     var divinePrice = 0.0
 }
 
-/// 物价详情卡：复用低色块透明图 ItemCardView + 底部无竖线三列行情 KPI。
+/// 物价详情卡（零色块套娃 + Apple Stocks 无框三列竖细线 KPI）
 private struct PriceDetail: View {
     @Environment(AppStore.self) private var store
     let live: PriceLive
@@ -582,36 +581,29 @@ private struct PriceDetail: View {
 
     var body: some View {
         let trend = trendPct(entry.history)
+        let trendColor: Color = trend.map { $0 > 0.5 ? Palette.success : $0 < -0.5 ? Palette.dangerText : Palette.fg } ?? Palette.muted
         ItemCardView(card: card) {
-            VStack(spacing: 10) {
-                HStack(spacing: 0) {
-                    stat(store.t("ios.prices.current"), formatPrice(entry.currentPrice, divinePrice), Palette.goldBright)
-                    stat(store.t("prices.th.trend7d"), trend.map(trendLabel) ?? "—",
-                         trend.map { $0 > 0.5 ? Palette.success : $0 < -0.5 ? Palette.dangerText : Palette.fg } ?? Palette.muted)
-                    stat(store.t(isUnique ? "prices.th.listings" : "prices.th.vol24h"), entry.quantity.map(grouped) ?? "—", Palette.fg)
-                }
-                Text(convertLine)
-                    .font(.system(size: 11.5).monospacedDigit())
-                    .foregroundStyle(Palette.faint)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
+            VStack(spacing: 12) {
+                ItemDetailKpiStrip(items: [
+                    (store.t("ios.prices.current"), formatPrice(entry.currentPrice, divinePrice), Palette.goldBright),
+                    (store.t("prices.th.trend7d"), trend.map(trendLabel) ?? "—", trendColor),
+                    (store.t(isUnique ? "prices.th.listings" : "prices.th.vol24h"), entry.quantity.map(grouped) ?? "—", Palette.fg)
+                ])
                 if isUnique {
                     PrimaryButton(title: store.t("ios.market.searchUnique")) {
                         let query = GameDataApi.uniqueMarketQuery(nameEn: entry.name, baseEn: entry.baseType, data: store.gameData)
                         store.openMarket(query, league: league)
                     }
-                    .padding(.top, 4)
+                    .padding(.top, 2)
+                } else {
+                    Text(convertLine)
+                        .font(.system(size: 11.5).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
                 }
             }
         }
-    }
-
-    private func stat(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(spacing: 3) {
-            Text(label).font(.system(size: 11)).foregroundStyle(Palette.muted)
-            Text(value).font(.system(size: 16, weight: .bold).monospacedDigit()).foregroundStyle(color)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private var convertLine: String {

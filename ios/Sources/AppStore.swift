@@ -1,14 +1,14 @@
-// 全局状态：持有数据层实例；显示语言、当前联盟（改动即写回设置）；全局弹层；按当前语言取文案的 t()。
+// 全局状态：持有数据层实例；显示语言、当前联盟（改动即写回设置）；原生 iOS 27 弹层宿主；全局搜索词；按当前语言取文案的 t()。
 // author: wangjie
 import SwiftUI
 
-/// 全局弹层（盖在标签栏之上）。
+/// 全局弹层（通过原生 SwiftUI .sheet(item:) 呈现，自动获得 iOS 26/27 Liquid Glass 材质与同心圆角）。
 struct SheetItem: Identifiable {
     let id = UUID()
     let view: AnyView
-    /// true = 悬浮卡（遮罩压暗、卡片贴底），false = 底部弹层。
+    /// true = 紧凑内容弹层，false = 标准可展开弹层。
     let floating: Bool
-    /// true = 内容贴合弹层顶缘与左右边（用于带稀有度氛围头栏的详情弹层，自行管理抓手与滚动）。
+    /// true = 物品/挂单详情弹层（自行布局顶部稀有度标、抓手与关闭钮，零多余套娃色块）。
     let edgeToEdge: Bool
 }
 
@@ -40,7 +40,7 @@ final class AppStore {
     var tradeLoginShown = false
     /// 市集关注与最近搜索
     let market = MarketStore()
-    /// 当前底部 4 大标签：economy（行情：通货/暗金/市集）· builds（BD）· craft（做装）· codex（百科：物品/词缀）
+    /// 当前底部标签：economy（行情：通货/暗金/市集）· builds（BD）· craft（做装）· codex（百科：物品/词缀）· search（iOS 27 独立搜索球）
     var tab: String = {
         #if DEBUG
         if let raw = UserDefaults.standard.string(forKey: "pot.tab"), raw != "settings" {
@@ -53,6 +53,8 @@ final class AppStore {
         #endif
         return "economy"
     }()
+    /// iOS 27 独立搜索球输入词
+    var globalSearchText = ""
     /// 行情页内当前大页签：currency（通货）· unique（暗金）· market（市集）
     var economySection: String = {
         #if DEBUG
@@ -73,7 +75,7 @@ final class AppStore {
         #endif
         return "items"
     }()
-    /// 设置页（从物价页齿轮进入）是否打开
+    /// 设置页是否打开
     var settingsShown: Bool = {
         #if DEBUG
         return UserDefaults.standard.string(forKey: "pot.tab") == "settings"
@@ -91,9 +93,9 @@ final class AppStore {
     private(set) var league: String
     /// DEBUG 启动参数 -pot.league 覆盖标记：开启时不自动校正覆盖本次运行联盟
     private let hasLaunchLeagueOverride: Bool
-    private(set) var sheet: SheetItem?
-    /// 弹层是否在屏上，驱动升起与降下动画
-    private(set) var sheetShown = false
+    var sheet: SheetItem?
+    /// 弹层是否在屏上（与 sheet 同步维护，兼容旧调用）
+    var sheetShown: Bool { sheet != nil }
     /// 再点当前底部标签的次数，页面据此滚回顶部
     private(set) var topTick: [String: Int] = [:]
 
@@ -196,22 +198,14 @@ final class AppStore {
         }
     }
 
-    /// 降下当前弹层：与 SheetHost 同步动画，无延迟跳变
+    /// 关闭当前弹层
     func dismissSheet() {
-        guard sheet != nil else { return }
-        withAnimation(Motion.sheetOut) {
-            sheetShown = false
-            sheet = nil
-        }
+        sheet = nil
     }
 
-    /// 弹出全局弹层：floating 为 true 是贴底悬浮卡；edgeToEdge 为 true 让详情头栏铺满弹层顶缘。
+    /// 弹出原生 iOS 27 液态玻璃弹层
     func present<V: View>(floating: Bool = false, edgeToEdge: Bool = false, @ViewBuilder _ content: () -> V) {
-        let item = SheetItem(view: AnyView(content()), floating: floating, edgeToEdge: edgeToEdge)
-        withAnimation(Motion.sheetIn) {
-            sheet = item
-            sheetShown = true
-        }
+        sheet = SheetItem(view: AnyView(content()), floating: floating, edgeToEdge: edgeToEdge)
     }
 
     /// 按当前显示语言取文案，{name} 占位用 vars 替换。

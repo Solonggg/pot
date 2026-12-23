@@ -210,21 +210,23 @@ struct TradeLoginView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(spacing: 0) {
-            NavBar(title: store.t("ios.login.title"))
-                .overlay(alignment: .leading) {
-                    Button { dismiss() } label: {
-                        Text(store.t("ios.market.cancel")).font(.system(size: 15)).foregroundStyle(Palette.gold).frame(height: 44).padding(.horizontal, 16)
-                    }
-                    .buttonStyle(.plain)
+        NavigationStack {
+            VStack(spacing: 0) {
+                TradeLoginWeb { view in
+                    if await store.trade.verify(in: view) { dismiss() }
                 }
-            TradeLoginWeb { view in
-                if await store.trade.verify(in: view) { dismiss() }
+                Text(store.t("ios.login.note")).font(.system(size: 12.5)).foregroundStyle(Palette.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.vertical, 10)
             }
-            Text(store.t("ios.login.note")).font(.system(size: 12.5)).foregroundStyle(Palette.muted)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.vertical, 10)
+            .background(Palette.bg)
+            .navigationTitle(store.t("ios.login.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SheetCloseButton { dismiss() }
+                }
+            }
         }
-        .background(Palette.bg)
     }
 }
 

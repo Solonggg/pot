@@ -100,10 +100,14 @@ struct MarketFromCraftSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(store.t("ios.market.similarTitle")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
-                Text(store.t("ios.market.condCount", ["n": "\(on.count)"])).font(.system(size: 12.5)).foregroundStyle(Palette.muted)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(store.t("ios.market.similarTitle")).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.fg)
+                    Text(store.t("ios.market.condCount", ["n": "\(on.count)"])).font(.system(size: 12.5)).foregroundStyle(Palette.muted)
+                }
+                Spacer()
+                SheetCloseButton { store.dismissSheet() }
             }
             HStack(spacing: 8) {
                 PotSegment(
@@ -127,7 +131,7 @@ struct MarketFromCraftSheet: View {
                     .buttonStyle(.plain)
                 }
             }
-            VStack(spacing: 0) {
+            InsetCard {
                 ForEach(Array(conds.enumerated()), id: \.offset) { i, c in
                     if i > 0 { Hairline() }
                     let checked = on.contains(c.cond.statId)
@@ -142,20 +146,18 @@ struct MarketFromCraftSheet: View {
                             Text(MarketText.condValue(c.cond)).font(.system(size: 13).monospacedDigit())
                                 .foregroundStyle(checked ? Palette.goldBright : Palette.faint)
                         }
-                        .padding(.horizontal, 12).frame(minHeight: 48)
+                        .padding(.horizontal, 14).frame(minHeight: 48)
                         .background(checked ? Palette.goldTint : .clear)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .background(Palette.surface3, in: continuousRect(Radius.md))
-            .clipShape(continuousRect(Radius.md))
-            HStack(spacing: 8) {
-                stat(store.t("ios.market.onSaleLabel"), total.map { MarketText.num(Double($0)) } ?? "—")
-                stat(store.t("ios.market.lowest"), lowest.map { MarketText.num($0.amount) + " " + MarketText.currency($0.currency, store).name } ?? "—")
-                stat(store.t("ios.market.spent"), spent ?? "—")
-            }
+            ItemDetailKpiStrip(items: [
+                (store.t("ios.market.onSaleLabel"), total.map { MarketText.num(Double($0)) } ?? "—", Palette.fg),
+                (store.t("ios.market.lowest"), lowest.map { MarketText.num($0.amount) + " " + MarketText.currency($0.currency, store).name } ?? "—", Palette.goldBright),
+                (store.t("ios.market.spent"), spent ?? "—", Palette.fg2)
+            ])
             .overlay { if loading { ProgressView().tint(Palette.gold) } }
             if let error { Text(error).font(.system(size: 12.5)).foregroundStyle(Palette.dangerText) }
             PrimaryButton(title: total.map { store.t("ios.market.seeAll", ["n": MarketText.num(Double($0))]) } ?? store.t("ios.market.search")) {
@@ -179,16 +181,6 @@ struct MarketFromCraftSheet: View {
             guard !Task.isCancelled, !on.isEmpty else { return }
             await count()
         }
-    }
-
-    private func stat(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.system(size: 12)).foregroundStyle(Palette.muted)
-            Text(value).font(.system(size: 16, weight: .bold).monospacedDigit()).foregroundStyle(Palette.fg).lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(Palette.surface3, in: continuousRect(Radius.md))
     }
 
     private func count() async {

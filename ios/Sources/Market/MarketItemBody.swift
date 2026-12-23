@@ -373,7 +373,7 @@ struct MarketVeil: View {
     var body: some View {
         let h: CGFloat = 18
         let w = h * Self.size.width / Self.size.height
-        TimelineView(.animation(minimumInterval: 0.12, paused: store.tab != "market")) { ctx in
+        TimelineView(.animation(minimumInterval: 0.12, paused: !(store.tab == "economy" && store.economySection == "market"))) { ctx in
             let i = Int(ctx.date.timeIntervalSinceReferenceDate / 0.12) % Self.frames
             if let sprite = BundleImages.load("veil-desecrated.png") {
                 Image(uiImage: sprite).resizable().interpolation(.medium)

@@ -101,75 +101,87 @@ struct ItemsScreen: View {
 
     var body: some View {
         let shown = shownSections
-        VStack(spacing: 0) {
-            HeaderTitleSwitcher(
-                items: [
-                    ("items", store.t("view.items.title")),
-                    ("mods", store.t("view.mods.title"))
-                ],
-                selected: "items",
-                onSelect: { id in store.codexSection = id }
-            ) {
-                HStack(spacing: 0) {
-                    Text("\(shownCount)")
-                        .font(.system(size: 12).monospacedDigit())
-                        .foregroundStyle(Palette.muted)
-                        .padding(.trailing, 2)
-                    NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
-                }
-            }
-            CompactSearchFilterBar(
-                text: $search,
-                prompt: store.t("items.searchPlaceholder"),
-                filterTitle: filterPillTitle,
-                filterActive: search.isEmpty,
-                onFilterTap: showCategorySheet
-            )
-            if !loaded {
-                // 物品表读取前的骨架行
+        NavigationStack {
+            ScrollView {
                 VStack(spacing: 0) {
-                    ForEach(0..<12, id: \.self) { i in
-                        HStack(spacing: 12) {
-                            SkeletonBlock(width: 32, height: 32, radius: 4)
-                            SkeletonBlock(width: [128, 96, 112][i % 3], height: 14)
-                            Spacer()
+                    CompactSearchFilterBar(
+                        text: $search,
+                        prompt: store.t("items.searchPlaceholder"),
+                        filterTitle: filterPillTitle,
+                        filterActive: search.isEmpty,
+                        onFilterTap: showCategorySheet
+                    )
+                    if !loaded {
+                        InsetCard {
+                            ForEach(0..<12, id: \.self) { i in
+                                if i > 0 { Hairline(indent: 58) }
+                                HStack(spacing: 12) {
+                                    SkeletonBlock(width: 32, height: 32, radius: Radius.sm)
+                                    SkeletonBlock(width: [128, 96, 112][i % 3], height: 14)
+                                    Spacer()
+                                }
+                                .padding(.horizontal, 14)
+                                .frame(height: 50)
+                            }
                         }
                         .padding(.horizontal, 16)
-                        .frame(height: 48)
-                        Hairline(indent: 60)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .frame(maxHeight: .infinity)
-                .clipped()
-                .transition(.opacity)
-            } else if shown.isEmpty {
-                VStack(spacing: 0) {
-                    EmptyState(systemName: "magnifyingglass", title: store.t("items.empty"), detail: store.t("ios.search.noMatchHint"))
-                    Spacer(minLength: 0)
-                }
-                .frame(maxHeight: .infinity)
-            } else {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Array(shown.enumerated()), id: \.element.cls) { idx, s in
-                            if cls == "all" || !search.isEmpty {
-                                if idx > 0 { Hairline().padding(.top, 8) }
-                                sectionTitle(s.cls, s.items.count)
-                            }
-                            ForEach(s.items) { item in
-                                Button { showDetail(item) } label: { row(item) }
-                                    .buttonStyle(RowPressStyle())
+                        .transition(.opacity)
+                    } else if shown.isEmpty {
+                        EmptyState(systemName: "magnifyingglass", title: store.t("items.empty"), detail: store.t("ios.search.noMatchHint"))
+                    } else {
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(shown.enumerated()), id: \.element.cls) { idx, s in
+                                if cls == "all" || !search.isEmpty {
+                                    sectionTitle(s.cls, s.items.count)
+                                        .padding(.top, idx > 0 ? 6 : 0)
+                                }
+                                InsetCard {
+                                    LazyVStack(spacing: 0) {
+                                        ForEach(Array(s.items.enumerated()), id: \.element.id) { rowIdx, item in
+                                            if rowIdx > 0 { Hairline(indent: 58) }
+                                            Button { showDetail(item) } label: { row(item) }
+                                                .buttonStyle(RowPressStyle())
+                                        }
+                                    }
+                                }
+                                .padding(.horizontal, 16)
+                                .padding(.bottom, 10)
                             }
                         }
+                        .padding(.bottom, 18)
                     }
-                    .padding(.bottom, 18)
                 }
-                .scrollPosition($position)
-                .scrollDismissesKeyboard(.immediately)
+                .padding(.top, 2)
+            }
+            .background(Palette.bg)
+            .scrollPosition($position)
+            .scrollDismissesKeyboard(.immediately)
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .navigationTitle(store.t("view.items.title"))
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    GlassSectionSwitcher(
+                        items: [
+                            ("items", store.t("view.items.title")),
+                            ("mods", store.t("view.mods.title"))
+                        ],
+                        selected: store.codexSection
+                    ) { id in
+                        store.codexSection = id
+                    }
+                }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Text("\(shownCount)")
+                        .font(.system(size: 12, weight: .medium).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                    Button { store.settingsShown = true } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel(store.t("view.settings.title"))
+                }
             }
         }
-        .background(Palette.bg)
         .animation(Motion.snappy, value: loaded)
         .onChange(of: store.topTick["items"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
         .task { await load() }
@@ -177,20 +189,20 @@ struct ItemsScreen: View {
         .task(id: "\(loaded)|\(group)|\(cls)|\(search)|\(store.lang.rawValue)|\(bucketRev)") { await updateShown() }
     }
 
-    /// 分区标题：名称金 600 + 极淡计数，靠上方留白自然分层。
+    /// 分区标题：名称金 600 + 极淡计数
     private func sectionTitle(_ c: String, _ n: Int) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(store.t("items.cls.\(c)")).fontWeight(.semibold).foregroundStyle(Palette.gold)
             Text("\(n)").monospacedDigit().foregroundStyle(Palette.faint)
             Spacer()
         }
-        .font(.system(size: 12))
-        .padding(.horizontal, 16)
-        .padding(.top, 14)
+        .font(.system(size: 12.5))
+        .padding(.horizontal, 18)
+        .padding(.top, 8)
         .padding(.bottom, 6)
     }
 
-    /// 物品行 52：透明图标 32（无底框）· 名称 15（传奇橙/宝石青/普通羊皮白）· 传奇行右侧轻展示基底名。
+    /// 物品行 52：透明图标 32（无光晕）· 名称 15 · 传奇行右侧轻展示基底名
     private func row(_ item: ItemEntry) -> some View {
         HStack(spacing: 12) {
             BundleImage(path: item.icon, size: 32)
@@ -207,7 +219,7 @@ struct ItemsScreen: View {
             }
             Image(systemName: "chevron.right").font(.system(size: 11, weight: .light)).foregroundStyle(Palette.faint)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .frame(height: 52)
     }
 
@@ -321,37 +333,37 @@ private struct ItemsCategoryPickerSheet: View {
 
     var body: some View {
         let activeGroup = draftGroup.isEmpty ? selectedGroup : draftGroup
-        VStack(alignment: .leading, spacing: 12) {
-            Text(store.t("ios.items.catPicker"))
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Palette.fg)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(store.t("ios.items.catPicker"))
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                Spacer()
+                SheetCloseButton { store.dismissSheet() }
+            }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 18) {
+                HStack(spacing: 6) {
                     ForEach(counts.visibleGroups, id: \.self) { g in
                         let on = g == activeGroup
                         Button {
                             withAnimation(Motion.snappy) { draftGroup = g }
                         } label: {
                             Text(store.t("items.group.\(g)"))
-                                .font(.system(size: 14, weight: on ? .semibold : .regular))
-                                .foregroundStyle(on ? Palette.goldBright : Palette.muted)
-                                .padding(.bottom, 8)
-                                .overlay(alignment: .bottom) {
-                                    if on {
-                                        RoundedRectangle(cornerRadius: 1)
-                                            .fill(Palette.gold)
-                                            .frame(height: 2)
-                                            .matchedGeometryEffect(id: "itemGrp", in: grpIndicator)
-                                    }
-                                }
-                                .contentShape(Rectangle())
+                                .font(.system(size: 13.5, weight: on ? .semibold : .medium))
+                                .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
+                                .padding(.horizontal, 12)
+                                .frame(height: 32)
+                                .background(on ? Palette.goldTint : Palette.surface, in: Capsule())
+                                .overlay(Capsule().strokeBorder(on ? Palette.goldLine : Palette.borderSoft, lineWidth: 0.5))
+                                .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
                     }
                 }
             }
-            .overlay(alignment: .bottom) { Hairline() }
+
+            Hairline()
 
             FlowLayout(spacing: 8) {
                 let isAll = activeGroup == selectedGroup && selectedCls == "all"

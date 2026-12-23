@@ -91,6 +91,15 @@ struct CraftUseSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                BundleImage(path: model.icons[kind.iconName(model.item.classCode, grade: tile.grade)], size: 28, sync: true)
+                Text(kind.title(store, classCode: model.item.classCode, grade: tile.grade))
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                    .lineLimit(1)
+                Spacer()
+                SheetCloseButton { store.dismissSheet() }
+            }
             if kind == .bone {
                 section(store.t("ios.craft.boneGrade")) {
                     choiceGroup(CraftCatalog.boneGrades(model.item.classCode).map { ($0, CraftCatalog.boneName($0, model.item.classCode)) }, \.boneGrade, none: cfg.boneGrade)
@@ -360,9 +369,13 @@ struct CraftBaseSheet: View {
         let byCode = Dictionary(classes.map { ($0.code, $0) }, uniquingKeysWith: { a, _ in a })
         let capByClass = Dictionary(grouping: capBases, by: \.classCode)
         VStack(alignment: .leading, spacing: 14) {
-            Text(store.t("ios.craft.pickBase"))
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Palette.fg)
+            HStack {
+                Text(store.t("ios.craft.pickBase"))
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                Spacer()
+                SheetCloseButton { store.dismissSheet() }
+            }
             HStack(spacing: 6) {
                 Text(store.t("ios.craft.ilvlLabel")).font(.system(size: 13.5)).foregroundStyle(Palette.fg2)
                 Spacer(minLength: 4)
@@ -494,18 +507,10 @@ struct CraftManualAffixSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text(store.t("ios.craft.manualAdd"))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Palette.fg)
                 Spacer()
-                Button { store.dismissSheet() } label: {
-                    Text(store.t("ios.market.done"))
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Palette.goldBright)
-                        .padding(.horizontal, 10)
-                        .frame(height: 30)
-                        .background(Palette.goldTint, in: Capsule())
-                }
-                .buttonStyle(.plain)
+                SheetCloseButton { store.dismissSheet() }
             }
 
             HStack(spacing: 8) {
@@ -560,9 +565,10 @@ struct CraftManualAffixSheet: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 10)
-            .frame(height: 36)
-            .background(Palette.surface3, in: continuousRect(Radius.md))
+            .padding(.horizontal, 12)
+            .frame(height: 38)
+            .background(Palette.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(Palette.borderSoft, lineWidth: 0.5))
 
             if !sideOpen {
                 Text(store.t(side == .prefix ? "ios.craft.blockPrefixFull" : "ios.craft.blockSuffixFull"))
@@ -716,9 +722,10 @@ struct CraftAffixEditSheet: View {
             HStack(spacing: 8) {
                 SideTag(side: affix.mod.side)
                 Text(store.t("ios.craft.editAffix"))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Palette.fg)
                 Spacer()
+                SheetCloseButton { store.dismissSheet() }
             }
 
             if tiers.count > 1 {
