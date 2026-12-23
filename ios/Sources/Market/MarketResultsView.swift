@@ -55,13 +55,22 @@ struct MarketResultsView: View {
     private var chips: some View {
         let corruptedDef = marketFilterSet(classCode: classCode, isUnique: session.query.isUniqueTarget)
             .flags.first { $0.id == "corrupted" }
+        let uniqueVariants: [MarketItem] = session.query.name.flatMap { try? store.gameData?.marketUniqueVariants(nameEn: $0) } ?? []
+        let targetTitle: String = if uniqueVariants.count > 1, let name = session.query.name {
+            (try? store.gameData?.marketUniqueIndex())?[name]?.name(store.lang) ?? name
+        } else {
+            MarketText.target(session.query, store)
+        }
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                chip(MarketText.target(session.query, store))
+                chip(targetTitle)
+                if uniqueVariants.count > 1 {
+                    baseMenuChip(variants: uniqueVariants)
+                }
                 if let corruptedDef {
                     corruptedMenuChip(twice: corruptedDef.twice)
                 }
-                ForEach(session.query.conds, id: \.statId) { c in chip(MarketText.cond(c, store, classCode: classCode)) }
+                ForEach(session.query.conds, id: \.statId) { c in chip(MarketText.cond(c, store, classCode: classCode, uniqueName: session.query.name)) }
                 ForEach(MarketText.filterChips(session.query, store, includeCorrupted: corruptedDef == nil), id: \.self) { chip($0) }
                 chip(MarketText.mode(session.query.mode, store))
                 if let max = session.query.priceMax {
@@ -71,6 +80,48 @@ struct MarketResultsView: View {
             .padding(.horizontal, 16)
         }
         .frame(height: 44)
+    }
+
+    /// 结果页一键切换多底材暗金的基底/符文变体
+    private func baseMenuChip(variants: [MarketItem]) -> some View {
+        let baseIdx = (try? store.gameData?.marketBaseIndex()) ?? [:]
+        let current = session.query.type
+        let active = current != nil
+        let currentLabel = current.map { baseIdx[$0]?.name(store.lang) ?? $0 }
+        let title = currentLabel.map { store.t("ios.market.base") + " · " + $0 } ?? store.t("ios.market.base")
+        let apply: (MarketItem?) -> Void = { variant in
+            let nextType = variant?.baseEn
+            guard nextType != current else { return }
+            var q = session.query
+            q.raw = nil
+            q.type = nextType
+            if let variant {
+                q.classCode = variant.classCode
+                q.category = store.gameData?.marketCategory(for: variant.classCode)
+            }
+            rerun { await session.run(store.tradeApi, query: q, league: session.league, sort: session.sort) }
+        }
+        return Menu {
+            menuChoice(store.t("ios.market.noLimit"), selected: current == nil) { apply(nil) }
+            ForEach(variants) { v in
+                if let bEn = v.baseEn {
+                    menuChoice(baseIdx[bEn]?.name(store.lang) ?? bEn, selected: current == bEn) { apply(v) }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(title).lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9.5, weight: .semibold))
+            }
+            .font(.system(size: 13, weight: active ? .semibold : .regular))
+            .foregroundStyle(active ? Palette.goldBright : Palette.fg2)
+            .padding(.horizontal, 12).frame(height: 32)
+            .background(active ? Palette.goldTint : Palette.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(active ? Palette.goldLine : Palette.borderSoft, lineWidth: 0.5))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     /// 结果页一键切换是否腐化（暗金直达搜索与常规搜索均可直接过滤，并与条件页保持同步）
@@ -284,7 +335,7 @@ struct MarketResultsView: View {
             title = store.t("ios.market.sortStat", ["name": store.t(opt.labelKey), "dir": dir])
         } else if s.key.hasPrefix("stat.") {
             let id = String(s.key.dropFirst("stat.".count))
-            let name = store.gameData?.marketStat(id, classCode: classCode).map { MarketText.short($0.text(store.lang)) } ?? id
+            let name = store.gameData?.marketStat(id, classCode: classCode, uniqueName: session.query.name).map { MarketText.short($0.text(store.lang)) } ?? id
             title = store.t("ios.market.sortStat", ["name": name, "dir": dir])
         } else {
             title = store.t("ios.market.sortStat", ["name": s.key, "dir": dir])

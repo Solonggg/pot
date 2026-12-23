@@ -15,6 +15,7 @@ struct MarketBuildView: View {
     @FocusState private var focused: Bool
     @State private var custom: String?
     @State private var customText = ""
+    @State private var customMaxText = ""
     @FocusState private var customFocused: Bool
 
     private var q: String { normalizeForMatch(text) }
@@ -97,6 +98,42 @@ struct MarketBuildView: View {
 
     private var classCode: String? { draft.classCode ?? draft.category.flatMap { MarketText.classCode(for: $0, data: store.gameData) } }
 
+    private var uniqueVariants: [MarketItem] {
+        guard let name = draft.name, !name.isEmpty else { return [] }
+        return (try? store.gameData?.marketUniqueVariants(nameEn: name)) ?? []
+    }
+
+    private var uniqueOwnStats: [MarketStat] {
+        guard let name = draft.name, !name.isEmpty else { return [] }
+        return (try? store.gameData?.marketUniqueStats(nameEn: name, classCode: classCode)) ?? []
+    }
+
+    private var effectiveDefenseTypes: Set<String>? {
+        if draft.name != nil || draft.type != nil {
+            let defs = store.gameData?.marketItemDefenseTypes(nameEn: draft.name, baseEn: draft.type) ?? []
+            return defs.isEmpty ? nil : defs
+        }
+        if let d = draft.defense, !d.isEmpty { return Set(d) }
+        return nil
+    }
+
+    private func baseLabel(_ baseEn: String) -> String {
+        (try? store.gameData?.marketBaseIndex())?[baseEn]?.name(store.lang) ?? baseEn
+    }
+
+    private func selectUniqueVariant(_ variant: MarketItem) {
+        guard let data = store.gameData else { return }
+        let defs = data.marketItemDefenseTypes(nameEn: variant.nameEn, baseEn: variant.baseEn)
+        edit {
+            $0.name = variant.nameEn
+            $0.type = variant.baseEn
+            $0.classCode = variant.classCode
+            $0.category = data.marketCategory(for: variant.classCode)
+            $0.rarity = "unique"
+            $0.applyClass(variant.classCode, defensePref: store.market.defensePref, defenseTypes: defs.isEmpty ? nil : defs)
+        }
+    }
+
     private struct ItemHit: Identifiable {
         let id: String
         let icon: String?
@@ -127,12 +164,13 @@ struct MarketBuildView: View {
             }
             return ItemHit(id: it.id, icon: it.icon, title: it.name(store.lang), subtitle: subtitle, variant: variant,
                            meta: store.t(it.unique ? "ios.market.kindUnique" : "ios.market.kindBase"), pick: {
+                let defs = data.marketItemDefenseTypes(nameEn: it.unique ? it.nameEn : nil, baseEn: it.unique ? it.baseEn : it.nameEn)
                 edit {
                     $0.classCode = it.classCode
                     $0.category = data.marketCategory(for: it.classCode)
                     if it.unique { $0.name = it.nameEn; $0.type = it.baseEn; $0.rarity = "unique" }
                     else { $0.type = it.nameEn; $0.name = nil; if $0.rarity == "unique" { $0.rarity = nil } }
-                    $0.applyClass(it.classCode, defensePref: store.market.defensePref)
+                    $0.applyClass(it.classCode, defensePref: store.market.defensePref, defenseTypes: defs.isEmpty ? nil : defs)
                 }
                 text = ""
             })
@@ -142,8 +180,15 @@ struct MarketBuildView: View {
 
     private var statHits: [MarketStat] {
         guard let data = store.gameData else { return [] }
-        let pool = (try? data.marketAvailableStats(classCode: classCode)) ?? []
-        return Array(pool.filter { $0.searchKey.contains(q) }.prefix(12))
+        let base = (try? data.marketAvailableStats(classCode: classCode, uniqueName: draft.name)) ?? []
+        var hits = base.filter { $0.searchKey.contains(q) }
+        if draft.isUniqueTarget, hits.count < 12 {
+            let seen = Set(base.map(\.statId))
+            let extra = ((try? data.marketTradeCatalogStats()) ?? [])
+                .filter { !seen.contains($0.statId) && $0.searchKey.contains(q) }
+            hits.append(contentsOf: extra.prefix(12 - hits.count))
+        }
+        return Array(hits.prefix(12))
     }
 
     /// 已选物品时词缀在前、物品只列 3 条；没选物品时物品在前
@@ -217,9 +262,16 @@ struct MarketBuildView: View {
             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
     }
 
-    /// 加条件：默认取第三个阶位（不足取最后一个）
+    /// 加条件：普通词缀默认取第三个阶位，合计与暗金自带词缀默认取中档（纯负值区间默认不限，交由用户按需设上下限）
     private func add(_ s: MarketStat) {
-        let pick = s.tiers.isEmpty ? nil : s.tiers[min(s.side == "pseudo" ? 1 : 2, s.tiers.count - 1)].min
+        let isNegativeOnly = s.rollLow != nil && (s.rollHigh ?? 0) <= 0
+        let pick: Double?
+        if isNegativeOnly || s.tiers.isEmpty {
+            pick = nil
+        } else {
+            let idx = (s.side == "pseudo" || s.side == "unique" || s.side == "implicit" || s.side == "enchant") ? 1 : 2
+            pick = s.tiers[min(idx, s.tiers.count - 1)].min
+        }
         edit { $0.conds.append(MarketCond(statId: s.statId, min: pick)) }
     }
 
@@ -276,10 +328,15 @@ struct MarketBuildView: View {
     private func openStatPicker() {
         focused = false
         customFocused = false
+        let uniqueTitle = draft.name.map { name in
+            (try? store.gameData?.marketUniqueIndex())?[name]?.name(store.lang) ?? name
+        }
         store.present {
             MarketStatPickerSheet(
                 classCode: classCode,
                 classTitle: classCode.flatMap { (try? store.gameData?.marketClassIndex())?[$0]?.name(store.lang) },
+                uniqueName: draft.name,
+                uniqueTitle: uniqueTitle,
                 draft: $draft,
                 onAdd: { s in add(s) },
                 onRemove: { id in edit { $0.conds.removeAll { $0.statId == id } } },
@@ -291,7 +348,10 @@ struct MarketBuildView: View {
     // MARK: - 条件
 
     private var editor: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let selectedIds = Set(draft.conds.map(\.statId))
+        let unaddedOwn = draft.name != nil ? uniqueOwnStats.filter { !selectedIds.contains($0.statId) } : []
+        let set = marketFilterSet(classCode: classCode, isUnique: draft.isUniqueTarget, defenseTypes: effectiveDefenseTypes)
+        return VStack(alignment: .leading, spacing: 0) {
             label(store.t("ios.market.item"))
             card { targetRow }
             label(store.t("ios.market.conds") + (draft.conds.isEmpty ? "" : " · \(draft.conds.count)"))
@@ -300,7 +360,14 @@ struct MarketBuildView: View {
                     if i > 0 { Hairline() }
                     condRow(c)
                 }
-                if !draft.conds.isEmpty { Hairline() }
+                if !unaddedOwn.isEmpty {
+                    if !draft.conds.isEmpty { Hairline() }
+                    ForEach(Array(unaddedOwn.enumerated()), id: \.element.statId) { i, s in
+                        if i > 0 { Hairline(indent: 14) }
+                        ownStatQuickRow(s)
+                    }
+                }
+                if !draft.conds.isEmpty || !unaddedOwn.isEmpty { Hairline() }
                 Button(action: openStatPicker) {
                     HStack(spacing: 8) {
                         Image(systemName: "plus.circle").foregroundStyle(Palette.gold)
@@ -312,7 +379,6 @@ struct MarketBuildView: View {
                 }
                 .buttonStyle(.plain)
             }
-            let set = marketFilterSet(classCode: classCode, isUnique: draft.isUniqueTarget)
             if let kind = set.defense, draft.type == nil, draft.name == nil {
                 defenseSection(kind)
             }
@@ -460,7 +526,41 @@ struct MarketBuildView: View {
                 .padding(.horizontal, 14).frame(height: 54).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            if draft.name == nil {
+            if draft.name != nil {
+                let variants = uniqueVariants
+                let singleBase = variants.first?.baseEn ?? draft.type
+                if variants.count > 1 || singleBase != nil {
+                    Hairline()
+                    HStack(spacing: 10) {
+                        Text(store.t("ios.market.base")).font(.system(size: 14.5)).foregroundStyle(Palette.fg)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                tierButton(store.t("ios.market.noLimit"), on: draft.type == nil) {
+                                    edit { $0.type = nil }
+                                }
+                                if variants.count > 1 {
+                                    ForEach(variants) { v in
+                                        if let bEn = v.baseEn {
+                                            tierButton(baseLabel(bEn), on: draft.type == bEn) {
+                                                selectUniqueVariant(v)
+                                            }
+                                        }
+                                    }
+                                } else if let singleBase {
+                                    tierButton(baseLabel(singleBase), on: draft.type == singleBase) {
+                                        if let v = variants.first {
+                                            selectUniqueVariant(v)
+                                        } else {
+                                            edit { $0.type = singleBase }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .padding(.leading, 14).padding(.trailing, 10).frame(height: 50)
+                }
+            } else {
                 Hairline()
                 HStack {
                     Text(store.t("ios.market.rarity")).font(.system(size: 14.5)).foregroundStyle(Palette.fg)
@@ -483,14 +583,47 @@ struct MarketBuildView: View {
         }
     }
 
+    private func ownStatQuickRow(_ s: MarketStat) -> some View {
+        Button { add(s) } label: {
+            HStack(spacing: 8) {
+                MarketSideTag(side: s.side)
+                Text(s.text(store.lang))
+                    .font(.system(size: 14))
+                    .foregroundStyle(Palette.fg)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 6)
+                if let roll = s.rollText {
+                    Text(roll)
+                        .font(.system(size: 12.5).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                        .lineLimit(1)
+                }
+                Image(systemName: "plus.circle")
+                    .font(.system(size: 18))
+                    .foregroundStyle(Palette.gold)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPressStyle())
+        .accessibilityLabel(store.t("ios.market.addCond"))
+    }
+
     private func condRow(_ c: MarketCond) -> some View {
-        let stat = store.gameData?.marketStat(c.statId, classCode: classCode)
+        let stat = store.gameData?.marketStat(c.statId, classCode: classCode, uniqueName: draft.name)
+        let allowSignedBounds = draft.isUniqueTarget || c.max != nil || (stat?.rollLow ?? 0) < 0 || (c.min ?? 0) < 0
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 MarketSideTag(side: stat?.side ?? "")
                 Text(stat?.text(store.lang) ?? c.statId).font(.system(size: 14.5)).foregroundStyle(Palette.fg).lineLimit(2)
                 Spacer(minLength: 0)
-                Text(MarketText.condValue(c)).font(.system(size: 14, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.goldBright)
+                if let roll = stat?.rollText, MarketText.condValue(c).isEmpty {
+                    Text(roll).font(.system(size: 12.5).monospacedDigit()).foregroundStyle(Palette.muted)
+                } else {
+                    Text(MarketText.condValue(c)).font(.system(size: 14, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.goldBright)
+                }
                 Button { edit { $0.conds.removeAll { $0.statId == c.statId } } } label: {
                     Image(systemName: "xmark").font(.system(size: 13)).foregroundStyle(Palette.faint).frame(width: 40, height: 36).contentShape(Rectangle())
                 }
@@ -508,17 +641,19 @@ struct MarketBuildView: View {
                         }
                     }
                     ForEach(stat?.tiers ?? [], id: \.self) { t in
-                        let selected = c.min == t.min
+                        let selected = c.min == t.min && c.max == nil
                         tierButton(t.tier > 0 ? "T\(t.tier) \(MarketText.num(t.min))+" : "≥ \(MarketText.num(t.min))", on: selected) {
                             edit {
                                 if let idx = $0.conds.firstIndex(where: { $0.statId == c.statId }) {
                                     $0.conds[idx].min = selected ? nil : t.min
+                                    $0.conds[idx].max = nil
                                 }
                             }
                         }
                     }
                     tierButton(store.t("ios.market.custom"), on: custom == c.statId) {
                         customText = c.min.map(MarketText.editableNum) ?? ""
+                        customMaxText = c.max.map(MarketText.editableNum) ?? ""
                         custom = c.statId
                         customFocused = true
                     }
@@ -527,14 +662,24 @@ struct MarketBuildView: View {
             if custom == c.statId {
                 HStack(spacing: 8) {
                     TextField(store.t("ios.market.min"), text: $customText)
-                        .keyboardType(.decimalPad).focused($customFocused)
+                        .keyboardType(allowSignedBounds ? .numbersAndPunctuation : .decimalPad).focused($customFocused)
                         .font(.system(size: 15).monospacedDigit()).foregroundStyle(Palette.fg).tint(Palette.gold)
                         .padding(.horizontal, 12).frame(height: 40)
                         .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
+                    if allowSignedBounds {
+                        TextField(store.t("ios.market.max"), text: $customMaxText)
+                            .keyboardType(.numbersAndPunctuation)
+                            .font(.system(size: 15).monospacedDigit()).foregroundStyle(Palette.fg).tint(Palette.gold)
+                            .padding(.horizontal, 12).frame(height: 40)
+                            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
+                    }
                     Button {
                         edit {
                             if let idx = $0.conds.firstIndex(where: { $0.statId == c.statId }) {
                                 $0.conds[idx].min = StepPicker.parse(customText, bounds: nil)
+                                if allowSignedBounds {
+                                    $0.conds[idx].max = StepPicker.parse(customMaxText, bounds: nil)
+                                }
                             }
                         }
                         custom = nil
@@ -622,7 +767,7 @@ struct MarketBuildView: View {
     }
 }
 
-/// 前缀 / 后缀 / 合计小标签（无硬框，轻通透底）
+/// 前缀 / 后缀 / 合计 / 自带 / 固有 / 附魔小标签（无硬框，轻通透底）
 struct MarketSideTag: View {
     @Environment(AppStore.self) private var store
     let side: String
@@ -632,6 +777,9 @@ struct MarketSideTag: View {
         case "prefix": ("ios.craft.prefix", Palette.magic)
         case "suffix": ("ios.craft.suffix", Palette.gold)
         case "pseudo": ("ios.market.total", Palette.fg2)
+        case "unique": ("ios.market.ownMod", Palette.unique)
+        case "implicit": ("ios.market.implicit", Palette.magic)
+        case "enchant": ("ios.market.src.enchant", PoeColor.enchant)
         default: ("", Palette.fg2)
         }
         if !key.isEmpty {
@@ -785,20 +933,33 @@ struct StepPicker: View {
     }
 }
 
-/// 手动添加词缀条件弹层：已选物品分类时仅列出该分类会有的词缀（前缀 / 后缀 / 适用合计），支持搜索与多选
+/// 手动添加词缀条件弹层：已选暗金时优先展示自带波动词缀并支持检索固有/附魔/交易站全量词缀；已选分类时列出该分类前缀/后缀/适用合计
 struct MarketStatPickerSheet: View {
     @Environment(AppStore.self) private var store
     let classCode: String?
     let classTitle: String?
+    var uniqueName: String? = nil
+    var uniqueTitle: String? = nil
     @Binding var draft: MarketQuery
     let onAdd: (MarketStat) -> Void
     let onRemove: (String) -> Void
     let onPickClass: () -> Void
     @State private var filterText = ""
     @State private var sideTab = "all"
+    @State private var initializedTab = false
+
+    private var ownStats: [MarketStat] {
+        guard let uniqueName, !uniqueName.isEmpty else { return [] }
+        return (try? store.gameData?.marketUniqueStats(nameEn: uniqueName, classCode: classCode)) ?? []
+    }
 
     private var allStats: [MarketStat] {
-        (try? store.gameData?.marketAvailableStats(classCode: classCode)) ?? []
+        (try? store.gameData?.marketAvailableStats(classCode: classCode, uniqueName: uniqueName)) ?? []
+    }
+
+    private var catalogStats: [MarketStat] {
+        guard uniqueName != nil else { return [] }
+        return (try? store.gameData?.marketTradeCatalogStats()) ?? []
     }
 
     private var hasPrefix: Bool { allStats.contains { $0.side == "prefix" } }
@@ -807,6 +968,23 @@ struct MarketStatPickerSheet: View {
 
     private var filtered: [MarketStat] {
         let q = normalizeForMatch(filterText.trimmingCharacters(in: .whitespaces))
+        if uniqueName != nil {
+            switch sideTab {
+            case "own":
+                return q.isEmpty ? ownStats : ownStats.filter { $0.searchKey.contains(q) }
+            case "implicit", "enchant":
+                let ownMatches = ownStats.filter { $0.side == sideTab && (q.isEmpty || $0.searchKey.contains(q)) }
+                let ownIds = Set(ownMatches.map(\.statId))
+                let extra = catalogStats.filter { $0.side == sideTab && !ownIds.contains($0.statId) && (q.isEmpty || $0.searchKey.contains(q)) }
+                return Array((ownMatches + extra).prefix(80))
+            default:
+                if q.isEmpty { return allStats }
+                let primary = allStats.filter { $0.searchKey.contains(q) }
+                let seen = Set(primary.map(\.statId))
+                let extra = catalogStats.filter { !seen.contains($0.statId) && $0.searchKey.contains(q) }
+                return Array((primary + extra).prefix(80))
+            }
+        }
         return allStats.filter { s in
             if sideTab != "all" && s.side != sideTab { return false }
             if !q.isEmpty && !s.searchKey.contains(q) { return false }
@@ -815,6 +993,14 @@ struct MarketStatPickerSheet: View {
     }
 
     private var sideTabs: [(value: String, title: String)] {
+        if uniqueName != nil {
+            var tabs: [(value: String, title: String)] = []
+            if !ownStats.isEmpty { tabs.append(("own", store.t("ios.market.ownMod"))) }
+            tabs.append(("enchant", store.t("ios.market.src.enchant")))
+            tabs.append(("implicit", store.t("ios.market.implicit")))
+            tabs.append(("all", store.t("ios.builds.scope.all")))
+            return tabs
+        }
         var tabs: [(value: String, title: String)] = [("all", store.t("ios.builds.scope.all"))]
         if hasPrefix { tabs.append(("prefix", store.t("ios.craft.prefix"))) }
         if hasSuffix { tabs.append(("suffix", store.t("ios.craft.suffix"))) }
@@ -829,14 +1015,16 @@ struct MarketStatPickerSheet: View {
                 Text(store.t("ios.market.addCond"))
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Palette.fg)
-                if let classTitle {
+                if let uniqueTitle {
+                    TagLabel(text: uniqueTitle, color: Palette.unique)
+                } else if let classTitle {
                     TagLabel(text: classTitle, color: Palette.gold)
                 }
                 Spacer()
                 SheetCloseButton { store.dismissSheet() }
             }
 
-            if classCode == nil {
+            if classCode == nil && uniqueName == nil {
                 Button(action: onPickClass) {
                     HStack(spacing: 8) {
                         Image(systemName: "line.3.horizontal.decrease")
@@ -881,13 +1069,18 @@ struct MarketStatPickerSheet: View {
             .background(Palette.surface, in: Capsule())
             .overlay(Capsule().strokeBorder(Palette.borderSoft, lineWidth: 0.5))
 
-            if classCode != nil && (hasPrefix || hasSuffix) {
+            if uniqueName != nil || (classCode != nil && (hasPrefix || hasSuffix)) {
                 PotSegment(options: sideTabs, selection: $sideTab)
             }
 
             statScrollList(selectedIds: selectedIds)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear {
+            guard !initializedTab else { return }
+            initializedTab = true
+            if uniqueName != nil && !ownStats.isEmpty { sideTab = "own" }
+        }
     }
 
     private func statScrollList(selectedIds: Set<String>) -> some View {
@@ -914,6 +1107,12 @@ struct MarketStatPickerSheet: View {
                                     .lineLimit(2)
                                     .multilineTextAlignment(.leading)
                                 Spacer(minLength: 6)
+                                if let roll = s.rollText {
+                                    Text(roll)
+                                        .font(.system(size: 12).monospacedDigit())
+                                        .foregroundStyle(Palette.muted)
+                                        .lineLimit(1)
+                                }
                                 Image(systemName: added ? "checkmark.circle.fill" : "plus.circle")
                                     .font(.system(size: 18))
                                     .foregroundStyle(added ? Palette.success : Palette.gold)

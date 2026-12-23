@@ -100,7 +100,15 @@ struct MarketQuery: Codable, Hashable {
         }
         for (id, on) in flags ?? [:] { groups["misc_filters", default: [:]][id] = ["option": on ? "true" : "false"] }
         if let defense {
-            for id in ["ar", "ev", "es"] { groups["equipment_filters", default: [:]][id] = defense.contains(id) ? ["min": 1] : ["max": 0] }
+            for id in ["ar", "ev", "es"] {
+                if defense.contains(id) {
+                    if groups["equipment_filters"]?[id] == nil {
+                        groups["equipment_filters", default: [:]][id] = ["min": 1]
+                    }
+                } else {
+                    groups["equipment_filters", default: [:]][id] = ["max": 0]
+                }
+            }
         }
         var filters: [String: Any] = [:]
         for (group, f) in groups where !f.isEmpty { filters[group] = ["filters": f] }
@@ -148,11 +156,19 @@ struct MarketQuery: Codable, Hashable {
                 if range.min != nil || range.max != nil { ranges[group + "." + id] = range }
             }
         }
-        // 护甲、闪避、护盾都是「≥1 或 ≤0」时还原成防御类型
+        // 护甲、闪避、护盾全齐且每项要么「≤0」要么「≥n」时还原防御类型；手填的具体防御下限（>1）继续保留在 ranges 中
         let defs = ["ar", "ev", "es"].map { ranges["equipment_filters." + $0] }
-        if defs.allSatisfy({ $0 == MarketRange(min: 1) || $0 == MarketRange(max: 0) }) {
-            out.defense = ["ar", "ev", "es"].filter { ranges["equipment_filters." + $0]?.min == 1 }
-            for id in ["ar", "ev", "es"] { ranges["equipment_filters." + id] = nil }
+        if defs.allSatisfy({ r in
+            guard let r else { return false }
+            return r == MarketRange(max: 0) || (r.max == nil && (r.min ?? 0) >= 1)
+        }) {
+            out.defense = ["ar", "ev", "es"].filter { (ranges["equipment_filters." + $0]?.min ?? 0) >= 1 }
+            for id in ["ar", "ev", "es"] {
+                let key = "equipment_filters." + id
+                if ranges[key] == MarketRange(min: 1) || ranges[key] == MarketRange(max: 0) {
+                    ranges[key] = nil
+                }
+            }
         }
         out.ranges = ranges.isEmpty ? nil : ranges
         var flags: [String: Bool] = [:]

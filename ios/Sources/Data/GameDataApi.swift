@@ -660,7 +660,7 @@ final class GameDataApi: @unchecked Sendable {
     func cached<T>(_ key: String, _ load: () throws -> T) throws -> T {
         lock.lock()
         defer { lock.unlock() }
-        if let hit = cache[key] as? T { return hit }
+        if let raw = cache[key], let hit = raw as? T { return hit }
         let value = try load()
         cache[key] = value
         return value

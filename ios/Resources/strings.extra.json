@@ -1014,6 +1014,21 @@
   "tw": "最小值",
   "en": "Minimum"
  },
+ "ios.market.max": {
+  "cn": "最大值",
+  "tw": "最大值",
+  "en": "Maximum"
+ },
+ "ios.market.base": {
+  "cn": "基底",
+  "tw": "基底",
+  "en": "Base"
+ },
+ "ios.market.ownMod": {
+  "cn": "自带",
+  "tw": "自帶",
+  "en": "Unique"
+ },
  "ios.market.done": {
   "cn": "完成",
   "tw": "完成",

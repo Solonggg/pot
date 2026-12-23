@@ -46,6 +46,7 @@ enum MarketText {
         var s = text.replacing(/[+\-]?#%?/) { _ in "" }
         s = s.replacing(/\s+/) { _ in " " }.trimmingCharacters(in: .whitespaces)
         if s.hasPrefix("to ") { s.removeFirst(3) }
+        if s.hasPrefix("有个") || s.hasPrefix("有個") { s.removeFirst(2) }
         return s
     }
 
@@ -59,8 +60,8 @@ enum MarketText {
     }
 
     /// 条件短标签：「生命上限 ≥ 100」，合计属性前加「合计」
-    @MainActor static func cond(_ c: MarketCond, _ store: AppStore, classCode: String?) -> String {
-        let stat = store.gameData?.marketStat(c.statId, classCode: classCode)
+    @MainActor static func cond(_ c: MarketCond, _ store: AppStore, classCode: String?, uniqueName: String? = nil) -> String {
+        let stat = store.gameData?.marketStat(c.statId, classCode: classCode, uniqueName: uniqueName)
         var name = stat.map { short($0.text(store.lang)) } ?? c.statId
         if stat?.side == "pseudo" { name = store.t("ios.market.total") + " " + name }
         let v = condValue(c)
@@ -93,12 +94,21 @@ enum MarketText {
 
     /// 搜索标题：对象 · 条件…
     @MainActor static func title(_ q: MarketQuery, _ store: AppStore) -> String {
-        ([target(q, store)] + q.conds.map { cond($0, store, classCode: q.classCode) }).joined(separator: " · ")
+        ([target(q, store)] + q.conds.map { cond($0, store, classCode: q.classCode, uniqueName: q.name) }).joined(separator: " · ")
     }
 
     /// 防御类型、物品属性、物品状态的短标签：「闪避+能量护盾」「每秒物理伤害 ≥ 300」「已腐化 · 否」
     @MainActor static func filterChips(_ q: MarketQuery, _ store: AppStore, includeCorrupted: Bool = true) -> [String] {
-        let set = marketFilterSet(classCode: q.classCode ?? q.category.flatMap { classCode(for: $0, data: store.gameData) }, isUnique: q.isUniqueTarget)
+        let resolvedClass = q.classCode ?? q.category.flatMap { classCode(for: $0, data: store.gameData) }
+        let defenseTypes: Set<String>? = if q.name != nil || q.type != nil {
+            {
+                let defs = store.gameData?.marketItemDefenseTypes(nameEn: q.name, baseEn: q.type) ?? []
+                return defs.isEmpty ? nil : defs
+            }()
+        } else {
+            q.defense.flatMap { $0.isEmpty ? nil : Set($0) }
+        }
+        let set = marketFilterSet(classCode: resolvedClass, isUnique: q.isUniqueTarget, defenseTypes: defenseTypes)
         var out: [String] = []
         if let d = q.defense { out.append(d.map { store.t("ios.market.f." + $0) }.joined(separator: "+")) }
         for def in set.attrs + set.more {
@@ -211,10 +221,15 @@ struct MarketScreen: View {
                 q.classCode = q.category.flatMap { MarketText.classCode(for: $0, data: store.gameData) }
                 run(q, league: league)
             } else if d.bool(forKey: "pot.marketBuild") {
-                let code = d.string(forKey: "pot.marketClass") ?? "Belt"
-                var q = MarketQuery(category: store.gameData?.marketCategory(for: code) ?? marketCategories[code], classCode: code)
-                q.applyClass(code, defensePref: store.market.defensePref)
-                openBuild(q, fresh: false)
+                if let uniqueName = d.string(forKey: "pot.marketUnique"), !uniqueName.isEmpty {
+                    let q = GameDataApi.uniqueMarketQuery(nameEn: uniqueName, baseEn: d.string(forKey: "pot.marketBase"), data: store.gameData)
+                    openBuild(q, fresh: false)
+                } else {
+                    let code = d.string(forKey: "pot.marketClass") ?? "Belt"
+                    var q = MarketQuery(category: store.gameData?.marketCategory(for: code) ?? marketCategories[code], classCode: code)
+                    q.applyClass(code, defensePref: store.market.defensePref)
+                    openBuild(q, fresh: false)
+                }
             }
         }
         #endif

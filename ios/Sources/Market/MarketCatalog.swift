@@ -78,7 +78,7 @@ struct MarketSocketable: Hashable {
     func name(_ lang: Lang) -> String { pick(lang, en: nameEn, tw: nameTw, cn: nameCn) }
 }
 
-/// 能做条件的词缀：side 为 prefix / suffix / pseudo；文字把数值换成 #
+/// 能做条件的词缀：side 为 prefix / suffix / pseudo / implicit / enchant / unique；文字把数值换成 #
 struct MarketStat: Hashable, Identifiable {
     let statId: String
     let side: String
@@ -86,6 +86,11 @@ struct MarketStat: Hashable, Identifiable {
     let textCn, textTw: String?
     let tiers: [MarketTier]
     let searchKey: String
+    /// 暗金自带词缀的官方波动区间说明（如 "40–60"、"1–3"），非暗金为 nil
+    var rollText: String? = nil
+    /// 波动区间的下限与上限（用于判断负值范围与是否需要展示最大值输入）
+    var rollLow: Double? = nil
+    var rollHigh: Double? = nil
     var id: String { statId }
     func text(_ lang: Lang) -> String { pick(lang, en: textEn, tw: textTw, cn: textCn) }
 }
@@ -534,22 +539,296 @@ extension GameDataApi {
         }
     }
 
-    /// 某类别可选的全部词缀：已选类别时仅返回该类别会有的词缀及适用合计属性；未选类别时仅返回合计属性
-    func marketAvailableStats(classCode: String?) throws -> [MarketStat] {
-        guard let code = classCode else { return try marketPseudoStats() }
-        return try marketStats(classCode: code) + marketPseudoStats(for: code)
+    /// 同名传奇的全部可选底材/符文变体（按常规底材 → 符锻/符炼/多底材有序返回）
+    func marketUniqueVariants(nameEn: String) throws -> [MarketItem] {
+        try cached("marketUniqueVariants|" + nameEn) {
+            try marketItems().filter { $0.unique && $0.nameEn == nameEn }
+        }
     }
 
-    /// 条件里的 statId → 词缀（本类别词缀、合计属性，都没有时查交易站目录并按 statId 缓存）
-    func marketStat(_ statId: String, classCode: String?) -> MarketStat? {
+    /// 暗金或指定底材自带的防御类型集合（"ar" / "ev" / "es" / "ward"），用于市集条件页按实有面板展示护甲/闪避/护盾/结界数值过滤
+    func marketItemDefenseTypes(nameEn: String?, baseEn: String?) -> Set<String> {
+        let key = "marketItemDefenseTypes|\(nameEn ?? "")|\(baseEn ?? "")"
+        let hit: Set<String>? = try? cached(key) { () -> Set<String> in
+            func parse(_ lines: [Line]) -> Set<String> {
+                var defs = Set<String>()
+                for ln in lines where ln.k == "prop" {
+                    let text = (ln.s ?? []).map(\.t).joined()
+                    if text.contains("Armour:") { defs.insert("ar") }
+                    if text.contains("Evasion Rating:") { defs.insert("ev") }
+                    if text.contains("Energy Shield:") { defs.insert("es") }
+                    if text.contains("Ward:") { defs.insert("ward") }
+                }
+                return defs
+            }
+            var defs = Set<String>()
+            if let nameEn, !nameEn.isEmpty, let detail = (try? uniqueDetails())?[nameEn] {
+                defs.formUnion(parse(detail.en.lines))
+            }
+            if defs.isEmpty, let baseEn, !baseEn.isEmpty, let detail = (try? baseDetailsByEn())?[baseEn] {
+                defs.formUnion(parse(detail.en.lines))
+            }
+            return defs
+        }
+        return hit ?? []
+    }
+
+    private struct StatTemplateRow {
+        let hash: String
+        let textEn: String
+        let textCn: String?
+        let textTw: String?
+        let searchKey: String
+    }
+
+    private struct StatTemplateIndex {
+        let explicitExact: [String: StatTemplateRow]
+        let explicitCompact: [String: StatTemplateRow]
+        let implicitExact: [String: StatTemplateRow]
+        let implicitCompact: [String: StatTemplateRow]
+        let enchantExact: [String: StatTemplateRow]
+        let enchantCompact: [String: StatTemplateRow]
+    }
+
+    private static func normStatKey(_ s: String) -> String {
+        s.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacing(/\s+/) { _ in " " }
+            .lowercased()
+    }
+
+    private static func compactStatKey(_ s: String) -> String {
+        s.replacing(/\s+/) { _ in "" }.lowercased()
+    }
+
+    private static func cleanStatDisplay(_ s: String) -> String {
+        s.replacing(/\s*\n\s*/) { _ in " " }.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func marketStatTemplateIndex() throws -> StatTemplateIndex {
+        try cached("marketStatTemplateIndex") {
+            var expE: [String: StatTemplateRow] = [:], expC: [String: StatTemplateRow] = [:]
+            var impE: [String: StatTemplateRow] = [:], impC: [String: StatTemplateRow] = [:]
+            var encE: [String: StatTemplateRow] = [:], encC: [String: StatTemplateRow] = [:]
+            for r in try db.rows("""
+                SELECT hash, text_en, text_cn, text_tw, search_key, in_explicit, in_implicit, in_enchant
+                FROM modifier_stat
+                WHERE in_explicit = 1 OR in_implicit = 1 OR in_enchant = 1
+                ORDER BY translated DESC, sort
+                """) {
+                guard let hash = r[0], let en = r[1], !en.isEmpty else { continue }
+                let row = StatTemplateRow(
+                    hash: hash,
+                    textEn: Self.cleanStatDisplay(en),
+                    textCn: r[2].map(Self.cleanStatDisplay),
+                    textTw: r[3].map(Self.cleanStatDisplay),
+                    searchKey: r[4] ?? ""
+                )
+                let nk = Self.normStatKey(en)
+                let ck = Self.compactStatKey(en)
+                if r[5] == "1" {
+                    if expE[nk] == nil { expE[nk] = row }
+                    if expC[ck] == nil { expC[ck] = row }
+                }
+                if r[6] == "1" {
+                    if impE[nk] == nil { impE[nk] = row }
+                    if impC[ck] == nil { impC[ck] = row }
+                }
+                if r[7] == "1" {
+                    if encE[nk] == nil { encE[nk] = row }
+                    if encC[ck] == nil { encC[ck] = row }
+                }
+            }
+            return StatTemplateIndex(
+                explicitExact: expE, explicitCompact: expC,
+                implicitExact: impE, implicitCompact: impC,
+                enchantExact: encE, enchantCompact: encC
+            )
+        }
+    }
+
+    /// 按暗金官方波动区间生成 2–4 个顺手快捷下限档位（如 1–3 → 2/3；40–60 → 45/50/55/60；50–100 → 65/75/90/100）
+    private static func uniqueQuickTiers(lo: Double, hi: Double) -> [MarketTier] {
+        let low = min(lo, hi), high = max(lo, hi)
+        guard high > low else { return [] }
+        let span = high - low
+        let isInt = low == low.rounded() && high == high.rounded()
+        var vals: [Double] = []
+        if isInt && span <= 1 && low < 0 {
+            vals = [low, (low + span * 0.25), (low + span * 0.5), (low + span * 0.75)]
+                .map { ($0 * 10).rounded() / 10 }
+        } else if isInt && span <= 5 {
+            let start = (low > 0 && span >= 2) ? Int(low) + 1 : Int(low)
+            vals = (start...Int(high)).map(Double.init)
+        } else if isInt {
+            let step: Double = span >= 100 ? 10 : span >= 30 ? 5 : 1
+            func roundStep(_ x: Double) -> Double { (x / step).rounded() * step }
+            let raw = [roundStep(low + span * 0.25), roundStep(low + span * 0.5), roundStep(low + span * 0.75), high]
+            vals = raw.filter { $0 > low && $0 <= high }
+        } else {
+            let raw = [low + span * 0.25, low + span * 0.5, low + span * 0.75, high]
+            vals = raw.map { ($0 * 10).rounded() / 10 }.filter { $0 >= low && $0 <= high }
+        }
+        var dedup: [Double] = []
+        for v in vals where !dedup.contains(v) { dedup.append(v) }
+        return dedup.map { MarketTier(tier: 0, min: $0) }
+    }
+
+    /// 单件暗金自带的可波动固有/附魔/显性词缀（直接匹配交易站 modifier_stat，并按底材类别规范化局部防御/攻击 hash）
+    func marketUniqueStats(nameEn: String, classCode: String?) throws -> [MarketStat] {
+        let cacheKey = "marketUniqueStats|\(nameEn)|\(classCode ?? "")"
+        return try cached(cacheKey) {
+            guard let detail = (try? uniqueDetails())?[nameEn] else { return [] }
+            let idx = try marketStatTemplateIndex()
+            let uniqueRangeRe = /\(\s*(-?\d+(?:\.\d+)?)\s*[–\-—]\s*(-?\d+(?:\.\d+)?)\s*\)/
+            let numRe = /(^|[^A-Za-z0-9])(-?\d+(?:\.\d+)?)(?![A-Za-z0-9])/
+            var seen = Set<String>()
+            var out: [MarketStat] = []
+
+            for ln in detail.en.lines {
+                let kind = ln.k
+                guard kind == "implicit" || kind == "enchant" || kind == "explicit" else { continue }
+                let text = (ln.s ?? []).map(\.t).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !text.isEmpty, !text.hasPrefix("["), !text.contains("(Hidden)") else { continue }
+
+                let rangeMatches = text.matches(of: uniqueRangeRe)
+                guard !rangeMatches.isEmpty else { continue }
+                let pairs: [(Double, Double)] = rangeMatches.compactMap { m in
+                    guard let a = Double(m.1), let b = Double(m.2) else { return nil }
+                    return (a, b)
+                }
+                guard !pairs.isEmpty else { continue }
+
+                let tRangeOnly = text.replacing(uniqueRangeRe) { _ in "#" }
+                let tAllNum = tRangeOnly.replacing(numRe) { "\($0.1)#" }
+                var candidates: [String] = []
+                func push(_ s: String) {
+                    let k = Self.normStatKey(s)
+                    if !candidates.contains(k) { candidates.append(k) }
+                }
+                for base in [tRangeOnly, tAllNum] {
+                    let noPlus = base.replacingOccurrences(of: "+#", with: "#")
+                    push(base)
+                    push(noPlus)
+                    push(base.replacingOccurrences(of: "-#", with: "+#"))
+                    push(base.replacingOccurrences(of: "reduced", with: "increased"))
+                    push(base.replacingOccurrences(of: "less", with: "more"))
+                    push(base.replacingOccurrences(of: "slower", with: "faster"))
+                    push(base.replacingOccurrences(of: "fewer", with: "more"))
+                    if base.lowercased().contains("charm slots") {
+                        let singular = base.replacingOccurrences(of: "Charm Slots", with: "Charm Slot", options: .caseInsensitive)
+                        let noPlusSingular = noPlus.replacingOccurrences(of: "Charm Slots", with: "Charm Slot", options: .caseInsensitive)
+                        push(singular)
+                        push(noPlusSingular)
+                        push(noPlusSingular + " (Global)")
+                    }
+                }
+
+                let scopes: [(scope: String, exact: [String: StatTemplateRow], compact: [String: StatTemplateRow])] = switch kind {
+                case "implicit":
+                    [("implicit", idx.implicitExact, idx.implicitCompact), ("explicit", idx.explicitExact, idx.explicitCompact)]
+                case "enchant":
+                    [("enchant", idx.enchantExact, idx.enchantCompact), ("explicit", idx.explicitExact, idx.explicitCompact)]
+                default:
+                    [("explicit", idx.explicitExact, idx.explicitCompact)]
+                }
+
+                var hit: (scope: String, row: StatTemplateRow)?
+                outer: for sc in scopes {
+                    for c in candidates {
+                        if let r = sc.exact[c] { hit = (sc.scope, r); break outer }
+                    }
+                    for c in candidates {
+                        let ck = Self.compactStatKey(c)
+                        if let r = sc.compact[ck] { hit = (sc.scope, r); break outer }
+                    }
+                }
+                guard let hit else { continue }
+
+                let rawStatId = hit.scope + "." + hit.row.hash
+                let statId = hit.scope == "explicit" ? canonicalMarketStatId(rawStatId, classCode: classCode) : rawStatId
+                guard seen.insert(statId).inserted else { continue }
+
+                let lo = pairs.count == 2 ? (pairs[0].0 + pairs[1].0) / 2 : pairs[0].0
+                let hi = pairs.count == 2 ? (pairs[0].1 + pairs[1].1) / 2 : pairs[0].1
+                let rollText = pairs.map { "\(MarketText.num($0.0))–\(MarketText.num($0.1))" }.joined(separator: " / ")
+                let side = kind == "implicit" ? "implicit" : kind == "enchant" ? "enchant" : "unique"
+                let key = mergeKeys([hit.row.searchKey, normalizeForMatch(hit.row.textEn), hit.row.textCn.map(normalizeForMatch), hit.row.textTw.map(normalizeForMatch)])
+                out.append(MarketStat(
+                    statId: statId,
+                    side: side,
+                    textEn: hit.row.textEn,
+                    textCn: hit.row.textCn,
+                    textTw: hit.row.textTw,
+                    tiers: Self.uniqueQuickTiers(lo: lo, hi: hi),
+                    searchKey: key,
+                    rollText: rollText,
+                    rollLow: min(lo, hi),
+                    rollHigh: max(lo, hi)
+                ))
+            }
+            return out
+        }
+    }
+
+    /// 交易站全量显性/固有/附魔词缀目录（供暗金搜索涂油附魔、腐化附魔、随机池词缀如莫里奥/直面黑暗/妄想症时按关键词检索）
+    func marketTradeCatalogStats() throws -> [MarketStat] {
+        try cached("marketTradeCatalogStats") {
+            var seen = Set<String>()
+            var out: [MarketStat] = []
+            for r in try db.rows("""
+                SELECT hash, text_en, text_cn, text_tw, search_key, in_explicit, in_implicit, in_enchant
+                FROM modifier_stat
+                WHERE in_explicit = 1 OR in_implicit = 1 OR in_enchant = 1
+                ORDER BY translated DESC, sort
+                """) {
+                guard let hash = r[0], let rawEn = r[1], !rawEn.isEmpty else { continue }
+                let en = Self.cleanStatDisplay(rawEn)
+                let cn = r[2].map(Self.cleanStatDisplay)
+                let tw = r[3].map(Self.cleanStatDisplay)
+                let key = mergeKeys([r[4], normalizeForMatch(en), cn.map(normalizeForMatch), tw.map(normalizeForMatch)])
+                func emit(_ scope: String, side: String) {
+                    let id = scope + "." + hash
+                    guard seen.insert(id).inserted else { return }
+                    out.append(MarketStat(statId: id, side: side, textEn: en, textCn: cn, textTw: tw, tiers: [], searchKey: key))
+                }
+                if r[5] == "1" { emit("explicit", side: "") }
+                if r[6] == "1" { emit("implicit", side: "implicit") }
+                if r[7] == "1" { emit("enchant", side: "enchant") }
+            }
+            return out
+        }
+    }
+
+    /// 某类别可选的全部词缀：已选暗金时将该暗金自带波动词缀排在最前；其余返回该类别词缀与适用合计属性
+    func marketAvailableStats(classCode: String?, uniqueName: String? = nil) throws -> [MarketStat] {
+        let base: [MarketStat] = if let code = classCode {
+            try marketStats(classCode: code) + marketPseudoStats(for: code)
+        } else {
+            try marketPseudoStats()
+        }
+        guard let uniqueName, !uniqueName.isEmpty else { return base }
+        let own = (try? marketUniqueStats(nameEn: uniqueName, classCode: classCode)) ?? []
+        guard !own.isEmpty else { return base }
+        let ownIds = Set(own.map(\.statId))
+        return own + base.filter { !ownIds.contains($0.statId) }
+    }
+
+    /// 条件里的 statId → 词缀（暗金自带词缀优先，再查本类别词缀、合计属性，都没有时查交易站目录并按 statId 缓存）
+    func marketStat(_ statId: String, classCode: String?, uniqueName: String? = nil) -> MarketStat? {
         let canonical = canonicalMarketStatId(statId, classCode: classCode)
+        if let uniqueName, !uniqueName.isEmpty,
+           let hit = (try? marketUniqueStats(nameEn: uniqueName, classCode: classCode))?.first(where: { $0.statId == canonical || $0.statId == statId }) {
+            return hit
+        }
         if let code = classCode, let hit = (try? marketStats(classCode: code))?.first(where: { $0.statId == canonical }) { return hit }
         if let hit = (try? marketPseudoStats())?.first(where: { $0.statId == canonical }) { return hit }
         let box = try? cached("marketStatFallback|" + canonical) { () -> StatBox in
             let hash = canonical.split(separator: ".").last.map(String.init) ?? canonical
             guard let r = try db.rows("SELECT text_en, text_cn, text_tw, search_key FROM modifier_stat WHERE hash = ? ORDER BY translated DESC LIMIT 1", [hash]).first,
                   let en = r[0] else { return StatBox(stat: nil) }
-            return StatBox(stat: MarketStat(statId: canonical, side: canonical.hasPrefix("pseudo.") ? "pseudo" : "", textEn: en, textCn: r[1], textTw: r[2],
+            let side = canonical.hasPrefix("pseudo.") ? "pseudo" : canonical.hasPrefix("implicit.") ? "implicit" : canonical.hasPrefix("enchant.") ? "enchant" : ""
+            return StatBox(stat: MarketStat(statId: canonical, side: side, textEn: Self.cleanStatDisplay(en),
+                                            textCn: r[1].map(Self.cleanStatDisplay), textTw: r[2].map(Self.cleanStatDisplay),
                                             tiers: [], searchKey: r[3] ?? ""))
         }
         return box?.stat

@@ -51,6 +51,10 @@ private func range(_ id: String, _ label: String, _ values: [Double], group: Str
 }
 
 private let quality = range("quality", "ios.market.f.quality", [10, 15, 20], group: "type_filters")
+private let armourRange = range("ar", "ios.market.f.ar", [100, 200, 400, 600, 800, 1000])
+private let evasionRange = range("ev", "ios.market.f.ev", [100, 200, 400, 600, 800, 1000])
+private let esRange = range("es", "ios.market.f.es", [50, 100, 200, 300, 400, 500])
+private let wardRange = range("ward", "ios.market.f.ward", [100, 200, 300])
 private let reqLevel = MarketRangeDef(key: "req_filters.lvl", label: "ios.market.f.reqLevel", values: [40, 50, 60, 70, 80], atMost: true, bounds: 1...100)
 private let corrupted = MarketFlagDef(id: "corrupted", label: "ios.market.f.corrupted", twice: true)
 private let sanctified = MarketFlagDef(id: "sanctified", label: "ios.market.f.sanctified")
@@ -60,8 +64,18 @@ private let fractured = MarketFlagDef(id: "fractured_item", label: "ios.market.f
 /// 能开插槽的至少有 1 个，从 2 起才有筛选意义
 private let sockets = MarketRangeDef(key: "equipment_filters.rune_sockets", label: "ios.market.f.sockets", values: [2, 3, 4, 5, 6], bounds: 2...6)
 
-/// 物品类别 → 常用条件；未限定类别或兜底类别仍保留通用「被腐化」筛选；传奇物品隐藏不适用的分裂/渎灵并确保始终包含「被腐化」
-func marketFilterSet(classCode: String?, isUnique: Bool = false) -> MarketFilterSet {
+private func defenceRanges(for types: Set<String>) -> [MarketRangeDef] {
+    var out: [MarketRangeDef] = []
+    if types.contains("ar") { out.append(armourRange) }
+    if types.contains("ev") { out.append(evasionRange) }
+    if types.contains("es") { out.append(esRange) }
+    if types.contains("ward") { out.append(wardRange) }
+    return out
+}
+
+/// 物品类别 → 常用条件；未限定类别或兜底类别仍保留通用「被腐化」筛选；传奇物品隐藏不适用的分裂/渎灵并确保始终包含「被腐化」；
+/// 若已知护甲具体防御类型（具体底材、暗金或已选防御偏好），将对应护甲/闪避/护盾数值条件提升到主属性区。
+func marketFilterSet(classCode: String?, isUnique: Bool = false, defenseTypes: Set<String>? = nil) -> MarketFilterSet {
     var set: MarketFilterSet
     if let code = classCode {
         let gear = [corrupted, sanctified, fractured]
@@ -78,14 +92,34 @@ func marketFilterSet(classCode: String?, isUnique: Bool = false) -> MarketFilter
             case "Sceptre":
                 set = MarketFilterSet(attrs: [range("spirit", "ios.market.f.spirit", [100, 120, 140, 160]), sockets, quality], flags: gear, more: [reqLevel])
             case _ where armours.contains(code):
-                set = MarketFilterSet(attrs: [sockets, quality], flags: gear,
-                                      more: [range("ward", "ios.market.f.ward", [100, 200, 300]), reqLevel], defense: .free)
-            case "TowerShield", "Targe", "CrestShield":
-                set = MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true), sockets, quality],
+                let activeDefs = (defenseTypes?.isEmpty == false) ? defenceRanges(for: defenseTypes!) : []
+                let extraDefs = activeDefs.isEmpty ? [armourRange, evasionRange, esRange] : []
+                let moreWard = activeDefs.contains(where: { $0.key == wardRange.key }) ? [] : [wardRange]
+                set = MarketFilterSet(
+                    attrs: activeDefs + [sockets, quality],
+                    flags: gear,
+                    more: extraDefs + moreWard + [reqLevel],
+                    defense: .free
+                )
+            case "TowerShield":
+                let extraWard = (defenseTypes?.contains("ward") == true) ? [wardRange] : []
+                set = MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true),
+                                              armourRange] + extraWard + [sockets, quality],
+                                      flags: gear, more: [reqLevel], defense: .shield)
+            case "Targe":
+                let extraWard = (defenseTypes?.contains("ward") == true) ? [wardRange] : []
+                set = MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true),
+                                              armourRange, evasionRange] + extraWard + [sockets, quality],
+                                      flags: gear, more: [reqLevel], defense: .shield)
+            case "CrestShield":
+                let extraWard = (defenseTypes?.contains("ward") == true) ? [wardRange] : []
+                set = MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true),
+                                              armourRange, esRange] + extraWard + [sockets, quality],
                                       flags: gear, more: [reqLevel], defense: .shield)
             case "Buckler":
+                let extraWard = (defenseTypes?.contains("ward") == true) ? [wardRange] : []
                 set = MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true),
-                                              range("ev", "ios.market.f.ev", [100, 200, 300, 400]), sockets, quality], flags: gear, more: [reqLevel])
+                                              range("ev", "ios.market.f.ev", [100, 200, 300, 400])] + extraWard + [sockets, quality], flags: gear, more: [reqLevel])
             case "Focus":
                 set = MarketFilterSet(attrs: [range("es", "ios.market.f.es", [50, 100, 150, 200]), sockets, quality], flags: gear, more: [reqLevel])
             case "Quiver":
@@ -228,8 +262,8 @@ extension MarketQuery {
     var isUniqueTarget: Bool { rarity == "unique" || name != nil }
 
     /// 换类别或切换稀有度时：去掉当前目标用不上的属性与状态；护甲类按防御偏好预选（选了底材或传奇不预选），独立盾牌类锁定自身固有防御组合
-    mutating func applyClass(_ code: String?, defensePref: [String]) {
-        let set = marketFilterSet(classCode: code, isUnique: isUniqueTarget)
+    mutating func applyClass(_ code: String?, defensePref: [String], defenseTypes: Set<String>? = nil) {
+        let set = marketFilterSet(classCode: code, isUnique: isUniqueTarget, defenseTypes: defenseTypes)
         let keys = set.rangeKeys
         ranges = ranges?.filter { keys.contains($0.key) }
         if ranges?.isEmpty == true { ranges = nil }

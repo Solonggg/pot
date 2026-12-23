@@ -114,6 +114,30 @@ struct MarketQueryTests {
         uniqueQ.flags = ["corrupted": false, "fractured_item": true, "desecrated": true]
         uniqueQ.applyClass("LifeFlask", defensePref: ["ev"])
         #expect(uniqueQ.flags == ["corrupted": false])
+
+        // 护甲/盾牌传入实有防御类型时将对应护甲/闪避/护盾/结界数值范围提升到主属性区
+        let esChest = marketFilterSet(classCode: "Body Armour", isUnique: true, defenseTypes: ["es"])
+        #expect(esChest.attrs.map(\.key) == ["equipment_filters.es", "equipment_filters.rune_sockets", "type_filters.quality"])
+        #expect(esChest.flags.map(\.id) == ["corrupted", "sanctified"])
+        let triChest = marketFilterSet(classCode: "Body Armour", isUnique: true, defenseTypes: ["ar", "ev", "es"])
+        #expect(triChest.attrs.map(\.key) == ["equipment_filters.ar", "equipment_filters.ev", "equipment_filters.es", "equipment_filters.rune_sockets", "type_filters.quality"])
+        let wardShield = marketFilterSet(classCode: "TowerShield", isUnique: true, defenseTypes: ["ar", "ward"])
+        #expect(wardShield.attrs.map(\.key).contains("equipment_filters.ward"))
+    }
+
+    @Test func 防御类型与护盾数值下限同时生效且可还原() throws {
+        var q = MarketQuery(category: "armour.chest", classCode: "Body Armour")
+        q.defense = ["es"]
+        q.ranges = ["equipment_filters.es": MarketRange(min: 300)]
+        let query = try #require(try json(q.body(.byPrice))["query"] as? [String: Any])
+        let f = try #require(query["filters"] as? [String: [String: [String: [String: Any]]]])
+        #expect(f["equipment_filters"]?["filters"]?["es"]?["min"] as? Double == 300)
+        #expect(f["equipment_filters"]?["filters"]?["ar"]?["max"] as? Double == 0)
+        #expect(f["equipment_filters"]?["filters"]?["ev"]?["max"] as? Double == 0)
+        let raw = try JSONSerialization.data(withJSONObject: query)
+        let back = try #require(MarketQuery.parse(String(decoding: raw, as: UTF8.self)))
+        #expect(back.defense == ["es"])
+        #expect(back.ranges == ["equipment_filters.es": MarketRange(min: 300)])
     }
 
     @Test func 手填数字空为不限且收进范围() {
@@ -458,6 +482,55 @@ struct MarketTextTests {
         let baseDetails = try api.baseDetailsByEn()
         #expect(baseDetails["Runemastered Heavy Belt"] != nil)
         #expect(baseDetails["Runeforged Morning Star"] != nil)
+    }
+
+    @Test func 暗金自带波动属性与基底变体和防御面板查询() throws {
+        // 多基底/符文变体查询
+        let waistVariants = try api.marketUniqueVariants(nameEn: "Waistgate")
+        #expect(waistVariants.compactMap(\.baseEn) == ["Heavy Belt", "Runemastered Heavy Belt"])
+        let spectrumVariants = try api.marketUniqueVariants(nameEn: "Grand Spectrum")
+        #expect(Set(spectrumVariants.compactMap(\.baseEn)) == ["Ruby", "Emerald", "Sapphire"])
+
+        // 暗金自带波动固有/显性词缀解析与快捷档位
+        let hhStats = try api.marketUniqueStats(nameEn: "Headhunter", classCode: "Belt")
+        let charmSlot = try #require(hhStats.first { $0.statId == "implicit.stat_1416292992" })
+        #expect(charmSlot.side == "implicit" && charmSlot.rollText == "1–3")
+        #expect(charmSlot.tiers.map(\.min) == [2, 3])
+        let hhLife = try #require(hhStats.first { $0.statId == "explicit.stat_3299347043" })
+        #expect(hhLife.side == "unique" && hhLife.rollText == "40–60")
+        #expect(!hhLife.tiers.isEmpty)
+
+        // 时空之物：局部护盾自动规范化为 Local hash + 负值冷却区间保留 rollLow/rollHigh
+        let tempStats = try api.marketUniqueStats(nameEn: "Temporalis", classCode: "Body Armour")
+        #expect(tempStats.contains { $0.statId == "explicit.stat_4052037485" && $0.rollText == "100–150" })
+        let cd = try #require(tempStats.first { $0.statId == "explicit.stat_396200591" })
+        #expect(cd.rollLow == -2 && cd.rollHigh == -1)
+
+        // 独创腰带：左右戒加成；实用主义：全域护符栏位；星芒：固有+显性双全能力
+        let ingStats = try api.marketUniqueStats(nameEn: "Ingenuity", classCode: "Belt")
+        #expect(ingStats.contains { $0.statId == "explicit.stat_513747733" })
+        #expect(ingStats.contains { $0.statId == "explicit.stat_3885501357" })
+        let pragStats = try api.marketUniqueStats(nameEn: "Pragmatism", classCode: "Body Armour")
+        #expect(pragStats.contains { $0.statId == "explicit.stat_554899692" })
+        let astraStats = try api.marketUniqueStats(nameEn: "Astramentis", classCode: "Amulet")
+        #expect(astraStats.contains { $0.statId == "implicit.stat_1379411836" })
+        #expect(astraStats.contains { $0.statId == "explicit.stat_1379411836" })
+
+        // marketAvailableStats 与 marketStat 在暗金上下文中优先返回自带词缀
+        let avail = try api.marketAvailableStats(classCode: "Belt", uniqueName: "Headhunter")
+        #expect(avail.prefix(hhStats.count).map(\.statId) == hhStats.map(\.statId))
+        #expect(api.marketStat("explicit.stat_3299347043", classCode: "Belt", uniqueName: "Headhunter")?.rollText == "40–60")
+
+        // 暗金面板防御类型解析
+        #expect(api.marketItemDefenseTypes(nameEn: "Temporalis", baseEn: "Silk Robe") == ["es"])
+        #expect(api.marketItemDefenseTypes(nameEn: "Morior Invictus", baseEn: "Grand Regalia") == ["ar", "ev", "es"])
+        #expect(api.marketItemDefenseTypes(nameEn: "The Surrender", baseEn: "Vaal Tower Shield") == ["ar"])
+        #expect(api.marketItemDefenseTypes(nameEn: "Svalinn", baseEn: nil).contains("ward"))
+
+        // 交易站全量词缀目录覆盖涂油附魔与随机池暗金词缀
+        let catalog = try api.marketTradeCatalogStats()
+        #expect(catalog.contains { $0.side == "enchant" && $0.textEn.hasPrefix("Allocates ") })
+        #expect(catalog.contains { $0.statId == "explicit.stat_1430165758" })
     }
 }
 
