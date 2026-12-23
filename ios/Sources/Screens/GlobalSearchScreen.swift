@@ -184,7 +184,7 @@ struct GlobalSearchScreen: View {
                     store.economySection = "market"; store.tab = "economy"
                 }
                 Hairline(indent: 52)
-                shortcutRow("shield.lefthalf.filled", store.t("view.builds.title"), Palette.ember) {
+                shortcutRow(asset: "TabBuilds", store.t("view.builds.title"), Palette.ember) {
                     store.tab = "builds"
                 }
                 Hairline(indent: 52)
@@ -205,6 +205,26 @@ struct GlobalSearchScreen: View {
             HStack(spacing: 12) {
                 Image(systemName: icon)
                     .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 28)
+                Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.fg)
+                Spacer()
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.faint)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 50)
+        }
+        .buttonStyle(RowPressStyle())
+    }
+
+    private func shortcutRow(asset: String, _ title: String, _ tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(asset)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 17, height: 17)
                     .foregroundStyle(tint)
                     .frame(width: 28)
                 Text(title).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.fg)

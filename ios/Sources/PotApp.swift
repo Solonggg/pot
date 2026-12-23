@@ -36,7 +36,7 @@ struct PotApp: App {
             Tab(store.t("ios.economy.tab"), systemImage: "chart.line.uptrend.xyaxis", value: "economy") {
                 EconomyHubView()
             }
-            Tab(store.t("ios.builds.tab"), systemImage: "shield.lefthalf.filled", value: "builds") {
+            Tab(store.t("ios.builds.tab"), image: "TabBuilds", value: "builds") {
                 BuildsScreen()
             }
             Tab(store.t("ios.craft.tab"), systemImage: "hammer", value: "craft") {
