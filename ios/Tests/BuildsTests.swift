@@ -15,9 +15,9 @@ struct BuildsTests {
         let api = GameDataApi(db: try GameDB(path: path))
         let cat = try api.buildsCatalog()
         let tree = try api.passiveTree()
-        #expect(cat.archetypes.count >= 40)
+        #expect(cat.archetypes.count >= 20)
         #expect(Set(cat.archetypes.map(\.classCode)).count == 10)
-        #expect(Set(cat.archetypes.map(\.ascendancy.en)).count == 27)
+        #expect(cat.archetypes.allSatisfy { $0.introducedVersion == "1.0.0" })
         #expect(tree.nodes.count > 5000)
         #expect(tree.edges.count > 5500)
         #expect(tree.edges.contains { $0.arcCx != nil && $0.arcCy != nil })
@@ -25,8 +25,8 @@ struct BuildsTests {
         #expect(formatAnointEmotion("ConcentratedLiquidIsolation", lang: .cn) == "浓缩孤独")
         let season = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "")
         let standard = filterBuilds(catalog: cat, track: "standard", scope: "all", classCode: "all", query: "")
-        #expect(season.count >= 40)
-        #expect(standard.count >= 40)
+        #expect(season.count == cat.archetypes.count)
+        #expect(standard.isEmpty)
         #expect(!cat.gems.isEmpty)
         #expect(!cat.uniques.isEmpty)
 
@@ -36,27 +36,27 @@ struct BuildsTests {
             #expect(buildAscendancyIconPath(arch.ascendancy.en, fallbackClass: arch.classCode).hasPrefix("class-icons/"))
         }
 
-        // 拼音首字母与中英文搜索均可命中锐眼闪电箭矢
-        let hitCn = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "闪电箭")
-        let hitPy = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "rys")
-        #expect(hitCn.contains { $0.archetypeId == "deadeye-lightning-arrow" })
-        #expect(hitPy.contains { $0.archetypeId == "deadeye-lightning-arrow" })
+        // 拼音首字母与中英文搜索均可命中锐眼火弓冰射
+        let hitCn = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "火弓冰射")
+        let hitPy = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "ryhg")
+        #expect(hitCn.contains { $0.archetypeId == "deadeye-fire-ice-shot" })
+        #expect(hitPy.contains { $0.archetypeId == "deadeye-fire-ice-shot" })
 
         // 暗金实时造价与市集查询构造
-        if let la = season.first(where: { $0.archetypeId == "deadeye-lightning-arrow" }),
-           let bis = la.stages.first(where: { $0.stageKey == "endgame_bis" }),
-           let arch = cat.archetypeById[la.archetypeId] {
+        if let fi = season.first(where: { $0.archetypeId == "deadeye-fire-ice-shot" }),
+           let bis = fi.stages.first(where: { $0.stageKey == "endgame_bis" }),
+           let arch = cat.archetypeById[fi.archetypeId] {
             let cost = computeStageUniqueCost(
                 stage: bis,
                 uniques: cat.uniques,
-                priceByNameLower: ["headhunter": 3600, "hyrri's ire": 120],
+                priceByNameLower: ["the flame of hope": 600, "headhunter": 3600],
                 divinePrice: 120
             )
-            #expect(cost.requiredEx == 3600)
-            #expect(cost.requiredDiv == 30)
-            #expect(formatBuildCost(ex: cost.requiredEx, divinePrice: 120) == "30d")
+            #expect(cost.requiredEx == 600)
+            #expect(cost.requiredDiv == 5)
+            #expect(formatBuildCost(ex: cost.requiredEx, divinePrice: 120) == "5d")
 
-            let url = buildNinjaURL(entry: la, archetype: arch)
+            let url = buildNinjaURL(entry: fi, archetype: arch)
             #expect(url?.absoluteString.contains("poe.ninja/poe2/builds/conquerorsofwraeclast") == true)
             #expect(url?.absoluteString.contains("Deadeye") == true)
             #expect(!bis.passiveNodes.isEmpty)
@@ -70,7 +70,7 @@ struct BuildsTests {
                 #expect(!(mq?.conds.isEmpty ?? true))
             }
             // 阶段顺序为 毕业 → 异界 → 开荒
-            #expect(orderedBuildStagesForDisplay(la.stages).map(\.stageKey) == ["endgame_bis", "endgame_budget", "starter"])
+            #expect(orderedBuildStagesForDisplay(fi.stages).map(\.stageKey) == ["endgame_bis", "endgame_budget", "starter"])
         }
 
         // 所有阶段均有完整甄选装备且按主手武器 → 副手 → 武器组 II → 防具 → 饰品顺序排列

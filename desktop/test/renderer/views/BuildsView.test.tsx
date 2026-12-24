@@ -33,7 +33,7 @@ let saveStateMock: ReturnType<typeof vi.fn>
 let saveSettingsMock: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
-  exportMock = vi.fn(async () => ({ ok: true, fileName: 'deadeye-lightning-arrow-starter.build', filePath: '/tmp/a.build' }))
+  exportMock = vi.fn(async () => ({ ok: true, fileName: 'deadeye-fire-ice-shot-starter.build', filePath: '/tmp/a.build' }))
   openExtMock = vi.fn(async () => ({ ok: true }))
   saveStateMock = vi.fn(async (st) => st)
   saveSettingsMock = vi.fn(async (s: AppSettings) => s)
@@ -97,10 +97,10 @@ describe('BuildsView', () => {
     expect(screen.queryByText(/毕业六连/)).toBeNull()
     expect(screen.getAllByText('关键').length).toBeGreaterThan(0)
 
-    // 装备栏按主手武器 → 武器组 II → 头盔 → 胸甲顺序展示（剔骨瞬闪含双武器组绿牙）
+    // 装备栏按主手武器 → 武器组 II → 武器组 II 副手 → 头盔顺序展示（剔骨瞬闪含双武器组绿牙 + 坚毅颂歌）
     const gearSlots = Array.from(document.querySelectorAll('.bd-slot-pos')).map((el) => (el.textContent || '').trim())
     expect(gearSlots.length).toBeGreaterThanOrEqual(8)
-    expect(gearSlots.slice(0, 4)).toEqual(['主手武器', '武器组 II', '头盔', '胸甲'])
+    expect(gearSlots.slice(0, 4)).toEqual(['主手武器', '武器组 II', '武器组 II 副手', '头盔'])
 
     // 页面排版顺序校验：技能 → 装备 → 天赋
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent || '')
@@ -111,14 +111,16 @@ describe('BuildsView', () => {
     expect(iGear).toBeGreaterThan(iSkills)
     expect(iPassive).toBeGreaterThan(iGear)
 
-    // 切到 Standard 常驻经典轨道
-    fireEvent.click(screen.getByRole('tab', { name: '常驻经典' }))
-    expect(screen.queryByText(/本季核心改动/)).toBeNull()
-
     // 拼音首字母搜索巫妖
     const search = screen.getByRole('searchbox')
     fireEvent.change(search, { target: { value: 'wyjh' } })
     expect(screen.getByRole('heading', { name: '巫妖精华吸取瘟疫' })).toBeTruthy()
+    fireEvent.change(search, { target: { value: '' } })
+
+    // 切到 Standard 常驻经典轨道：1.0 起建立 BD 库，常驻区待 2.0 归档 1.0 时填充
+    fireEvent.click(screen.getByRole('tab', { name: '常驻经典' }))
+    expect(screen.queryByText(/本季核心改动/)).toBeNull()
+    expect(screen.getAllByText('暂无常驻归档').length).toBeGreaterThan(0)
   })
 
   it('支持切换阶段、一键跳转模拟做装 / 正则工具 / 过滤器以及导出 .build', async () => {

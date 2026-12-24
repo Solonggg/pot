@@ -1031,6 +1031,7 @@ const en: Record<string, string> = {
   'builds.stage.endgame_budget': 'Atlas',
   'builds.stage.endgame_bis': 'Endgame',
   'builds.empty.list': 'No matching builds',
+  'builds.empty.standard': 'No Standard archive',
   'builds.empty.mine': 'No saved or imported builds',
   'builds.import.title': 'Import PoB2 / pobb.in Share Code',
   'builds.import.nameLabel': 'Custom Name (optional)',

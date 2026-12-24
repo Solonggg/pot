@@ -57,17 +57,21 @@ beforeAll(async () => {
 })
 
 describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
-  it('加载全 10 职业 / 27 升华共 40 套双轨 Build 目录与官方 1.0 天赋树', () => {
+  it('加载 1.0 起精选 Build 目录（无 1.0 前常驻凑数条目）与官方 1.0 天赋树', () => {
     const { archetypes, entries, gems, uniques, passiveTree } = gameData.builds
-    expect(archetypes.length).toBeGreaterThanOrEqual(40)
+    expect(archetypes.length).toBeGreaterThanOrEqual(20)
     expect(new Set(archetypes.map((a) => a.classCode)).size).toBe(10)
-    expect(new Set(archetypes.map((a) => a.ascendancy.en)).size).toBe(27)
+    expect(archetypes.every((a) => a.introducedVersion === '1.0.0')).toBe(true)
     const season = entries.filter((e) => e.track === 'season')
     const standard = entries.filter((e) => e.track === 'standard')
-    expect(season.length).toBeGreaterThanOrEqual(40)
-    expect(standard.length).toBeGreaterThanOrEqual(40)
+    expect(season.length).toBe(archetypes.length)
+    expect(standard.length).toBe(0)
+    expect(season.every((e) => e.gameVersion === '1.0.0')).toBe(true)
+    const totalShare = season.reduce((s, e) => s + (e.ninjaStats?.sharePct ?? 0), 0)
+    expect(totalShare).toBeGreaterThan(50)
+    expect(totalShare).toBeLessThanOrEqual(100)
     expect(Object.keys(gems).length).toBeGreaterThan(100)
-    expect(Object.keys(uniques).length).toBeGreaterThan(35)
+    expect(Object.keys(uniques).length).toBeGreaterThan(25)
 
     // 官方 1.0 天赋树完整入库（节点、弯曲弧形拓扑边、Mastery 簇心、涂油配方）
     expect(Object.keys(passiveTree.nodes).length).toBeGreaterThan(5000)
@@ -122,12 +126,9 @@ describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
     const sampleStage = season[0].stages[0]
     expect(summarizePassiveStats(passiveTree, sampleStage.passiveNodes, 'cn').length).toBeGreaterThan(0)
 
-    // Season 条目应含 poe.ninja 统计与 Patch Delta，Standard 至少包含多种兼容状态
+    // Season 条目应含 poe.ninja 统计与 Patch Delta，1.0 期间 Standard 为空（待 2.0 归档 1.0）
     expect(season.every((e) => e.ninjaStats !== null && e.patchDelta !== null)).toBe(true)
-    const stdStatuses = new Set(standard.map((e) => e.status))
-    expect(stdStatuses.has('active')).toBe(true)
-    expect(stdStatuses.has('needs_update')).toBe(true)
-    expect(stdStatuses.has('archived')).toBe(true)
+    expect(standard).toEqual([])
 
     // 衔接类型齐全（直通 / 转型 / 纯后期二号机）
     const transitions = new Set(season.map((e) => e.transitionType))
@@ -199,29 +200,29 @@ describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
 
 describe('实时暗金估价与格式化', () => {
   it('按必需/可选暗金汇总 ex 与 div 造价', () => {
-    const la = gameData.builds.entries.find((e) => e.id === 's10-deadeye-lightning-arrow')!
-    const bis = la.stages.find((s) => s.stageKey === 'endgame_bis')!
+    const fi = gameData.builds.entries.find((e) => e.id === 's10-deadeye-fire-ice-shot')!
+    const bis = fi.stages.find((s) => s.stageKey === 'endgame_bis')!
     const prices: BuildPriceIndex = {
       league: 'Conquerors of Wraeclast',
-      syncedAt: '2026-12-16T00:00:00Z',
+      syncedAt: '2026-12-24T00:00:00Z',
       divinePrice: 120,
       byNameLower: {
+        'the flame of hope': { nameEn: 'The Flame of Hope', priceEx: 600, quantity: 24, history: [] },
         headhunter: { nameEn: 'Headhunter', priceEx: 4800, quantity: 32, history: [] },
-        "hyrri's ire": { nameEn: "Hyrri's Ire", priceEx: 180, quantity: 14, history: [] },
-        'against the darkness': { nameEn: 'Against the Darkness', priceEx: 600, quantity: 9, history: [] }
+        pragmatism: { nameEn: 'Pragmatism', priceEx: 240, quantity: 14, history: [] }
       }
     }
 
     const summary = computeStageCost(bis, gameData.builds.uniques, prices)
-    expect(summary.requiredEx).toBe(4800)
-    expect(summary.requiredDiv).toBe(40)
-    expect(summary.optionalEx).toBe(780)
-    expect(summary.totalEx).toBe(5580)
+    expect(summary.requiredEx).toBe(840)
+    expect(summary.requiredDiv).toBe(7)
+    expect(summary.optionalEx).toBe(4800)
+    expect(summary.totalEx).toBe(5640)
     expect(summary.mostExpensive?.nameEn).toBe('Headhunter')
 
-    const overview = computeBuildCostOverview(la, gameData.builds.uniques, prices)
+    const overview = computeBuildCostOverview(fi, gameData.builds.uniques, prices)
     expect(overview.hasPrices).toBe(true)
-    expect(overview.bisDiv).toBe(40)
+    expect(overview.bisDiv).toBe(7)
     expect(formatBuildCost(4800, 40, 120)).toBe('40d')
     expect(formatBuildCost(45, 45 / 120, 120)).toBe('45e')
     expect(formatBuildCost(0, 0, 120)).toBe('0e')
@@ -235,7 +236,7 @@ describe('PoB2 / pobb.in 解析与 PoE2 1.0 .build 导出', () => {
   <Notes>Conquerors 1.0 Lightning Arrow test note</Notes>
   <Skills>
     <Skill label="Main Clear" enabled="true">
-      <Gem nameSpec="Lightning Arrow" skillId="LightningArrow" enabled="true"/>
+      <Gem nameSpec="Ice Shot" skillId="IceShot" enabled="true"/>
       <Gem nameSpec="Rapid Attacks II" skillId="SupportRapidAttacksTwo" enabled="true"/>
       <Gem nameSpec="Fork" skillId="SupportFork" enabled="true"/>
     </Skill>
@@ -264,7 +265,7 @@ Heavy Belt
     expect(parsed.ascendancy).toBe('Deadeye')
     expect(parsed.level).toBe(94)
     expect(parsed.passiveNodeIds).toEqual(['101', '202', '303', '404'])
-    expect(parsed.skillGroups[0].gems.map((g) => g.name)).toEqual(['Lightning Arrow', 'Rapid Attacks II', 'Fork'])
+    expect(parsed.skillGroups[0].gems.map((g) => g.name)).toEqual(['Ice Shot', 'Rapid Attacks II', 'Fork'])
     expect(parsed.uniques[0]).toEqual({ slot: 'Belt', name: 'Headhunter', baseType: 'Heavy Belt' })
 
     const gemMap = new Map(Object.values(gameData.builds.gems).map((g) => [g.nameEn.toLowerCase(), g]))
@@ -290,7 +291,7 @@ Heavy Belt
     expect(exported.version).toBe(1)
     expect(exported.ascendancy).toBe('Deadeye')
     expect(exported.passives).toEqual(['101', '202', '303', '404'])
-    expect(exported.skills[0].name).toBe('Lightning Arrow')
+    expect(exported.skills[0].name).toBe('Ice Shot')
     expect(exported.inventory_slots[0].name).toBe('Headhunter')
   })
 
@@ -301,7 +302,7 @@ Heavy Belt
   })
 
   it('内置 Build 导出符合 PoE2 1.0.0 .build 规范', () => {
-    const entry = gameData.builds.entries.find((e) => e.id === 's10-deadeye-lightning-arrow')!
+    const entry = gameData.builds.entries.find((e) => e.id === 's10-deadeye-fire-ice-shot')!
     const arch = gameData.builds.archetypes.find((a) => a.id === entry.archetypeId)!
     const stage = entry.stages[0]
     const file = buildEntryToIngameFile(entry, arch, stage, gameData.builds.uniques, buildNinjaUrl(entry, arch))
@@ -315,7 +316,7 @@ Heavy Belt
 
 describe('生态联动（poe.ninja / Regex / Filter）', () => {
   it('构造 poe.ninja URL、正则桥接载荷并生成合法 .filter 规则', () => {
-    const entry = gameData.builds.entries.find((e) => e.id === 's10-deadeye-lightning-arrow')!
+    const entry = gameData.builds.entries.find((e) => e.id === 's10-deadeye-fire-ice-shot')!
     const arch = gameData.builds.archetypes.find((a) => a.id === entry.archetypeId)!
     const starter = entry.stages[0]
 

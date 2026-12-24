@@ -150,9 +150,10 @@ struct BuildsScreen: View {
                             onFilterTap: showFilterSheet
                         )
                         if filtered.isEmpty {
+                            let isEmptyStandard = track == "standard" && !catalog.entries.contains(where: { $0.track == "standard" })
                             EmptyState(
-                                systemName: (query.isEmpty && !hasFilter) ? "tray.fill" : "magnifyingglass",
-                                title: store.t("builds.empty.list"),
+                                systemName: (isEmptyStandard || (query.isEmpty && !hasFilter)) ? "tray.fill" : "magnifyingglass",
+                                title: store.t(isEmptyStandard ? "builds.empty.standard" : "builds.empty.list"),
                                 detail: ""
                             )
                             .padding(.top, 40)

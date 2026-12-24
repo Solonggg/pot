@@ -1032,6 +1032,7 @@ const cn: Record<string, string> = {
   'builds.stage.endgame_budget': '异界',
   'builds.stage.endgame_bis': '毕业',
   'builds.empty.list': '无匹配 Build',
+  'builds.empty.standard': '暂无常驻归档',
   'builds.empty.mine': '暂无收藏或导入',
   'builds.import.title': '导入 PoB2 / pobb.in 分享码',
   'builds.import.nameLabel': '自定义名称（可选）',

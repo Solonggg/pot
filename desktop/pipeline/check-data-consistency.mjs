@@ -425,15 +425,17 @@ if (existing.has('atlas_map')) {
   else fail(`异界地图只有 ${maps} 张（应约 90 张）；请运行 node pipeline/build-atlas-marks/index.mjs`)
 }
 
-// 7. 热门 Build 域（Schema v6）：双轨齐全、双阶段齐全、JSON 可解析、暗金与黄装目标无断链
+// 7. 热门 Build 域（Schema v8）：1.0 起按季收录（1.0 期间 Standard 为空，2.0 起将上季沉淀进 Standard）、阶段齐全、JSON 可解析、暗金与黄装目标无断链
 if (existing.has('build_archetype') && existing.has('build_entry') && existing.has('build_stage') && existing.has('build_slot_item')) {
   const tracks = Object.fromEntries(
     db.prepare('SELECT track, COUNT(*) n FROM build_entry GROUP BY track').all().map((r) => [r.track, r.n])
   )
-  if ((tracks.standard ?? 0) >= 12 && (tracks.season ?? 0) >= 12) {
-    console.log(`[check-data] ✓ 热门 Build 双轨齐全：Standard ${tracks.standard} 条 / Season ${tracks.season} 条`)
+  const seasonCount = tracks.season ?? 0
+  const standardCount = tracks.standard ?? 0
+  if (seasonCount >= 12) {
+    console.log(`[check-data] ✓ 热门 Build 目录校验通过：Season ${seasonCount} 条 / Standard ${standardCount} 条`)
   } else {
-    fail(`热门 Build 双轨数量不足：Standard=${tracks.standard ?? 0}, Season=${tracks.season ?? 0}（各应 ≥ 12）`)
+    fail(`热门 Build 当季数量不足：Season=${seasonCount}, Standard=${standardCount}（Season 应 ≥ 12）`)
   }
   const stageKeys = new Set(db.prepare('SELECT DISTINCT stage_key FROM build_stage').all().map((r) => r.stage_key))
   for (const k of ['starter', 'endgame_budget', 'endgame_bis']) {

@@ -514,6 +514,17 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
     if (selectedPersonalId === id) setSelectedPersonalId(null)
   }
 
+  const hasStandardEntries = useMemo(
+    () => buildsCatalog.entries.some((e) => e.track === 'standard'),
+    []
+  )
+  const emptyListMessage =
+    track === 'mine'
+      ? tr('builds.empty.mine')
+      : track === 'standard' && !hasStandardEntries
+        ? tr('builds.empty.standard')
+        : tr('builds.empty.list')
+
   const divRate = prices?.divinePrice ?? 0
   const totalShown = filteredEntries.length + filteredPersonal.length
 
@@ -712,7 +723,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
 
           {totalShown === 0 && (
             <div className="bd-empty-list">
-              {track === 'mine' ? tr('builds.empty.mine') : tr('builds.empty.list')}
+              {emptyListMessage}
             </div>
           )}
         </aside>
@@ -965,7 +976,11 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 <div className="bd-delta-card">
                   <div className="bd-delta-head">
                     <span className="bd-delta-title">{tr('builds.section.delta')}</span>
-                    <span className="bd-delta-ver">v{activeEntry.patchDelta.fromVersion} → v{activeEntry.gameVersion}</span>
+                    <span className="bd-delta-ver">
+                      {activeEntry.patchDelta.fromVersion && activeEntry.patchDelta.fromVersion !== activeEntry.gameVersion
+                        ? `v${activeEntry.patchDelta.fromVersion} → v${activeEntry.gameVersion}`
+                        : `v${activeEntry.gameVersion}`}
+                    </span>
                   </div>
                   <p className="bd-delta-summary">
                     {lang === 'cn'
@@ -1230,7 +1245,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
             </div>
           ) : (
             <div className="bd-empty-detail">
-              {track === 'mine' ? tr('builds.empty.mine') : tr('builds.empty.list')}
+              {emptyListMessage}
             </div>
           )}
         </section>

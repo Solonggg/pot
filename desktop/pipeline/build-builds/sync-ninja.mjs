@@ -76,15 +76,28 @@ if (IMPORT_SNAP) {
   const stdByArch = new Map((archDoc.standardEntries || []).map((e) => [e.archetypeId, e]))
 
   let promoted = 0
+  archDoc.standardEntries = archDoc.standardEntries || []
   for (const se of fromDoc.entries || []) {
+    const stdEntry = {
+      ...se,
+      id: `std-${se.archetypeId}`,
+      leagueId: 'Standard',
+      gameVersion: fromDoc.gameVersion,
+      status: 'archived',
+      ninjaStats: null,
+      patchDelta: null,
+      updatedAt: new Date().toISOString().slice(0, 10)
+    }
     const existing = stdByArch.get(se.archetypeId)
     if (existing) {
-      existing.gameVersion = fromDoc.gameVersion
-      existing.status = 'needs_update'
-      existing.updatedAt = new Date().toISOString().slice(0, 10)
-      promoted++
+      Object.assign(existing, stdEntry)
+    } else {
+      archDoc.standardEntries.push(stdEntry)
+      stdByArch.set(se.archetypeId, stdEntry)
     }
+    promoted++
   }
+  archDoc.standardEntries.forEach((e, i) => { e.sort = i })
   writeFileSync(ARCHETYPES_PATH, JSON.stringify(archDoc, null, 2) + '\n')
 
   const slug = leagueId.toLowerCase().replace(/[^a-z0-9]+/g, '')

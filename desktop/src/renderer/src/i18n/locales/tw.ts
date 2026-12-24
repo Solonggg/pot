@@ -991,6 +991,7 @@ const tw: Record<string, string> = {
   'builds.stage.endgame_budget': '異界',
   'builds.stage.endgame_bis': '畢業',
   'builds.empty.list': '無符合 Build',
+  'builds.empty.standard': '暫無常駐歸檔',
   'builds.empty.mine': '暫無收藏或匯入',
   'builds.import.title': '匯入 PoB2 / pobb.in 分享碼',
   'builds.import.nameLabel': '自訂名稱（可選）',
