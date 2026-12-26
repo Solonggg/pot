@@ -1,11 +1,25 @@
-/** 异界图钉细光柱。只在生成 Pot bundle 时处理客户端本地模板。 */
+/** 异界图钉锥形光柱。只在生成 Pot bundle 时处理客户端本地模板。 */
 export const FILTER_BEAM_HEIGHT = 1840
 export const BEAM_TEMPLATE = 'art/models/terrain/worldmap/maps/decorations/citadelpins/farudincitadelmap_pin_01.fmt'
 export const FILTER_BEAM_MESH = 'Art/Models/Terrain/WorldMap/Maps/Decorations/CitadelPins/pot_filter_beam.fmt'
 
+/** 图钉和搜索粒子共用亮芯轮廓。保留极小的尖端半径，防止顶圈三角形退化。 */
+export function beamRadius(heightFraction: number): number {
+  const base = 34
+  const tip = 1.5
+  return base + (tip - base) * heightFraction
+}
+
+// 对应模型的三个同心面，外层淡光集中在下段，亮芯保持完整高度。
+const LAYERS = [
+  { width: 1.65, height: 0.9 },
+  { width: 1, height: 1 },
+  { width: 0.44, height: 0.98 }
+]
+
 /**
  * FMT v9 的第一、二组为原图钉和底座，后三组为同心光柱。
- * 从各自的三角形索引取顶点，缩短并收细光柱，保留法线、UV 和原包围盒。
+ * 从各自的三角形索引取顶点，按高度收束光柱，保留法线、UV 和原包围盒。
  * 仅接受已核对的单 LOD 模板，版本或几何布局变化时不可往未知位置写。
  */
 export function buildFilterBeamMesh(src: Buffer): Buffer {
@@ -25,7 +39,6 @@ export function buildFilterBeamMesh(src: Buffer): Buffer {
       names.slice(3, 6).join(',') !== 'loftedSurfaceShape7,loftedSurfaceShape8,loftedSurfaceShape9') invalid()
 
   const result = Buffer.from(src)
-  // 外层光晕从营火向上收窄，中层线芯渐细，内层在顶端留下一小段余光。
   const seen = new Set<number>()
   let nextIndex = 0
   for (let i = 0; i < sections; i++) {
@@ -49,10 +62,11 @@ export function buildFilterBeamMesh(src: Buffer): Buffer {
       const radius = Math.hypot(x, y)
       if (!(radius > 30 && radius < 85 && ((z >= -4600 && z < -3800) || Math.abs(z) < 1))) invalid()
       const top = z < -3000
-      const scale = top ? [0.035, 0.085, 0.015][i - 2] : [0.39, 0.22, 0.18][i - 2]
+      const layer = LAYERS[i - 2]
+      const scale = beamRadius(top ? 1 : 0) * layer.width / radius
       result.writeFloatLE(x * scale, offset)
       result.writeFloatLE(y * scale, offset + 4)
-      result.writeFloatLE(top ? -FILTER_BEAM_HEIGHT * [0.84, 0.95, 1][i - 2] : z, offset + 8)
+      result.writeFloatLE(top ? -FILTER_BEAM_HEIGHT * layer.height : z, offset + 8)
     }
   }
   if (nextIndex !== indexCount || seen.size !== vertexCount) invalid()

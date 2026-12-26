@@ -66,6 +66,17 @@ afterEach(() => {
 })
 
 describe('异界悬浮层', () => {
+  it('实机仅保留面板内的小地图，旧配置也不再绘制屏外箭头与标签', () => {
+    const legacy = { ...snapshot.config, showOffscreenArrows: true }
+    act(() => update({ ...snapshot, config: legacy }))
+    expect(document.querySelectorAll('canvas')).toHaveLength(1)
+    expect(document.querySelector('.ahud-panel canvas.an-map-canvas')).toBeTruthy()
+    act(() => update({ ...snapshot, demoMode: true }))
+    expect(document.querySelector('.ahud-world-canvas')).toBeTruthy()
+    act(() => update(snapshot))
+    expect(document.querySelector('.ahud-world-canvas')).toBeNull()
+  })
+
   it('统计和搜索共用跳转栏，切换保留输入、等级、价值与关闭入口', () => {
     expect(document.querySelectorAll('.ahud-panel')).toHaveLength(2)
     const button = screen.getByRole('button', { name: '高价值藏身处 1' })

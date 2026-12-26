@@ -58,8 +58,6 @@ export interface AtlasNavConfig {
   jumpMode: AtlasJumpMode
   /** 游戏内显示异界全局小地图 */
   showMinimap: boolean
-  /** 显示屏外目标方向箭头 */
-  showOffscreenArrows: boolean
   /** 游戏搜索光柱的独立兵种列表，按基础 ID 匹配所有品级。 */
   beamTroops: string[]
   /** 隐藏 0 余量或已完成的招募据点 */
@@ -90,7 +88,6 @@ export const DEFAULT_ATLAS_NAV_CONFIG: AtlasNavConfig = {
   probeEnabled: false,
   jumpMode: 'safe-drag',
   showMinimap: true,
-  showOffscreenArrows: true,
   beamTroops: [],
   hideEmptyRecruits: true,
   recruitMinTier: 'basic',
@@ -111,7 +108,6 @@ export function normalizeAtlasNavConfig(raw: Partial<AtlasNavConfig> | null | un
     probeEnabled: !!r.probeEnabled,
     jumpMode: r.jumpMode === 'camera-write' ? 'camera-write' : 'safe-drag',
     showMinimap: r.showMinimap ?? true,
-    showOffscreenArrows: r.showOffscreenArrows ?? true,
     beamTroops: Array.isArray(r.beamTroops)
       ? [...new Set(r.beamTroops.filter((id) => typeof id === 'string' && id.trim()).map(baseTroopId))]
       : [],

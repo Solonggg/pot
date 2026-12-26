@@ -1,5 +1,5 @@
 import { decodeUtf16, encodeUtf16Bom } from '../fx/transforms'
-import { beamRgb, FILTER_BEAM_HEIGHT } from './filter-beam'
+import { beamRadius, beamRgb, FILTER_BEAM_HEIGHT } from './filter-beam'
 
 const ROOT = 'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/'
 const MESH_DIR = 'Art/Models/Effects/template_models/normalized_prtcls/'
@@ -28,14 +28,16 @@ function column(src: Buffer): Buffer {
     const x = src.readFloatLE(at)
     const y = src.readFloatLE(at + 4)
     const z = src.readFloatLE(at + 8)
-    if (!(Math.abs(Math.hypot(x, y) - 100) < 0.01 && z >= -100 && z <= 0)) {
+    const radius = Math.hypot(x, y)
+    if (!(Math.abs(radius - 100) < 0.01 && z >= -100 && z <= 0)) {
       throw new Error('搜索光柱粒子顶点不匹配')
     }
-    // 原粒子有五圈顶点。营火处稍宽，线芯保持细直，顶端收至亚像素。
-    const radius = z === 0 ? 0.19 : z === -100 ? 0.006 : 0.115
-    out.writeFloatLE(x * radius, at)
-    out.writeFloatLE(y * radius, at + 4)
-    out.writeFloatLE(z * FILTER_BEAM_HEIGHT / 100, at + 8)
+    // 模板有五圈顶点，沿负 Z 轴从营火到尖端连续收窄。
+    const height = -z / 100
+    const scale = beamRadius(height) / radius
+    out.writeFloatLE(x * scale, at)
+    out.writeFloatLE(y * scale, at + 4)
+    out.writeFloatLE(-height * FILTER_BEAM_HEIGHT, at + 8)
   }
   return out
 }

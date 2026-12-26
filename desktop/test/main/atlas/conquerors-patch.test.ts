@@ -244,7 +244,9 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(emitters[1].render_passes[0].render_material).toContain('pot_conq_search_lightbeam.mat')
     const mesh = out.additions.find((a) => a.path.endsWith('pot_search_column.fmt'))!.data
     expect(mesh.readFloatLE(1028 + 4 * 24)).toBe(-FILTER_BEAM_HEIGHT)
-    expect(mesh.readFloatLE(1020 + 4 * 24)).toBeLessThan(mesh.readFloatLE(1020))
+    // 五圈均匀收尖，防止中间三圈又变成等宽直筒。
+    const radii = [0, 1, 2, 3, 4].map((i) => mesh.readFloatLE(1020 + i * 24))
+    expect(radii).toEqual([34, 25.875, 17.75, 9.625, 1.5])
     expect(searchBeamText).not.toContain('farudin_midline')
     expect(searchBeamText).not.toContain('SoundEvents')
 

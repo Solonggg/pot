@@ -35,11 +35,16 @@ describe('异界光柱模型', () => {
     expect(result.subarray(0, positions + 6 * 24)).toEqual(src.subarray(0, positions + 6 * 24))
     for (const v of [6, 9, 12]) {
       const tip = positions + v * 24
-      expect(result.readFloatLE(tip)).toBeLessThan(result.readFloatLE(tip + 24))
+      expect(result.readFloatLE(tip)).toBeGreaterThan(0)
+      expect(result.readFloatLE(tip)).toBeLessThan(result.readFloatLE(tip + 24) / 10)
       expect(result.readFloatLE(tip + 8)).toBeGreaterThanOrEqual(-FILTER_BEAM_HEIGHT)
       expect(result.readFloatLE(tip + 32)).toBe(0)
     }
-    expect(result.readFloatLE(positions + 12 * 24 + 8)).toBe(-1840)
+    const [halo, core, inner] = [7, 10, 13].map((v) => result.readFloatLE(positions + v * 24))
+    expect(halo).toBeGreaterThan(core)
+    expect(core).toBeGreaterThan(inner)
+    expect(core).toBe(34)
+    expect(result.readFloatLE(positions + 9 * 24 + 8)).toBe(-1840)
   })
 
   it('拒绝越界索引、跨组共享顶点、未知网格及截断数据', () => {

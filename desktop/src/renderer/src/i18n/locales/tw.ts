@@ -740,7 +740,6 @@ const tw: Record<string, string> = {
   'atlasNav.minimap.probeEnabled': '啟用獨立唯讀記憶體探針',
   'atlasNav.minimap.showMinimap': '顯示角落全域小地圖',
   'atlasNav.minimap.showBeams': '顯示分級動態 3D 光柱',
-  'atlasNav.minimap.showArrows': '顯示螢幕外目標方向箭頭',
   'atlasNav.minimap.alertSound': '發現 T0 藏身處播放提示音',
   'atlasNav.minimap.jumpMode': '跳轉模式',
   'atlasNav.jumpMode.safe-drag': '安全唯讀拖拽',

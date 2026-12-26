@@ -778,7 +778,6 @@ const en: Record<string, string> = {
   'atlasNav.minimap.probeEnabled': 'Enable read-only memory probe',
   'atlasNav.minimap.showMinimap': 'Show corner global minimap',
   'atlasNav.minimap.showBeams': 'Show tiered 3D light beams',
-  'atlasNav.minimap.showArrows': 'Show off-screen target arrows',
   'atlasNav.minimap.alertSound': 'Play chime on T0 hideout discovery',
   'atlasNav.minimap.jumpMode': 'Jump Mode',
   'atlasNav.jumpMode.safe-drag': 'Safe Read-Only Drag',

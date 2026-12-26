@@ -652,11 +652,6 @@ export function AtlasNavPanel({
           label={t('atlasNav.minimap.showMinimap')}
         />
         <Switch
-          checked={config.showOffscreenArrows}
-          onChange={(v) => updateNav({ showOffscreenArrows: v })}
-          label={t('atlasNav.minimap.showArrows')}
-        />
-        <Switch
           checked={config.hideoutAlertSound}
           onChange={(v) => updateNav({ hideoutAlertSound: v })}
           label={t('atlasNav.minimap.alertSound')}

@@ -1,6 +1,5 @@
 /**
  * 游戏内异界导航全屏透明悬浮 HUD（?mode=atlas-hud）：
- *   - 底层 Canvas2D：仅绘制屏外目标方向箭头（不自绘会偏移的 2D 光柱、不绘制路径；光柱统一使用游戏原生 3D 图钉素材）；
  *   - 中央搜索栏共用搜索和高价值藏身处列表；点击小地图或放大地图直接定位镜头。
  *   - 仅在鼠标悬停交互卡片时关闭鼠标穿透（setInteractive），空白画布完全穿透游戏操作。
  * author: wangjie
@@ -165,18 +164,8 @@ function playT0Chime(): void {
   }
 }
 
-/**
- * 底层全屏 Canvas2D 渲染：
- *   - 绝不在游戏图钉上贴 2D 贴图光柱（图钉 3D 掉落光柱完全由 PoE2 原生 3D 引擎渲染）；
- *   - 仅在屏幕边缘绘制屏外目标方向箭头（离线演示/截图模式下绘制背景星图），不绘制自动路径线。
- */
-function AtlasWorldOverlayCanvas({
-  snap,
-  activeMatch
-}: {
-  snap: AtlasNavSnapshot
-  activeMatch: AtlasSearchMatch | null
-}): JSX.Element {
+/** 仅演示和截图使用背景星图。实机 HUD 只挂载交互面板。 */
+function AtlasDemoBackground({ snap }: { snap: AtlasNavSnapshot }): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -199,153 +188,50 @@ function AtlasWorldOverlayCanvas({
     const sxScale = vp ? w / vp.screenW : 1
     const syScale = vp ? h / vp.screenH : 1
 
-    // 仅在演示/截图模式下绘制离线星图背景与节点，真实游戏模式画布 100% 透明
-    if (snap.demoMode || SHOT_MODE) {
-      const bg = ctx.createRadialGradient(w * 0.48, h * 0.46, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.72)
-      bg.addColorStop(0, '#161b28')
-      bg.addColorStop(0.55, '#0d1018')
-      bg.addColorStop(1, '#06080d')
-      ctx.fillStyle = bg
-      ctx.fillRect(0, 0, w, h)
+    const bg = ctx.createRadialGradient(w * 0.48, h * 0.46, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.72)
+    bg.addColorStop(0, '#161b28')
+    bg.addColorStop(0.55, '#0d1018')
+    bg.addColorStop(1, '#06080d')
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, w, h)
 
-      const nodeMap = new Map(snap.nodes.map((n) => [n.key, n]))
-      ctx.strokeStyle = 'rgba(214, 184, 124, 0.28)'
-      ctx.lineWidth = 2
+    const nodeMap = new Map(snap.nodes.map((n) => [n.key, n]))
+    ctx.strokeStyle = 'rgba(214, 184, 124, 0.28)'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    for (const [aKey, bKey] of snap.edges) {
+      const a = nodeMap.get(aKey)
+      const b = nodeMap.get(bKey)
+      if (!a?.loaded || !b?.loaded || a.screenX == null || a.screenY == null || b.screenX == null || b.screenY == null) {
+        continue
+      }
+      ctx.moveTo(a.screenX * sxScale, a.screenY * syScale)
+      ctx.lineTo(b.screenX * sxScale, b.screenY * syScale)
+    }
+    ctx.stroke()
+
+    for (const n of snap.nodes) {
+      if (!n.loaded || n.screenX == null || n.screenY == null) continue
+      const sx = n.screenX * sxScale
+      const sy = n.screenY * syScale
+      ctx.save()
       ctx.beginPath()
-      for (const [aKey, bKey] of snap.edges) {
-        const a = nodeMap.get(aKey)
-        const b = nodeMap.get(bKey)
-        if (!a?.loaded || !b?.loaded || a.screenX == null || a.screenY == null || b.screenX == null || b.screenY == null) {
-          continue
-        }
-        ctx.moveTo(a.screenX * sxScale, a.screenY * syScale)
-        ctx.lineTo(b.screenX * sxScale, b.screenY * syScale)
-      }
+      ctx.fillStyle = n.kind === 'castle' ? '#7c5318' : n.kind === 'hideout' ? '#4a1b24' : n.kind === 'recruit' ? '#10354a' : '#1f2533'
+      ctx.strokeStyle = n.accessible ? '#e5c171' : 'rgba(148, 163, 184, 0.5)'
+      ctx.lineWidth = n.kind === 'castle' ? 2.5 : 1.6
+      ctx.arc(sx, sy, n.kind === 'castle' ? 16 : 12, 0, Math.PI * 2)
+      ctx.fill()
       ctx.stroke()
-
-      for (const n of snap.nodes) {
-        if (!n.loaded || n.screenX == null || n.screenY == null) continue
-        const sx = n.screenX * sxScale
-        const sy = n.screenY * syScale
-        ctx.save()
-        ctx.beginPath()
-        ctx.fillStyle = n.kind === 'castle' ? '#7c5318' : n.kind === 'hideout' ? '#4a1b24' : n.kind === 'recruit' ? '#10354a' : '#1f2533'
-        ctx.strokeStyle = n.accessible ? '#e5c171' : 'rgba(148, 163, 184, 0.5)'
-        ctx.lineWidth = n.kind === 'castle' ? 2.5 : 1.6
-        ctx.arc(sx, sy, n.kind === 'castle' ? 16 : 12, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.stroke()
-        ctx.font = '500 11px "Microsoft YaHei UI", sans-serif'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'top'
-        ctx.fillStyle = 'rgba(226, 232, 240, 0.78)'
-        ctx.fillText(n.name, sx, sy + 18)
-        ctx.restore()
-      }
+      ctx.font = '500 11px "Microsoft YaHei UI", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'top'
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.78)'
+      ctx.fillText(n.name, sx, sy + 18)
+      ctx.restore()
     }
-
-    if (!snap.atlasOpen && !snap.demoMode && !SHOT_MODE) {
-      return
-    }
-
-    // 屏外方向箭头（仅在屏幕边缘指示未在当前视口内的高价值藏身处与当前选中搜索目标）
-    if (snap.config.showOffscreenArrows && vp) {
-      const offTargets: AtlasSearchMatch[] = []
-      const seen = new Set<string>()
-      const pushIfOffscreen = (m: AtlasSearchMatch): void => {
-        if (seen.has(m.nodeKey)) return
-        const nearWorld =
-          Math.abs(m.worldX - vp.centerX) <= vp.worldWidth * 0.55 &&
-          Math.abs(m.worldY - vp.centerY) <= vp.worldHeight * 0.55
-        if (!nearWorld) {
-          seen.add(m.nodeKey)
-          offTargets.push(m)
-        }
-      }
-      if (activeMatch) pushIfOffscreen(activeMatch)
-      for (const m of snap.highValueHideouts) {
-        if (m.beamTier === 't0') pushIfOffscreen(m)
-      }
-      const placed: Array<{ x: number; y: number; w: number; h: number }> = []
-      for (const m of offTargets.slice(0, 4)) {
-        drawOffscreenArrow(ctx, w, h, vp.centerX, vp.centerY, m, placed)
-      }
-    }
-  }, [snap, activeMatch])
+  }, [snap])
 
   return <canvas ref={canvasRef} className="ahud-world-canvas" />
-}
-
-function drawOffscreenArrow(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  cx: number,
-  cy: number,
-  m: AtlasSearchMatch,
-  placed: Array<{ x: number; y: number; w: number; h: number }>
-): void {
-  const dx = m.worldX - cx
-  const dy = m.worldY - cy
-  const angle = Math.atan2(dy, dx)
-  const padX = 110
-  const padY = 92
-  const rx = w * 0.5 - padX
-  const ry = h * 0.5 - padY
-  const cos = Math.cos(angle)
-  const sin = Math.sin(angle)
-  const t = Math.min(
-    Math.abs(cos) > 1e-4 ? rx / Math.abs(cos) : 1e6,
-    Math.abs(sin) > 1e-4 ? ry / Math.abs(sin) : 1e6
-  )
-  const ax = w * 0.5 + cos * t
-  const ay = h * 0.5 + sin * t
-  const color = m.beamTier === 't0' ? '#ff3b5c' : m.beamTier === 't1' ? '#fbbf24' : '#38bdf8'
-
-  ctx.save()
-  ctx.translate(ax, ay)
-  ctx.rotate(angle)
-  ctx.fillStyle = color
-  ctx.strokeStyle = '#080b12'
-  ctx.lineWidth = 1.5
-  ctx.beginPath()
-  ctx.moveTo(12, 0)
-  ctx.lineTo(-7, -7)
-  ctx.lineTo(-4, 0)
-  ctx.lineTo(-7, 7)
-  ctx.closePath()
-  ctx.fill()
-  ctx.stroke()
-  ctx.restore()
-
-  const text = m.divineValue != null ? `${m.title} ~${m.divineValue}D` : `${m.title} · ${m.clusterLabel}`
-  ctx.save()
-  ctx.font = '600 11px "Microsoft YaHei UI", sans-serif'
-  const tw = ctx.measureText(text).width + 14
-  const th = 21
-  const lx = Math.max(12, Math.min(w - tw - 12, ax - cos * 38 - tw * 0.5))
-  let ly = Math.max(76, Math.min(h - 32, ay - sin * 28 - 10))
-  const stepY = ay > h * 0.5 ? -(th + 6) : th + 6
-  for (let guard = 0; guard < 6; guard++) {
-    const overlaps = placed.some(
-      (r) => lx < r.x + r.w + 6 && lx + tw + 6 > r.x && ly < r.y + r.h + 4 && ly + th + 4 > r.y
-    )
-    if (!overlaps) break
-    ly = Math.max(76, Math.min(h - 32, ly + stepY))
-  }
-  placed.push({ x: lx, y: ly, w: tw, h: th })
-  ctx.fillStyle = 'rgba(10, 14, 22, 0.88)'
-  ctx.strokeStyle = color
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  ctx.roundRect(lx, ly, tw, th, 5)
-  ctx.fill()
-  ctx.stroke()
-  ctx.fillStyle = '#f8fafc'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(text, lx + tw * 0.5, ly + 11)
-  ctx.restore()
 }
 
 export function AtlasHud(): JSX.Element {
@@ -630,7 +516,7 @@ export function AtlasHud(): JSX.Element {
 
   return (
     <div className="ahud-shell" style={SHOT_MODE ? undefined : { opacity: snap.config.hudOpacity }}>
-      <AtlasWorldOverlayCanvas snap={snap} activeMatch={activeMatch} />
+      {(snap.demoMode || SHOT_MODE) && <AtlasDemoBackground snap={snap} />}
 
       {!showChrome && (
         <div

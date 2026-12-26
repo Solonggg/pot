@@ -780,7 +780,6 @@ const cn: Record<string, string> = {
   'atlasNav.minimap.probeEnabled': '启用独立只读内存探针',
   'atlasNav.minimap.showMinimap': '显示角落全局小地图',
   'atlasNav.minimap.showBeams': '显示分级动态 3D 光柱',
-  'atlasNav.minimap.showArrows': '显示屏外目标方向箭头',
   'atlasNav.minimap.alertSound': '发现 T0 藏身处播放提示音',
   'atlasNav.minimap.jumpMode': '跳转模式',
   'atlasNav.jumpMode.safe-drag': '安全只读拖拽',
