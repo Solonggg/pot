@@ -1,6 +1,8 @@
 # game.db 当前设计
 
-> 状态：现行。作者：wangjie。SQLite `PRAGMA user_version = 8`（逻辑设计 v11），32 张业务表 + 10 个热点二级索引（`desktop/pipeline/lib/schema.mjs`）。
+> 状态：现行。作者：wangjie。SQLite `PRAGMA user_version = 8`（逻辑设计 v12），35 张业务表 + 10 个热点二级索引（`desktop/pipeline/lib/schema.mjs`）。
+>
+> `user_version = 8` / v12 变更（2026-12-26）：新增 PoE2 1.0 征服者异界导航域 3 张表（`conquerors_troop` 137 行、`conquerors_recruit` 112 行、`hideout_reward` 1,290 行，由 `desktop/pipeline/build-atlas-nav/` 从 1.0 Bundles2 提取构建），支撑异界全局小地图、招募兵种三语检索与玩家藏身处 T0/T1 高价值奖励分级；保持 `user_version = 8` 以兼容 iOS 端既有读取契约。
 >
 > `user_version = 8` / v11 变更（2026-12-17）：`passive_node` 补齐官方图集图标键 `icon`、`is_blighted`、`linked_skills_json` 并独立归类 `kind='mastery'`（435 处簇心星纹，严禁进入 BFS 路径）；`passive_edge` 剔除 mastery 装饰边（保留 5,713 条真实可加点拓扑边）并新增官方弯曲轨道精确圆心 `arc_cx` / `arc_cy`（1,999 条弧形连线）；同步引入官方精简图集素材包 `shared/assets/passive-tree/`（含 27 升华油画圆盘、`skills`/`skills-disabled`/`frame`/`main-circle`/`mastery` 图集与 `atlas-meta.json`）；全部 40 套 1.0 BD 补齐完整实战技能栏（开荒 5–8 组 / 异界 7–8 组 / 毕业 7–9 组）。
 >
@@ -106,6 +108,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 - `expedition_rumour`：探险日志岛屿传言 ↔ 地图，主键为区域 Id，带三语传言与地图名、国服译名和社区评级。
 - `atlas_map`：异界地图页可标记的地图，主键为区域 Id（如 `MapRiverside`），带三语地图名和游戏表内顺序。收异界生成池（`endgamemaplocations`）里的普通地图、异界塔、传奇地图和隐藏地图，共 103 张；调研见 `doc/research/game/atlas-map-beacon.md`。不同地图可能同名（如 Fortress、Bastille 繁中都是「堡壘」），界面需按区域 Id 区分。
 - 三表由 `desktop/pipeline/build-atlas-marks/` 从解包的游戏文件生成（2026-09-27 取代旧 `atlas_payload`）。
+- `conquerors_troop` / `conquerors_recruit` / `hideout_reward`：PoE2 1.0 征服者异界招募兵种三语词典（137 行，含阵营、基础/老兵/精英品级、战力与 `search_key`）、招募据点行索引映射（112 行，含招募费）与玩家藏身处奖励全表（1,290 行，含稀有档标识、T0/T1 默认档位与 `search_key`），由 `desktop/pipeline/build-atlas-nav/` 生成。
 
 ### 单行域
 

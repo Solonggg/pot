@@ -20,6 +20,11 @@ async function main(): Promise<void> {
     await bootstrapCraftHud()
     return
   }
+  if (mode === 'atlas-hud') {
+    const { bootstrapAtlasHud } = await import('./hud/atlas-bootstrap')
+    bootstrapAtlasHud()
+    return
+  }
   try {
     const data = await window.pot.gameData()
     initGameData(data)

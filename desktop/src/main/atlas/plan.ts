@@ -15,9 +15,11 @@
  */
 import type { AtlasMarksConfig, AtlasMarksData } from '@shared/atlas-marks'
 import {
+  conquerorsPatchEnabled,
   expeditionMarksEnabled,
   expeditionRemnantEnabled,
   mapMarksEnabled,
+  normalizeConquerorsPatch,
   normalizeExpeditionMarks,
   resolveMarks,
   rumourEnabled
@@ -46,6 +48,13 @@ import {
   EXPEDITION_BEAM_MATS,
   EXPEDITION_SPECIAL_REMNANT_AOS
 } from './expedition-beams'
+import {
+  applyConquerorsBeams,
+  collectConquerorsBeamSources,
+  conquerorsTablePaths,
+  highlightHideoutRewardsDat,
+  highlightTroopTypesDat
+} from './conquerors-patch'
 
 /** 描述文件路径（index 内小写）。 */
 export const CSD_PATHS = {
@@ -89,8 +98,11 @@ export async function buildAtlasPlan(
   const doMaps = mapMarksEnabled(config)
   const exp = normalizeExpeditionMarks(config.expedition)
   const doExp = expeditionMarksEnabled(exp)
+  const conq = normalizeConquerorsPatch(config.conquerors)
+  const doConq = conquerorsPatchEnabled(conq)
+  const doConqBeams = conq.hideoutBeam || conq.recruitBeam
 
-  if (marks.length === 0 && !doRumours && !doMaps && !doExp) {
+  if (marks.length === 0 && !doRumours && !doMaps && !doExp && !doConq) {
     return { plan: { replacements, additions }, warnings }
   }
 
@@ -108,12 +120,15 @@ export async function buildAtlasPlan(
 
   const rt = rumourTablePaths(clientLang)
   const mt = mapTablePaths(clientLang)
+  const ct = conquerorsTablePaths(clientLang)
   const csPath = clientStringsPath(clientLang)
   const kpPath = keywordPopupsPath(clientLang)
   const paths: string[] = []
   if (marks.length) paths.push(CSD_PATHS.tablet, CSD_PATHS.map, CSD_PATHS.global)
   if (doRumours) paths.push(rt.egmLoc, rt.waEn, rt.waLoc)
-  if (doMaps) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
+  if (doMaps || doConqBeams) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
+  if (conq.highlightRewards) paths.push(ct.rewardsEn, ct.rewardsLoc)
+  if (conq.highlightTroops) paths.push(ct.troopsEn, ct.troopsLoc)
   if (doExpCsd) paths.push(EXPEDITION_CSD_PATHS.main, EXPEDITION_CSD_PATHS.special)
   if (doExpUndisc) paths.push(csPath)
   if (doExpPopups) paths.push(kpPath)
@@ -164,8 +179,11 @@ export async function buildAtlasPlan(
     }
   }
 
-  // 语言版 endgamemaps 由传言注释和重点地图先后改写，最后一次写出
+  // 语言版/英文版 endgamemaps、endgamemappins、miscanimated 由重点地图与征服者静态光柱串联改写，最后一次写出
   let egmLoc: Buffer | null = null
+  let egmEnBuf: Buffer | null = null
+  let pinsOut: Buffer | null = null
+  let miscOut: Buffer | null = null
   if (doRumours) {
     try {
       for (const p of [rt.egmLoc, rt.waEn, rt.waLoc]) {
@@ -204,8 +222,8 @@ export async function buildAtlasPlan(
         }
         const pin = buildBeaconPins(read(mt.pins), read(mt.misc), sources, readAo, io.datSchema)
         pinRows = pin.rows
-        replacements.push({ path: mt.pins, srcFile: io.writeTemp('endgamemappins.datc64', pin.pins) })
-        replacements.push({ path: mt.misc, srcFile: io.writeTemp('miscanimated.datc64', pin.misc) })
+        pinsOut = pin.pins
+        miscOut = pin.misc
         for (const x of pin.additions) {
           additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'pin.ao', x.data) })
         }
@@ -217,7 +235,7 @@ export async function buildAtlasPlan(
       // 非英文客户端：英文基准表也换图钉
       if (mt.egmEn !== mt.egmLoc && pinRows.size) {
         const en = markEndgameMaps(read(mt.egmEn), waEn, config.maps, pinRows, io.datSchema)
-        if (en) replacements.push({ path: mt.egmEn, srcFile: io.writeTemp('endgamemaps_en.datc64', en) })
+        if (en) egmEnBuf = en
       }
       const names = markAreaNames(read(mt.waLoc), waEn, config.maps, io.datSchema)
       if (names) replacements.push({ path: mt.waLoc, srcFile: io.writeTemp('worldareas.datc64', names) })
@@ -225,7 +243,91 @@ export async function buildAtlasPlan(
       warnings.push(`已跳过重点地图：${e instanceof Error ? e.message : String(e)}`)
     }
   }
+
+  // ---- 征服者 1.0 零内存兜底：玩家藏身处（锻金）与招募据点（天青）静态 3D 光柱 ----
+  if (doConqBeams) {
+    try {
+      const read = (p: string): Buffer => {
+        if (!extracted[p]) throw new Error(`游戏文件缺失 ${p}`)
+        return io.readFile(extracted[p])
+      }
+      const curPins = pinsOut ?? read(mt.pins)
+      const curMisc = miscOut ?? read(mt.misc)
+      const curEgmEn = egmEnBuf ?? read(mt.egmEn)
+      const waEn = read(mt.waEn)
+      const src = collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, conq, io.datSchema)
+      if (src.extractPaths.length > 0) {
+        const assets = await io.extract(src.extractPaths)
+        const readAsset = (p: string): Buffer => {
+          if (!assets[p]) throw new Error(`游戏文件缺失 ${p}`)
+          return io.readFile(assets[p])
+        }
+        const out = applyConquerorsBeams({
+          pinsBuf: curPins,
+          miscBuf: curMisc,
+          egmLocBuf: egmLoc ?? read(mt.egmLoc),
+          egmEnBuf: mt.egmEn !== mt.egmLoc ? curEgmEn : null,
+          waEnBuf: waEn,
+          byKind: src.byKind,
+          readAsset,
+          schema: io.datSchema
+        })
+        pinsOut = out.pins
+        miscOut = out.misc
+        egmLoc = out.egmLoc
+        if (out.egmEn) egmEnBuf = out.egmEn
+        for (const x of out.additions) {
+          additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'conq.ao', x.data) })
+        }
+      }
+    } catch (e) {
+      warnings.push(`已跳过征服者静态光柱：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
+  if (pinsOut) replacements.push({ path: mt.pins, srcFile: io.writeTemp('endgamemappins.datc64', pinsOut) })
+  if (miscOut) replacements.push({ path: mt.misc, srcFile: io.writeTemp('miscanimated.datc64', miscOut) })
+  if (egmEnBuf && mt.egmEn !== mt.egmLoc) {
+    replacements.push({ path: mt.egmEn, srcFile: io.writeTemp('endgamemaps_en.datc64', egmEnBuf) })
+  }
   if (egmLoc) replacements.push({ path: rt.egmLoc, srcFile: io.writeTemp('endgamemaps.datc64', egmLoc) })
+
+  // ---- 征服者 1.0 零内存兜底：高价值藏身处奖励与收藏兵种文本高亮 ----
+  if (conq.highlightRewards) {
+    try {
+      if (!extracted[ct.rewardsEn] || !extracted[ct.rewardsLoc]) {
+        throw new Error(`游戏文件缺失 ${ct.rewardsLoc}`)
+      }
+      const next = highlightHideoutRewardsDat(
+        io.readFile(extracted[ct.rewardsLoc]),
+        io.readFile(extracted[ct.rewardsEn]),
+        conq.watchRewardIds,
+        conq.muteRewardIds
+      )
+      if (next) {
+        replacements.push({ path: ct.rewardsLoc, srcFile: io.writeTemp('endgameplayerhideoutrewards.datc64', next) })
+      }
+    } catch (e) {
+      warnings.push(`已跳过藏身处奖励文本高亮：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  if (conq.highlightTroops && conq.starredTroops.length > 0) {
+    try {
+      if (!extracted[ct.troopsEn] || !extracted[ct.troopsLoc]) {
+        throw new Error(`游戏文件缺失 ${ct.troopsLoc}`)
+      }
+      const next = highlightTroopTypesDat(
+        io.readFile(extracted[ct.troopsLoc]),
+        io.readFile(extracted[ct.troopsEn]),
+        conq.starredTroops
+      )
+      if (next) {
+        replacements.push({ path: ct.troopsLoc, srcFile: io.writeTemp('conquerorstrooptypes.datc64', next) })
+      }
+    } catch (e) {
+      warnings.push(`已跳过收藏兵种文本高亮：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
 
   // ---- 探险 1：石碑词缀防翻车 / 高收益 + 方案 1 符文行直接内联大白话效果 ----
   if (doExpCsd) {

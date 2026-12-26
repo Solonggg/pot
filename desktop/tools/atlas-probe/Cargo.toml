@@ -1,0 +1,17 @@
+[package]
+name = "pot-atlas-probe"
+version = "1.0.0"
+edition = "2021"
+authors = ["wangjie"]
+description = "Pot PoE2 1.0 read-only Atlas memory probe and closed-loop cross-cluster jump sidecar"
+
+[[bin]]
+name = "pot-atlas-probe"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

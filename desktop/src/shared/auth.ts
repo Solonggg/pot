@@ -65,6 +65,8 @@ export interface AppSettings {
   clientLang: GameClientLang
   /** 异界标记配置（UI 编辑态，即改即存；缺省见 DEFAULT_ATLAS_MARKS） */
   atlasMarks?: import('./atlas-marks').AtlasMarksConfig
+  /** 异界导航配置（全局小地图、招募搜索、高价值藏身处与独立探针开关；缺省见 DEFAULT_ATLAS_NAV_CONFIG） */
+  atlasNav?: import('./atlas-nav').AtlasNavConfig
   /** 上次实际应用（写回游戏）时的异界标记配置；还原后清空 */
   appliedAtlasMarks?: import('./atlas-marks').AtlasMarksConfig
   /** 上次应用时实际写入的异界标记内容（随 appliedAtlasMarks 写入与清空） */

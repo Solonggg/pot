@@ -11,6 +11,7 @@ import {
   normalizeExpeditionMarks,
   type AtlasMarksConfig
 } from '@shared/atlas-marks'
+import { normalizeAtlasNavConfig } from '@shared/atlas-nav'
 import type { DisplayLang } from '../modifier/match'
 import { atlasMarksData } from '../modifier/atlas-marks'
 import { useT } from '../i18n'
@@ -20,17 +21,26 @@ import { AffixPreview, MapPreview, RumourOptions, RumourPreview } from './atlas/
 import { MapMarksPanel } from './atlas/MapMarksPanel'
 import { ExpeditionRemnantPanel, ExpeditionRemnantPreview } from './atlas/ExpeditionRemnantPanel'
 import { ExpeditionStonePanel, ExpeditionStonePreview } from './atlas/ExpeditionStonePanel'
+import {
+  ATLAS_NAV_SEGS,
+  AtlasNavPanel,
+  AtlasNavSide,
+  useAtlasNavState,
+  type AtlasNavSeg
+} from './atlas/AtlasNavPanel'
 import { ATLAS_TABS, type AtlasTab } from './atlas/shared'
 import { PageTabs } from '../components/PageTabs'
 
 type ExpeditionSeg = 'tablet' | 'remnant' | 'stone' | 'rumour'
 const EXPEDITION_SEGS: readonly ExpeditionSeg[] = ['tablet', 'remnant', 'stone', 'rumour']
 
-/** 截图深链：?atlasTab=expedition&atlasSeg=stone[&atlasDemo=stone]（同正则工具 rscene 先例）。 */
+/** 截图深链：?atlasTab=expedition&atlasSeg=stone 或 ?atlasTab=nav&navSeg=hideout（同正则工具 rscene 先例）。 */
 const params = new URLSearchParams(window.location.search)
 const initialTab = ATLAS_TABS.some((x) => x.key === params.get('atlasTab')) ? (params.get('atlasTab') as AtlasTab) : 'waystone'
 const rawSeg = params.get('atlasSeg')
 const initialSeg: ExpeditionSeg = EXPEDITION_SEGS.includes(rawSeg as ExpeditionSeg) ? (rawSeg as ExpeditionSeg) : 'tablet'
+const rawNavSeg = params.get('navSeg')
+const initialNavSeg: AtlasNavSeg = ATLAS_NAV_SEGS.includes(rawNavSeg as AtlasNavSeg) ? (rawNavSeg as AtlasNavSeg) : 'hideout'
 const demoStoneOn = params.get('atlasDemo') === 'stone'
 
 export function AtlasMarksView({
@@ -45,7 +55,10 @@ export function AtlasMarksView({
   const t = useT()
   const [tab, setTab] = useState<AtlasTab>(initialTab)
   const [expSeg, setExpSeg] = useState<ExpeditionSeg>(initialSeg)
+  const [navSeg, setNavSeg] = useState<AtlasNavSeg>(initialNavSeg)
   const data = atlasMarksData
+  const navConfig = useMemo(() => normalizeAtlasNavConfig(settings.atlasNav), [settings.atlasNav])
+  const { snap: navSnap } = useAtlasNavState(navConfig, lang)
   const config = useMemo(() => {
     const base = normalizeAtlasMarks(settings.atlasMarks)
     if (!demoStoneOn) return base
@@ -88,9 +101,26 @@ export function AtlasMarksView({
           ))}
         </div>
       )}
+      {tab === 'nav' && (
+        <div className="seg-group" role="radiogroup" aria-label={t('atlasNav.seg.label')}>
+          {ATLAS_NAV_SEGS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={`seg-btn${navSeg === k ? ' active' : ''}`}
+              aria-pressed={navSeg === k}
+              onClick={() => setNavSeg(k)}
+            >
+              {t(`atlasNav.seg.${k}`)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="atlas-layout">
         <div className="atlas-left">
-          {tab === 'maps' ? (
+          {tab === 'nav' ? (
+            <AtlasNavPanel seg={navSeg} lang={lang} settings={settings} snap={navSnap} onSaveSettings={onSaveSettings} />
+          ) : tab === 'maps' ? (
             <MapMarksPanel maps={data.maps} config={config} lang={lang} onChange={onChange} />
           ) : rumourPage ? (
             <RumourPanel rumours={data.rumours} config={config} lang={lang} onChange={onChange} />
@@ -103,7 +133,9 @@ export function AtlasMarksView({
           )}
         </div>
         <aside className="atlas-right">
-          {tab === 'maps' ? (
+          {tab === 'nav' ? (
+            <AtlasNavSide snap={navSnap} />
+          ) : tab === 'maps' ? (
             <MapPreview maps={data.maps} config={config} clientLang={settings.clientLang} />
           ) : rumourPage ? (
             <>

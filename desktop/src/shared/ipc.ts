@@ -76,7 +76,19 @@ export const IPC = {
   workshopHudSetSession: 'workshop:hudSetSession',
   workshopHudSetPrefs: 'workshop:hudSetPrefs',
   workshopReadClipboard: 'workshop:readClipboard',
-  workshopHudState: 'workshop:hudState'
+  workshopHudState: 'workshop:hudState',
+  atlasNavStatus: 'atlasNav:status',
+  atlasNavOpenHud: 'atlasNav:openHud',
+  atlasNavCloseHud: 'atlasNav:closeHud',
+  atlasNavToggleHud: 'atlasNav:toggleHud',
+  atlasNavSetSearch: 'atlasNav:setSearch',
+  atlasNavStepMatch: 'atlasNav:stepMatch',
+  atlasNavJump: 'atlasNav:jump',
+  atlasNavAbortJump: 'atlasNav:abortJump',
+  atlasNavClearCache: 'atlasNav:clearCache',
+  atlasNavSetDemoMode: 'atlasNav:setDemoMode',
+  atlasNavSetInteractive: 'atlasNav:setInteractive',
+  atlasNavState: 'atlasNav:state'
 } as const
 
 /** 图内开荒导航 HUD 状态快照（main 推送给主窗口与 HUD 浮窗）。 */
@@ -180,6 +192,11 @@ import type {
   WorkshopTradePriceResult
 } from './workshop'
 import type { TradeQueryRequest } from './craft-solver/workshop/trade-query'
+import type {
+  AtlasJumpRequest,
+  AtlasNavSnapshot,
+  AtlasSearchMode
+} from './atlas-nav'
 import type {
   FilterCatalogItem,
   FilterPreviewResult,
@@ -320,5 +337,21 @@ export interface PotApi {
     hudSetPrefs(patch: Partial<CraftHudPrefs>): Promise<CraftHudStateSnapshot>
     readClipboard(): Promise<{ text: string; scannedAt: string }>
     onHudState(cb: (state: CraftHudStateSnapshot) => void): () => void
+  }
+  /** 异界导航：全局小地图、跨区块跳转、招募兵种搜索与高价值藏身处 HUD */
+  atlasNav: {
+    status(): Promise<AtlasNavSnapshot>
+    openHud(): Promise<AtlasNavSnapshot>
+    closeHud(): Promise<AtlasNavSnapshot>
+    toggleHud(): Promise<AtlasNavSnapshot>
+    setSearch(query: string, mode?: AtlasSearchMode): Promise<AtlasNavSnapshot>
+    stepMatch(delta: 1 | -1, autoJump?: boolean): Promise<AtlasNavSnapshot>
+    jump(req: AtlasJumpRequest): Promise<AtlasNavSnapshot>
+    abortJump(): Promise<AtlasNavSnapshot>
+    clearCache(): Promise<AtlasNavSnapshot>
+    setDemoMode(enabled: boolean): Promise<AtlasNavSnapshot>
+    /** 仅游戏内 HUD 调用：鼠标进入/离开交互控件时切换点击穿透 */
+    setInteractive(interactive: boolean): void
+    onState(cb: (state: AtlasNavSnapshot) => void): () => void
   }
 }

@@ -1,0 +1,1019 @@
+//! PoE2 1.0 自愈式异界内存扫描器（纯只读）：
+//!   1. PE .text AOB 定位 GameStates → InGameState → UiRoot；
+//!   2. 结构化 BFS 查找 AtlasPanel（边向量 0x648 优先，失配自动扫描 0x500..0x7F8）；
+//!   3. 读取节点 Grid / AreaId / Name / Biome / Status + UiElement 2560x1600 实时屏幕坐标；
+//!   4. 金丝雀自检读取招募据点索引（+0x367）与剩余可招人数（+0x388）；
+//!   5. 动态表名锚定读取玩家藏身处奖励（+0x300..+0x600 搜 "EndgamePlayerHideoutRewards.dat"）；
+//!   6. 鲁棒 2D 仿射拟合（World <-> Screen）反算当前视口世界范围，供小地图与跨区跳转使用。
+//! author: wangjie
+
+#![cfg(windows)]
+
+use std::collections::{HashMap, HashSet, VecDeque};
+
+use crate::win32::{ClientRectScreen, ProcessMem};
+
+const UI_SELF_OFF: u64 = 0x08;
+const UI_CHILDREN_OFF: u64 = 0x10;
+const UI_PARENT_OFF: u64 = 0xB8;
+const UI_REL_OFF: u64 = 0x100;
+const UI_MOD_OFF: u64 = 0x108;
+const UI_LOCAL_SCALE_OFF: u64 = 0x118;
+const UI_FLAGS_OFF: u64 = 0x168;
+const UI_SCALE_IDX_OFF: u64 = 0x172;
+const UI_SIZE_OFF: u64 = 0x270;
+
+const FLAG_SHOULD_MODIFY_POS: u32 = 1 << 10;
+const FLAG_IS_VISIBLE: u32 = 1 << 11;
+
+const NODE_NAME_ROW_OFF: u64 = 0x310;
+const NODE_GRID_X_OFF: u64 = 0x348;
+const NODE_BIOME_OFF: u64 = 0x356;
+const NODE_STATUS_OFF: u64 = 0x357;
+const NODE_RECRUIT_IDX_OFF: u64 = 0x367;
+const NODE_STATS_VEC_OFF: u64 = 0x388;
+
+const DEFAULT_EDGES_OFF: u64 = 0x648;
+const EDGE_STRIDE: usize = 20;
+
+const RECRUIT_AREA_ID: &str = "Conquerors_Endgame_Recruit";
+const HIDEOUT_AREA_ID: &str = "PlayerAtlasHideout";
+const HIDEOUT_REWARD_TABLE: &str = "EndgamePlayerHideoutRewards.dat";
+
+/// PoE2 1.0 UI 基准缩放分辨率（UISettings.xml）
+const BASE_RES_X: f32 = 2560.0;
+const BASE_RES_Y: f32 = 1600.0;
+
+/// 规范网格 → 世界坐标比例（使未加载与已加载节点共用稳定世界坐标系）
+pub const GRID_TO_WORLD: f32 = 80.0;
+
+/// PoE2 "Game States" AOB：48 39 2D ?? ?? ?? ?? 0F 85 ?? ?? ?? ?? B9 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B F8 48 89 44 24 50
+const GAME_STATES_AOB: &[Option<u8>] = &[
+    Some(0x48), Some(0x39), Some(0x2D), None, None, None, None,
+    Some(0x0F), Some(0x85), None, None, None, None,
+    Some(0xB9), None, None, None, None,
+    Some(0xE8), None, None, None, None,
+    Some(0x48), Some(0x8B), Some(0xF8),
+    Some(0x48), Some(0x89), Some(0x44), Some(0x24), Some(0x50),
+];
+
+#[derive(Clone, Debug)]
+pub struct LiveNode {
+    pub element: u64,
+    pub grid_x: i32,
+    pub grid_y: i32,
+    pub world_x: f32,
+    pub world_y: f32,
+    pub screen_x: Option<f32>,
+    pub screen_y: Option<f32>,
+    pub area_id: String,
+    pub name: String,
+    pub biome: u8,
+    pub accessible: bool,
+    pub completed: bool,
+    pub failed: bool,
+    pub recruit_row: Option<i32>,
+    pub recruit_units: Option<i32>,
+    pub hideout_reward_id: Option<String>,
+    pub hideout_reward_name: Option<String>,
+    pub hideout_scarce: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct LiveEdge {
+    pub x1: i32,
+    pub y1: i32,
+    pub x2: i32,
+    pub y2: i32,
+}
+
+/// 2D 仿射变换：Screen = A * World + t（支持正反双向投影）
+#[derive(Clone, Copy, Debug)]
+pub struct Affine2D {
+    pub a11: f32,
+    pub a12: f32,
+    pub tx: f32,
+    pub a21: f32,
+    pub a22: f32,
+    pub ty: f32,
+}
+
+impl Affine2D {
+    pub fn world_to_screen(&self, wx: f32, wy: f32) -> (f32, f32) {
+        (
+            self.a11 * wx + self.a12 * wy + self.tx,
+            self.a21 * wx + self.a22 * wy + self.ty,
+        )
+    }
+
+    pub fn screen_to_world(&self, sx: f32, sy: f32) -> Option<(f32, f32)> {
+        let det = self.a11 * self.a22 - self.a12 * self.a21;
+        if det.abs() < 1e-8 {
+            return None;
+        }
+        let dx = sx - self.tx;
+        let dy = sy - self.ty;
+        Some((
+            (self.a22 * dx - self.a12 * dy) / det,
+            (-self.a21 * dx + self.a11 * dy) / det,
+        ))
+    }
+
+    /// 给定世界位移向量 (dwx, dwy)，返回对应的屏幕像素位移向量
+    pub fn delta_world_to_screen(&self, dwx: f32, dwy: f32) -> (f32, f32) {
+        (self.a11 * dwx + self.a12 * dwy, self.a21 * dwx + self.a22 * dwy)
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct ViewportInfo {
+    pub center_x: f32,
+    pub center_y: f32,
+    pub world_w: f32,
+    pub world_h: f32,
+    pub screen_w: i32,
+    pub screen_h: i32,
+    pub affine: Option<Affine2D>,
+}
+
+#[derive(Clone, Debug)]
+pub struct AtlasFrame {
+    pub atlas_open: bool,
+    #[allow(dead_code)]
+    pub panel_addr: u64,
+    #[allow(dead_code)]
+    pub edges_offset: u64,
+    pub viewport: Option<ViewportInfo>,
+    pub nodes: Vec<LiveNode>,
+    pub edges: Vec<LiveEdge>,
+}
+
+#[derive(Clone, Copy)]
+struct UiElem {
+    parent: u64,
+    rel_x: f32,
+    rel_y: f32,
+    mod_x: f32,
+    mod_y: f32,
+    local_scale: f32,
+    scale_idx: u8,
+    flags: u32,
+    size_x: f32,
+    size_y: f32,
+}
+
+impl UiElem {
+    fn visible(&self) -> bool {
+        (self.flags & FLAG_IS_VISIBLE) != 0
+    }
+    fn should_modify_pos(&self) -> bool {
+        (self.flags & FLAG_SHOULD_MODIFY_POS) != 0
+    }
+}
+
+pub struct AtlasScanner {
+    pub ui_root: u64,
+    pub panel_addr: u64,
+    pub edges_offset: u64,
+    pub hideout_table_offset: u64,
+    pub camera_pan_addr: Option<u64>,
+    name_cache: HashMap<u64, Option<(String, String)>>,
+    pub last_status: String,
+}
+
+impl AtlasScanner {
+    pub fn new() -> Self {
+        Self {
+            ui_root: 0,
+            panel_addr: 0,
+            edges_offset: DEFAULT_EDGES_OFF,
+            hideout_table_offset: 0x400,
+            camera_pan_addr: None,
+            name_cache: HashMap::new(),
+            last_status: "waiting".to_string(),
+        }
+    }
+
+    pub fn reset(&mut self) {
+        self.ui_root = 0;
+        self.panel_addr = 0;
+        self.camera_pan_addr = None;
+        self.name_cache.clear();
+    }
+
+    pub fn scan(&mut self, mem: &ProcessMem, rect: ClientRectScreen) -> AtlasFrame {
+        if self.ui_root == 0 {
+            match locate_ui_root(mem) {
+                Some(root) => {
+                    self.ui_root = root;
+                    self.last_status = format!("ui_root=0x{:X}", root);
+                }
+                None => {
+                    self.last_status = "未定位到 PoE2 InGameState/UiRoot（请确认已进入游戏角色）".to_string();
+                    return AtlasFrame {
+                        atlas_open: false,
+                        panel_addr: 0,
+                        edges_offset: self.edges_offset,
+                        viewport: None,
+                        nodes: Vec::new(),
+                        edges: Vec::new(),
+                    };
+                }
+            }
+        }
+
+        // 检查缓存面板是否依然有效且可见
+        let cached_ok = self.panel_addr != 0
+            && is_hierarchically_visible(mem, self.panel_addr)
+            && count_edges(mem, self.panel_addr, self.edges_offset) >= 16;
+
+        if !cached_ok {
+            if let Some((panel, off)) = find_atlas_panel(mem, self.ui_root, self.edges_offset, &mut self.name_cache) {
+                self.panel_addr = panel;
+                self.edges_offset = off;
+                self.name_cache.clear();
+            } else {
+                // 若 ui_root 失效则重置等待下轮重找
+                if mem.read_ptr(self.ui_root + UI_SELF_OFF) != Some(self.ui_root) {
+                    self.ui_root = 0;
+                }
+                self.last_status = "异界未打开".to_string();
+                return AtlasFrame {
+                    atlas_open: false,
+                    panel_addr: 0,
+                    edges_offset: self.edges_offset,
+                    viewport: None,
+                    nodes: Vec::new(),
+                    edges: Vec::new(),
+                };
+            }
+        }
+
+        let visible = is_hierarchically_visible(mem, self.panel_addr);
+        if !visible {
+            self.last_status = "异界已关闭".to_string();
+            return AtlasFrame {
+                atlas_open: false,
+                panel_addr: self.panel_addr,
+                edges_offset: self.edges_offset,
+                viewport: None,
+                nodes: Vec::new(),
+                edges: Vec::new(),
+            };
+        }
+
+        let edges = read_edges(mem, self.panel_addr, self.edges_offset);
+        let mut nodes = read_nodes(
+            mem,
+            self.panel_addr,
+            rect.w,
+            rect.h,
+            &mut self.name_cache,
+            &mut self.hideout_table_offset,
+        );
+
+        if nodes.is_empty() {
+            self.panel_addr = 0;
+            return AtlasFrame {
+                atlas_open: false,
+                panel_addr: 0,
+                edges_offset: self.edges_offset,
+                viewport: None,
+                nodes,
+                edges: Vec::new(),
+            };
+        }
+
+        // 金丝雀自检后填充招募据点索引与余量
+        populate_recruits(mem, &mut nodes);
+
+        // 鲁棒 2D 仿射拟合（仅使用位于屏幕中央区域内的可见节点，规避 12.15 远处倒置投影）
+        let affine = fit_world_to_screen(&nodes, rect.w as f32, rect.h as f32);
+        let viewport = affine.and_then(|af| {
+            let (cx, cy) = af.screen_to_world(rect.w as f32 * 0.5, rect.h as f32 * 0.5)?;
+            let (x0, y0) = af.screen_to_world(0.0, 0.0)?;
+            let (x1, y1) = af.screen_to_world(rect.w as f32, rect.h as f32)?;
+            Some(ViewportInfo {
+                center_x: cx,
+                center_y: cy,
+                world_w: (x1 - x0).abs().max(200.0),
+                world_h: (y1 - y0).abs().max(200.0),
+                screen_w: rect.w,
+                screen_h: rect.h,
+                affine: Some(af),
+            })
+        });
+
+        self.last_status = format!("atlas={} nodes / {} edges", nodes.len(), edges.len());
+        AtlasFrame {
+            atlas_open: true,
+            panel_addr: self.panel_addr,
+            edges_offset: self.edges_offset,
+            viewport,
+            nodes,
+            edges,
+        }
+    }
+}
+
+fn locate_ui_root(mem: &ProcessMem) -> Option<u64> {
+    if mem.module_base == 0 || mem.module_size < 0x2000 {
+        return None;
+    }
+    let mut hdr = [0u8; 0x1000];
+    if !mem.read_bytes(mem.module_base, &mut hdr) {
+        return None;
+    }
+    let pe_off = u32::from_le_bytes(hdr[0x3C..0x40].try_into().ok()?) as usize;
+    if pe_off + 0x20 > hdr.len() || &hdr[pe_off..pe_off + 4] != b"PE\0\0" {
+        return None;
+    }
+    let nsec = u16::from_le_bytes(hdr[pe_off + 6..pe_off + 8].try_into().ok()?) as usize;
+    let opt_sz = u16::from_le_bytes(hdr[pe_off + 20..pe_off + 22].try_into().ok()?) as usize;
+    let sh_off = pe_off + 24 + opt_sz;
+
+    let mut text_rva = 0u64;
+    let mut text_size = 0usize;
+    for i in 0..nsec {
+        let o = sh_off + i * 40;
+        if o + 40 > hdr.len() {
+            break;
+        }
+        let chars = u32::from_le_bytes(hdr[o + 36..o + 40].try_into().ok()?);
+        if (chars & 0x2000_0000) != 0 {
+            text_size = u32::from_le_bytes(hdr[o + 8..o + 12].try_into().ok()?) as usize;
+            text_rva = u32::from_le_bytes(hdr[o + 12..o + 16].try_into().ok()?) as u64;
+            break;
+        }
+    }
+    if text_size == 0 || text_size > 160 * 1024 * 1024 {
+        return None;
+    }
+
+    // 分块 4MB 扫 .text 匹配 GameStates AOB
+    const CHUNK: usize = 4 * 1024 * 1024;
+    let pat_len = GAME_STATES_AOB.len();
+    let mut buf = vec![0u8; CHUNK + pat_len];
+    let mut off = 0usize;
+    let mut candidates = Vec::new();
+    while off < text_size {
+        let to_read = (text_size - off).min(CHUNK + pat_len);
+        if mem.read_bytes(mem.module_base + text_rva + off as u64, &mut buf[..to_read]) {
+            let limit = to_read.saturating_sub(pat_len);
+            for i in 0..=limit {
+                if buf[i] != 0x48 || buf[i + 1] != 0x39 || buf[i + 2] != 0x2D {
+                    continue;
+                }
+                let mut ok = true;
+                for (j, want) in GAME_STATES_AOB.iter().enumerate().skip(3) {
+                    if let Some(b) = want {
+                        if buf[i + j] != *b {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if ok {
+                    let disp = i32::from_le_bytes(buf[i + 3..i + 7].try_into().ok()?);
+                    let next_rip = (mem.module_base + text_rva + (off + i) as u64 + 7) as i64;
+                    let slot = (next_rip + disp as i64) as u64;
+                    candidates.push(slot);
+                }
+            }
+        }
+        off += CHUNK;
+    }
+
+    // 校验候选 GameStates 根 → 遍历 13 个 state 槽，找到含合法 UiRoot（Self==Addr 且有子元素）的 InGameState
+    for slot in candidates {
+        let gs = match mem.read_ptr(slot) {
+            Some(p) => p,
+            None => continue,
+        };
+        // 优先从 CurrentStatePtr(+0x10) 与 States(+0x50) 检查
+        let mut state_ptrs = Vec::new();
+        if let Some((first, last)) = read_vector_bounds(mem, gs + 0x10) {
+            let cnt = ((last - first) / 16).min(16);
+            for i in 0..cnt {
+                if let Some(p) = mem.read_ptr(first + i * 16) {
+                    state_ptrs.push(p);
+                }
+            }
+        }
+        for i in 0..13u64 {
+            if let Some(p) = mem.read_ptr(gs + 0x50 + i * 16) {
+                state_ptrs.push(p);
+            }
+        }
+        for st in state_ptrs {
+            for &ui_off in &[0x308u64, 0x310, 0x300, 0x2F8] {
+                if let Some(root) = mem.read_ptr(st + ui_off) {
+                    if mem.read_ptr(root + UI_SELF_OFF) == Some(root) {
+                        if let Some((cf, cl)) = read_vector_bounds(mem, root + UI_CHILDREN_OFF) {
+                            let n = (cl - cf) / 8;
+                            if (1..=512).contains(&n) {
+                                return Some(root);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn read_vector_bounds(mem: &ProcessMem, addr: u64) -> Option<(u64, u64)> {
+    let mut b = [0u8; 16];
+    if !mem.read_bytes(addr, &mut b) {
+        return None;
+    }
+    let first = u64::from_le_bytes(b[0..8].try_into().ok()?);
+    let last = u64::from_le_bytes(b[8..16].try_into().ok()?);
+    if first > 0x10000 && last > first && last < 0x7FFF_FFFF_0000 && (last - first) <= 4_000_000 {
+        Some((first, last))
+    } else {
+        None
+    }
+}
+
+fn read_children(mem: &ProcessMem, elem: u64, max: usize) -> Vec<u64> {
+    let (first, last) = match read_vector_bounds(mem, elem + UI_CHILDREN_OFF) {
+        Some(v) => v,
+        None => return Vec::new(),
+    };
+    let bytes = (last - first) as usize;
+    if bytes % 8 != 0 || bytes / 8 > max {
+        return Vec::new();
+    }
+    let mut buf = vec![0u8; bytes];
+    if !mem.read_bytes(first, &mut buf) {
+        return Vec::new();
+    }
+    buf.chunks_exact(8)
+        .map(|c| u64::from_le_bytes(c.try_into().unwrap()))
+        .filter(|&p| (0x10000..=0x7FFF_FFFF_0000).contains(&p))
+        .collect()
+}
+
+fn read_ui_elem(mem: &ProcessMem, addr: u64) -> Option<UiElem> {
+    let mut buf = [0u8; 0x280];
+    if !mem.read_bytes(addr, &mut buf) {
+        return None;
+    }
+    let self_ptr = u64::from_le_bytes(buf[UI_SELF_OFF as usize..UI_SELF_OFF as usize + 8].try_into().ok()?);
+    if self_ptr != addr {
+        return None;
+    }
+    let f32_at = |o: u64| f32::from_le_bytes(buf[o as usize..o as usize + 4].try_into().unwrap());
+    Some(UiElem {
+        parent: u64::from_le_bytes(buf[UI_PARENT_OFF as usize..UI_PARENT_OFF as usize + 8].try_into().unwrap()),
+        rel_x: f32_at(UI_REL_OFF),
+        rel_y: f32_at(UI_REL_OFF + 4),
+        mod_x: f32_at(UI_MOD_OFF),
+        mod_y: f32_at(UI_MOD_OFF + 4),
+        local_scale: f32_at(UI_LOCAL_SCALE_OFF),
+        scale_idx: buf[UI_SCALE_IDX_OFF as usize],
+        flags: u32::from_le_bytes(buf[UI_FLAGS_OFF as usize..UI_FLAGS_OFF as usize + 4].try_into().unwrap()),
+        size_x: f32_at(UI_SIZE_OFF),
+        size_y: f32_at(UI_SIZE_OFF + 4),
+    })
+}
+
+fn is_hierarchically_visible(mem: &ProcessMem, elem: u64) -> bool {
+    let mut cur = elem;
+    let mut seen = HashSet::new();
+    for _ in 0..32 {
+        if cur == 0 || !seen.insert(cur) {
+            break;
+        }
+        let e = match read_ui_elem(mem, cur) {
+            Some(v) => v,
+            None => return false,
+        };
+        if !e.visible() {
+            return false;
+        }
+        cur = e.parent;
+    }
+    true
+}
+
+fn scale_value(idx: u8, mul: f32, cw: f32, ch: f32) -> (f32, f32) {
+    let v1 = cw / BASE_RES_X;
+    let v2 = ch / BASE_RES_Y;
+    match idx {
+        1 => (mul * v1, mul * v1),
+        2 => (mul * v2, mul * v2),
+        3 => (mul * v1, mul * v2),
+        _ => (mul, mul),
+    }
+}
+
+/// 沿父链投影 UI 节点中心点到客户端窗口屏幕像素坐标（同 UiFinder 算法）。
+fn project_ui_center(mem: &ProcessMem, elem: u64, cw: f32, ch: f32) -> Option<(f32, f32)> {
+    let mut chain = Vec::with_capacity(12);
+    let mut cur = elem;
+    let mut seen = HashSet::new();
+    while cur != 0 && chain.len() < 32 && seen.insert(cur) {
+        let e = read_ui_elem(mem, cur)?;
+        chain.push(e);
+        cur = e.parent;
+    }
+    if chain.is_empty() {
+        return None;
+    }
+    let root = chain[chain.len() - 1];
+    let mut x = root.rel_x;
+    let mut y = root.rel_y;
+    for k in (0..chain.len() - 1).rev() {
+        let parent = chain[k + 1];
+        let child = chain[k];
+        if child.should_modify_pos() {
+            x += parent.mod_x;
+            y += parent.mod_y;
+        }
+        if parent.scale_idx == child.scale_idx && (parent.local_scale - child.local_scale).abs() < 1e-6 {
+            x += child.rel_x;
+            y += child.rel_y;
+        } else {
+            let (pw, ph) = scale_value(parent.scale_idx, parent.local_scale, cw, ch);
+            let (mw, mh) = scale_value(child.scale_idx, child.local_scale, cw, ch);
+            if mw.abs() < 1e-6 || mh.abs() < 1e-6 {
+                return None;
+            }
+            x = x * pw / mw + child.rel_x;
+            y = y * ph / mh + child.rel_y;
+        }
+    }
+    let leaf = chain[0];
+    let (sw, sh) = scale_value(leaf.scale_idx, leaf.local_scale, cw, ch);
+    let sx = (x + leaf.size_x * 0.5) * sw;
+    let sy = (y + leaf.size_y * 0.5) * sh;
+    if sx.is_finite() && sy.is_finite() {
+        Some((sx, sy))
+    } else {
+        None
+    }
+}
+
+fn in_grid(v: i32) -> bool {
+    (-10_000..=10_000).contains(&v)
+}
+
+fn count_edges(mem: &ProcessMem, panel: u64, off: u64) -> usize {
+    let (first, last) = match read_vector_bounds(mem, panel + off) {
+        Some(v) => v,
+        None => return 0,
+    };
+    let bytes = (last - first) as usize;
+    if bytes % EDGE_STRIDE != 0 {
+        return 0;
+    }
+    let count = bytes / EDGE_STRIDE;
+    if count < 16 {
+        return 0;
+    }
+    let sample = count.min(20);
+    let mut head = vec![0u8; sample * EDGE_STRIDE];
+    if !mem.read_bytes(first, &mut head) {
+        return 0;
+    }
+    for i in 0..sample {
+        let a = i * EDGE_STRIDE;
+        let x1 = i32::from_le_bytes(head[a + 4..a + 8].try_into().unwrap());
+        let y1 = i32::from_le_bytes(head[a + 8..a + 12].try_into().unwrap());
+        let x2 = i32::from_le_bytes(head[a + 12..a + 16].try_into().unwrap());
+        let y2 = i32::from_le_bytes(head[a + 16..a + 20].try_into().unwrap());
+        if !in_grid(x1) || !in_grid(y1) || !in_grid(x2) || !in_grid(y2) {
+            return 0;
+        }
+        if (x1 == x2 && y1 == y2) || (x1 - x2).abs() > 40 || (y1 - y2).abs() > 40 {
+            return 0;
+        }
+    }
+    count
+}
+
+fn read_edges(mem: &ProcessMem, panel: u64, off: u64) -> Vec<LiveEdge> {
+    let count = count_edges(mem, panel, off);
+    if count == 0 {
+        return Vec::new();
+    }
+    let (first, _) = match read_vector_bounds(mem, panel + off) {
+        Some(v) => v,
+        None => return Vec::new(),
+    };
+    let mut data = vec![0u8; count * EDGE_STRIDE];
+    if !mem.read_bytes(first, &mut data) {
+        return Vec::new();
+    }
+    let mut edges = Vec::with_capacity(count);
+    for i in 0..count {
+        let a = i * EDGE_STRIDE;
+        let x1 = i32::from_le_bytes(data[a + 4..a + 8].try_into().unwrap());
+        let y1 = i32::from_le_bytes(data[a + 8..a + 12].try_into().unwrap());
+        let x2 = i32::from_le_bytes(data[a + 12..a + 16].try_into().unwrap());
+        let y2 = i32::from_le_bytes(data[a + 16..a + 20].try_into().unwrap());
+        if in_grid(x1) && in_grid(y1) && in_grid(x2) && in_grid(y2) && !(x1 == x2 && y1 == y2) {
+            edges.push(LiveEdge { x1, y1, x2, y2 });
+        }
+    }
+    edges
+}
+
+fn read_node_name(mem: &ProcessMem, row_ptr: u64) -> Option<(String, String)> {
+    let header = mem.read_ptr(row_ptr)?;
+    let id = mem.read_utf16(mem.read_ptr(header)?, 80)?;
+    let name = mem.read_utf16(mem.read_ptr(header + 8)?, 80)?;
+    if id.is_empty() || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        return None;
+    }
+    Some((id, name))
+}
+
+fn joined_edges_score(
+    mem: &ProcessMem,
+    panel: u64,
+    off: u64,
+    name_cache: &mut HashMap<u64, Option<(String, String)>>,
+) -> usize {
+    let edges = read_edges(mem, panel, off);
+    if edges.len() < 16 {
+        return 0;
+    }
+    let mut cells = HashSet::new();
+    for ch in read_children(mem, panel, 60_000) {
+        let row = match mem.read_ptr(ch + NODE_NAME_ROW_OFF) {
+            Some(p) => p,
+            None => continue,
+        };
+        let named = name_cache.entry(row).or_insert_with(|| read_node_name(mem, row));
+        if named.is_none() {
+            continue;
+        }
+        let mut g = [0u8; 8];
+        if mem.read_bytes(ch + NODE_GRID_X_OFF, &mut g) {
+            let x = i32::from_le_bytes(g[0..4].try_into().unwrap());
+            let y = i32::from_le_bytes(g[4..8].try_into().unwrap());
+            if in_grid(x) && in_grid(y) {
+                cells.insert((x, y));
+            }
+        }
+    }
+    let joined = edges
+        .iter()
+        .filter(|e| cells.contains(&(e.x1, e.y1)) && cells.contains(&(e.x2, e.y2)))
+        .count();
+    if joined * 10 >= edges.len() * 8 {
+        joined
+    } else {
+        0
+    }
+}
+
+/// 结构化 BFS 查找 AtlasPanel（无硬编码子索引，边向量偏移自愈扫描 0x500..0x7F8）。
+fn find_atlas_panel(
+    mem: &ProcessMem,
+    ui_root: u64,
+    preferred_off: u64,
+    name_cache: &mut HashMap<u64, Option<(String, String)>>,
+) -> Option<(u64, u64)> {
+    let mut queue = VecDeque::new();
+    let mut seen = HashSet::new();
+    queue.push_back((ui_root, 0u8));
+    seen.insert(ui_root);
+    let mut crowded = Vec::new();
+    let mut best: Option<(u64, u64, usize)> = None;
+
+    while let Some((addr, depth)) = queue.pop_front() {
+        if seen.len() > 120_000 {
+            break;
+        }
+        if count_edges(mem, addr, preferred_off) >= 16 {
+            let mut score = joined_edges_score(mem, addr, preferred_off, name_cache);
+            if score > 0 && is_hierarchically_visible(mem, addr) {
+                score += 1_000_000;
+            }
+            if score > best.map(|b| b.2).unwrap_or(0) {
+                best = Some((addr, preferred_off, score));
+            }
+        }
+        let children = read_children(mem, addr, 60_000);
+        if children.len() >= 80 {
+            crowded.push(addr);
+        }
+        if depth >= 6 {
+            continue;
+        }
+        for c in children {
+            if seen.insert(c) {
+                queue.push_back((c, depth + 1));
+            }
+        }
+    }
+
+    if let Some((p, o, _)) = best {
+        return Some((p, o));
+    }
+
+    // 自愈备选扫描：偏移从 preferred_off 两侧扩展 0x500..0x7F8
+    let mut offsets: Vec<u64> = (0x500..0x800).step_by(8).collect();
+    offsets.sort_by_key(|&o| o.abs_diff(preferred_off));
+    for off in offsets {
+        if off == preferred_off {
+            continue;
+        }
+        for &addr in &crowded {
+            if count_edges(mem, addr, off) >= 16 {
+                let mut score = joined_edges_score(mem, addr, off, name_cache);
+                if score > 0 && is_hierarchically_visible(mem, addr) {
+                    score += 1_000_000;
+                }
+                if score > best.map(|b| b.2).unwrap_or(0) {
+                    best = Some((addr, off, score));
+                }
+            }
+        }
+        if let Some((p, o, _)) = best {
+            return Some((p, o));
+        }
+    }
+    None
+}
+
+fn read_nodes(
+    mem: &ProcessMem,
+    panel: u64,
+    cw: i32,
+    ch: i32,
+    name_cache: &mut HashMap<u64, Option<(String, String)>>,
+    hideout_table_offset: &mut u64,
+) -> Vec<LiveNode> {
+    let mut out = Vec::new();
+    let children = read_children(mem, panel, 60_000);
+    let mut block = [0u8; 0x360];
+    for el in children {
+        if !mem.read_bytes(el, &mut block) {
+            continue;
+        }
+        let row = u64::from_le_bytes(block[NODE_NAME_ROW_OFF as usize..NODE_NAME_ROW_OFF as usize + 8].try_into().unwrap());
+        if !(0x10000..=0x7FFF_FFFF_0000).contains(&row) {
+            continue;
+        }
+        let named = name_cache.entry(row).or_insert_with(|| read_node_name(mem, row));
+        let (area_id, name) = match named {
+            Some(pair) => pair.clone(),
+            None => continue,
+        };
+        let gx = i32::from_le_bytes(block[NODE_GRID_X_OFF as usize..NODE_GRID_X_OFF as usize + 4].try_into().unwrap());
+        let gy = i32::from_le_bytes(block[NODE_GRID_X_OFF as usize + 4..NODE_GRID_X_OFF as usize + 8].try_into().unwrap());
+        if !in_grid(gx) || !in_grid(gy) {
+            continue;
+        }
+        let biome = block[NODE_BIOME_OFF as usize];
+        let status = block[NODE_STATUS_OFF as usize];
+        let completed = (status & 0x03) == 0x03;
+        let failed = (status & 0x03) == 0x02;
+        let accessible = (status & 0x01) != 0 && !completed && !failed;
+
+        let screen = project_ui_center(mem, el, cw as f32, ch as f32);
+        let (screen_x, screen_y) = match screen {
+            Some((sx, sy)) => (Some(sx), Some(sy)),
+            None => (None, None),
+        };
+
+        let mut hideout_reward_id = None;
+        let mut hideout_reward_name = None;
+        let mut hideout_scarce = false;
+        if area_id == HIDEOUT_AREA_ID && !completed && !failed {
+            if let Some((rid, rname, scarce)) = read_hideout_reward(mem, el, hideout_table_offset) {
+                hideout_reward_id = rid;
+                hideout_reward_name = rname;
+                hideout_scarce = scarce;
+            }
+        }
+
+        out.push(LiveNode {
+            element: el,
+            grid_x: gx,
+            grid_y: gy,
+            world_x: gx as f32 * GRID_TO_WORLD,
+            world_y: gy as f32 * GRID_TO_WORLD,
+            screen_x,
+            screen_y,
+            area_id,
+            name,
+            biome,
+            accessible,
+            completed,
+            failed,
+            recruit_row: None,
+            recruit_units: None,
+            hideout_reward_id,
+            hideout_reward_name,
+            hideout_scarce,
+        });
+    }
+    out
+}
+
+/// 金丝雀校验 + 读取招募据点行号与剩余可招人数（同 RecruitTracker 算法）。
+fn populate_recruits(mem: &ProcessMem, nodes: &mut [LiveNode]) {
+    let mut outpost_indices = Vec::new();
+    let mut recruit_rows = Vec::new();
+    for (i, n) in nodes.iter().enumerate() {
+        if n.area_id != RECRUIT_AREA_ID {
+            continue;
+        }
+        let mut b = [0u8; 1];
+        if !mem.read_bytes(n.element + NODE_RECRUIT_IDX_OFF, &mut b) || b[0] >= 160 {
+            return;
+        }
+        outpost_indices.push(i);
+        recruit_rows.push(b[0] as i32);
+    }
+    if outpost_indices.is_empty() {
+        return;
+    }
+
+    // 金丝雀：抽样最多 50 张普通图，确认 +0x367 绝大多数为 0
+    let mut others = 0usize;
+    let mut non_zero = 0usize;
+    for n in nodes.iter().filter(|n| n.area_id != RECRUIT_AREA_ID).take(50) {
+        others += 1;
+        let mut b = [0u8; 1];
+        if mem.read_bytes(n.element + NODE_RECRUIT_IDX_OFF, &mut b) && b[0] != 0 {
+            non_zero += 1;
+        }
+    }
+    if others >= 10 && non_zero * 5 > others {
+        return;
+    }
+
+    for (&node_idx, &row) in outpost_indices.iter().zip(recruit_rows.iter()) {
+        nodes[node_idx].recruit_row = Some(row);
+        if nodes[node_idx].accessible && !nodes[node_idx].completed {
+            nodes[node_idx].recruit_units = read_recruit_units(mem, nodes[node_idx].element);
+        }
+    }
+}
+
+fn read_recruit_units(mem: &ProcessMem, element: u64) -> Option<i32> {
+    let (first, last) = read_vector_bounds(mem, element + NODE_STATS_VEC_OFF)?;
+    let count = ((last - first) / 8) as usize;
+    if count > 64 {
+        return None;
+    }
+    // map_num_recruits_remaining 为正整数小值（通常 1..20）；未列出则表示余量为 0
+    let mut buf = vec![0u8; count * 8];
+    if count > 0 && !mem.read_bytes(first, &mut buf) {
+        return None;
+    }
+    for i in 0..count {
+        let val = i32::from_le_bytes(buf[i * 8 + 4..i * 8 + 8].try_into().unwrap());
+        if (1..=30).contains(&val) {
+            return Some(val);
+        }
+    }
+    Some(0)
+}
+
+/// 自愈扫描 PlayerAtlasHideout 奖励（+0x300..+0x600 搜 "EndgamePlayerHideoutRewards.dat"）。
+fn read_hideout_reward(
+    mem: &ProcessMem,
+    element: u64,
+    cached_table_off: &mut u64,
+) -> Option<(Option<String>, Option<String>, bool)> {
+    let at = if is_reward_table(mem, element, *cached_table_off) {
+        *cached_table_off
+    } else {
+        let found = (0x300u64..0x600).step_by(8).find(|&off| is_reward_table(mem, element, off))?;
+        *cached_table_off = found;
+        found
+    };
+    let row = mem.read_ptr(element + at - 8)?;
+    let id = mem.read_ptr(row).and_then(|p| mem.read_utf16(p, 72));
+    let name = mem.read_ptr(row + 0x1E).and_then(|p| mem.read_utf16(p, 72));
+    let tier = mem
+        .read_ptr(row + 0x27)
+        .and_then(|tp| mem.read_ptr(tp))
+        .and_then(|p| mem.read_utf16(p, 48));
+    let scarce = tier.as_deref().map(|s| s.ends_with("Scarce")).unwrap_or(false);
+    if id.is_none() && name.is_none() {
+        return None;
+    }
+    Some((id, name, scarce))
+}
+
+fn is_reward_table(mem: &ProcessMem, element: u64, off: u64) -> bool {
+    let tbl = match mem.read_ptr(element + off) {
+        Some(p) => p,
+        None => return false,
+    };
+    let file_ptr = match mem.read_ptr(tbl + 8) {
+        Some(p) => p,
+        None => return false,
+    };
+    match mem.read_utf16(file_ptr, 80) {
+        Some(s) => s.ends_with(HIDEOUT_REWARD_TABLE),
+        None => false,
+    }
+}
+
+/// 用屏幕核心区可见节点做最小二乘 2D 仿射拟合（并剔除外点重拟合一次），抗 12.15 远处投影翻转干扰。
+pub fn fit_world_to_screen(nodes: &[LiveNode], sw: f32, sh: f32) -> Option<Affine2D> {
+    let mut pairs: Vec<(f32, f32, f32, f32)> = Vec::new();
+    for n in nodes {
+        let (sx, sy) = match (n.screen_x, n.screen_y) {
+            (Some(x), Some(y)) => (x, y),
+            _ => continue,
+        };
+        if sx >= sw * 0.08 && sx <= sw * 0.92 && sy >= sh * 0.08 && sy <= sh * 0.92 {
+            pairs.push((n.world_x, n.world_y, sx, sy));
+        }
+    }
+    if pairs.len() < 6 {
+        return None;
+    }
+    let first = solve_affine(&pairs)?;
+    let mut res: Vec<f32> = pairs
+        .iter()
+        .map(|&(wx, wy, sx, sy)| {
+            let (px, py) = first.world_to_screen(wx, wy);
+            (px - sx).hypot(py - sy)
+        })
+        .collect();
+    res.sort_by(|a, b| a.total_cmp(b));
+    let med = res[res.len() / 2];
+    let cut = (med * 2.5).max(18.0);
+    let kept: Vec<_> = pairs
+        .into_iter()
+        .filter(|&(wx, wy, sx, sy)| {
+            let (px, py) = first.world_to_screen(wx, wy);
+            (px - sx).hypot(py - sy) <= cut
+        })
+        .collect();
+    if kept.len() >= 6 {
+        solve_affine(&kept)
+    } else {
+        Some(first)
+    }
+}
+
+pub fn solve_affine(pairs: &[(f32, f32, f32, f32)]) -> Option<Affine2D> {
+    let n = pairs.len() as f64;
+    if n < 3.0 {
+        return None;
+    }
+    let mut m = [[0.0f64; 3]; 3];
+    let mut rx = [0.0f64; 3];
+    let mut ry = [0.0f64; 3];
+    for &(wx, wy, sx, sy) in pairs {
+        let v = [wx as f64, wy as f64, 1.0];
+        for r in 0..3 {
+            for c in 0..3 {
+                m[r][c] += v[r] * v[c];
+            }
+            rx[r] += v[r] * (sx as f64);
+            ry[r] += v[r] * (sy as f64);
+        }
+    }
+    for d in 0..3 {
+        m[d][d] += 1e-6;
+    }
+    let inv = invert3(&m)?;
+    let a = mul3(&inv, &rx);
+    let b = mul3(&inv, &ry);
+    Some(Affine2D {
+        a11: a[0] as f32,
+        a12: a[1] as f32,
+        tx: a[2] as f32,
+        a21: b[0] as f32,
+        a22: b[1] as f32,
+        ty: b[2] as f32,
+    })
+}
+
+fn invert3(m: &[[f64; 3]; 3]) -> Option<[[f64; 3]; 3]> {
+    let c00 = m[1][1] * m[2][2] - m[1][2] * m[2][1];
+    let c01 = m[1][2] * m[2][0] - m[1][0] * m[2][2];
+    let c02 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
+    let det = m[0][0] * c00 + m[0][1] * c01 + m[0][2] * c02;
+    if det.abs() < 1e-12 {
+        return None;
+    }
+    Some([
+        [c00 / det, (m[0][2] * m[2][1] - m[0][1] * m[2][2]) / det, (m[0][1] * m[1][2] - m[0][2] * m[1][1]) / det],
+        [c01 / det, (m[0][0] * m[2][2] - m[0][2] * m[2][0]) / det, (m[0][2] * m[1][0] - m[0][0] * m[1][2]) / det],
+        [c02 / det, (m[0][1] * m[2][0] - m[0][0] * m[2][1]) / det, (m[0][0] * m[1][1] - m[0][1] * m[1][0]) / det],
+    ])
+}
+
+fn mul3(m: &[[f64; 3]; 3], v: &[f64; 3]) -> [f64; 3] {
+    [
+        m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
+        m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
+        m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
+    ]
+}

@@ -14,14 +14,22 @@ import { registerDataSyncIpc } from './datasync'
 import { registerIconScheme, registerIconProtocol } from './icons'
 import { registerNavIpc, reconfigureNavHud, openNavHud, closeNavHud, disposeNavHud } from './nav/hud-window'
 import { registerCraftWorkshopIpc, openCraftHud, closeCraftHud, disposeCraftWorkshop } from './craft-workshop'
+import {
+  registerAtlasNavIpc,
+  reconfigureAtlasNav,
+  openAtlasHud,
+  closeAtlasHud,
+  disposeAtlasNav
+} from './atlas-nav'
 
 // scheme 必须在 app ready 前声明
 registerIconScheme()
 
-/** 开发静默截图模式：POT_SHOT=输出路径 [POT_SHOT_VIEW=视图] [POT_SHOT_HUD=1] [POT_SHOT_CRAFT_HUD=1] 离屏渲染截图后退出，不弹窗 */
+/** 开发静默截图模式：POT_SHOT=输出路径 [POT_SHOT_VIEW=视图] [POT_SHOT_HUD=1] [POT_SHOT_CRAFT_HUD=1] [POT_SHOT_ATLAS_HUD=1] 离屏渲染截图后退出，不弹窗 */
 const SHOT_PATH = process.env['POT_SHOT']
 const SHOT_HUD = process.env['POT_SHOT_HUD'] === '1'
 const SHOT_CRAFT_HUD = process.env['POT_SHOT_CRAFT_HUD'] === '1'
+const SHOT_ATLAS_HUD = process.env['POT_SHOT_ATLAS_HUD'] === '1'
 let mainWindow: BrowserWindow | null = null
 
 function createMainWindow(): BrowserWindow {
@@ -74,6 +82,7 @@ function createMainWindow(): BrowserWindow {
     mainWindow = null
     closeNavHud()
     closeCraftHud()
+    closeAtlasHud()
     if (process.platform !== 'darwin') app.quit()
   })
 
@@ -102,16 +111,18 @@ app.whenReady().then(() => {
   registerRegexPresetsIpc()
   registerPatchesIpc()
   registerPricesIpc()
-  // 保存设置后重新调度物价同步 + 导航 HUD 监听路径：改设置即生效（无需重启）
+  // 保存设置后重新调度物价同步 + 导航 HUD 监听路径 + 异界导航探针：改设置即生效（无需重启）
   registerSettingsIpc(() => {
     pricesSync.schedule()
     reconfigureNavHud()
+    reconfigureAtlasNav()
   })
   registerGameIpc()
   registerGameDataIpc()
   registerGamefilesIpc()
   registerNavIpc()
   registerCraftWorkshopIpc()
+  registerAtlasNavIpc()
   // 空闲预热 fx 缓存：用户首开特效屏蔽/技能库前主缓存已就绪，省掉首开两次全量开库
   warmFxCache()
   registerDataSyncIpc()
@@ -125,6 +136,8 @@ app.whenReady().then(() => {
     openNavHud(SHOT_PATH)
   } else if (SHOT_PATH && SHOT_CRAFT_HUD) {
     openCraftHud(undefined, SHOT_PATH)
+  } else if (SHOT_PATH && SHOT_ATLAS_HUD) {
+    openAtlasHud(SHOT_PATH)
   } else {
     mainWindow = createMainWindow()
   }
@@ -144,6 +157,7 @@ app.whenReady().then(() => {
   app.on('will-quit', () => {
     disposeNavHud()
     disposeCraftWorkshop()
+    disposeAtlasNav()
   })
 })
 

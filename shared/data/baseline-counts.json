@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-24T14:30:43.000Z",
+  "updatedAt": "2026-12-26T03:55:10.310Z",
   "gameVersion": "1.0.0",
-  "dataRev": "20261224.1",
+  "dataRev": "20261226.1",
   "schemaVersion": 8,
   "tables": {
     "item_class": 68,
@@ -29,10 +29,13 @@
     "atlas_mark_affix": 141,
     "expedition_rumour": 20,
     "atlas_map": 131,
-    "build_archetype": 23,
-    "build_entry": 23,
-    "build_stage": 69,
-    "build_slot_item": 689,
+    "conquerors_troop": 137,
+    "conquerors_recruit": 112,
+    "hideout_reward": 1290,
+    "build_archetype": 24,
+    "build_entry": 24,
+    "build_stage": 72,
+    "build_slot_item": 730,
     "passive_node": 5435,
     "passive_edge": 5713,
     "meta": 12

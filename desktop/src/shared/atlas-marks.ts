@@ -114,6 +114,54 @@ export interface AtlasMarksData {
   maps: AtlasMap[]
 }
 
+/** 征服者 1.0 零内存纯 Bundles2 静态兜底补丁配置（随 settings.atlasMarks.conquerors 参与全局补丁编排）。 */
+export interface ConquerorsStaticPatchConfig {
+  /** 为全部玩家藏身处节点挂锻金 3D 光柱 */
+  hideoutBeam: boolean
+  /** 为全部招募据点节点挂天青 3D 光柱 */
+  recruitBeam: boolean
+  /** 为 endgameplayerhideoutrewards.datc64 中的 T0/T1 高价值奖励加亮色前缀 */
+  highlightRewards: boolean
+  /** 为 conquerorstrooptypes.datc64 中的收藏兵种加亮色前缀 */
+  highlightTroops: boolean
+  /** 同步自异界导航的收藏兵种基础 ID 列表 */
+  starredTroops: string[]
+  /** 同步自异界导航的额外 T0 藏身处奖励 ID */
+  watchRewardIds: string[]
+  /** 同步自异界导航的静音藏身处奖励 ID */
+  muteRewardIds: string[]
+}
+
+export const DEFAULT_CONQUERORS_PATCH: ConquerorsStaticPatchConfig = {
+  hideoutBeam: false,
+  recruitBeam: false,
+  highlightRewards: false,
+  highlightTroops: false,
+  starredTroops: ['Vampire/ExecratusSpear'],
+  watchRewardIds: [],
+  muteRewardIds: []
+}
+
+export function normalizeConquerorsPatch(
+  raw: Partial<ConquerorsStaticPatchConfig> | null | undefined
+): ConquerorsStaticPatchConfig {
+  const r = raw ?? {}
+  return {
+    hideoutBeam: !!r.hideoutBeam,
+    recruitBeam: !!r.recruitBeam,
+    highlightRewards: !!r.highlightRewards,
+    highlightTroops: !!r.highlightTroops,
+    starredTroops: Array.isArray(r.starredTroops) ? [...new Set(r.starredTroops)] : [...DEFAULT_CONQUERORS_PATCH.starredTroops],
+    watchRewardIds: Array.isArray(r.watchRewardIds) ? [...new Set(r.watchRewardIds)] : [],
+    muteRewardIds: Array.isArray(r.muteRewardIds) ? [...new Set(r.muteRewardIds)] : []
+  }
+}
+
+export function conquerorsPatchEnabled(cfg: Partial<ConquerorsStaticPatchConfig> | null | undefined): boolean {
+  if (!cfg) return false
+  return !!cfg.hideoutBeam || !!cfg.recruitBeam || !!cfg.highlightRewards || !!cfg.highlightTroops
+}
+
 /** 玩家的异界标记配置（settings.atlasMarks）。 */
 export interface AtlasMarksConfig {
   /** 被关闭的预设（键为 AtlasMarkAffix.key）。 */
@@ -142,6 +190,8 @@ export interface AtlasMarksConfig {
   maps: Record<string, MapMark>
   /** 探险纯原生提效补丁配置（石碑词缀/符文角标与未發現高亮/小地图与光柱/岛屿特性）。 */
   expedition?: ExpeditionMarksConfig
+  /** 征服者 1.0 零内存纯 Bundles2 静态兜底补丁（藏身处/招募静态光柱与奖励/兵种文本着色）。 */
+  conquerors?: ConquerorsStaticPatchConfig
 }
 
 /** 一张重点地图的标记。 */
@@ -159,7 +209,8 @@ export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
   rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'A', notes: {} },
   style: { withLabel: true },
   maps: {},
-  expedition: DEFAULT_EXPEDITION_MARKS
+  expedition: DEFAULT_EXPEDITION_MARKS,
+  conquerors: DEFAULT_CONQUERORS_PATCH
 }
 
 /** 旧持久化或缺字段时补齐默认值。 */
@@ -172,7 +223,8 @@ export function normalizeAtlasMarks(raw: Partial<AtlasMarksConfig> | null | unde
     rumour: { ...DEFAULT_ATLAS_MARKS.rumour, ...(r.rumour ?? {}) },
     style: { ...DEFAULT_ATLAS_MARKS.style, ...(r.style ?? {}) },
     maps: r.maps ?? {},
-    expedition: normalizeExpeditionMarks(r.expedition)
+    expedition: normalizeExpeditionMarks(r.expedition),
+    conquerors: normalizeConquerorsPatch(r.conquerors)
   }
 }
 
@@ -268,7 +320,8 @@ export function anyAtlasMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfi
     resolveMarks(affixes, config).length > 0 ||
     rumourEnabled(config) ||
     mapMarksEnabled(config) ||
-    expeditionMarksEnabled(normalizeExpeditionMarks(config.expedition))
+    expeditionMarksEnabled(normalizeExpeditionMarks(config.expedition)) ||
+    conquerorsPatchEnabled(normalizeConquerorsPatch(config.conquerors))
   )
 }
 
@@ -330,5 +383,26 @@ export function countPendingChanges(
     normalizeExpeditionMarks(current.expedition),
     base ? normalizeExpeditionMarks(base.expedition) : null
   )
+  const curConq = normalizeConquerorsPatch(current.conquerors)
+  const prevConq = base ? normalizeConquerorsPatch(base.conquerors) : DEFAULT_CONQUERORS_PATCH
+  if (curConq.hideoutBeam !== prevConq.hideoutBeam) n++
+  if (curConq.recruitBeam !== prevConq.recruitBeam) n++
+  if (curConq.highlightRewards !== prevConq.highlightRewards) n++
+  if (curConq.highlightTroops !== prevConq.highlightTroops) n++
+  if (
+    curConq.highlightTroops &&
+    prevConq.highlightTroops &&
+    JSON.stringify([...curConq.starredTroops].sort()) !== JSON.stringify([...prevConq.starredTroops].sort())
+  ) {
+    n++
+  }
+  if (
+    curConq.highlightRewards &&
+    prevConq.highlightRewards &&
+    (JSON.stringify([...curConq.watchRewardIds].sort()) !== JSON.stringify([...prevConq.watchRewardIds].sort()) ||
+      JSON.stringify([...curConq.muteRewardIds].sort()) !== JSON.stringify([...prevConq.muteRewardIds].sort()))
+  ) {
+    n++
+  }
   return n
 }

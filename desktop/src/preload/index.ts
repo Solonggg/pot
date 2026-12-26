@@ -119,6 +119,24 @@ const api: PotApi = {
       ipcRenderer.on(IPC.workshopHudState, handler)
       return () => ipcRenderer.removeListener(IPC.workshopHudState, handler)
     }
+  },
+  atlasNav: {
+    status: () => ipcRenderer.invoke(IPC.atlasNavStatus),
+    openHud: () => ipcRenderer.invoke(IPC.atlasNavOpenHud),
+    closeHud: () => ipcRenderer.invoke(IPC.atlasNavCloseHud),
+    toggleHud: () => ipcRenderer.invoke(IPC.atlasNavToggleHud),
+    setSearch: (query, mode) => ipcRenderer.invoke(IPC.atlasNavSetSearch, query, mode),
+    stepMatch: (delta, autoJump) => ipcRenderer.invoke(IPC.atlasNavStepMatch, delta, autoJump),
+    jump: (req) => ipcRenderer.invoke(IPC.atlasNavJump, req),
+    abortJump: () => ipcRenderer.invoke(IPC.atlasNavAbortJump),
+    clearCache: () => ipcRenderer.invoke(IPC.atlasNavClearCache),
+    setDemoMode: (enabled) => ipcRenderer.invoke(IPC.atlasNavSetDemoMode, enabled),
+    setInteractive: (interactive) => ipcRenderer.send(IPC.atlasNavSetInteractive, interactive),
+    onState: (cb) => {
+      const handler = (_e: unknown, st: unknown): void => cb(st as never)
+      ipcRenderer.on(IPC.atlasNavState, handler)
+      return () => ipcRenderer.removeListener(IPC.atlasNavState, handler)
+    }
   }
 }
 

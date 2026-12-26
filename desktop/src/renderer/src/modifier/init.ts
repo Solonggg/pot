@@ -6,6 +6,7 @@
 import { initModifier } from './data'
 import { initCraft } from './craft'
 import { initAtlasMarks } from './atlas-marks'
+import { initAtlasNavCatalog } from './atlas-nav'
 import { initBuilds } from './builds'
 import type { GameData } from '@shared/gamedb/types'
 
@@ -13,5 +14,6 @@ export function initGameData(data: GameData): void {
   initModifier(data.modifier)
   initCraft(data.craft)
   initAtlasMarks(data.atlasMarks)
+  initAtlasNavCatalog(data.atlasNav)
   initBuilds(data.builds)
 }

@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  conquerorsPatchEnabled,
   countPendingChanges,
   expeditionMarksEnabled,
   normalizeAtlasMarks,
@@ -102,6 +103,9 @@ function collectAtlasTags(cfg: AtlasMarksConfig | null): PatchModuleTag[] {
   }
   if (rumourEnabled(cfg) || (cfg.expedition && expeditionMarksEnabled(cfg.expedition))) {
     tags.push({ domain: 'atlas', id: 'expedition', i18nKey: 'gamefiles.dock.mod.expedition' })
+  }
+  if (conquerorsPatchEnabled(cfg.conquerors)) {
+    tags.push({ domain: 'atlas', id: 'conquerors', i18nKey: 'gamefiles.dock.mod.conquerors' })
   }
   return tags
 }

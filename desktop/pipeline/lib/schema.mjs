@@ -266,6 +266,50 @@ CREATE TABLE atlas_map (
 export const ATLAS_MARKS_TABLES = ['atlas_mark_affix', 'expedition_rumour', 'atlas_map']
 
 /**
+ * 异界导航域（PoE2 1.0 征服者招募兵种 + 玩家藏身处奖励三语词典，build-atlas-nav 从游戏文件生成）。
+ * conquerors_troop：全部征服者兵种（含普通 / 老兵 / 精英三档、阵营、战力、标签与三语 search_key）。
+ * conquerors_recruit：异界招募据点行索引（0..111）→ 兵种行号 + 金币招募费，对应运行时 AtlasPanelNode 招募索引。
+ * hideout_reward：玩家藏身处奖励（1,290 行：id、三语显示名、是否稀缺 Scarce、默认高价值分档 t0/t1、search_key）。
+ */
+export const ATLAS_NAV_DDL = `
+CREATE TABLE conquerors_troop (
+  row_idx INTEGER PRIMARY KEY,
+  id TEXT NOT NULL UNIQUE,
+  faction_id TEXT NOT NULL,
+  faction_en TEXT NOT NULL,
+  faction_tw TEXT NOT NULL,
+  faction_cn TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  name_tw TEXT NOT NULL,
+  name_cn TEXT NOT NULL,
+  tier TEXT NOT NULL CHECK (tier IN ('basic','veteran','elite')),
+  power INTEGER NOT NULL,
+  tags_json TEXT NOT NULL,
+  search_key TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE conquerors_recruit (
+  row_idx INTEGER PRIMARY KEY,
+  troop_row INTEGER NOT NULL REFERENCES conquerors_troop(row_idx),
+  cost INTEGER NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE hideout_reward (
+  row_idx INTEGER PRIMARY KEY,
+  id TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  name_tw TEXT NOT NULL,
+  name_cn TEXT NOT NULL,
+  scarce INTEGER NOT NULL DEFAULT 0 CHECK (scarce IN (0, 1)),
+  default_tier TEXT CHECK (default_tier IN ('t0', 't1')),
+  search_key TEXT NOT NULL
+) WITHOUT ROWID;
+`
+
+/** 异界导航域表名（子表在前，FK 开启下先 DROP 再重建）。 */
+export const ATLAS_NAV_TABLES = ['conquerors_recruit', 'conquerors_troop', 'hideout_reward']
+
+/**
  * 热门 Build 域（Schema v6 新增 4 表；build-builds 从源码数据构建，支持 Standard 常驻原型 + Season 赛季验证双轨与开荒/后期双阶段）。
  * build_archetype：跨赛季复用的流派原型母版（机制、避坑地图词缀、过滤器底材提示）。
  * build_entry：具体 Standard / Season 条目（归属原型、衔接方式、四维评级、poe.ninja 天梯统计、本季 Patch Delta）。
@@ -429,9 +473,9 @@ CREATE INDEX IF NOT EXISTS idx_passive_node_kind ON passive_node(kind);
  */
 export const MODIFIER_DDL = STAT_DDL + TRADE_DDL
 
-/** 单库 Schema v7 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 异界 + 热门Build + 天赋树 + 单行 + 二级索引）。build-modifier 首建库执行。 */
+/** 单库 Schema v8 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 异界 + 异界导航 + 热门Build + 天赋树 + 单行 + 二级索引）。build-modifier 首建库执行。 */
 export const SCHEMA_SQL =
-  HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + ATLAS_MARKS_DDL + BUILDS_DDL + PASSIVE_TREE_DDL + SINGLE_DDL + INDEX_DDL
+  HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + ATLAS_MARKS_DDL + ATLAS_NAV_DDL + BUILDS_DDL + PASSIVE_TREE_DDL + SINGLE_DDL + INDEX_DDL
 
 /**
  * 词库域表名（datasync modifier 同步先 DROP 再重建；子表在前、父表殿后，FK 开启下删除不违约）。

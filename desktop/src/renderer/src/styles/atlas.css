@@ -267,3 +267,145 @@
   color: #ffe89e;
   font-weight: 600;
 }
+
+/* 异界导航（全局小地图、招募搜索、高价值藏身处与零内存兜底） */
+.an-head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.input.an-search-inp { width: 220px; }
+.input.an-num-inp { width: 58px; text-align: right; font-family: var(--font-mono); }
+.input.an-side-search { width: 100%; margin-bottom: 8px; }
+.an-inline-num { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--fg-2); white-space: nowrap; }
+.an-chip-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.an-inline-switches { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
+.an-en-sub { margin-left: 6px; font-size: 11px; color: var(--faint); }
+.an-row-acts { display: inline-flex; align-items: center; gap: 4px; }
+.an-tier-pills { display: inline-flex; align-items: center; gap: 4px; }
+.an-cost { margin-left: 2px; font: 500 11px var(--font-mono); color: var(--muted); }
+.atlas-tag.an-tag-t0 { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); font-weight: 600; }
+
+.an-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.an-status-pill .state-dot { background: var(--faint); }
+.an-status-pill.on { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, var(--border)); }
+.an-status-pill.on .state-dot { background: var(--success); }
+
+.an-section-block { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); display: grid; gap: 10px; }
+.an-field-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.an-field-label { font-size: 12.5px; font-weight: 600; color: var(--fg-2); }
+.an-risk-banner {
+  padding: 7px 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border));
+  background: color-mix(in srgb, var(--warn) 9%, var(--surface));
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.an-hotkeys {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.an-hotkeys kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font: 600 11px var(--font-mono);
+  color: var(--fg);
+}
+
+.an-fallback-summary {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.an-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border-soft);
+  background: var(--surface-2);
+  font-size: 12px;
+  color: var(--fg-2);
+}
+.an-summary-row strong { font-family: var(--font-mono); color: var(--gold-bright); }
+
+/* 右侧小地图预览（.game-shot 深色域） */
+.an-side-shot { padding: 0; }
+.an-side-shot .an-map-wrap { position: relative; display: block; overflow: hidden; }
+.an-side-shot .an-map-canvas { display: block; cursor: crosshair; }
+.an-side-shot .an-map-tip {
+  position: absolute;
+  pointer-events: none;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 165, 92, 0.45);
+  background: rgba(8, 11, 18, 0.92);
+  color: #f8fafc;
+  font: 500 11px var(--font-body);
+  white-space: nowrap;
+  z-index: 4;
+}
+.an-side-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-top: 1px solid #3a2f1c;
+  background: #10131b;
+  font: 600 11px var(--font-mono);
+  color: #b8c0cc;
+}
+.an-side-metrics .t0 { color: #fda4af; }
+.an-side-metrics .rec { color: #7dd3fc; }
+
+.an-stepper { display: inline-flex; align-items: center; gap: 4px; }
+.an-step-num { font: 600 11.5px var(--font-mono); color: var(--fg-2); min-width: 30px; text-align: center; }
+
+.an-match-list { display: grid; gap: 5px; }
+.an-match-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.an-match-item:hover { background: var(--surface-hover); border-color: var(--gold-line); }
+.an-match-item.active { background: var(--gold-soft); border-color: var(--gold-line); }
+.an-match-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.an-tier-dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+.an-tier-dot.t0 { background: var(--danger); }
+.an-tier-dot.t1 { background: var(--warn); }
+.an-tier-dot.recruit { background: var(--craft-ess); }
+.an-tier-dot.map { background: var(--muted); }
+.an-match-main { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.an-match-main strong { font-size: 12.5px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-match-main span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-div-pill { font: 600 11px var(--font-mono); color: var(--gold-bright); white-space: nowrap; }

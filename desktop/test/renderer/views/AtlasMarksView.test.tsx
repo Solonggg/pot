@@ -106,4 +106,33 @@ describe('AtlasMarksView', () => {
     fireEvent.click(screen.getByRole('button', { name: '岛屿传言' }))
     expect(screen.getByPlaceholderText(/搜索传言或地图/)).toBeTruthy()
   })
+
+  it('切到异界导航页签支持藏身处、招募兵种搜索关注、小地图设置与零内存兜底同步', () => {
+    const onSave = vi.fn()
+    render(<AtlasMarksView lang="cn" settings={BASE_SETTINGS} onSaveSettings={onSave} />)
+
+    fireEvent.click(screen.getByRole('tab', { name: '异界导航' }))
+    expect(screen.getByRole('radiogroup', { name: '异界导航分区' })).toBeTruthy()
+    expect(screen.getByPlaceholderText(/搜索奖励/)).toBeTruthy()
+
+    // 切到招募兵种分段并搜索咒逐者长斧手
+    fireEvent.click(screen.getByRole('button', { name: '招募兵种' }))
+    const troopSearch = screen.getByPlaceholderText(/咒逐者长斧手/)
+    fireEvent.change(troopSearch, { target: { value: '咒逐者长斧手' } })
+    expect(screen.getAllByText('咒逐者长斧手').length).toBeGreaterThan(0)
+
+    // 切到小地图与跳转分段并切换跳转模式显示风险提示
+    fireEvent.click(screen.getByRole('button', { name: '小地图与跳转' }))
+    fireEvent.click(screen.getByRole('button', { name: '极速直写相机' }))
+    expect(onSave).toHaveBeenCalled()
+    expect(onSave.mock.calls.at(-1)?.[0].atlasNav?.jumpMode).toBe('camera-write')
+
+    // 切到零内存兜底并开启藏身处光柱，确认同步写入 atlasMarks.conquerors
+    fireEvent.click(screen.getByRole('button', { name: '零内存兜底' }))
+    const sw = screen.getByRole('switch', { name: '玩家藏身处静态锻金 3D 光柱' })
+    fireEvent.click(sw)
+    const lastSaved = onSave.mock.calls.at(-1)?.[0]
+    expect(lastSaved?.atlasNav?.staticFallback.hideoutBeam).toBe(true)
+    expect(lastSaved?.atlasMarks?.conquerors?.hideoutBeam).toBe(true)
+  })
 })

@@ -10,6 +10,7 @@
 import type { ModStatRow } from '../modifier'
 import { CURRENCY_HOTFIX_ALIASES } from '../prices'
 import type { AtlasMarkAffix, AtlasMarksData, ExpeditionRumour, RumourGrade, TabletKind, AtlasMap } from '../atlas-marks'
+import type { AtlasNavCatalog, ConquerorsRecruitRow, ConquerorsTroop, HideoutRewardEntry, TroopTier } from '../atlas-nav'
 import type {
   BuildArchetype,
   BuildAvoidMapMod,
@@ -493,6 +494,56 @@ export function loadAtlasMarks(db: SqlJsDatabase): AtlasMarksData {
   return { affixes, rumours, maps }
 }
 
+/**
+ * 读异界导航三语目录（conquerors_troop / conquerors_recruit / hideout_reward）。
+ * 表缺失时回退空数组（兼容旧版或精简测试库）。
+ */
+export function loadAtlasNavCatalog(db: SqlJsDatabase): AtlasNavCatalog {
+  const troops: ConquerorsTroop[] = []
+  const recruits: ConquerorsRecruitRow[] = []
+  const hideoutRewards: HideoutRewardEntry[] = []
+  try {
+    for (const r of rows(
+      db,
+      `SELECT row_idx, id, faction_id, faction_en, faction_tw, faction_cn,
+              name_en, name_tw, name_cn, tier, power, tags_json, search_key
+       FROM conquerors_troop ORDER BY row_idx`
+    )) {
+      troops.push({
+        rowIdx: num(r[0]),
+        id: s(r[1]),
+        factionId: s(r[2]),
+        faction: { en: s(r[3]), tw: s(r[4]), cn: s(r[5]) },
+        name: { en: s(r[6]), tw: s(r[7]), cn: s(r[8]) },
+        tier: (s(r[9]) === 'elite' || s(r[9]) === 'veteran' ? s(r[9]) : 'basic') as TroopTier,
+        power: num(r[10]),
+        tags: parseJsonSafe<string[]>(r[11], []),
+        searchKey: s(r[12])
+      })
+    }
+    for (const r of rows(db, 'SELECT row_idx, troop_row, cost FROM conquerors_recruit ORDER BY row_idx')) {
+      recruits.push({ rowIdx: num(r[0]), troopRow: num(r[1]), cost: num(r[2]) })
+    }
+    for (const r of rows(
+      db,
+      'SELECT row_idx, id, name_en, name_tw, name_cn, scarce, default_tier, search_key FROM hideout_reward ORDER BY row_idx'
+    )) {
+      const dt = sn(r[6])
+      hideoutRewards.push({
+        rowIdx: num(r[0]),
+        id: s(r[1]),
+        name: { en: s(r[2]), tw: s(r[3]), cn: s(r[4]) },
+        scarce: num(r[5]) === 1,
+        defaultTier: dt === 't0' || dt === 't1' ? dt : null,
+        searchKey: s(r[7])
+      })
+    }
+  } catch {
+    return { troops: [], recruits: [], hideoutRewards: [] }
+  }
+  return { troops, recruits, hideoutRewards }
+}
+
 function parseJsonSafe<T>(raw: unknown, fallback: T): T {
   if (typeof raw !== 'string' || !raw) return fallback
   try {
@@ -783,6 +834,7 @@ export function loadGameData(db: SqlJsDatabase): GameData {
     modifier: loadModifier(db, meta),
     craft: loadCraft(db, meta),
     atlasMarks: loadAtlasMarks(db),
+    atlasNav: loadAtlasNavCatalog(db),
     builds: loadBuilds(db, meta),
     meta
   }

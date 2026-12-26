@@ -34,6 +34,7 @@ const EXPECTED_TABLES = [
   'modifier_exclusion', 'modifier_weight', 'modifier_pool',
   'trade_item', 'item_term',
   'market_filter', 'market_filter_option', 'league', 'atlas_mark_affix', 'expedition_rumour', 'atlas_map',
+  'conquerors_troop', 'conquerors_recruit', 'hideout_reward',
   'build_archetype', 'build_entry', 'build_stage', 'build_slot_item',
   'passive_node', 'passive_edge',
   'meta'
@@ -329,8 +330,8 @@ if (existing.has('modifier')) {
   else fail(`modifier.fixed 标记异常：共 ${n} 行，带范围 ${ranged ?? 0} 行，项链召唤生物技能等级 ${minion ?? 0} 行`)
 }
 
-// 4.4 搜索串：item / modifier / item_currency_effect / item_class / modifier_stat / build_archetype / build_entry 每行都要有 search_key（两端搜索框只查这一列）
-for (const t of ['item', 'modifier', 'item_currency_effect', 'item_class', 'modifier_stat', 'build_archetype', 'build_entry']) {
+// 4.4 搜索串：item / modifier / item_currency_effect / item_class / modifier_stat / build_archetype / build_entry / conquerors_troop / hideout_reward 每行都要有 search_key（两端搜索框只查这一列）
+for (const t of ['item', 'modifier', 'item_currency_effect', 'item_class', 'modifier_stat', 'build_archetype', 'build_entry', 'conquerors_troop', 'hideout_reward']) {
   if (!existing.has(t)) continue
   const miss = db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE search_key IS NULL OR search_key = ''`).get().n
   if (miss === 0) console.log(`[check-data] ✓ ${t}.search_key 全部非空`)
@@ -423,6 +424,19 @@ if (existing.has('atlas_map')) {
   if (blank.length) fail(`异界地图缺名称：${blank.map((r) => r.area_id).join(', ')}`)
   if (maps >= 80) console.log(`[check-data] ✓ 异界地图 ${maps} 张`)
   else fail(`异界地图只有 ${maps} 张（应约 90 张）；请运行 node pipeline/build-atlas-marks/index.mjs`)
+}
+
+// 6.5 异界导航（PoE2 1.0 征服者招募兵种 + 玩家藏身处奖励）
+if (existing.has('conquerors_troop') && existing.has('conquerors_recruit') && existing.has('hideout_reward')) {
+  const troops = db.prepare('SELECT COUNT(*) n FROM conquerors_troop').get().n
+  const recruits = db.prepare('SELECT COUNT(*) n FROM conquerors_recruit').get().n
+  const rewards = db.prepare('SELECT COUNT(*) n FROM hideout_reward').get().n
+  const t0 = db.prepare("SELECT COUNT(*) n FROM hideout_reward WHERE default_tier = 't0'").get().n
+  if (troops >= 100 && recruits >= 80 && rewards >= 1000 && t0 >= 5) {
+    console.log(`[check-data] ✓ 异界导航目录：兵种 ${troops} / 招募行 ${recruits} / 藏身处奖励 ${rewards}（T0 ${t0}）`)
+  } else {
+    fail(`异界导航目录行数不足：troops=${troops}, recruits=${recruits}, rewards=${rewards}, t0=${t0}`)
+  }
 }
 
 // 7. 热门 Build 域（Schema v8）：1.0 起按季收录（1.0 期间 Standard 为空，2.0 起将上季沉淀进 Standard）、阶段齐全、JSON 可解析、暗金与黄装目标无断链
