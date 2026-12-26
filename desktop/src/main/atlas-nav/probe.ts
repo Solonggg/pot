@@ -13,7 +13,8 @@ import {
   type AtlasJumpMode,
   type AtlasJumpState,
   type AtlasNodeRecord,
-  type AtlasViewport
+  type AtlasViewport,
+  type InGameSearchTags
 } from '@shared/atlas-nav'
 
 const PROBE_BIN = process.platform === 'win32' ? 'pot-atlas-probe.exe' : 'pot-atlas-probe'
@@ -168,6 +169,13 @@ export class AtlasProbeClient {
 
   sendConfig(pollMs: number, allowWrite: boolean): void {
     this.send({ cmd: 'config', pollMs, allowWrite })
+  }
+
+  sendSearchTags(tags: InGameSearchTags): void {
+    const recruits = Object.entries(tags.recruitByRow).map(([k, v]) => [Number(k), v])
+    const troops = Object.entries(tags.recruitByTroopId)
+    const rewards = Object.entries(tags.rewardById)
+    this.send({ cmd: 'search_tags', recruits, troops, rewards })
   }
 
   sendJump(mode: AtlasJumpMode, worldX: number, worldY: number, grid?: { x: number; y: number }): void {

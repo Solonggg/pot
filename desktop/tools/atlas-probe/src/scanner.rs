@@ -26,6 +26,13 @@ const UI_SIZE_OFF: u64 = 0x270;
 const FLAG_SHOULD_MODIFY_POS: u32 = 1 << 10;
 const FLAG_IS_VISIBLE: u32 = 1 << 11;
 
+const NODE_SEARCH_TEXT_OFF: u64 = 0x2D0;
+const NODE_SEARCH_SIZE_OFF: u64 = 0x2E0;
+const WSTRING_SSO_CAP: u64 = 7;
+const WSTRING_MAX_SAFE_CAP: u64 = 8192;
+/// 堆缓冲区模式下的不可见分隔标记（允许改设置时就地幂等替换，绝不扩容或改写堆指针）
+const SEARCH_TAG_MARK: u16 = 0x200B;
+
 const NODE_NAME_ROW_OFF: u64 = 0x310;
 const NODE_GRID_X_OFF: u64 = 0x348;
 const NODE_BIOME_OFF: u64 = 0x356;
@@ -97,6 +104,21 @@ const GAME_STATES_AOB: &[Option<u8>] = &[
     Some(0x48), Some(0x89), Some(0x44), Some(0x24), Some(0x50),
 ];
 
+#[derive(Clone, Debug, Default)]
+pub struct SearchTagTable {
+    pub recruit_by_row: HashMap<i32, String>,
+    pub recruit_by_troop_id: HashMap<String, String>,
+    pub reward_by_id: HashMap<String, String>,
+}
+
+impl SearchTagTable {
+    pub fn is_empty(&self) -> bool {
+        self.recruit_by_row.is_empty()
+            && self.recruit_by_troop_id.is_empty()
+            && self.reward_by_id.is_empty()
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct LiveNode {
     pub element: u64,
@@ -118,6 +140,8 @@ pub struct LiveNode {
     pub hideout_reward_id: Option<String>,
     pub hideout_reward_name: Option<String>,
     pub hideout_scarce: bool,
+    /// 同次 0x360 节点块读附带采集的 [pin + 0x2D0..0x2F0] std::wstring 头部（零额外 RPM 开销）
+    pub search_raw: [u8; 32],
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -247,6 +271,12 @@ pub struct AtlasScanner {
     node_handles: Vec<(u64, i32, i32, f32, f32)>,
     /// 最近一次有效拟合的仿射矩阵（跨无节点空洞时用于航位推算，绝不中途报错中止）
     pub last_affine: Option<Affine2D>,
+    /// 主进程下发的原生搜索框紧凑标签表（≤7 UTF-16 字符，跨进程重启保留）
+    search_tags: SearchTagTable,
+    /// 堆模式缓存：记住已成功就地写入的 (pin_elem -> (tag, expected_size))，避免重复读堆
+    heap_tag_cache: HashMap<u64, (String, u64)>,
+    /// 记录曾被写入过搜索标签的 pin_elem，便于据点完成或余量耗尽时自动清空恢复
+    tagged_pins: HashSet<u64>,
     pub last_status: String,
 }
 
@@ -266,8 +296,16 @@ impl AtlasScanner {
             name_cache: HashMap::new(),
             node_handles: Vec::new(),
             last_affine: None,
+            search_tags: SearchTagTable::default(),
+            heap_tag_cache: HashMap::new(),
+            tagged_pins: HashSet::new(),
             last_status: "waiting".to_string(),
         }
+    }
+
+    pub fn set_search_tags(&mut self, table: SearchTagTable) {
+        self.search_tags = table;
+        self.heap_tag_cache.clear();
     }
 
     pub fn reset(&mut self) {
@@ -282,6 +320,8 @@ impl AtlasScanner {
         self.name_cache.clear();
         self.node_handles.clear();
         self.last_affine = None;
+        self.heap_tag_cache.clear();
+        self.tagged_pins.clear();
     }
 
     /// 沿着 PoE2 1.0 官方 3D WorldMap 相机链定位实时相机坐标 (CameraPosX/Y/Z)、刷新脏标记 (CameraDirty) 与场景缩放 (Zoom)，
@@ -603,6 +643,10 @@ impl AtlasScanner {
             &mut self.recruit_idx_offset,
             &mut self.recruit_table_offset,
         );
+
+        // 在显式授权写入模式（allow_write）下，零堆分配同步 EndgameMapPin+0x2D0 搜索文本缓存，
+        // 让 PoE2 原生搜索框（「在此輸入搜尋」）可直接搜具体兵种、高价值藏身处或「星」触发原生 3D 光柱。
+        self.sync_search_tags(mem, &nodes);
 
         // 更新轻量节点句柄缓存，供跨区跳转高速视口采样复用
         self.node_handles = nodes
@@ -1132,6 +1176,9 @@ fn read_nodes(
             }
         }
 
+        let mut search_raw = [0u8; 32];
+        search_raw.copy_from_slice(&block[NODE_SEARCH_TEXT_OFF as usize..NODE_SEARCH_TEXT_OFF as usize + 32]);
+
         let (world_x, world_y) = grid_to_world(gx, gy);
         out.push(LiveNode {
             element: el,
@@ -1153,6 +1200,7 @@ fn read_nodes(
             hideout_reward_id,
             hideout_reward_name,
             hideout_scarce,
+            search_raw,
         });
     }
     out
@@ -1484,6 +1532,210 @@ fn mul3(m: &[[f64; 3]; 3], v: &[f64; 3]) -> [f64; 3] {
     ]
 }
 
+fn is_valid_msvc_wstring_header(raw: &[u8; 32]) -> bool {
+    let size = u64::from_le_bytes(raw[16..24].try_into().unwrap());
+    let cap = u64::from_le_bytes(raw[24..32].try_into().unwrap());
+    if cap < WSTRING_SSO_CAP || cap > WSTRING_MAX_SAFE_CAP || size > cap {
+        return false;
+    }
+    if cap == WSTRING_SSO_CAP {
+        let nul_off = (size as usize) * 2;
+        u16::from_le_bytes([raw[nul_off], raw[nul_off + 1]]) == 0
+    } else {
+        let ptr = u64::from_le_bytes(raw[0..8].try_into().unwrap());
+        (0x10000..=0x7FFF_FFFF_0000).contains(&ptr)
+    }
+}
+
+/// 帧级结构金丝雀：要求 ≥98% 实时图钉的 +0x2D0..+0x2EF 满足 MSVC std::wstring 不变量，
+/// 一旦 PoE2 后续补丁变动字段偏移立即自动停写，绝不盲写内存。
+fn verify_search_wstring_layout(nodes: &[LiveNode]) -> bool {
+    if nodes.len() < 10 {
+        return false;
+    }
+    let valid = nodes
+        .iter()
+        .filter(|n| is_valid_msvc_wstring_header(&n.search_raw))
+        .count();
+    valid * 100 >= nodes.len() * 98
+}
+
+/// 将标签编码为严格 ≤7 个 UTF-16 码元（适配 MSVC std::wstring SSO，绝不触发堆分配）。
+fn encode_sso_utf16(tag: &str) -> Vec<u16> {
+    let mut units: Vec<u16> = Vec::with_capacity(7);
+    for u in tag.encode_utf16() {
+        if u == 0 || u == SEARCH_TAG_MARK {
+            continue;
+        }
+        if units.len() >= WSTRING_SSO_CAP as usize {
+            break;
+        }
+        units.push(u);
+    }
+    units
+}
+
+/// 在已存在的 PoE2 堆字符串容量 `cap` 内就地合并/更新标签（零扩容、绝不修改堆指针与 `_Myres`）。
+fn merge_heap_search_units(existing: &[u16], tag: &[u16], cap: usize) -> Option<Vec<u16>> {
+    if tag.is_empty() || cap < tag.len() {
+        return None;
+    }
+    // 剥离此前由本工具追加的 `\n\u200B...` 后缀，保证改设置后幂等替换、绝不无限增长
+    let base_end = existing
+        .windows(2)
+        .position(|w| w[0] == 0x000A && w[1] == SEARCH_TAG_MARK)
+        .unwrap_or(existing.len());
+    let base = &existing[..base_end];
+    if base.len() + 2 + tag.len() <= cap {
+        let mut out = Vec::with_capacity(base.len() + 2 + tag.len());
+        out.extend_from_slice(base);
+        out.push(0x000A);
+        out.push(SEARCH_TAG_MARK);
+        out.extend_from_slice(tag);
+        return Some(out);
+    }
+    if base.len() + 1 + tag.len() <= cap {
+        let mut out = Vec::with_capacity(base.len() + 1 + tag.len());
+        out.extend_from_slice(base);
+        out.push(0x000A);
+        out.extend_from_slice(tag);
+        return Some(out);
+    }
+    Some(tag.to_vec())
+}
+
+impl AtlasScanner {
+    /// 零堆分配同步 EndgameMapPin+0x2D0 搜索文本缓存：
+    ///   - SSO 模式（_Myres == 7）：先写内联 _Buf[8] + NUL，再写 _Mysize，_Myres 恒为 7（析构绝不 free）；
+    ///   - 堆模式（_Myres > 7）：仅在 PoE2 既有 _Myres 容量内就地写入并更新 _Mysize，绝不动 _Ptr 与 _Myres；
+    ///   - 已完成或余量为 0 的据点自动清空已写标签，确保不再干扰搜索结果。
+    fn sync_search_tags(&mut self, mem: &ProcessMem, nodes: &[LiveNode]) {
+        if !mem.allow_write || self.search_tags.is_empty() {
+            return;
+        }
+        if !verify_search_wstring_layout(nodes) {
+            return;
+        }
+
+        for node in nodes {
+            let is_recruit = node.area_id == RECRUIT_AREA_ID;
+            let is_hideout = node.area_id == HIDEOUT_AREA_ID || node.area_id.contains("PlayerAtlasHideout");
+            if !is_recruit && !is_hideout {
+                continue;
+            }
+            if !is_valid_msvc_wstring_header(&node.search_raw) {
+                continue;
+            }
+
+            let desired_tag: Option<&str> = if is_recruit {
+                if node.completed || node.failed || node.recruit_units == Some(0) {
+                    None
+                } else {
+                    node.recruit_troop_id
+                        .as_deref()
+                        .and_then(|tid| self.search_tags.recruit_by_troop_id.get(tid))
+                        .or_else(|| {
+                            node.recruit_row
+                                .and_then(|row| self.search_tags.recruit_by_row.get(&row))
+                        })
+                        .map(|s| s.as_str())
+                }
+            } else if node.completed || node.failed {
+                None
+            } else {
+                node.hideout_reward_id
+                    .as_deref()
+                    .and_then(|rid| self.search_tags.reward_by_id.get(rid))
+                    .map(|s| s.as_str())
+            };
+
+            let raw = &node.search_raw;
+            let size = u64::from_le_bytes(raw[16..24].try_into().unwrap());
+            let cap = u64::from_le_bytes(raw[24..32].try_into().unwrap());
+
+            match desired_tag {
+                Some(tag) => {
+                    let units = encode_sso_utf16(tag);
+                    if units.is_empty() {
+                        continue;
+                    }
+                    if cap == WSTRING_SSO_CAP {
+                        let mut buf = [0u8; 16];
+                        for (i, &u) in units.iter().enumerate() {
+                            buf[i * 2..i * 2 + 2].copy_from_slice(&u.to_le_bytes());
+                        }
+                        let want_size = units.len() as u64;
+                        if size == want_size && raw[0..16] == buf {
+                            self.tagged_pins.insert(node.element);
+                            continue;
+                        }
+                        // 先写内联 UTF-16LE + NUL，再原子更新 _Mysize（_Myres 始终保持 7）
+                        if mem.write_bytes(node.element + NODE_SEARCH_TEXT_OFF, &buf)
+                            && mem.write_u64(node.element + NODE_SEARCH_SIZE_OFF, want_size)
+                        {
+                            self.tagged_pins.insert(node.element);
+                        }
+                    } else {
+                        if let Some((prev_tag, prev_size)) = self.heap_tag_cache.get(&node.element) {
+                            if prev_tag == tag && *prev_size == size {
+                                continue;
+                            }
+                        }
+                        let ptr = u64::from_le_bytes(raw[0..8].try_into().unwrap());
+                        let mut existing = Vec::with_capacity(size as usize);
+                        if size > 0 {
+                            let mut bytes = vec![0u8; (size as usize) * 2];
+                            if !mem.read_bytes(ptr, &mut bytes) {
+                                continue;
+                            }
+                            for ch in bytes.chunks_exact(2) {
+                                existing.push(u16::from_le_bytes([ch[0], ch[1]]));
+                            }
+                        }
+                        let Some(next_units) = merge_heap_search_units(&existing, &units, cap as usize) else {
+                            continue;
+                        };
+                        if next_units == existing {
+                            self.heap_tag_cache.insert(node.element, (tag.to_string(), size));
+                            self.tagged_pins.insert(node.element);
+                            continue;
+                        }
+                        let mut out_bytes = Vec::with_capacity((next_units.len() + 1) * 2);
+                        for &u in &next_units {
+                            out_bytes.extend_from_slice(&u.to_le_bytes());
+                        }
+                        out_bytes.extend_from_slice(&0u16.to_le_bytes());
+                        let next_size = next_units.len() as u64;
+                        if mem.write_bytes(ptr, &out_bytes)
+                            && mem.write_u64(node.element + NODE_SEARCH_SIZE_OFF, next_size)
+                        {
+                            self.heap_tag_cache.insert(node.element, (tag.to_string(), next_size));
+                            self.tagged_pins.insert(node.element);
+                        }
+                    }
+                }
+                None => {
+                    if !self.tagged_pins.remove(&node.element) {
+                        continue;
+                    }
+                    self.heap_tag_cache.remove(&node.element);
+                    if size == 0 {
+                        continue;
+                    }
+                    if cap == WSTRING_SSO_CAP {
+                        let _ = mem.write_u64(node.element + NODE_SEARCH_SIZE_OFF, 0);
+                        let _ = mem.write_bytes(node.element + NODE_SEARCH_TEXT_OFF, &[0u8; 2]);
+                    } else {
+                        let ptr = u64::from_le_bytes(raw[0..8].try_into().unwrap());
+                        let _ = mem.write_u64(node.element + NODE_SEARCH_SIZE_OFF, 0);
+                        let _ = mem.write_bytes(ptr, &[0u8; 2]);
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1496,5 +1748,35 @@ mod tests {
             assert!((rx - gx).abs() < 1e-4, "gx mismatch: {gx} vs {rx}");
             assert!((ry - gy).abs() < 1e-4, "gy mismatch: {gy} vs {ry}");
         }
+    }
+
+    #[test]
+    fn sso_search_tag_encoding_and_heap_merge_stay_within_bounds() {
+        let units = encode_sso_utf16("星詛咒黎戟兵招");
+        assert_eq!(units.len(), 7);
+        assert_eq!(encode_sso_utf16("超过七个汉字会被截断").len(), 7);
+
+        let mut sso_ok = [0u8; 32];
+        sso_ok[24..32].copy_from_slice(&7u64.to_le_bytes());
+        assert!(is_valid_msvc_wstring_header(&sso_ok));
+
+        let mut bad_cap = [0u8; 32];
+        bad_cap[24..32].copy_from_slice(&3u64.to_le_bytes());
+        assert!(!is_valid_msvc_wstring_header(&bad_cap));
+
+        // 堆缓冲区就地追加 + 幂等替换（不超 cap、不重复堆叠）
+        let base: Vec<u16> = "招募前哨\n溫帶".encode_utf16().collect();
+        let merged1 = merge_heap_search_units(&base, &units, 31).unwrap();
+        assert!(merged1.len() <= 31);
+        let s1 = String::from_utf16(&merged1).unwrap();
+        assert!(s1.starts_with("招募前哨\n溫帶\n"));
+        assert!(s1.ends_with("星詛咒黎戟兵招"));
+
+        let new_tag = encode_sso_utf16("血縛弓箭手招");
+        let merged2 = merge_heap_search_units(&merged1, &new_tag, 31).unwrap();
+        let s2 = String::from_utf16(&merged2).unwrap();
+        assert!(s2.starts_with("招募前哨\n溫帶\n"));
+        assert!(s2.ends_with("血縛弓箭手招"));
+        assert!(!s2.contains("星詛咒黎戟兵招"));
     }
 }

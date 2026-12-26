@@ -1104,6 +1104,148 @@ export function buildAtlasMatches(params: {
   return { highValueHideouts, starredRecruits, searchMatches }
 }
 
+/** 传给 pot-atlas-probe.exe 注入 EndgameMapPin 搜索缓存的 ≤7 UTF-16 字符紧凑标签表 */
+export interface InGameSearchTags {
+  recruitByRow: Record<number, string>
+  recruitByTroopId: Record<string, string>
+  rewardById: Record<string, string>
+}
+
+const SEARCH_TAG_STRIP_RE = /[\s\u3000"'`~!@#$%^&*()\-_=+[\]{}|\\;:,<>/?！？，。、；：（）【】《》]/g
+const SEARCH_TAG_QTY_RE = /^\d+x\s*/i
+
+/** 将游戏客户端语言名映射为三语键（未知时回退 displayLang）。 */
+export function resolveSearchTagLang(clientLang: string | undefined, fallback: 'cn' | 'tw' | 'en'): 'cn' | 'tw' | 'en' {
+  const s = (clientLang ?? '').trim().toLowerCase()
+  if (s === 'traditional chinese' || s === 'tw') return 'tw'
+  if (s === 'simplified chinese' || s === 'cn') return 'cn'
+  if (s === 'english' || s === 'en') return 'en'
+  return fallback
+}
+
+/**
+ * 将兵种/奖励名压进指定长度（≤ maxLen UTF-16 码元），优先保留派系前缀与核心词尾：
+ *   - `詛咒黎明教團．戟兵` (maxLen=5) → `詛咒黎戟兵`
+ *   - `卡蘭德的魔鏡` (maxLen=5) → `卡蘭德魔鏡`
+ *   - `3x 神聖石` (maxLen=5) → `神聖石`
+ *   - `咒逐者长斧手` (maxLen=5) → `咒逐长斧手`
+ */
+function compactSearchBody(raw: string, maxLen: number, isEn: boolean): string {
+  const noQty = raw.replace(SEARCH_TAG_QTY_RE, '').trim()
+  if (isEn) {
+    const clean = noQty.replace(/[^A-Za-z0-9]/g, '')
+    return clean.slice(0, maxLen)
+  }
+  const dotParts = noQty.split(/[．·•]/).map((p) => p.replace(SEARCH_TAG_STRIP_RE, '')).filter(Boolean)
+  if (dotParts.length >= 2) {
+    const tail = dotParts[dotParts.length - 1]
+    const head = dotParts.slice(0, -1).join('')
+    if (head.length + tail.length <= maxLen) return head + tail
+    if (tail.length >= maxLen) return tail.slice(0, maxLen)
+    return head.slice(0, maxLen - tail.length) + tail
+  }
+  let clean = noQty.replace(SEARCH_TAG_STRIP_RE, '')
+  if (clean.length <= maxLen) return clean
+  const dropped = clean.replace(/[的之]/g, '')
+  if (dropped.length > 0) clean = dropped
+  if (clean.length <= maxLen) return clean
+  if (maxLen <= 2) return clean.slice(0, maxLen)
+  const headLen = Math.min(2, maxLen - 1)
+  const tailLen = maxLen - headLen
+  return clean.slice(0, headLen) + clean.slice(clean.length - tailLen)
+}
+
+function clampSsoTag(raw: string): string {
+  // 严格保证仅含 BMP 字符且 UTF-16 长度在 1..=7，适配 MSVC std::wstring SSO 零堆分配上限
+  let out = ''
+  for (const ch of raw) {
+    if (ch.length !== 1) continue
+    if (out.length >= 7) break
+    out += ch
+  }
+  return out
+}
+
+/**
+ * 为 PoE2 游戏内自带异界搜索框（「在此輸入搜尋」）生成紧凑标签表：
+ *   - 收藏兵种（如 詛咒黎明教團．戟兵 / 咒逐者长斧手）→ `星詛咒黎戟兵招` / `星咒逐长斧手招`（支持搜 `戟兵`/`詛咒`/`星`/`星 招`/`招`）
+ *   - 普通招募据点 → `<压缩兵种名>招`（支持搜任意兵种名或 `招`，绝不误命中 `星`）
+ *   - T0/T1/自定义关注高价值藏身处 → `星神聖石藏` / `星魔血藏` / `星獵首藏`（支持搜 `神聖石`/`魔血`/`獵首`/`星`/`星 藏`）
+ *   - 普通藏身处 → `<压缩奖励名>藏`（支持搜具体奖励或 `藏`，绝不误命中 `星`）
+ *   - 英文客户端 → 收藏/高价值以 `#` 开头（`#Execra` / `#Magebl` / `#Divine`），普通不带 `#`。
+ */
+export function buildInGameSearchTags(
+  catalog: AtlasNavCatalog,
+  config: AtlasNavConfig,
+  prices: DivinePriceLookup,
+  lang: 'cn' | 'tw' | 'en'
+): InGameSearchTags {
+  const isEn = lang === 'en'
+  const starredSet = new Set(config.starredTroops.map((id) => baseTroopId(id)))
+  const troopByRow = new Map<number, ConquerorsTroop>()
+  for (const t of catalog.troops) troopByRow.set(t.rowIdx, t)
+
+  const formatTroopTag = (troop: ConquerorsTroop): string => {
+    const isStarred = starredSet.has(baseTroopId(troop.id))
+    const rawName = troop.name[lang] || troop.name.en || troop.id
+    if (isEn) {
+      const body = compactSearchBody(rawName, isStarred ? 6 : 7, true)
+      return clampSsoTag(isStarred ? `#${body}` : body)
+    }
+    const maxBody = isStarred ? 5 : 6
+    let body = compactSearchBody(rawName, maxBody, false)
+    // 若简繁词形不同且能同时装进 SSO 预算（如 2 字短名），同时写入简繁提升双输入法命中率
+    const altName = lang === 'tw' ? troop.name.cn : troop.name.tw
+    if (altName && altName !== rawName) {
+      const altClean = compactSearchBody(altName, maxBody, false)
+      if (altClean && altClean !== body && body.length + altClean.length <= maxBody) {
+        body = body + altClean
+      }
+    }
+    return clampSsoTag(isStarred ? `星${body}招` : `${body}招`)
+  }
+
+  const recruitByTroopId: Record<string, string> = {}
+  for (const t of catalog.troops) {
+    const tag = formatTroopTag(t)
+    if (tag) recruitByTroopId[t.id] = tag
+  }
+
+  const recruitByRow: Record<number, string> = {}
+  for (const r of catalog.recruits) {
+    const troop = troopByRow.get(r.troopRow)
+    if (!troop) continue
+    const tag = recruitByTroopId[troop.id]
+    if (tag) recruitByRow[r.rowIdx] = tag
+  }
+
+  const rewardById: Record<string, string> = {}
+  for (const rw of catalog.hideoutRewards) {
+    const evalRes = evaluateHideoutReward(rw, rw.name.en, prices, config)
+    const isHigh = evalRes.tier === 't0' || evalRes.tier === 't1'
+    const rawName = rw.name[lang] || rw.name.en || rw.id
+    let tag: string
+    if (isEn) {
+      const body = compactSearchBody(rawName, isHigh ? 6 : 7, true)
+      tag = clampSsoTag(isHigh ? `#${body}` : body)
+    } else {
+      const maxBody = isHigh ? 5 : 6
+      let body = compactSearchBody(rawName, maxBody, false)
+      const altName = lang === 'tw' ? rw.name.cn : rw.name.tw
+      if (altName && altName !== rawName) {
+        const altClean = compactSearchBody(altName, maxBody, false)
+        if (altClean && altClean !== body && body.length + altClean.length <= maxBody) {
+          body = body + altClean
+        }
+      }
+      tag = clampSsoTag(isHigh ? `星${body}藏` : `${body}藏`)
+    }
+    if (tag) rewardById[rw.id] = tag
+  }
+
+  return { recruitByRow, recruitByTroopId, rewardById }
+}
+
 /** 构造用于 POT_SHOT 视觉验证与离线体验的 5 区块仿真异界图（真实兵种行号 + 真实藏身处奖励 ID） */
 export function buildDemoAtlasGraph(catalog: AtlasNavCatalog): {
   nodes: AtlasNodeRecord[]

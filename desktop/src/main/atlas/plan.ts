@@ -51,6 +51,7 @@ import {
 import {
   applyConquerorsBeams,
   collectConquerorsBeamSources,
+  CONQ_SEARCH_BEAM_MATS,
   conquerorsTablePaths,
   highlightHideoutRewardsDat,
   highlightTroopTypesDat
@@ -101,7 +102,7 @@ export async function buildAtlasPlan(
   const conq = normalizeConquerorsPatch(config.conquerors)
   const doConq = conquerorsPatchEnabled(conq)
   const doConqBeams = conq.hideoutBeam || conq.recruitBeam
-  const doConqHighlight = doConqBeams || conq.highlightTroops
+  const doConqHighlight = doConqBeams || conq.highlightTroops || conq.highlightRewards
 
   if (marks.length === 0 && !doRumours && !doMaps && !doExp && !doConq) {
     return { plan: { replacements, additions }, warnings }
@@ -265,7 +266,9 @@ export async function buildAtlasPlan(
         const src = doConqBeams
           ? collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, conq, io.datSchema)
           : { byKind: {}, extractPaths: [] }
-        const assets = src.extractPaths.length > 0 ? await io.extract(src.extractPaths) : {}
+        const needAssets = new Set(src.extractPaths)
+        for (const mat of CONQ_SEARCH_BEAM_MATS) needAssets.add(mat.source.toLowerCase())
+        const assets = needAssets.size > 0 ? await io.extract([...needAssets]) : {}
         const readAsset = (p: string): Buffer => {
           if (!assets[p]) throw new Error(`游戏文件缺失 ${p}`)
           return io.readFile(assets[p])

@@ -17,12 +17,17 @@ use std::time::Duration;
 
 use json::{
     json_opt_f32, json_opt_i32, json_opt_str, json_str, parse_bool_field, parse_f64_field,
-    parse_str_field,
+    parse_i32_str_pairs, parse_str_field, parse_str_str_pairs,
 };
 
 enum ProbeCmd {
     Ping,
     Config { poll_ms: u64, allow_write: bool },
+    SearchTags {
+        recruits: Vec<(i32, String)>,
+        troops: Vec<(String, String)>,
+        rewards: Vec<(String, String)>,
+    },
     Jump { mode: String, world_x: f32, world_y: f32, grid_x: Option<i32>, grid_y: Option<i32> },
     AbortJump,
     Quit,
@@ -55,6 +60,12 @@ fn main() {
                     let poll_ms = parse_f64_field(trimmed, "pollMs").unwrap_or(280.0).clamp(120.0, 2000.0) as u64;
                     let allow_write = parse_bool_field(trimmed, "allowWrite").unwrap_or(false);
                     let _ = tx.send(ProbeCmd::Config { poll_ms, allow_write });
+                }
+                Some("search_tags") => {
+                    let recruits = parse_i32_str_pairs(trimmed, "recruits");
+                    let troops = parse_str_str_pairs(trimmed, "troops");
+                    let rewards = parse_str_str_pairs(trimmed, "rewards");
+                    let _ = tx.send(ProbeCmd::SearchTags { recruits, troops, rewards });
                 }
                 Some("jump") => {
                     abort_for_reader.store(false, Ordering::Relaxed);
@@ -98,6 +109,19 @@ fn main() {
 }
 
 #[cfg(windows)]
+fn build_search_tag_table(
+    recruits: Vec<(i32, String)>,
+    troops: Vec<(String, String)>,
+    rewards: Vec<(String, String)>,
+) -> scanner::SearchTagTable {
+    scanner::SearchTagTable {
+        recruit_by_row: recruits.into_iter().collect(),
+        recruit_by_troop_id: troops.into_iter().collect(),
+        reward_by_id: rewards.into_iter().collect(),
+    }
+}
+
+#[cfg(windows)]
 fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
     use jumper::{execute_jump, JumpRequest};
     use scanner::AtlasScanner;
@@ -124,6 +148,9 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                         allow_write = aw;
                         proc_mem = None; // 权限变化时重新打开句柄
                     }
+                }
+                ProbeCmd::SearchTags { recruits, troops, rewards } => {
+                    scanner.set_search_tags(build_search_tag_table(recruits, troops, rewards));
                 }
                 ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y } => {
                     pending_jump = Some(JumpRequest {
@@ -210,6 +237,9 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                             proc_mem = None;
                         }
                     }
+                    ProbeCmd::SearchTags { recruits, troops, rewards } => {
+                        scanner.set_search_tags(build_search_tag_table(recruits, troops, rewards));
+                    }
                     ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y } => {
                         let req = JumpRequest {
                             mode,
@@ -240,6 +270,9 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                             allow_write = aw;
                             proc_mem = None;
                         }
+                    }
+                    ProbeCmd::SearchTags { recruits, troops, rewards } => {
+                        scanner.set_search_tags(build_search_tag_table(recruits, troops, rewards));
                     }
                     ProbeCmd::AbortJump => abort_jump.store(true, Ordering::Relaxed),
                     ProbeCmd::Quit => std::process::exit(0),

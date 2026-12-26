@@ -105,6 +105,138 @@ pub fn parse_bool_field(line: &str, key: &str) -> Option<bool> {
     }
 }
 
+fn take_json_str(s: &str) -> Option<(String, &str)> {
+    let rest = s.trim_start().strip_prefix('"')?;
+    let mut out = String::new();
+    let mut chars = rest.char_indices();
+    while let Some((idx, ch)) = chars.next() {
+        if ch == '"' {
+            return Some((out, &rest[idx + 1..]));
+        }
+        if ch == '\\' {
+            let (_, esc) = chars.next()?;
+            match esc {
+                '"' => out.push('"'),
+                '\\' => out.push('\\'),
+                '/' => out.push('/'),
+                'n' => out.push('\n'),
+                'r' => out.push('\r'),
+                't' => out.push('\t'),
+                'u' => {
+                    let start = idx + 2;
+                    let hex = rest.get(start..start + 4)?;
+                    if let Ok(code) = u32::from_str_radix(hex, 16) {
+                        if let Some(c) = char::from_u32(code) {
+                            out.push(c);
+                        }
+                    }
+                    for _ in 0..4 {
+                        chars.next();
+                    }
+                }
+                other => out.push(other),
+            }
+        } else {
+            out.push(ch);
+        }
+    }
+    None
+}
+
+fn find_array_body<'a>(line: &'a str, key: &str) -> Option<&'a str> {
+    let needle = format!("\"{}\"", key);
+    let mut search = line;
+    while let Some(idx) = search.find(&needle) {
+        let rest = &search[idx + needle.len()..];
+        let trimmed = rest.trim_start();
+        if let Some(after_colon) = trimmed.strip_prefix(':') {
+            if let Some(after_bracket) = after_colon.trim_start().strip_prefix('[') {
+                return Some(after_bracket);
+            }
+        }
+        search = rest;
+    }
+    None
+}
+
+/// 解析 `key:[[12,"tag"],...]` 形式的整数-字符串二元组数组。
+pub fn parse_i32_str_pairs(line: &str, key: &str) -> Vec<(i32, String)> {
+    let mut out = Vec::new();
+    let Some(mut rest) = find_array_body(line, key) else {
+        return out;
+    };
+    loop {
+        rest = rest.trim_start();
+        if rest.is_empty() || rest.starts_with(']') {
+            break;
+        }
+        let Some(after_open) = rest.strip_prefix('[') else {
+            break;
+        };
+        let num_s = after_open.trim_start();
+        let num_end = num_s
+            .find(|c: char| !(c.is_ascii_digit() || c == '-'))
+            .unwrap_or(num_s.len());
+        let Ok(num) = num_s[..num_end].parse::<i32>() else {
+            break;
+        };
+        let Some(after_comma) = num_s[num_end..].trim_start().strip_prefix(',') else {
+            break;
+        };
+        let Some((val, after_val)) = take_json_str(after_comma) else {
+            break;
+        };
+        let Some(after_close) = after_val.trim_start().strip_prefix(']') else {
+            break;
+        };
+        out.push((num, val));
+        rest = after_close.trim_start();
+        if let Some(next) = rest.strip_prefix(',') {
+            rest = next;
+        } else {
+            break;
+        }
+    }
+    out
+}
+
+/// 解析 `key:[["id","tag"],...]` 形式的字符串-字符串二元组数组。
+pub fn parse_str_str_pairs(line: &str, key: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let Some(mut rest) = find_array_body(line, key) else {
+        return out;
+    };
+    loop {
+        rest = rest.trim_start();
+        if rest.is_empty() || rest.starts_with(']') {
+            break;
+        }
+        let Some(after_open) = rest.strip_prefix('[') else {
+            break;
+        };
+        let Some((k, after_k)) = take_json_str(after_open) else {
+            break;
+        };
+        let Some(after_comma) = after_k.trim_start().strip_prefix(',') else {
+            break;
+        };
+        let Some((v, after_v)) = take_json_str(after_comma) else {
+            break;
+        };
+        let Some(after_close) = after_v.trim_start().strip_prefix(']') else {
+            break;
+        };
+        out.push((k, v));
+        rest = after_close.trim_start();
+        if let Some(next) = rest.strip_prefix(',') {
+            rest = next;
+        } else {
+            break;
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -117,6 +249,27 @@ mod tests {
         assert_eq!(parse_f64_field(line, "worldX"), Some(3560.5));
         assert_eq!(parse_f64_field(line, "worldY"), Some(-620.25));
         assert_eq!(parse_bool_field(line, "allowWrite"), Some(false));
+    }
+
+    #[test]
+    fn parses_search_tags_pairs_with_cjk_and_escapes() {
+        let line = r#"{"cmd":"search_tags","recruits":[[43,"星詛咒黎戟兵招"],[100,"血縛弓箭手招"]],"troops":[["Vampire/ExecratusSpear","星詛咒黎戟兵招"]],"rewards":[["Mageblood","星魔血藏"],["Unicode","\u661f\u795e\u8056\u77f3\u85cf"]]}"#;
+        assert_eq!(
+            parse_i32_str_pairs(line, "recruits"),
+            vec![(43, "星詛咒黎戟兵招".to_string()), (100, "血縛弓箭手招".to_string())]
+        );
+        assert_eq!(
+            parse_str_str_pairs(line, "troops"),
+            vec![("Vampire/ExecratusSpear".to_string(), "星詛咒黎戟兵招".to_string())]
+        );
+        assert_eq!(
+            parse_str_str_pairs(line, "rewards"),
+            vec![
+                ("Mageblood".to_string(), "星魔血藏".to_string()),
+                ("Unicode".to_string(), "星神聖石藏".to_string()),
+            ]
+        );
+        assert!(parse_str_str_pairs(r#"{"cmd":"search_tags","rewards":[]}"#, "rewards").is_empty());
     }
 
     #[test]

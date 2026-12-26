@@ -15,12 +15,14 @@ import { IPC } from '@shared/ipc'
 import {
   buildAtlasMatches,
   buildDemoAtlasGraph,
+  buildInGameSearchTags,
   computeAtlasClusters,
   emptyAtlasGraph,
   indexAtlasCatalog,
   mergeAtlasGraph,
   normalizeAtlasNavConfig,
   resolveAtlasOrigin,
+  resolveSearchTagLang,
   type AtlasCatalogIndex,
   type AtlasJumpRequest,
   type AtlasJumpState,
@@ -74,6 +76,22 @@ let searchMode: AtlasSearchMode = 'all'
 let activeMatchIndex = 0
 let lastSnapshot: AtlasNavSnapshot | null = null
 let broadcastTimer: ReturnType<typeof setTimeout> | null = null
+let lastSearchTagsSig = ''
+
+function syncProbeSearchTags(force = false): void {
+  if (!probe?.running) return
+  if (catalog.troops.length === 0 && catalog.hideoutRewards.length === 0) return
+  const s = loadSettings()
+  const config = normalizeAtlasNavConfig(s.atlasNav)
+  if (config.jumpMode !== 'camera-write') return
+  const tagLang = resolveSearchTagLang(s.clientLang, s.displayLang)
+  const prices = buildDivinePriceLookup(false)
+  const tags = buildInGameSearchTags(catalog, config, prices, tagLang)
+  const sig = `${tagLang}|${config.starredTroops.join(',')}|${config.hideoutWatchIds.join(',')}|${config.hideoutMuteIds.join(',')}|${config.hideoutT1MinDivines}|${Object.keys(tags.rewardById).length}|${Object.keys(tags.recruitByRow).length}`
+  if (!force && sig === lastSearchTagsSig) return
+  lastSearchTagsSig = sig
+  probe.sendSearchTags(tags)
+}
 
 function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en' } {
   const s = loadSettings()
@@ -348,6 +366,7 @@ function ensureProbeClient(): AtlasProbeClient {
         attached = false
         atlasOpen = false
         gameFocused = false
+        lastSearchTagsSig = ''
         probeError = err
         probeStatus = err ?? '探针已停止'
         syncHudWindowState()
@@ -364,15 +383,18 @@ export function reconfigureAtlasNav(): void {
   const wantProbe = config.probeEnabled || (hudEnabled && !demoMode)
   if (wantProbe) {
     const client = ensureProbeClient()
+    const wasRunning = client.running
     const res = client.start(config.jumpMode === 'camera-write')
     if (!res.ok) {
       probeError = res.error ?? '探针启动失败'
       probeStatus = probeError
     } else {
       probeError = null
+      syncProbeSearchTags(!wasRunning)
     }
   } else if (probe?.running) {
     probe.stop()
+    lastSearchTagsSig = ''
     attached = false
     atlasOpen = false
     gameFocused = false
@@ -570,6 +592,7 @@ export function registerAtlasNavIpc(): void {
           demoNodes = []
           ensureDemoData()
         }
+        syncProbeSearchTags(true)
         scheduleBroadcast(20)
       }
     })

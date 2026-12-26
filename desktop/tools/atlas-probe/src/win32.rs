@@ -283,6 +283,27 @@ impl ProcessMem {
         if v.is_finite() { Some(v) } else { None }
     }
 
+    pub fn write_bytes(&self, addr: u64, bytes: &[u8]) -> bool {
+        if !self.allow_write || addr < 0x10000 || addr > 0x7FFF_FFFF_FFFF || bytes.is_empty() {
+            return false;
+        }
+        let mut wrote: usize = 0;
+        let ok = unsafe {
+            WriteProcessMemory(
+                self.handle,
+                addr as *mut c_void,
+                bytes.as_ptr() as *const c_void,
+                bytes.len(),
+                &mut wrote,
+            )
+        };
+        ok != 0 && wrote == bytes.len()
+    }
+
+    pub fn write_u64(&self, addr: u64, val: u64) -> bool {
+        self.write_bytes(addr, &val.to_le_bytes())
+    }
+
     pub fn write_u32(&self, addr: u64, val: u32) -> bool {
         if !self.allow_write || addr < 0x10000 {
             return false;

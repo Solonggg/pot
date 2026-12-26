@@ -1,12 +1,13 @@
 /**
- * PoE2 1.0 征服者异界游戏原生 3D 光柱与文本着色补丁（100% 实机验证 FixedMesh 光柱 + 官方 WorldMap HighlightEPK）：
+ * PoE2 1.0 征服者异界游戏原生 3D 光柱与文本着色补丁（100% 实机验证 FixedMesh 光柱 + 原生搜索框 HighlightEPK 光柱）：
  *   1. PlayerAtlasHideout（全异界仅 ~1–5 个玩家藏身处）：
  *      直接替换图钉 FixedMesh 为 WorldMap 原生 4474 高度垂直光柱网格（FarudinCitadelMap_pin_01.fmt，保留原硬币各状态材质），
  *      复用 maps.ts 实机验证的 tintBeamMat 渲染绯红 HDR 垂直光柱（[1.0, 0.12, 0.24]，彻底剥离城塞闪电 farudin_midline.ao 与音效），
  *      未到达/可到达/选中/失败全状态清晰可见，完成后自动恢复普通完成硬币。
- *   2. EndgameMapPins +0x58（HighlightEPK）：
- *      升级 PlayerAtlasHideout 与 Conquerors_Recruit 的原生 3D 搜索高亮 EPK，挂载 PoE2 官方 WorldMap 垂直光柱
- *      RiteOfTheNamelessNodeHighlight_small.ao（Scale 5.17 + Camera Distance Bias 650，绝不铺满 677 个普通招募据点）。
+ *   2. EndgameMapPins +0x58（HighlightEPK，游戏内搜索框命中时由 0x140DC27C0 挂载、清空时由 0x140DC2700 卸载）：
+ *      升级 PlayerAtlasHideout 与 Conquerors_Recruit 的原生 3D 搜索高亮 EPK，挂载 4474 高度天青 HDR 垂直光柱
+ *      pot_conq_search_beam.ao（透明硬币与底座 + 官方大号脉冲底圈 highlight_circle_large.ao，零闪电零音效）；
+ *      仅游戏内搜索框命中的招募据点/藏身处自动升起通天光柱，未命中或清空搜索框后零残留。
  *   3. 客户端语言版 endgameplayerhideoutrewards.datc64：T0/T1 高价值奖励注入 <rgb(...)> 醒目前缀；
  *   4. 客户端语言版 conquerorstrooptypes.datc64：收藏兵种（基础/老兵/精英全品级）注入 <rgb(...)> 醒目前缀。
  *
@@ -61,11 +62,18 @@ const TEX = 'Art/Models/Terrain/WorldMap/Maps/Textures/'
 const BEAM_MESH = 'Art/Models/Terrain/WorldMap/Maps/Decorations/CitadelPins/FarudinCitadelMap_pin_01.fmt'
 const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
-/** 官方 WorldMap 3D 高亮光柱（RiteOfTheNamelessNodeHighlight_small.ao + 原生高亮底圈，零自造着色器风险）。 */
+/** 原生搜索框命中高亮（HighlightEPK +0x58）：叠加官方底圈与 4474 高度天青 HDR 3D 垂直光柱，零闪电零音效。 */
 const HIGHLIGHT_SMALL_MAT =
   'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/mat/world_map_pin_highlight_small.mat'
-export const NAMELESS_HIGHLIGHT_AO =
-  'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/RiteOfTheNamelessNodeHighlight_small.ao'
+export const HIGHLIGHT_CIRCLE_LARGE_AO =
+  'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/highlight_circle_large.ao'
+export const CONQ_SEARCH_BEAM_AO =
+  'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_conq_search_beam.ao'
+export const CONQ_SEARCH_BEAM_COLOR: [number, number, number] = [0.12, 0.88, 1.0]
+export const CONQ_SEARCH_BEAM_MATS = [
+  { source: BEAM_MATS[0].source, target: `${TEX}pot_conq_search_lightbeam.mat` },
+  { source: BEAM_MATS[1].source, target: `${TEX}pot_conq_search_lightbeam_secondary.mat` }
+] as const
 export const CONQ_PIN_HIGHLIGHT_EPK =
   'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/epk/pot_conq_pin_highlight.epk'
 
@@ -162,9 +170,40 @@ export function conquerorsBeamAo(kind: ConquerorsBeamKind): Buffer {
 }
 
 /**
+ * 构造搜索命中专用的 4474 高度天青 HDR 垂直 3D 光柱 .ao（硬币与底座全透明，保留官方大号脉冲底圈，无闪电、无音效）。
+ */
+export function conquerorsSearchBeamAo(): Buffer {
+  return encodeUtf16Bom(
+    [
+      'version 3',
+      'extends "Metadata/FmtParent"',
+      '',
+      'AttachedAnimatedObject',
+      '{',
+      `\tattached_object = "<root> ${HIGHLIGHT_CIRCLE_LARGE_AO}"`,
+      '}',
+      '',
+      'client',
+      '{',
+      '\tFixedMesh',
+      '\t{',
+      `\t\tfixed_mesh = "${BEAM_MESH}"`,
+      `\t\tloftedSurfaceShape9 = "${CONQ_SEARCH_BEAM_MATS[0].target}:0"`,
+      `\t\tloftedSurfaceShape8 = "${CONQ_SEARCH_BEAM_MATS[1].target}:0"`,
+      `\t\tloftedSurfaceShape7 = "${CONQ_SEARCH_BEAM_MATS[0].target}:0"`,
+      `\t\tEGM_MapPin01Shape = "${TRANSPARENT_MAT}"`,
+      `\t\tMapPinBase07_04Shape = "${TRANSPARENT_MAT}"`,
+      '\t}',
+      '}',
+      ''
+    ].join('\r\n')
+  )
+}
+
+/**
  * 构造升级版 HighlightEPK（EndgameMapPins +0x58）：
- * 复用官方 world_map_pin_highlight_small.mat 底圈与官方 WorldMap 3D 垂直光柱
- * RiteOfTheNamelessNodeHighlight_small.ao（原生 3D 引擎直接渲染，零自造着色器风险）。
+ * 复用官方 world_map_pin_highlight_small.mat 高亮通道，并挂接 4474 高度原生 3D 垂直光柱 pot_conq_search_beam.ao。
+ * 游戏内搜索框命中时由 0x140DC27C0 自动挂载、清空搜索框时由 0x140DC2700 自动卸载。
  */
 export function conquerorsHighlightEpk(): { path: string; data: Buffer } {
   const epkText = [
@@ -178,7 +217,7 @@ export function conquerorsHighlightEpk(): { path: string; data: Buffer } {
     '        }',
     '    ]',
     '}',
-    `AttachedObject "<root>" "${NAMELESS_HIGHLIGHT_AO}"`,
+    `AttachedObject "<root>" "${CONQ_SEARCH_BEAM_AO}"`,
     ''
   ].join('\r\n')
   return {
@@ -398,7 +437,7 @@ export function applyConquerorsBeams(params: {
     areaPinRemap.set(spec.areaId, pinMap)
   }
 
-  // 升级 EndgameMapPins +0x58（HighlightEPK）为官方 WorldMap 3D 垂直光柱高亮（金丝雀校验行宽与 .epk 后缀）
+  // 升级 EndgameMapPins +0x58（HighlightEPK）为 4474 高度天青 HDR 3D 垂直光柱高亮（金丝雀校验行宽与 .epk 后缀）
   if (params.enableHighlightEpk && p.rowLen >= PIN_HIGHLIGHT_EPK_COL.offset + 8) {
     const hlEdits: CellEdit[] = []
     for (let r = 0; r < p.rowCount; r++) {
@@ -415,6 +454,10 @@ export function applyConquerorsBeams(params: {
     }
     if (hlEdits.length > 0) {
       p = parseDat(rewriteCells(p, hlEdits))
+      for (const mat of CONQ_SEARCH_BEAM_MATS) {
+        pushAddition(mat.target, tintBeamMat(params.readAsset(mat.source.toLowerCase()), CONQ_SEARCH_BEAM_COLOR))
+      }
+      pushAddition(CONQ_SEARCH_BEAM_AO, conquerorsSearchBeamAo())
       const epk = conquerorsHighlightEpk()
       pushAddition(epk.path, epk.data)
     }

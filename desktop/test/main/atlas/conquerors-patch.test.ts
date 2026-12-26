@@ -11,9 +11,10 @@ import {
   collectConquerorsBeamSources,
   CONQ_BEAM_SPECS,
   CONQ_PIN_HIGHLIGHT_EPK,
+  CONQ_SEARCH_BEAM_AO,
+  HIGHLIGHT_CIRCLE_LARGE_AO,
   highlightHideoutRewardsDat,
-  highlightTroopTypesDat,
-  NAMELESS_HIGHLIGHT_AO
+  highlightTroopTypesDat
 } from '@main/atlas/conquerors-patch'
 import { decodeUtf16, encodeUtf16Bom } from '@main/fx/transforms'
 import { parseDat, readCellString, readForeignRowId } from '@main/l10n/datc64'
@@ -199,7 +200,7 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(readForeignRowId(nextEgm, 1, 60)).toBe(2)
     expect(readForeignRowId(nextEgm, 2, 60)).toBe(1)
 
-    // HighlightEPK (+0x58) 全部升级为官方 WorldMap 3D 光柱 EPK
+    // HighlightEPK (+0x58) 全部升级为 4474 高度原生 3D 垂直光柱搜索高亮 EPK
     const hlCol = { name: 'HighlightEPK', offset: 0x58 }
     expect(readCellString(nextPins, 0, hlCol)).toBe(CONQ_PIN_HIGHLIGHT_EPK)
     expect(readCellString(nextPins, 2, hlCol)).toBe(CONQ_PIN_HIGHLIGHT_EPK)
@@ -207,7 +208,21 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
 
     const hlEpk = out.additions.find((a) => a.path === CONQ_PIN_HIGHLIGHT_EPK.toLowerCase())
     expect(hlEpk).toBeDefined()
-    expect(decodeUtf16(hlEpk!.data)).toContain(NAMELESS_HIGHLIGHT_AO)
+    expect(decodeUtf16(hlEpk!.data)).toContain(CONQ_SEARCH_BEAM_AO)
+
+    const searchBeamAo = out.additions.find((a) => a.path === CONQ_SEARCH_BEAM_AO.toLowerCase())
+    expect(searchBeamAo).toBeDefined()
+    const searchBeamText = decodeUtf16(searchBeamAo!.data)
+    expect(searchBeamText).toContain('FarudinCitadelMap_pin_01.fmt')
+    expect(searchBeamText).toContain('pot_conq_search_lightbeam.mat:0')
+    expect(searchBeamText).toContain('transparentobjectsc.mat:0')
+    expect(searchBeamText).toContain(HIGHLIGHT_CIRCLE_LARGE_AO)
+    expect(searchBeamText).not.toContain('farudin_midline')
+    expect(searchBeamText).not.toContain('SoundEvents')
+
+    const searchMat = out.additions.find((a) => a.path.endsWith('pot_conq_search_lightbeam.mat'))
+    expect(searchMat).toBeDefined()
+    expect(decodeUtf16(searchMat!.data)).toContain('"Color Look Up RGB"')
   })
 
   it('高价值藏身处奖励按 T0/T1/自定义关注/屏蔽正确着色且幂等', () => {

@@ -15,6 +15,7 @@ import { loadGameData } from '@shared/gamedb/load'
 import {
   buildAtlasMatches,
   buildDemoAtlasGraph,
+  buildInGameSearchTags,
   classifyNodeKind,
   computeAtlasClusters,
   computeBfsTree,
@@ -28,6 +29,7 @@ import {
   mergeAtlasGraph,
   reconstructBfsRoute,
   resolveAtlasOrigin,
+  resolveSearchTagLang,
   worldToGrid,
   type AtlasNavCatalog,
   type AtlasNodeRecord
@@ -263,5 +265,63 @@ describe('atlas-nav 领域算法', () => {
       const w = gridToWorld(gx, gy)
       expect(worldToGrid(w.x, w.y)).toEqual({ gx, gy })
     }
+  })
+
+  it('为游戏内异界搜索框生成 ≤7 UTF-16 字符的零堆分配紧凑标签（繁/简/英全覆盖且精准区分收藏与高价值）', () => {
+    expect(resolveSearchTagLang('traditional chinese', 'cn')).toBe('tw')
+    expect(resolveSearchTagLang('simplified chinese', 'tw')).toBe('cn')
+    expect(resolveSearchTagLang('english', 'cn')).toBe('en')
+
+    const cfg = {
+      ...DEFAULT_ATLAS_NAV_CONFIG,
+      starredTroops: ['Vampire/ExecratusSpear'],
+      hideoutWatchIds: ['CurrencyModValuesx1'],
+      hideoutT1MinDivines: 3
+    }
+    const prices = { mageblood: 185, headhunter: 78 }
+
+    // 繁中客户端
+    const tw = buildInGameSearchTags(catalog, cfg, prices, 'tw')
+    const allTw = [
+      ...Object.values(tw.recruitByRow),
+      ...Object.values(tw.recruitByTroopId),
+      ...Object.values(tw.rewardById)
+    ]
+    expect(allTw.length).toBeGreaterThan(1400)
+    for (const tag of allTw) {
+      expect(tag.length).toBeGreaterThanOrEqual(1)
+      expect(tag.length).toBeLessThanOrEqual(7)
+    }
+    // 收藏兵种 詛咒黎明教團．戟兵：带「星」「招」且可搜「詛咒」「戟兵」
+    const twSpear = tw.recruitByTroopId['Vampire/ExecratusSpear']
+    expect(twSpear).toBe('星詛咒黎戟兵招')
+    expect(twSpear).toContain('星')
+    expect(twSpear).toContain('詛咒')
+    expect(twSpear).toContain('戟兵')
+    expect(twSpear).toContain('招')
+    // 非收藏兵种不带「星」
+    const twArcher = tw.recruitByTroopId['Vampire/StigmataArcher']
+    expect(twArcher).toBe('血縛弓箭手招')
+    expect(twArcher).not.toContain('星')
+    // 高价值藏身处带「星」「藏」且保留完整物品名
+    expect(tw.rewardById['CurrencyModValuesx3']).toBe('星神聖石藏')
+    expect(tw.rewardById['CurrencyModValuesx1']).toBe('星神聖石藏')
+    expect(tw.rewardById['Mageblood']).toBe('星魔血藏')
+    expect(tw.rewardById['Headhunter']).toBe('星獵首猎首藏')
+    expect(tw.rewardById['CurrencyDuplicatex1']).toBe('星卡蘭德魔鏡藏')
+    // 普通低价藏身处绝不带「星」
+    expect(tw.rewardById['Abyssus']).not.toContain('星')
+    expect(tw.rewardById['Abyssus']).toContain('藏')
+
+    // 简中客户端
+    const cn = buildInGameSearchTags(catalog, cfg, prices, 'cn')
+    expect(cn.recruitByTroopId['Vampire/ExecratusSpear']).toBe('星咒逐长斧手招')
+    expect(cn.rewardById['CurrencyModValuesx3']).toBe('星神圣石藏')
+
+    // 英文客户端
+    const en = buildInGameSearchTags(catalog, cfg, prices, 'en')
+    expect(en.recruitByTroopId['Vampire/ExecratusSpear']).toMatch(/^#[A-Za-z0-9]{1,6}$/)
+    expect(en.rewardById['Mageblood']).toBe('#Magebl')
+    expect(en.rewardById['Abyssus']).toBe('Abyssus')
   })
 })
