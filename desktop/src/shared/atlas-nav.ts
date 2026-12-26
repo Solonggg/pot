@@ -3,7 +3,8 @@
  * 纯 TypeScript 领域类型与算法，零 Electron / React / I/O 依赖。
  * author: wangjie
  */
-import type { TriText } from './atlas-marks'
+import { normalizeAtlasStaticPatch, type AtlasNavStaticPatchConfig, type TriText } from './atlas-marks'
+export type { AtlasNavStaticPatchConfig } from './atlas-marks'
 import { normalizeForMatch } from './modifier/normalize'
 
 export type TroopTier = 'basic' | 'veteran' | 'elite'
@@ -49,18 +50,6 @@ export interface AtlasNavCatalog {
   hideoutRewards: HideoutRewardEntry[]
 }
 
-/** 零内存纯 Bundles2 静态兜底补丁选项 */
-export interface AtlasNavStaticPatchConfig {
-  /** 给全部 PlayerAtlasHideout 节点挂静态 3D 光柱 */
-  hideoutBeam: boolean
-  /** 给全部 Conquerors_Endgame_Recruit 节点挂静态 3D 光柱 */
-  recruitBeam: boolean
-  /** 在 endgameplayerhideoutrewards.datc64 给 T0/T1 高价值奖励加 <rgb> 醒目前缀 */
-  highlightRewards: boolean
-  /** 在 conquerorstrooptypes.datc64 给收藏兵种加 <rgb> 醒目前缀 */
-  highlightTroops: boolean
-}
-
 /** 玩家异界导航配置（存 settings.atlasNav） */
 export interface AtlasNavConfig {
   /** 启用独立只读内存探针 Sidecar（显式授权开关，默认关闭） */
@@ -71,8 +60,8 @@ export interface AtlasNavConfig {
   showMinimap: boolean
   /** 显示屏外目标方向箭头 */
   showOffscreenArrows: boolean
-  /** 显示分级动态 3D 光柱 */
-  showBeams: boolean
+  /** 游戏搜索光柱的独立兵种列表，按基础 ID 匹配所有品级。 */
+  beamTroops: string[]
   /** 隐藏 0 余量或已完成的招募据点 */
   hideEmptyRecruits: boolean
   /** 招募筛选最低品级 */
@@ -102,7 +91,7 @@ export const DEFAULT_ATLAS_NAV_CONFIG: AtlasNavConfig = {
   jumpMode: 'safe-drag',
   showMinimap: true,
   showOffscreenArrows: true,
-  showBeams: true,
+  beamTroops: [],
   hideEmptyRecruits: true,
   recruitMinTier: 'basic',
   starredTroops: ['Vampire/ExecratusSpear'],
@@ -113,23 +102,19 @@ export const DEFAULT_ATLAS_NAV_CONFIG: AtlasNavConfig = {
   minimapCorner: 'br',
   minimapScale: 1,
   hudOpacity: 0.94,
-  staticFallback: {
-    hideoutBeam: false,
-    recruitBeam: false,
-    highlightRewards: false,
-    highlightTroops: false
-  }
+  staticFallback: normalizeAtlasStaticPatch()
 }
 
 export function normalizeAtlasNavConfig(raw: Partial<AtlasNavConfig> | null | undefined): AtlasNavConfig {
   const r = raw ?? {}
-  const sf = r.staticFallback ?? ({} as Partial<AtlasNavStaticPatchConfig>)
   return {
     probeEnabled: !!r.probeEnabled,
     jumpMode: r.jumpMode === 'camera-write' ? 'camera-write' : 'safe-drag',
     showMinimap: r.showMinimap ?? true,
     showOffscreenArrows: r.showOffscreenArrows ?? true,
-    showBeams: r.showBeams ?? true,
+    beamTroops: Array.isArray(r.beamTroops)
+      ? [...new Set(r.beamTroops.filter((id) => typeof id === 'string' && id.trim()).map(baseTroopId))]
+      : [],
     hideEmptyRecruits: r.hideEmptyRecruits ?? true,
     recruitMinTier: r.recruitMinTier === 'elite' || r.recruitMinTier === 'veteran' ? r.recruitMinTier : 'basic',
     starredTroops: Array.isArray(r.starredTroops) ? [...new Set(r.starredTroops)] : [...DEFAULT_ATLAS_NAV_CONFIG.starredTroops],
@@ -143,12 +128,7 @@ export function normalizeAtlasNavConfig(raw: Partial<AtlasNavConfig> | null | un
     minimapCorner: r.minimapCorner === 'bl' || r.minimapCorner === 'tr' || r.minimapCorner === 'tl' ? r.minimapCorner : 'br',
     minimapScale: typeof r.minimapScale === 'number' && Number.isFinite(r.minimapScale) ? Math.max(0.75, Math.min(1.5, r.minimapScale)) : 1,
     hudOpacity: typeof r.hudOpacity === 'number' && Number.isFinite(r.hudOpacity) ? Math.max(0.6, Math.min(1, r.hudOpacity)) : 0.94,
-    staticFallback: {
-      hideoutBeam: !!sf.hideoutBeam,
-      recruitBeam: !!sf.recruitBeam,
-      highlightRewards: !!sf.highlightRewards,
-      highlightTroops: !!sf.highlightTroops
-    }
+    staticFallback: normalizeAtlasStaticPatch(r.staticFallback)
   }
 }
 
@@ -156,7 +136,7 @@ export function normalizeAtlasNavConfig(raw: Partial<AtlasNavConfig> | null | un
 export function atlasNavStaticPatchEnabled(cfg: AtlasNavConfig | null | undefined): boolean {
   if (!cfg?.staticFallback) return false
   const f = cfg.staticFallback
-  return f.hideoutBeam || f.recruitBeam || f.highlightRewards || f.highlightTroops
+  return f.hideoutBeam || f.recruitBeam || f.searchBeam || f.highlightRewards || f.highlightTroops
 }
 
 /** 节点持久化与实时视图记录 */
@@ -1133,6 +1113,8 @@ export function buildAtlasMatches(params: {
 }
 
 /** 传给 pot-atlas-probe.exe 注入 EndgameMapPin 搜索缓存的 ≤7 UTF-16 字符紧凑标签表 */
+export const RECRUIT_BEAM_TOKEN = '◆'
+
 export interface InGameSearchTags {
   recruitByRow: Record<number, string>
   recruitByTroopId: Record<string, string>
@@ -1210,17 +1192,19 @@ export function buildInGameSearchTags(
 ): InGameSearchTags {
   const isEn = lang === 'en'
   const starredSet = new Set(config.starredTroops.map((id) => baseTroopId(id)))
+  const beamSet = new Set(config.staticFallback.searchBeam ? config.beamTroops : [])
   const troopByRow = new Map<number, ConquerorsTroop>()
   for (const t of catalog.troops) troopByRow.set(t.rowIdx, t)
 
   const formatTroopTag = (troop: ConquerorsTroop): string => {
     const isStarred = starredSet.has(baseTroopId(troop.id))
+    const prefix = (beamSet.has(baseTroopId(troop.id)) ? RECRUIT_BEAM_TOKEN : '') + (isStarred ? (isEn ? '#' : '星') : '')
     const rawName = troop.name[lang] || troop.name.en || troop.id
     if (isEn) {
-      const body = compactSearchBody(rawName, isStarred ? 6 : 7, true)
-      return clampSsoTag(isStarred ? `#${body}` : body)
+      const body = compactSearchBody(rawName, 7 - prefix.length, true)
+      return clampSsoTag(prefix + body)
     }
-    const maxBody = isStarred ? 5 : 6
+    const maxBody = 6 - prefix.length
     let body = compactSearchBody(rawName, maxBody, false)
     // 若简繁词形不同且能同时装进 SSO 预算（如 2 字短名），同时写入简繁提升双输入法命中率
     const altName = lang === 'tw' ? troop.name.cn : troop.name.tw
@@ -1230,7 +1214,7 @@ export function buildInGameSearchTags(
         body = body + altClean
       }
     }
-    return clampSsoTag(isStarred ? `星${body}招` : `${body}招`)
+    return clampSsoTag(`${prefix}${body}招`)
   }
 
   const recruitByTroopId: Record<string, string> = {}

@@ -2,7 +2,7 @@
  * 异界全局小地图共享 Canvas2D 组件（桌面端右侧深色预览 + 游戏内 HUD 角落/全屏小地图共用）：
  *   - 离屏静态图缓存层：已经绘制过的探索区块、节点与连线缓存在离屏画布中直接复用，仅在地图出现新增/更新时增量重绘；
  *   - 轻量动态层：每帧仅叠画 T0/T1/招募信标、当前选中目标靶标与白色虚线视口框，零闪烁且不自动绘制路径；
- *   - 仅选中不自动跳转：点击小地图任意区块/节点仅回调 onSelect 标记目标，由用户手动点击「跳转」按钮才触发跨区移动。
+ *   - 按实际显示比例反算单击位置，标记附近吸附到节点，空白处以网格定位。
  * author: wangjie
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -143,7 +143,7 @@ export interface AtlasMinimapCanvasProps {
   width: number
   height: number
   showClusterLabels?: boolean
-  /** 点击小地图仅选中目标坐标点，不自动跳转；跳转必须由用户手动点「跳转」按钮触发 */
+  disabled?: boolean
   onSelect?(req: AtlasJumpRequest): void
   className?: string
 }
@@ -163,10 +163,13 @@ export function AtlasMinimapCanvas({
   width,
   height,
   showClusterLabels = true,
+  disabled = false,
   onSelect,
   className
 }: AtlasMinimapCanvasProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const press = useRef<{ x: number; y: number; cancelled: boolean } | null>(null)
+  const enabled = !disabled && nodes.length > 0 && !!onSelect
   const staticCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const staticSigRef = useRef<string>('')
   const [hoverInfo, setHoverInfo] = useState<{ x: number; y: number; text: string } | null>(null)
@@ -208,8 +211,8 @@ export function AtlasMinimapCanvas({
   const matchByKey = useMemo(() => {
     const m = new Map<string, AtlasSearchMatch>()
     for (const x of starredRecruits) m.set(x.nodeKey, x)
-    for (const x of highValueHideouts) m.set(x.nodeKey, x)
     for (const x of searchMatches) m.set(x.nodeKey, x)
+    for (const x of highValueHideouts) m.set(x.nodeKey, x)
     return m
   }, [highValueHideouts, starredRecruits, searchMatches])
 
@@ -293,9 +296,11 @@ export function AtlasMinimapCanvas({
           sctx.restore()
         }
 
-        const hullPad = width > 500 ? 22 : 12
+        const dense = nodes.length > width * height / 60
+        const hullPad = dense ? 3 : width > 500 ? 22 : 12
         for (const cl of clusters) {
           const pal = paletteFor(cl.factionId)
+          if (dense && cl.nodeCount < 8) continue
           const pts = cl.hull.map((p) => toCanvas(p.x, p.y))
           drawRoundedHull(sctx, pts, hullPad)
           sctx.fillStyle = pal.fill
@@ -319,7 +324,7 @@ export function AtlasMinimapCanvas({
         }
         sctx.stroke()
 
-        const baseR = width > 500 ? (nodes.length > 200 ? 2.2 : 3.2) : nodes.length > 200 ? 1.3 : 2.1
+        const baseR = dense ? (width > 500 ? 1.15 : 0.68) : width > 500 ? (nodes.length > 200 ? 2.2 : 3.2) : nodes.length > 200 ? 1.3 : 2.1
         for (const n of nodes) {
           const p = toCanvas(n.worldX, n.worldY)
           sctx.beginPath()
@@ -343,7 +348,8 @@ export function AtlasMinimapCanvas({
           sctx.font = width > 500 ? '600 12px "Microsoft YaHei UI", sans-serif' : '600 10px "Microsoft YaHei UI", sans-serif'
           sctx.textAlign = 'center'
           sctx.textBaseline = 'bottom'
-          for (const cl of clusters) {
+          const labels: { x: number; y: number; w: number }[] = []
+          for (const cl of [...clusters].sort((a, b) => b.nodeCount - a.nodeCount)) {
             if (clusters.length > 6 && cl.nodeCount < 4) continue
             const pal = paletteFor(cl.factionId)
             const topY = toCanvas(cl.centroid.x, cl.bounds.minY).y - (width > 500 ? 22 : 12)
@@ -352,6 +358,9 @@ export function AtlasMinimapCanvas({
             const label = cl.label
             sctx.fillStyle = 'rgba(8, 11, 18, 0.78)'
             const tw = sctx.measureText(label).width + 8
+            if (cx < tw / 2 || cx + tw / 2 > width ||
+                labels.some((l) => Math.abs(l.y - y) < 15 && Math.abs(l.x - cx) < (l.w + tw) / 2 + 2)) continue
+            labels.push({ x: cx, y, w: tw })
             sctx.fillRect(cx - tw * 0.5, y - 12, tw, 13)
             sctx.fillStyle = pal.text
             sctx.fillText(label, cx, y)
@@ -395,6 +404,10 @@ export function AtlasMinimapCanvas({
         ctx.fillRect(-s * 0.5, -s * 0.5, s, s)
         ctx.strokeRect(-s * 0.5, -s * 0.5, s, s)
         ctx.restore()
+      } else if (m.beamTier === 'map') {
+        const r = big ? 3 : 2
+        ctx.fillStyle = '#34d399'
+        ctx.fillRect(p.x - r, p.y - r, 2 * r, 2 * r)
       } else if (m.beamTier === 'recruit') {
         ctx.save()
         ctx.beginPath()
@@ -459,7 +472,7 @@ export function AtlasMinimapCanvas({
       }
     }
 
-    // 选中待跳转目标十字靶环
+    // 标出最近选中的目标
     const pinPt = selectedPoint
       ? toCanvas(selectedPoint.worldX, selectedPoint.worldY)
       : activeMatchKey && nodeMap.get(activeMatchKey)
@@ -493,17 +506,29 @@ export function AtlasMinimapCanvas({
 
   const hitTest = (clientX: number, clientY: number): { target: AtlasJumpRequest; tip: string } | null => {
     const canvas = canvasRef.current
-    if (!canvas) return null
+    if (!canvas || !nodes.length) return null
     const rect = canvas.getBoundingClientRect()
+    if (!rect.width || !rect.height) return null
     const cx = ((clientX - rect.left) / rect.width) * width
     const cy = ((clientY - rect.top) / rect.height) * height
 
-    // 1. 优先命中高价值藏身处 / 搜索目标 / 关注招募信标（14px 内）
+    if (cx < 0 || cy < 0 || cx > width || cy > height) return null
+
+    // 1. 吸附半径跟随实际图标，避免密集区跨过相邻节点。
+    const big = width > 500
+    const home = toCanvas(resolvedOrigin.worldX, resolvedOrigin.worldY)
+    const homeDistance = Math.hypot(home.x - cx, home.y - cy)
     let bestMatch: { m: AtlasSearchMatch; d: number } | null = null
     for (const m of matchByKey.values()) {
       const p = toCanvas(m.worldX, m.worldY)
       const d = Math.hypot(p.x - cx, p.y - cy)
-      if (d <= 14 && (!bestMatch || d < bestMatch.d)) bestMatch = { m, d }
+      const radius = m.beamTier === 't0' ? (big ? 10 : 7) : (big ? 5 : 4)
+      if (d <= radius && (!bestMatch || d < bestMatch.d)) bestMatch = { m, d }
+    }
+    if (homeDistance <= (big ? 5 : 4) && (!bestMatch || homeDistance < bestMatch.d)) {
+      const { worldX, worldY, gridX, gridY, nodeKey, name } = resolvedOrigin
+      const label = `${name} (0, 0)`
+      return { target: { worldX, worldY, gridX, gridY, nodeKey, label }, tip: label }
     }
     if (bestMatch) {
       const m = bestMatch.m
@@ -521,12 +546,14 @@ export function AtlasMinimapCanvas({
       }
     }
 
-    // 2. 精准吸附至最近的已探索真实节点坐标点（18px 内，绝不误劫持到区块空质心）
+    // 2. 普通节点只在点附近吸附。用距离平方减少万节点鼠标移动时的运算量。
+    const radius = big ? 4 : 2.5
     let bestNode: { n: AtlasNodeRecord; d: number } | null = null
     for (const n of nodes) {
-      const p = toCanvas(n.worldX, n.worldY)
-      const d = Math.hypot(p.x - cx, p.y - cy)
-      if (d <= 18 && (!bestNode || d < bestNode.d)) bestNode = { n, d }
+      const dx = fit.offX + (n.worldX - fit.minX) * fit.scale - cx
+      const dy = fit.offY + (n.worldY - fit.minY) * fit.scale - cy
+      const d = dx * dx + dy * dy
+      if (d <= radius * radius && (!bestNode || d < bestNode.d)) bestNode = { n, d }
     }
     if (bestNode) {
       const n = bestNode.n
@@ -568,7 +595,16 @@ export function AtlasMinimapCanvas({
       <canvas
         ref={canvasRef}
         className="an-map-canvas"
-        style={{ width, height }}
+        aria-disabled={!enabled}
+        style={{ width, height, cursor: enabled ? 'crosshair' : 'default' }}
+        onPointerDown={(e) => {
+          press.current = { x: e.clientX, y: e.clientY, cancelled: !enabled || e.button !== 0 }
+        }}
+        onPointerMove={(e) => {
+          const start = press.current
+          if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) start.cancelled = true
+        }}
+        onPointerCancel={() => { if (press.current) press.current.cancelled = true }}
         onMouseMove={(e) => {
           const hit = hitTest(e.clientX, e.clientY)
           if (!hit) {
@@ -577,20 +613,31 @@ export function AtlasMinimapCanvas({
           }
           const rect = e.currentTarget.getBoundingClientRect()
           setHoverInfo({
-            x: Math.min(width - 140, Math.max(8, e.clientX - rect.left + 10)),
-            y: Math.max(8, e.clientY - rect.top - 26),
+            x: ((e.clientX - rect.left) / rect.width) * 100,
+            y: ((e.clientY - rect.top) / rect.height) * height,
             text: hit.tip
           })
         }}
         onMouseLeave={() => setHoverInfo(null)}
         onClick={(e) => {
-          if (!onSelect) return
+          const start = press.current
+          press.current = null
+          if (!enabled || e.detail > 1 || e.button !== 0 || start?.cancelled) return
+          if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) return
           const hit = hitTest(e.clientX, e.clientY)
           if (hit) onSelect(hit.target)
         }}
       />
       {hoverInfo && (
-        <div className="an-map-tip" style={{ left: hoverInfo.x, top: hoverInfo.y }}>
+        <div
+          className="an-map-tip"
+          style={{
+            // 同比例对齐画布和提示框的锚点，长兵种名在两侧都可完整显示。
+            left: `${hoverInfo.x}%`,
+            transform: `translateX(-${hoverInfo.x}%)`,
+            ...(hoverInfo.y < height / 2 ? { top: hoverInfo.y + 14 } : { bottom: height - hoverInfo.y + 10 })
+          }}
+        >
           {hoverInfo.text}
         </div>
       )}

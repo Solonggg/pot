@@ -1,6 +1,6 @@
 /**
  * 征服者 1.0 零内存 Bundles2 静态兜底补丁单测：
- *   - 藏身处（锻金）与招募据点（天青）独立 3D 光柱图钉追加与 endgamemaps 改写；
+ *   - 藏身处与招募据点独立 3D 光柱图钉追加与 endgamemaps 改写；
  *   - endgameplayerhideoutrewards.datc64 T0/T1 文本着色（含 watch/mute 与幂等性）；
  *   - conquerorstrooptypes.datc64 收藏兵种（基础/老兵/精英全品级）文本着色与幂等性。
  * author: wangjie
@@ -11,14 +11,36 @@ import {
   collectConquerorsBeamSources,
   CONQ_BEAM_SPECS,
   CONQ_PIN_HIGHLIGHT_EPK,
-  CONQ_SEARCH_BEAM_AO,
-  HIGHLIGHT_CIRCLE_LARGE_AO,
   highlightHideoutRewardsDat,
   highlightTroopTypesDat
 } from '@main/atlas/conquerors-patch'
+import { CONQ_SEARCH_BEAM_AO, searchBeamAssets, SEARCH_SOURCES } from '@main/atlas/search-beam'
+import { FILTER_BEAM_HEIGHT } from '@main/atlas/filter-beam'
 import { decodeUtf16, encodeUtf16Bom } from '@main/fx/transforms'
 import { parseDat, readCellString, readForeignRowId } from '@main/l10n/datc64'
 import { buildDat } from '../l10n/fixtures/build-dat'
+
+function searchAsset(p: string): Buffer {
+  if (p === SEARCH_SOURCES[0]) return encodeUtf16Bom('particle = "' + SEARCH_SOURCES[1] + '"')
+  if (p === SEARCH_SOURCES[1]) return encodeUtf16Bom(
+    'version 5\r\n0\r\n{"gpu_emitters":[{"particle_mesh":"x/mp_ringUV_LOD00.fmt","render_passes":[{"render_material":"x/pin_circle_regular_R.mat"}]}]}'
+  )
+  if (p !== SEARCH_SOURCES[2]) return p.endsWith('.mat') ? MAT : AO_COIN
+  const mesh = Buffer.alloc(1020 + 105 * 24)
+  mesh[0] = 9
+  mesh.writeUInt32LE(1, 1)
+  mesh.write('DOLm', 31)
+  mesh[37] = 1
+  mesh.writeUInt16LE(1, 38)
+  mesh.writeUInt32LE(56, 40)
+  mesh.writeUInt32LE(160, 44)
+  mesh.writeUInt32LE(105, 48)
+  for (let i = 0; i < 105; i++) {
+    mesh.writeFloatLE(100, 1020 + 24 * i)
+    mesh.writeFloatLE(-25 * (i % 5), 1028 + 24 * i)
+  }
+  return mesh
+}
 
 const DIR = 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/'
 const MISC = buildDat(
@@ -83,7 +105,7 @@ const MAT = Buffer.from(
 )
 
 describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
-  it('藏身处标准硬币图钉替换为原生城塞光柱、招募旗帜图钉挂接光柱，且不动完成态', () => {
+  it('藏身处标准硬币图钉使用短光柱、招募旗帜图钉挂接光柱，且不动完成态', () => {
     const cfg = {
       hideoutBeam: true,
       recruitBeam: true,
@@ -119,12 +141,12 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(readForeignRowId(nextEgm, 1, 132)).toBe(0)
     expect(readForeignRowId(nextEgm, 2, 132)).toBe(1)
 
-    // PlayerAtlasHideout → 直接替换 FixedMesh 为 4474 高度绯红纯净垂直光柱（保留完整原硬币材质路径，彻底无城塞闪电与音效）
+    // PlayerAtlasHideout → 直接替换 FixedMesh 为 短款绯红纯净垂直光柱（保留完整原硬币材质路径，彻底无城塞闪电与音效）
     const hideoutAo = out.additions.find((a) => a.path.endsWith('pot_hideout_hideout_idle.ao'))
     expect(hideoutAo).toBeDefined()
     const hideoutText = decodeUtf16(hideoutAo!.data)
     expect(hideoutText).toContain('EGM_MapPin01Shape = "Art/Models/Terrain/WorldMap/Maps/Textures/MapCoin01_Blue.mat:0"')
-    expect(hideoutText).toContain('FarudinCitadelMap_pin_01.fmt')
+    expect(hideoutText).toContain('pot_filter_beam.fmt')
     expect(hideoutText).toContain('pot_conq_hideout_lightbeam.mat:0')
     expect(hideoutText).not.toContain('farudin_midline')
     expect(hideoutText).not.toContain('SoundEvents')
@@ -133,7 +155,7 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(hideoutMat).toBeDefined()
     expect(decodeUtf16(hideoutMat!.data)).toContain('"Color Look Up RGB"')
 
-    // Conquerors_Endgame_Recruit → 保留原旗帜并追加挂接天青纯净垂直光柱（索引顺序不变、无闪电）
+    // Conquerors_Endgame_Recruit → 保留原旗帜并追加挂接短光柱（索引顺序不变、无闪电）
     const recruitAo = out.additions.find((a) => a.path.endsWith('pot_recruit_recruit_idle.ao'))
     expect(recruitAo).toBeDefined()
     const recruitText = decodeUtf16(recruitAo!.data)
@@ -147,7 +169,7 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(decodeUtf16(recruitBeam!.data)).not.toContain('farudin_midline')
   })
 
-  it('开启原生高亮时自动升级 EndgameMapPins +0x58 HighlightEPK 为官方 WorldMap 3D 光柱且不铺满普通招募点', () => {
+  it('开启原生高亮时自动为 EndgameMapPins +0x58 HighlightEPK 增加粒子短柱且不铺满普通招募点', () => {
     const PINS_WITH_HL = buildDat(
       2,
       200,
@@ -189,7 +211,7 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
       egmEnBuf: null,
       waEnBuf: WA_EN,
       byKind: src.byKind,
-      readAsset: (p) => (p.endsWith('.mat') ? MAT : AO_COIN),
+      readAsset: searchAsset,
       enableHighlightEpk: true
     })
 
@@ -200,7 +222,7 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(readForeignRowId(nextEgm, 1, 60)).toBe(2)
     expect(readForeignRowId(nextEgm, 2, 60)).toBe(1)
 
-    // HighlightEPK (+0x58) 全部升级为 4474 高度原生 3D 垂直光柱搜索高亮 EPK
+    // HighlightEPK (+0x58) 全部升级为 带底圈原生 3D 垂直光柱搜索高亮 EPK
     const hlCol = { name: 'HighlightEPK', offset: 0x58 }
     expect(readCellString(nextPins, 0, hlCol)).toBe(CONQ_PIN_HIGHLIGHT_EPK)
     expect(readCellString(nextPins, 2, hlCol)).toBe(CONQ_PIN_HIGHLIGHT_EPK)
@@ -213,16 +235,43 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     const searchBeamAo = out.additions.find((a) => a.path === CONQ_SEARCH_BEAM_AO.toLowerCase())
     expect(searchBeamAo).toBeDefined()
     const searchBeamText = decodeUtf16(searchBeamAo!.data)
-    expect(searchBeamText).toContain('FarudinCitadelMap_pin_01.fmt')
-    expect(searchBeamText).toContain('pot_conq_search_lightbeam.mat:0')
-    expect(searchBeamText).toContain('transparentobjectsc.mat:0')
-    expect(searchBeamText).toContain(HIGHLIGHT_CIRCLE_LARGE_AO)
+    expect(searchBeamText).toContain('pot_conq_search_beam.pet')
+    const pet = decodeUtf16(out.additions.find((a) => a.path.endsWith('pot_conq_search_beam.pet'))!.data)
+    const emitters = JSON.parse(pet.slice(pet.indexOf('{'))).gpu_emitters
+    expect(emitters).toHaveLength(2)
+    expect(emitters[0].particle_mesh).toBe('x/mp_ringUV_LOD00.fmt')
+    expect(emitters[1].particle_mesh).toContain('pot_search_column.fmt')
+    expect(emitters[1].render_passes[0].render_material).toContain('pot_conq_search_lightbeam.mat')
+    const mesh = out.additions.find((a) => a.path.endsWith('pot_search_column.fmt'))!.data
+    expect(mesh.readFloatLE(1028 + 4 * 24)).toBe(-FILTER_BEAM_HEIGHT)
+    expect(mesh.readFloatLE(1020 + 4 * 24)).toBeLessThan(mesh.readFloatLE(1020))
     expect(searchBeamText).not.toContain('farudin_midline')
     expect(searchBeamText).not.toContain('SoundEvents')
 
     const searchMat = out.additions.find((a) => a.path.endsWith('pot_conq_search_lightbeam.mat'))
     expect(searchMat).toBeDefined()
     expect(decodeUtf16(searchMat!.data)).toContain('"Color Look Up RGB"')
+  })
+
+  it.each([
+    ['#ff0000', [1, 0, 0, 1]],
+    ['#0000ff', [0, 0, 1, 1]]
+  ] as const)('搜索光柱按 %s 写入无 BOM 的 UTF-16LE 浮点颜色曲线', (color, rgba) => {
+    const mat = searchBeamAssets(searchAsset, color).find((a) => a.path.endsWith('.mat'))!.data
+    const source = mat.toString('utf16le')
+    expect(source[0]).toBe('{')
+    const params = JSON.parse(source).graphinstances.at(-1).custom_parameters
+    const curves = params.find((p: { name: string }) => p.name === 'Color Look Up RGB').parameters[0]
+    for (const [i, key] of ['R', 'G', 'B', 'A'].entries()) {
+      expect(curves[key].points.map((p: { value: number }) => p.value)).toEqual([rgba[i], rgba[i]])
+    }
+    expect(source.match(/"value":[01]\.000000,/g)).toHaveLength(8)
+  })
+
+  it('游戏底圈或粒子网格结构改变时拒绝生成搜索光柱', () => {
+    const broken = (path: string) => (p: string) => p === path ? Buffer.alloc(0) : searchAsset(p)
+    expect(() => searchBeamAssets(broken(SEARCH_SOURCES[1]), '#ff0000')).toThrow('底圈模板不匹配')
+    expect(() => searchBeamAssets(broken(SEARCH_SOURCES[2]), '#ff0000')).toThrow('粒子模型格式已变')
   })
 
   it('高价值藏身处奖励按 T0/T1/自定义关注/屏蔽正确着色且幂等', () => {

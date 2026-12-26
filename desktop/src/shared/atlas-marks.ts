@@ -114,16 +114,52 @@ export interface AtlasMarksData {
   maps: AtlasMap[]
 }
 
-/** 征服者 1.0 零内存纯 Bundles2 静态兜底补丁配置（随 settings.atlasMarks.conquerors 参与全局补丁编排）。 */
-export interface ConquerorsStaticPatchConfig {
-  /** 为全部玩家藏身处节点挂锻金 3D 光柱 */
+export const DEFAULT_BEAM_COLORS = {
+  hideout: '#ff3159',
+  recruit: '#ff8626',
+  search: '#41dcff',
+  map: '#4dff6a'
+}
+
+export function normalizeBeamColor(value: unknown, fallback: string): string {
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) && value !== '#000000'
+    ? value.toLowerCase()
+    : fallback
+}
+
+export interface AtlasNavStaticPatchConfig {
+  /** 为全部未完成玩家藏身处节点挂光柱 */
   hideoutBeam: boolean
-  /** 为全部招募据点节点挂天青 3D 光柱 */
+  /** 为全部未完成招募据点挂光柱 */
   recruitBeam: boolean
+  searchBeam: boolean
+  beamColors: typeof DEFAULT_BEAM_COLORS
   /** 为 endgameplayerhideoutrewards.datc64 中的 T0/T1 高价值奖励加亮色前缀 */
   highlightRewards: boolean
   /** 为 conquerorstrooptypes.datc64 中的收藏兵种加亮色前缀 */
   highlightTroops: boolean
+}
+
+export function normalizeAtlasStaticPatch(raw?: Partial<AtlasNavStaticPatchConfig>): AtlasNavStaticPatchConfig {
+  const r = raw ?? {}
+  const colors = r.beamColors
+  return {
+    hideoutBeam: !!r.hideoutBeam,
+    recruitBeam: !!r.recruitBeam,
+    // 旧版任一开关都会附带搜索光柱。新配置中允许独立关闭。
+    searchBeam: r.searchBeam ?? !!(r.hideoutBeam || r.recruitBeam || r.highlightRewards || r.highlightTroops),
+    beamColors: {
+      hideout: normalizeBeamColor(colors?.hideout, DEFAULT_BEAM_COLORS.hideout),
+      recruit: normalizeBeamColor(colors?.recruit, DEFAULT_BEAM_COLORS.recruit),
+      search: normalizeBeamColor(colors?.search, DEFAULT_BEAM_COLORS.search),
+      map: normalizeBeamColor(colors?.map, DEFAULT_BEAM_COLORS.map)
+    },
+    highlightRewards: !!r.highlightRewards,
+    highlightTroops: !!r.highlightTroops
+  }
+}
+
+export interface ConquerorsStaticPatchConfig extends AtlasNavStaticPatchConfig {
   /** 同步自异界导航的收藏兵种基础 ID 列表 */
   starredTroops: string[]
   /** 同步自异界导航的额外 T0 藏身处奖励 ID */
@@ -133,10 +169,7 @@ export interface ConquerorsStaticPatchConfig {
 }
 
 export const DEFAULT_CONQUERORS_PATCH: ConquerorsStaticPatchConfig = {
-  hideoutBeam: false,
-  recruitBeam: false,
-  highlightRewards: false,
-  highlightTroops: false,
+  ...normalizeAtlasStaticPatch(),
   starredTroops: ['Vampire/ExecratusSpear'],
   watchRewardIds: [],
   muteRewardIds: []
@@ -147,10 +180,7 @@ export function normalizeConquerorsPatch(
 ): ConquerorsStaticPatchConfig {
   const r = raw ?? {}
   return {
-    hideoutBeam: !!r.hideoutBeam,
-    recruitBeam: !!r.recruitBeam,
-    highlightRewards: !!r.highlightRewards,
-    highlightTroops: !!r.highlightTroops,
+    ...normalizeAtlasStaticPatch(r),
     starredTroops: Array.isArray(r.starredTroops) ? [...new Set(r.starredTroops)] : [...DEFAULT_CONQUERORS_PATCH.starredTroops],
     watchRewardIds: Array.isArray(r.watchRewardIds) ? [...new Set(r.watchRewardIds)] : [],
     muteRewardIds: Array.isArray(r.muteRewardIds) ? [...new Set(r.muteRewardIds)] : []
@@ -159,7 +189,7 @@ export function normalizeConquerorsPatch(
 
 export function conquerorsPatchEnabled(cfg: Partial<ConquerorsStaticPatchConfig> | null | undefined): boolean {
   if (!cfg) return false
-  return !!cfg.hideoutBeam || !!cfg.recruitBeam || !!cfg.highlightRewards || !!cfg.highlightTroops
+  return !!cfg.hideoutBeam || !!cfg.recruitBeam || !!cfg.searchBeam || !!cfg.highlightRewards || !!cfg.highlightTroops
 }
 
 /** 玩家的异界标记配置（settings.atlasMarks）。 */
@@ -385,8 +415,11 @@ export function countPendingChanges(
   )
   const curConq = normalizeConquerorsPatch(current.conquerors)
   const prevConq = base ? normalizeConquerorsPatch(base.conquerors) : DEFAULT_CONQUERORS_PATCH
-  if (curConq.hideoutBeam !== prevConq.hideoutBeam) n++
-  if (curConq.recruitBeam !== prevConq.recruitBeam) n++
+  for (const kind of ['hideout', 'recruit', 'search'] as const) {
+    const key = `${kind}Beam` as const
+    if (curConq[key] !== prevConq[key] || (curConq[key] && curConq.beamColors[kind] !== prevConq.beamColors[kind])) n++
+  }
+  if (Object.values(current.maps).some((mark) => mark.beam) && curConq.beamColors.map !== prevConq.beamColors.map) n++
   if (curConq.highlightRewards !== prevConq.highlightRewards) n++
   if (curConq.highlightTroops !== prevConq.highlightTroops) n++
   if (

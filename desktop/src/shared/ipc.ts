@@ -6,6 +6,14 @@
 /** 窗口控制动作 */
 export type WindowAction = 'minimize' | 'maximize' | 'close'
 
+/** HUD 内可点击区域，坐标相对窗口内容区，以 CSS 像素计。 */
+export interface AtlasHudRegion {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
 /** IPC 通道名（集中定义，禁止散落字符串） */
 export const IPC = {
   windowAction: 'window:action',
@@ -355,8 +363,8 @@ export interface PotApi {
     abortBookmark(): Promise<AtlasNavSnapshot>
     clearCache(): Promise<AtlasNavSnapshot>
     setDemoMode(enabled: boolean): Promise<AtlasNavSnapshot>
-    /** 仅游戏内 HUD 调用：鼠标进入/离开交互控件时切换点击穿透 */
-    setInteractive(interactive: boolean): void
+    /** 仅 HUD 调用。切换穿透，或在焦点切换后按实际指针与面板位置恢复。 */
+    setInteractive(interactive: boolean | AtlasHudRegion[]): void
     onState(cb: (state: AtlasNavSnapshot) => void): () => void
   }
 }

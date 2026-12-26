@@ -31,6 +31,8 @@ import { boostMinimapIconsWithAtlas, EXPEDITION_MINIMAP_ICON_IDS, MINIMAP_ICONS_
 import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from '../qol/minimap-atlas'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
 import { beaconAoSources, beaconSourcePins, buildBeaconPins, clearLeaguePins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
+import { SEARCH_SOURCES } from './search-beam'
+import { BEAM_TEMPLATE, buildFilterBeamMesh, FILTER_BEAM_MESH } from './filter-beam'
 import { injectRumours, rumourTablePaths } from './rumours'
 import { buildExpeditionRelicCsd, EXPEDITION_CSD_PATHS } from './expedition-csd'
 import { clientStringsPath, injectUndiscoveredRecipeHighlight } from './expedition-clientstrings'
@@ -51,7 +53,6 @@ import {
 import {
   applyConquerorsBeams,
   collectConquerorsBeamSources,
-  CONQ_SEARCH_BEAM_MATS,
   conquerorsTablePaths,
   highlightHideoutRewardsDat,
   highlightTroopTypesDat
@@ -102,7 +103,7 @@ export async function buildAtlasPlan(
   const conq = normalizeConquerorsPatch(config.conquerors)
   const doConq = conquerorsPatchEnabled(conq)
   const doConqBeams = conq.hideoutBeam || conq.recruitBeam
-  const doConqHighlight = doConqBeams || conq.highlightTroops || conq.highlightRewards
+  const doConqHighlight = doConqBeams || conq.searchBeam
 
   if (marks.length === 0 && !doRumours && !doMaps && !doExp && !doConq) {
     return { plan: { replacements, additions }, warnings }
@@ -207,6 +208,15 @@ export async function buildAtlasPlan(
     }
   }
 
+  // 重点地图与征服者图钉共用一个细光柱模型，按需只写入一次。
+  const ensureBeamMesh = async (): Promise<void> => {
+    const path = FILTER_BEAM_MESH.toLowerCase()
+    if (additions.some((a) => a.path === path)) return
+    const mesh = (await io.extract([BEAM_TEMPLATE]))[BEAM_TEMPLATE]
+    if (!mesh) throw new Error('缺少异界光柱模型')
+    additions.push({ path, srcFile: io.writeTemp('pot_filter_beam.fmt', buildFilterBeamMesh(io.readFile(mesh))) })
+  }
+
   if (doMaps) {
     try {
       const read = (p: string): Buffer => {
@@ -223,7 +233,8 @@ export async function buildAtlasPlan(
           if (!aos[p]) throw new Error(`游戏文件缺失 ${p}`)
           return io.readFile(aos[p])
         }
-        const pin = buildBeaconPins(read(mt.pins), read(mt.misc), sources, readAo, io.datSchema)
+        const pin = buildBeaconPins(read(mt.pins), read(mt.misc), sources, readAo, io.datSchema, conq.beamColors.map)
+        await ensureBeamMesh()
         pinRows = pin.rows
         pinsOut = pin.pins
         miscOut = pin.misc
@@ -250,7 +261,7 @@ export async function buildAtlasPlan(
     }
   }
 
-  // ---- 征服者 1.0 游戏原生 3D 垂直光柱（玩家藏身处实机验证绯红柱 + HighlightEPK 官方 WorldMap 高亮柱） ----
+  // ---- 招募点、藏身处与游戏搜索高亮 ----
   if (doConqHighlight) {
     try {
       const read = (p: string): Buffer => {
@@ -258,49 +269,52 @@ export async function buildAtlasPlan(
         return io.readFile(extracted[p])
       }
       const hasPinTables = Boolean(extracted[mt.pins] && extracted[mt.misc] && extracted[mt.egmEn] && extracted[mt.waEn])
-      if (hasPinTables) {
-        const curPins = pinsOut ?? read(mt.pins)
-        const curMisc = miscOut ?? read(mt.misc)
-        const curEgmEn = egmEnBuf ?? read(mt.egmEn)
-        const waEn = read(mt.waEn)
-        const src = doConqBeams
-          ? collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, conq, io.datSchema)
-          : { byKind: {}, extractPaths: [] }
-        const needAssets = new Set(src.extractPaths)
-        for (const mat of CONQ_SEARCH_BEAM_MATS) needAssets.add(mat.source.toLowerCase())
-        const assets = needAssets.size > 0 ? await io.extract([...needAssets]) : {}
-        const readAsset = (p: string): Buffer => {
-          if (!assets[p]) throw new Error(`游戏文件缺失 ${p}`)
-          return io.readFile(assets[p])
+      if (!hasPinTables) throw new Error('缺少异界图钉表')
+      const curPins = pinsOut ?? read(mt.pins)
+      const curMisc = miscOut ?? read(mt.misc)
+      const curEgmEn = egmEnBuf ?? read(mt.egmEn)
+      const waEn = read(mt.waEn)
+      const src = doConqBeams
+        ? collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, conq, io.datSchema)
+        : { byKind: {}, extractPaths: [] }
+      const needAssets = new Set(src.extractPaths)
+      if (conq.searchBeam) {
+        for (const path of SEARCH_SOURCES) needAssets.add(path)
+      }
+      const assets = needAssets.size > 0 ? await io.extract([...needAssets]) : {}
+      const readAsset = (p: string): Buffer => {
+        if (!assets[p]) throw new Error(`游戏文件缺失 ${p}`)
+        return io.readFile(assets[p])
+      }
+      const out = applyConquerorsBeams({
+        pinsBuf: curPins,
+        miscBuf: curMisc,
+        egmLocBuf: egmLoc ?? read(mt.egmLoc),
+        egmEnBuf: mt.egmEn !== mt.egmLoc ? curEgmEn : null,
+        waEnBuf: waEn,
+        byKind: src.byKind,
+        readAsset,
+        enableHighlightEpk: conq.searchBeam,
+        colors: conq.beamColors,
+        schema: io.datSchema
+      })
+      if (out.additions.length > 0) {
+        if (Object.keys(src.byKind).length) await ensureBeamMesh()
+        const baseEgmLoc = egmLoc ?? read(mt.egmLoc)
+        if (Buffer.compare(out.pins, curPins) !== 0) pinsOut = out.pins
+        if (Buffer.compare(out.misc, curMisc) !== 0) miscOut = out.misc
+        if (Buffer.compare(out.egmLoc, baseEgmLoc) !== 0) egmLoc = out.egmLoc
+        if (out.egmEn && Buffer.compare(out.egmEn, curEgmEn) !== 0) egmEnBuf = out.egmEn
+        for (const x of out.additions) {
+          additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'conq.ao', x.data) })
         }
-        const out = applyConquerorsBeams({
-          pinsBuf: curPins,
-          miscBuf: curMisc,
-          egmLocBuf: egmLoc ?? read(mt.egmLoc),
-          egmEnBuf: mt.egmEn !== mt.egmLoc ? curEgmEn : null,
-          waEnBuf: waEn,
-          byKind: src.byKind,
-          readAsset,
-          enableHighlightEpk: doConqHighlight,
-          schema: io.datSchema
-        })
-        if (out.additions.length > 0) {
-          const baseEgmLoc = egmLoc ?? read(mt.egmLoc)
-          if (Buffer.compare(out.pins, curPins) !== 0) pinsOut = out.pins
-          if (Buffer.compare(out.misc, curMisc) !== 0) miscOut = out.misc
-          if (Buffer.compare(out.egmLoc, baseEgmLoc) !== 0) egmLoc = out.egmLoc
-          if (out.egmEn && Buffer.compare(out.egmEn, curEgmEn) !== 0) egmEnBuf = out.egmEn
-          for (const x of out.additions) {
-            additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'conq.ao', x.data) })
-          }
-        }
-        // 玩法区覆盖图钉置空，确保藏身处的原生 3D 垂直光柱在攻防/玩法区内不被覆盖
-        if (doConqBeams && !clearedLeagueAtlas && extracted[mt.atlas]) {
-          const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins), io.datSchema)
-          if (atlas) {
-            replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
-            clearedLeagueAtlas = true
-          }
+      }
+      // 玩法区覆盖图钉置空，确保藏身处的原生 3D 垂直光柱在攻防/玩法区内不被覆盖
+      if (doConqBeams && !clearedLeagueAtlas && extracted[mt.atlas]) {
+        const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins), io.datSchema)
+        if (atlas) {
+          replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
+          clearedLeagueAtlas = true
         }
       }
     } catch (e) {

@@ -8,6 +8,8 @@ import {
   atlasSnapshot,
   countPendingChanges,
   DEFAULT_ATLAS_MARKS,
+  DEFAULT_BEAM_COLORS,
+  normalizeConquerorsPatch,
   gradeReaches,
   normalizeAtlasMarks,
   resolveMarks,
@@ -71,6 +73,30 @@ describe('resolveMarks', () => {
 })
 
 describe('countPendingChanges', () => {
+  it('旧版保持搜索高亮，新版可独立关闭，非法或纯黑颜色回退默认值', () => {
+    const old = normalizeConquerorsPatch({ highlightTroops: true })
+    expect(old.searchBeam).toBe(true)
+    expect(normalizeConquerorsPatch({}).searchBeam).toBe(false)
+    const saved = normalizeConquerorsPatch({
+      ...old, searchBeam: false,
+      beamColors: { hideout: '#123ABC', search: '#000000', recruit: 'red', map: '#fff' }
+    })
+    expect(saved.searchBeam).toBe(false)
+    expect(saved.beamColors).toEqual({ ...DEFAULT_BEAM_COLORS, hideout: '#123abc' })
+  })
+
+  it('只计算已启用光柱的颜色变化，开启搜索不启用全部招募', () => {
+    const base = normalizeConquerorsPatch({ searchBeam: true })
+    const change = (colors: Partial<typeof DEFAULT_BEAM_COLORS>) => cfg({
+      conquerors: { ...base, beamColors: { ...base.beamColors, ...colors } }
+    })
+    expect(base.recruitBeam).toBe(false)
+    expect(countPendingChanges(DATA, change({ search: '#445566' }), change({}))).toBe(1)
+    expect(countPendingChanges(DATA, change({ recruit: '#445566', map: '#555555' }), change({}))).toBe(0)
+    const maps = { MapRiverside: { beam: true, note: '' } }
+    expect(countPendingChanges(DATA, { ...change({ map: '#445566' }), maps }, { ...change({}), maps })).toBe(1)
+  })
+
   it('从未应用：每条生效标记与开启的传言注释都算改动', () => {
     const data: AtlasMarksData = { ...DATA, rumours: [] }
     expect(countPendingChanges(data, cfg(), null)).toBe(2 + 3)

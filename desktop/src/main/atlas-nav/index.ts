@@ -11,7 +11,7 @@
  */
 import { app, BrowserWindow, globalShortcut, ipcMain, screen } from 'electron'
 import { join } from 'path'
-import { IPC } from '@shared/ipc'
+import { IPC, type AtlasHudRegion } from '@shared/ipc'
 import {
   ATLAS_BOOKMARK_LIMIT,
   buildAtlasMatches,
@@ -44,6 +44,7 @@ import { loadSettings, saveSettings } from '../settings/service'
 import { clearAtlasGraphCache, loadAtlasGraphCache, saveAtlasGraphCache } from './cache'
 import { buildDivinePriceLookup } from './prices'
 import { AtlasProbeClient } from './probe'
+import { AtlasVisibility, cursorOverHud } from './visibility'
 
 const EMPTY_CATALOG: AtlasNavCatalog = { troops: [], recruits: [], hideoutRewards: [] }
 
@@ -68,7 +69,14 @@ let demoViewport: AtlasViewport | null = null
 let demoBookmarks: AtlasBookmarkEntry[] = []
 
 let attached = false
-let atlasOpen = false
+const visibility = new AtlasVisibility(() => {
+  liveViewport = null
+  flushGraphIfDirty()
+  syncHudWindowState()
+  scheduleBroadcast()
+})
+let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+let retries = 0
 let gameFocused = false
 let probeStatus = ''
 let probeError: string | null = null
@@ -97,7 +105,7 @@ function syncProbeSearchTags(force = false): void {
   const tagLang = resolveSearchTagLang(s.clientLang, s.displayLang)
   const prices = buildDivinePriceLookup(false)
   const tags = buildInGameSearchTags(catalog, config, prices, tagLang)
-  const sig = `${tagLang}|${config.starredTroops.join(',')}|${config.hideoutWatchIds.join(',')}|${config.hideoutMuteIds.join(',')}|${config.hideoutT1MinDivines}|${Object.keys(tags.rewardById).length}|${Object.keys(tags.recruitByRow).length}`
+  const sig = JSON.stringify(tags)
   if (!force && sig === lastSearchTagsSig) return
   lastSearchTagsSig = sig
   probe.sendSearchTags(tags)
@@ -182,7 +190,7 @@ function buildSnapshot(): AtlasNavSnapshot {
     hudOpen: hudEnabled,
     probeRunning: !!probe?.running,
     attached: useDemo ? true : attached,
-    atlasOpen: useDemo ? true : atlasOpen,
+    atlasOpen: useDemo || visibility.open,
     gameFocused: useDemo ? true : gameFocused,
     demoMode: useDemo,
     probeStatus: useDemo ? '离线仿真 5 区块预览模式' : probeStatus,
@@ -283,7 +291,7 @@ function syncHudWindowState(focusJustGained = false): void {
 
   // 真实游戏叠加模式：仅当 PoE2 异界打开且游戏或本悬浮层处于前台时浮现，其余时刻完全隐藏
   const focusedNow = gameFocused || hudFocused || hudWin.isFocused()
-  if (!attached || !atlasOpen) {
+  if (!attached || !visibility.open) {
     if (hideDebounceTimer) {
       clearTimeout(hideDebounceTimer)
       hideDebounceTimer = null
@@ -350,22 +358,21 @@ function ensureProbeClient(): AtlasProbeClient {
   if (!probe) {
     probe = new AtlasProbeClient({
       onStatus(ev) {
-        const wasOpen = atlasOpen
         const wasFocused = gameFocused
         attached = ev.attached
-        atlasOpen = ev.atlasOpen
+        visibility.update(attached, ev.atlasOpen)
         gameFocused = ev.gameFocused
         probeStatus = ev.message
         if (ev.gameRect) lastGameRect = ev.gameRect
         if (ev.attached) probeError = null
-        // 离开异界界面时立刻把增量更新过的地图落盘保存，确保下次打开完整复用
-        if (wasOpen && !atlasOpen) flushGraphIfDirty()
         syncHudWindowState(!wasFocused && gameFocused)
         scheduleBroadcast(40)
       },
       onFrame(ev) {
-        atlasOpen = ev.atlasOpen
-        liveViewport = ev.viewport
+        visibility.update(attached, ev.atlasOpen)
+        if (!ev.atlasOpen || !attached) return
+        retries = 0
+        if (ev.viewport) liveViewport = ev.viewport
         liveBookmarks = ev.bookmarks
         if (ev.viewport?.gameRect) lastGameRect = ev.viewport.gameRect
         if (ev.nodes.length > 0) {
@@ -390,7 +397,12 @@ function ensureProbeClient(): AtlasProbeClient {
       },
       onExit(err) {
         attached = false
-        atlasOpen = false
+        visibility.update(false, false)
+        if (jumpState === 'flying' || jumpState === 'centering') {
+          jumpState = 'error'
+          jumpMessage = err ?? '探针进程已停止'
+        }
+        if (retries < 3) reconnectTimer = setTimeout(reconfigureAtlasNav, 1000 * 2 ** retries++)
         gameFocused = false
         liveBookmarks = []
         if (bookmarkState === 'running') {
@@ -410,6 +422,8 @@ function ensureProbeClient(): AtlasProbeClient {
 
 /** 按当前设置（或 HUD 启用状态）启停独立只读探针 Sidecar。 */
 export function reconfigureAtlasNav(): void {
+  clearTimeout(reconnectTimer)
+  if (process.env['POT_SHOT']) return
   const { config } = currentConfig()
   const wantProbe = config.probeEnabled || (hudEnabled && !demoMode)
   if (wantProbe) {
@@ -423,11 +437,12 @@ export function reconfigureAtlasNav(): void {
       probeError = null
       syncProbeSearchTags(!wasRunning)
     }
-  } else if (probe?.running) {
-    probe.stop()
+  } else {
+    retries = 0
+    probe?.stop()
     lastSearchTagsSig = ''
     attached = false
-    atlasOpen = false
+    visibility.update(false, false)
     gameFocused = false
     probeStatus = '探针未开启'
     probeError = null
@@ -493,7 +508,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     })
   } else {
     const markHudReady = (): void => {
-      if (hudReady || win.isDestroyed()) return
+      if (hudWin !== win || hudReady || win.isDestroyed()) return
       hudReady = true
       win.setIgnoreMouseEvents(true, { forward: true })
       syncHudWindowState(true)
@@ -503,14 +518,17 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
   }
 
   win.on('focus', () => {
+    if (hudWin !== win) return
     hudFocused = true
     syncHudWindowState()
   })
   win.on('blur', () => {
+    if (hudWin !== win) return
     hudFocused = false
     syncHudWindowState()
   })
   win.on('closed', () => {
+    if (hudWin !== win) return
     hudWin = null
     hudEnabled = false
     hudFocused = false
@@ -561,6 +579,8 @@ export function closeAtlasHud(): AtlasNavSnapshot {
   hudEnabled = false
   if (hudWin && !hudWin.isDestroyed()) hudWin.close()
   hudWin = null
+  hudFocused = false
+  hudReady = false
   return broadcastNow()
 }
 
@@ -569,6 +589,9 @@ export function toggleAtlasHud(): AtlasNavSnapshot {
 }
 
 function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
+  // 主窗和 HUD 可能在收到下一帧前先后发送点击。
+  if (jumpState === 'flying' || jumpState === 'centering' || bookmarkState === 'running') return buildSnapshot()
+  bookmarkMessage = null
   const { config } = currentConfig()
   if (demoMode) {
     moveDemoViewport(req.worldX, req.worldY)
@@ -686,8 +709,12 @@ export function registerAtlasNavIpc(): void {
   reconfigureAtlasNav()
 
   try {
+    let lastToggle = 0
     globalShortcut.register('Alt+Shift+M', () => {
-      toggleAtlasHud()
+      const now = Date.now()
+      const repeated = now - lastToggle < 600
+      lastToggle = now
+      if (!repeated) toggleAtlasHud()
     })
     // 快捷键仅切换选中目标，绝不自动抢鼠标跳转；需用户手动点击「跳转」按钮才执行
     globalShortcut.register('Alt+Shift+[', () => {
@@ -760,8 +787,8 @@ export function registerAtlasNavIpc(): void {
     return broadcastNow()
   })
 
-  ipcMain.on(IPC.atlasNavSetInteractive, (_e, interactive: boolean) => {
-    if (!hudWin || hudWin.isDestroyed()) return
+  ipcMain.on(IPC.atlasNavSetInteractive, (event, interactive: boolean | AtlasHudRegion[]) => {
+    if (!hudWin || hudWin.isDestroyed() || event.sender !== hudWin.webContents) return
     if (demoMode) {
       hudWin.setIgnoreMouseEvents(false)
       return
@@ -771,12 +798,18 @@ export function registerAtlasNavIpc(): void {
       hudWin.setIgnoreMouseEvents(true, { forward: true })
       return
     }
-    if (interactive) hudWin.setIgnoreMouseEvents(false)
+    const overPanel = Array.isArray(interactive)
+      ? cursorOverHud(interactive, screen.getCursorScreenPoint(), hudWin.getContentBounds(), hudWin.webContents.getZoomFactor())
+      : interactive
+    if (overPanel) hudWin.setIgnoreMouseEvents(false)
     else hudWin.setIgnoreMouseEvents(true, { forward: true })
   })
 }
 
 export function disposeAtlasNav(): void {
+  clearTimeout(reconnectTimer)
+  visibility.update(false, false)
+  if (broadcastTimer) clearTimeout(broadcastTimer)
   if (flushTimer) {
     clearInterval(flushTimer)
     flushTimer = null

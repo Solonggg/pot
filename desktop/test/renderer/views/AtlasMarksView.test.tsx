@@ -107,6 +107,40 @@ describe('AtlasMarksView', () => {
     expect(screen.getByPlaceholderText(/搜索传言或地图/)).toBeTruthy()
   })
 
+  it('按兵种开关光柱并保存颜色，不更改原关注、探针或全部招募设置', () => {
+    const onSave = vi.fn()
+    const view = (settings: AppSettings) => <AtlasMarksView lang="cn" settings={settings} onSaveSettings={onSave} />
+    const { rerender } = render(view(BASE_SETTINGS))
+    fireEvent.click(screen.getByRole('tab', { name: '异界导航' }))
+    fireEvent.click(screen.getByRole('button', { name: '招募兵种' }))
+    fireEvent.change(screen.getByPlaceholderText(/搜索兵种/), { target: { value: 'Trawler' } })
+    const toggle = () => screen.getByRole('switch', { name: /拖网者搜索光柱/ })
+    fireEvent.click(toggle())
+    const enabled = onSave.mock.calls.at(-1)![0]
+    expect(enabled.atlasNav.beamTroops).toEqual(['Karui/KaruiTrawler'])
+    expect(enabled.atlasNav.starredTroops).toEqual(['Vampire/ExecratusSpear'])
+    expect(enabled.atlasNav.probeEnabled).toBe(false)
+    expect(enabled.atlasNav.jumpMode).toBe('safe-drag')
+    expect(enabled.atlasMarks.conquerors).toMatchObject({ recruitBeam: false, searchBeam: true })
+    rerender(view(enabled))
+    expect(toggle().getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('button', { name: /复制游戏搜索词 ◆ · 1 种/ })).toBeTruthy()
+    fireEvent.click(toggle())
+    const cleared = onSave.mock.calls.at(-1)![0]
+    expect(cleared.atlasNav.beamTroops).toEqual([])
+    rerender(view(cleared))
+    expect(toggle().getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: '原生光柱与着色' }))
+    const input = screen.getByLabelText('游戏内搜索命中颜色')
+    fireEvent.change(input, { target: { value: '#e840a2' } })
+    const tinted = onSave.mock.calls.at(-1)![0]
+    expect(tinted.atlasNav.staticFallback.beamColors.search).toBe('#e840a2')
+    expect(tinted.atlasMarks.conquerors.beamColors.search).toBe('#e840a2')
+    rerender(view(tinted))
+    fireEvent.click(screen.getByRole('button', { name: '恢复默认颜色' }))
+    expect(onSave.mock.calls.at(-1)![0].atlasMarks.conquerors.beamColors.search).toBe('#41dcff')
+  })
+
   it('切到异界导航页签支持藏身处、招募兵种搜索关注、小地图设置与零内存兜底同步', () => {
     const onSave = vi.fn()
     render(<AtlasMarksView lang="cn" settings={BASE_SETTINGS} onSaveSettings={onSave} />)
@@ -129,7 +163,7 @@ describe('AtlasMarksView', () => {
 
     // 切到原生光柱与着色并开启藏身处掉落光柱，确认同步写入 atlasMarks.conquerors 且不渲染 2D 贴图光柱开关
     fireEvent.click(screen.getByRole('button', { name: '原生光柱与着色' }))
-    const sw = screen.getByRole('switch', { name: /玩家藏身处.*原生 3D 掉落光柱/ })
+    const sw = screen.getByRole('switch', { name: /玩家藏身处光柱/ })
     fireEvent.click(sw)
     const lastSaved = onSave.mock.calls.at(-1)?.[0]
     expect(lastSaved?.atlasNav?.staticFallback.hideoutBeam).toBe(true)

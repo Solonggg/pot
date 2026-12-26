@@ -29,6 +29,7 @@ import {
   gridToWorld,
   indexAtlasCatalog,
   mergeAtlasGraph,
+  normalizeAtlasNavConfig,
   reconstructBfsRoute,
   resolveAtlasOrigin,
   resolveSearchTagLang,
@@ -327,6 +328,34 @@ describe('atlas-nav 领域算法', () => {
     expect(en.recruitByTroopId['Vampire/ExecratusSpear']).toMatch(/^#[A-Za-z0-9]{1,6}$/)
     expect(en.rewardById['Mageblood']).toBe('#Magebl')
     expect(en.rewardById['Abyssus']).toBe('Abyssus')
+  })
+
+  it.each(['cn', 'tw', 'en'] as const)('兵种搜索光柱只标记所选兵种的全品级，关注与光柱独立 (%s)', (lang) => {
+    const spear = 'Vampire/ExecratusSpear'
+    const trawler = 'Karui/KaruiTrawler'
+    const cfg = normalizeAtlasNavConfig({
+      staticFallback: { ...DEFAULT_ATLAS_NAV_CONFIG.staticFallback, searchBeam: true },
+      beamTroops: [spear, spear + 'Veteran', spear + 'Elite', ''],
+      starredTroops: [spear]
+    })
+    expect(cfg.beamTroops).toEqual([spear])
+    const before = buildInGameSearchTags(catalog, cfg, {}, lang)
+    const after = buildInGameSearchTags(catalog, { ...cfg, beamTroops: [trawler] }, {}, lang)
+    const star = lang === 'en' ? '#' : '星'
+    for (const row of [43, 100, 101]) {
+      expect(before.recruitByRow[row].startsWith('◆' + star)).toBe(true)
+      expect(after.recruitByRow[row].startsWith(star)).toBe(true)
+    }
+    expect(before.recruitByRow[31]).not.toContain('◆')
+    expect(after.recruitByRow[31]).toEqual(after.recruitByTroopId[trawler])
+    expect(after.recruitByRow[31].startsWith('◆')).toBe(true)
+    expect(after.recruitByRow[31]).not.toContain(star)
+    expect(Object.values(after.recruitByTroopId).every((t) => t.length <= 7)).toBe(true)
+    expect(after.rewardById).toEqual(before.rewardById)
+    for (const patch of [{ beamTroops: [] }, { staticFallback: DEFAULT_ATLAS_NAV_CONFIG.staticFallback }]) {
+      const off = buildInGameSearchTags(catalog, { ...cfg, ...patch }, {}, lang)
+      expect(Object.values(off.recruitByRow).some((t) => t.includes('◆'))).toBe(false)
+    }
   })
 
   it('批量自动加书签正确生成短标签、跳过已有书签与起点、并严格遵守 16 书签上限', () => {

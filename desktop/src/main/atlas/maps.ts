@@ -3,7 +3,7 @@
  * 调研：doc/research/game/atlas-map-beacon.md
  *
  * 光柱：按重点地图原来的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108，异界上被腐化区域里的节点用）各复制
- * 一份，未完成各状态的 .ao 作为新文件加入：带标准硬币的图钉直接换成青铜城塞的橙色闪电光柱图钉（保留原硬币颜色），
+ * 一份，未完成各状态的 .ao 作为新文件加入：带标准硬币的图钉直接换成过滤器细光柱图钉（保留原硬币颜色），
  * 其余挂上只有光柱的模型 pot_marked_beam.ao。miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的
  * 图钉行（完成状态不动）；重点地图的 60、108 两列指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。
  * 异界塔本身未完成时就有光柱，不再处理。
@@ -16,7 +16,8 @@
  * 以区域 Id 为键（worldareas 偏移 0），不写死行号。
  * author: wangjie
  */
-import type { MapMark } from '@shared/atlas-marks'
+import { FILTER_BEAM_MESH, beamRgb } from './filter-beam'
+import { DEFAULT_BEAM_COLORS, type MapMark } from '@shared/atlas-marks'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import {
   appendRow,
@@ -64,18 +65,9 @@ const LEAGUE_PINS = new Set([
 const PINS_WITH_BEACON = new Set(['DefaultTower'])
 /** 光柱模型（新增文件），挂到各状态图钉上。 */
 export const BEAM_AO = 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_marked_beam.ao'
-/**
- * 光柱外观照搬青铜城塞未到达时的图钉（FarudinCitadelMap_pin_01.ao）：城塞图钉网格的三片光柱面用橙色光柱材质，
- * 再挂城塞的闪电粒子（farudin_midline.ao，loopbolts）。城塞的橙色闪电光柱就是这个图钉，不是单独的特效；
- * 钢铁城塞（Ezomyte）的光柱是冷色（蓝白），岩石城塞（Vaal）偏红。
- */
 const TEX = 'Art/Models/Terrain/WorldMap/Maps/Textures/'
-const CITADEL_MESH = 'Art/Models/Terrain/WorldMap/Maps/Decorations/CitadelPins/FarudinCitadelMap_pin_01.fmt'
-const CITADEL_FX = 'Metadata/Effects/Environment/EndGame_World_Map/Citadel_Themes/Farudin/farudin_midline.ao'
 const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
-/** 光柱颜色（归一化 RGB）：亮绿，同【高價】词缀 77,255,106。闪电粒子保持青铜城塞的橙色。 */
-export const BEAM_COLOR: [number, number, number] = [77 / 255, 1, 106 / 255]
 /** 光柱材质：以青铜城塞的两种光柱材质为模板，只换颜色曲线，作为新文件加入（游戏原材质不动）。 */
 export const BEAM_MATS = [
   { source: `${TEX}lightbeam_Farudin.mat`, target: `${TEX}pot_marked_lightbeam.mat` },
@@ -130,23 +122,37 @@ export function tintBeamMat(mat: Buffer, rgb: [number, number, number]): Buffer 
   return Buffer.from(out, 'utf16le')
 }
 
-/** 城塞光柱图钉：自定义颜色的光柱 + 闪电粒子，硬币用给定材质。 */
+/** 固定发光下限。主层保留弱光晕，中间层形成连续的线芯，避免原材质的噪声遮罩使细线断续。 */
+export function filterBeamMat(mat: Buffer, color: string, core: boolean): Buffer {
+  const rgb = beamRgb(color)
+  const tinted = tintBeamMat(mat, rgb).toString('utf16le')
+  const start = tinted.indexOf('"Color Look Up RGB"')
+  const peak = Math.max(...rgb) || 1
+  const channels = ['R', 'G', 'B', 'A']
+  const body = tinted.slice(start).replace(/"([RGBA])":\{"points":\[[^\]]+\]/g, (curve, ch: string) => {
+    const component = rgb[channels.indexOf(ch)] ?? peak
+    const floor = ch === 'A' ? 1 : (component / peak) ** 2.2
+    return curve.replace(/"value":(-?[0-9.eE+-]+)/g, (_, v: string) =>
+      `"value":${(floor * 0.95 + Number(v) * 0.05).toFixed(6)}`)
+  })
+  return Buffer.from(tinted.slice(0, start) + body.replace(
+    /("Final Color Multiplier","parameters":\[\{"value":)[0-9.eE+-]+/,
+    (_, prefix: string) => prefix + (core ? '3.25' : '0.22')
+  ), 'utf16le')
+}
+
+/** 过滤器式图钉：自定义颜色的光柱，硬币用给定材质。 */
 function citadelBeamAo(coinMat: string): Buffer {
   return encodeUtf16Bom(
     [
       'version 3',
       'extends "Metadata/FmtParent"',
       '',
-      'AttachedAnimatedObject',
-      '{',
-      `\tattached_object = "<root> ${CITADEL_FX}"`,
-      '}',
-      '',
       'client',
       '{',
       '\tFixedMesh',
       '\t{',
-      `\t\tfixed_mesh = "${CITADEL_MESH}"`,
+      `\t\tfixed_mesh = "${FILTER_BEAM_MESH}"`,
       `\t\tloftedSurfaceShape9 = "${BEAM_MATS[0].target}:0"`,
       `\t\tloftedSurfaceShape8 = "${BEAM_MATS[1].target}:0"`,
       `\t\tloftedSurfaceShape7 = "${BEAM_MATS[0].target}:0"`,
@@ -361,7 +367,8 @@ export function buildBeaconPins(
   misc: Buffer,
   sourcePins: number[],
   readAo: (path: string) => Buffer,
-  schema?: DatSchemaFile | null
+  schema?: DatSchemaFile | null,
+  color = DEFAULT_BEAM_COLORS.map
 ): BeaconPins {
   const o = mapOffsets(schema)
   let p = parseDat(pins)
@@ -378,7 +385,7 @@ export function buildBeaconPins(
         { path: BEAM_AO.toLowerCase(), data: beamAo() },
         ...BEAM_MATS.map((mat) => ({
           path: mat.target.toLowerCase(),
-          data: tintBeamMat(readAo(mat.source.toLowerCase()), BEAM_COLOR)
+          data: filterBeamMat(readAo(mat.source.toLowerCase()), color, mat === BEAM_MATS[1])
         }))
       ]
     : []

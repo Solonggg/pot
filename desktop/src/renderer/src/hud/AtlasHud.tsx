@@ -1,9 +1,7 @@
 /**
  * 游戏内异界导航全屏透明悬浮 HUD（?mode=atlas-hud）：
  *   - 底层 Canvas2D：仅绘制屏外目标方向箭头（不自绘会偏移的 2D 光柱、不绘制路径；光柱统一使用游戏原生 3D 图钉素材）；
- *   - 顶部中央：统一三语搜索栏 + 快捷过滤胶囊 + ◀ n/N ▶ 顺序选择 + 显式「跳转」按钮；
- *   - 左上角：全异界高价值藏身处雷达（点击行仅选中，点击「跳转」才移动镜头）；
- *   - 右上角：交互式全区块异界小地图，支持复用已绘制地图、点击选中节点并在底部点「跳转」、M 键全屏战略图；
+ *   - 中央搜索栏共用搜索和高价值藏身处列表；点击小地图或放大地图直接定位镜头。
  *   - 仅在鼠标悬停交互卡片时关闭鼠标穿透（setInteractive），空白画布完全穿透游戏操作。
  * author: wangjie
  */
@@ -19,6 +17,7 @@ import {
   type AtlasSearchMatch,
   type AtlasSearchMode
 } from '@shared/atlas-nav'
+import { DraggableHudPanel } from './DraggableHudPanel'
 import { AtlasMinimapCanvas } from '../components/AtlasMinimapCanvas'
 
 const params = new URLSearchParams(window.location.search)
@@ -26,6 +25,7 @@ const SHOT_MODE = params.get('shot') === '1'
 const URL_LANG = (params.get('lang') as 'cn' | 'tw' | 'en' | null) ?? 'cn'
 
 interface HudCopy {
+  drag: string
   all: string
   recruit: string
   hideout: string
@@ -40,6 +40,8 @@ interface HudCopy {
   bookmarkCount: (cur: number, max: number) => string
   fullscreen: string
   home: string
+  shrink: string
+  results: string
   close: string
   demoTag: string
   waitingAtlas: string
@@ -53,6 +55,7 @@ interface HudCopy {
 
 const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
   cn: {
+    drag: '拖动移动，双击复位',
     all: '全部',
     recruit: '招募',
     hideout: '藏身处',
@@ -67,6 +70,8 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     bookmarkCount: (cur, max) => `书签 ${cur}/${max}`,
     fullscreen: '全屏小地图 (M)',
     home: '高地神塔庇护所 (0,0) (H)',
+    shrink: '收起大地图',
+    results: '搜索结果',
     close: '关闭悬浮层',
     demoTag: '演示模式',
     waitingAtlas: '等待进入 PoE2 异界界面…',
@@ -78,6 +83,7 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     chipDiv3: '≥3D'
   },
   tw: {
+    drag: '拖曳移動，按兩下重設',
     all: '全部',
     recruit: '招募',
     hideout: '藏身處',
@@ -92,6 +98,8 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     bookmarkCount: (cur, max) => `書籤 ${cur}/${max}`,
     fullscreen: '全螢幕小地圖 (M)',
     home: '高地神塔庇護所 (0,0) (H)',
+    shrink: '收起大地圖',
+    results: '搜尋結果',
     close: '關閉懸浮層',
     demoTag: '演示模式',
     waitingAtlas: '等待開啟 PoE2 異界介面…',
@@ -103,6 +111,7 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     chipDiv3: '≥3D'
   },
   en: {
+    drag: 'Drag to move, double-click to reset',
     all: 'All',
     recruit: 'Recruits',
     hideout: 'Hideouts',
@@ -117,6 +126,8 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     bookmarkCount: (cur, max) => `Pins ${cur}/${max}`,
     fullscreen: 'Fullscreen Map (M)',
     home: 'Ziggurat Refuge (0,0) (H)',
+    shrink: 'Collapse map',
+    results: 'Search results',
     close: 'Close HUD',
     demoTag: 'Demo',
     waitingAtlas: 'Waiting for PoE2 Atlas screen…',
@@ -341,8 +352,7 @@ export function AtlasHud(): JSX.Element {
   const [snap, setSnap] = useState<AtlasNavSnapshot | null>(null)
   const [query, setQuery] = useState('')
   const [fullscreenMap, setFullscreenMap] = useState(false)
-  const [radarCollapsed, setRadarCollapsed] = useState(false)
-  const [matchesOpen, setMatchesOpen] = useState(SHOT_MODE)
+  const [list, setList] = useState<'search' | 'hideouts' | null>(SHOT_MODE ? 'search' : null)
   const [pinnedTarget, setPinnedTarget] = useState<AtlasJumpRequest | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const seenT0Ref = useRef<Set<string>>(new Set())
@@ -388,8 +398,23 @@ export function AtlasHud(): JSX.Element {
     window.pot?.atlasNav?.setInteractive(false)
   }, [])
 
+  const busy = snap?.jumpState === 'flying' || snap?.jumpState === 'centering' || snap?.bookmarkState === 'running'
+  const onManualJump = useCallback((req: AtlasJumpRequest): void => {
+    if (busy) return
+    setPinnedTarget(req)
+    setList(null)
+    void window.pot?.atlasNav?.jump(req)
+  }, [busy])
+
+  const goHome = useCallback((): void => {
+    if (!snap?.nodes.length) return
+    const { worldX, worldY, gridX, gridY, nodeKey, name } = snap.origin
+    onManualJump({ worldX, worldY, gridX, gridY, nodeKey, label: `${name} (0, 0)` })
+  }, [snap, onManualJump])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
+      if (e.isComposing || e.repeat) return
       const tag = (e.target as HTMLElement | null)?.tagName
       const inInput = tag === 'INPUT' || tag === 'TEXTAREA'
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
@@ -400,13 +425,14 @@ export function AtlasHud(): JSX.Element {
       }
       if (e.key === 'Escape') {
         if (fullscreenMap) setFullscreenMap(false)
+        else if (list) setList(null)
         else {
           void window.pot?.atlasNav?.abortJump()
           void window.pot?.atlasNav?.abortBookmark()
         }
         return
       }
-      if (inInput) return
+      if (inInput || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       if (e.key === 'm' || e.key === 'M') {
         setFullscreenMap((v) => !v)
       } else if (e.key === '[') {
@@ -416,40 +442,25 @@ export function AtlasHud(): JSX.Element {
       } else if (e.key === ']') {
         setPinnedTarget(null)
         void window.pot?.atlasNav?.stepMatch(1, false)
-      } else if ((e.key === 'h' || e.key === 'H') && snap?.origin) {
-        const o = snap.origin
-        setPinnedTarget({
-          worldX: o.worldX,
-          worldY: o.worldY,
-          gridX: o.gridX,
-          gridY: o.gridY,
-          nodeKey: o.nodeKey,
-          label: `${o.name} (0, 0)`
-        })
+      } else if (e.key === 'h' || e.key === 'H') {
+        goHome()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [fullscreenMap, snap])
+  }, [fullscreenMap, goHome, list])
 
   const submitSearch = (val: string, mode?: AtlasSearchMode): void => {
     setQuery(val)
     setPinnedTarget(null)
-    if (val.trim()) setMatchesOpen(true)
+    setList(val.trim() ? 'search' : null)
     void window.pot?.atlasNav?.setSearch(val, mode ?? snap?.searchMode ?? 'all')
-  }
-
-  /** 仅当用户手动点击明确「跳转」按钮时才执行跨区跳转，并自动收起搜索下拉露清目标图钉 */
-  const onManualJump = (req: AtlasJumpRequest): void => {
-    setPinnedTarget(req)
-    setMatchesOpen(false)
-    void window.pot?.atlasNav?.jump(req)
   }
 
   /** 由用户主动点击触发 PoE2 原生书签自动添加，自动收起搜索下拉免遮挡图钉 */
   const onBookmarkTargets = (targets: AtlasBookmarkTarget[]): void => {
     if (targets.length === 0) return
-    setMatchesOpen(false)
+    setList(null)
     void window.pot?.atlasNav?.bookmark(targets)
   }
 
@@ -494,8 +505,10 @@ export function AtlasHud(): JSX.Element {
 
   const batchBookmarkTargets = useMemo(() => {
     if (!snap) return []
-    return selectBatchBookmarkTargets(snap)
-  }, [snap])
+    return selectBatchBookmarkTargets(list === 'hideouts'
+      ? { ...snap, searchQuery: '', starredRecruits: [] }
+      : snap)
+  }, [snap, list])
 
   const jumpTarget = useMemo<AtlasJumpRequest | null>(() => {
     if (pinnedTarget) return pinnedTarget
@@ -510,17 +523,39 @@ export function AtlasHud(): JSX.Element {
     }
   }, [pinnedTarget, activeMatch])
 
+  const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight })
+  useEffect(() => {
+    const resize = (): void => setSize({ w: window.innerWidth, h: window.innerHeight })
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [])
+
+  useEffect(() => {
+    if (busy || !snap?.atlasOpen) return
+    // 跳转期间会临时穿透，指针还原后 Chromium 的 :hover 可能仍为空。
+    // 用窗口的实际指针位置复核，避免下一次单击落入游戏。
+    const restore = (): void => {
+      const regions = Array.from(document.querySelectorAll('.ahud-panel'), (el) => {
+        const { left, top, right, bottom } = el.getBoundingClientRect()
+        return { left, top, right, bottom }
+      })
+      window.pot?.atlasNav?.setInteractive(fullscreenMap || regions)
+    }
+    restore()
+    const timer = window.setTimeout(restore, 120)
+    return () => window.clearTimeout(timer)
+  }, [busy, snap?.atlasOpen, snap?.gameFocused, snap?.jumpState, fullscreenMap, snap?.config.showMinimap])
+
   if (!snap) {
     return <div className="ahud-shell" />
   }
 
   const showChrome = snap.atlasOpen || snap.demoMode || SHOT_MODE
   const corner = snap.config.minimapCorner || 'br'
-  const miniW = Math.round(320 * (snap.config.minimapScale || 1))
-  const miniH = Math.round(218 * (snap.config.minimapScale || 1))
+  const miniW = Math.min(size.w - 34, Math.round(320 * (snap.config.minimapScale || 1)))
+  const miniH = Math.min(size.h - 134, Math.round(218 * (snap.config.minimapScale || 1)))
   const jumping = snap.jumpState === 'flying' || snap.jumpState === 'centering'
   const bookmarking = snap.bookmarkState === 'running'
-  const busy = jumping || bookmarking
   const bmCount = snap.bookmarks.length
   const bmLimit = snap.bookmarkLimit || ATLAS_BOOKMARK_LIMIT
   const bmFull = bmCount >= bmLimit
@@ -531,6 +566,67 @@ export function AtlasHud(): JSX.Element {
   const statusOk = !!snap.bookmarkMessage && snap.bookmarkState === 'done'
   const isOriginKey = (key?: string, gx?: number, gy?: number): boolean =>
     key === snap.origin.nodeKey || (gx === 8 && gy === 7)
+  const showingHideouts = list === 'hideouts'
+  const results = showingHideouts ? snap.highValueHideouts : snap.searchMatches.slice(0, SHOT_MODE ? 4 : 6)
+  const metrics = copy.clustersNodes(snap.clusters.length, snap.nodes.length)
+  const pinnedBookmark = !!pinnedTarget?.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey)
+  const mapPanel = (
+    <DraggableHudPanel
+      panel={fullscreenMap ? 'full' : `mini-${corner}`}
+      className={fullscreenMap ? 'ahud-fs-card' : `ahud-minimap-dock corner-${corner}`}
+      label={copy.drag}
+    >
+      <div className="ahud-panel-head">
+        <span className="ahud-panel-title" title={metrics}>
+          {pinnedTarget?.label || metrics}
+        </span>
+        <div className="ahud-head-btns">
+          {pinnedTarget && pinnedTarget.gridX != null && pinnedTarget.gridY != null &&
+            !isOriginKey(pinnedTarget.nodeKey, pinnedTarget.gridX, pinnedTarget.gridY) && (
+              <button
+                type="button"
+                className={`ahud-row-bm${pinnedBookmark ? ' done' : ''}`}
+                disabled={busy || bmFull || pinnedBookmark}
+                onClick={() => onBookmarkJumpReq(pinnedTarget)}
+              >
+                {pinnedBookmark ? copy.bookmarked : copy.bookmark}
+              </button>
+            )}
+          <button type="button" className="ahud-mini-btn" title={copy.home}
+            disabled={busy || !snap.nodes.length} onClick={goHome}>
+            H
+          </button>
+          <button
+            type="button"
+            className={fullscreenMap ? 'ahud-icon-x' : 'ahud-mini-btn'}
+            title={fullscreenMap ? copy.shrink : copy.fullscreen}
+            aria-label={fullscreenMap ? copy.shrink : copy.fullscreen}
+            onClick={() => setFullscreenMap(!fullscreenMap)}
+          >
+            {fullscreenMap ? '×' : 'M'}
+          </button>
+        </div>
+      </div>
+      <AtlasMinimapCanvas
+        nodes={snap.nodes}
+        edges={snap.edges}
+        clusters={snap.clusters}
+        highValueHideouts={snap.highValueHideouts}
+        starredRecruits={snap.starredRecruits}
+        searchMatches={snap.searchMatches}
+        bookmarks={snap.bookmarks}
+        activeMatchKey={activeMatch?.nodeKey ?? null}
+        selectedPoint={pinnedTarget}
+        origin={snap.origin}
+        viewport={snap.viewport}
+        showClusterLabels={fullscreenMap || snap.clusters.length <= 6}
+        width={fullscreenMap ? Math.min(1040, Math.max(size.w - 140, Math.min(640, size.w - 34))) : miniW}
+        height={fullscreenMap ? Math.min(640, Math.max(size.h - 160, Math.min(420, size.h - 100))) : miniH}
+        disabled={busy}
+        onSelect={onManualJump}
+      />
+    </DraggableHudPanel>
+  )
 
   return (
     <div className="ahud-shell" style={SHOT_MODE ? undefined : { opacity: snap.config.hudOpacity }}>
@@ -557,11 +653,7 @@ export function AtlasHud(): JSX.Element {
       {showChrome && (
         <>
           {/* 顶部中央：统一搜索 + 顺序跳转控制条 */}
-          <div
-            className="ahud-search-dock"
-            onMouseEnter={enterInteractive}
-            onMouseLeave={leaveInteractive}
-          >
+          <DraggableHudPanel panel="search" className="ahud-search-dock" label={copy.drag}>
             <div className="ahud-search-row">
               <div className="ahud-mode-pills" role="radiogroup">
                 {(['all', 'recruit', 'hideout'] as const).map((m) => (
@@ -583,7 +675,8 @@ export function AtlasHud(): JSX.Element {
                 className="ahud-search-input"
                 value={query}
                 onChange={(e) => submitSearch(e.target.value)}
-                onFocus={() => setMatchesOpen(true)}
+                onFocus={() => setList('search')}
+                onClick={() => setList('search')}
                 placeholder={copy.searchPlaceholder}
               />
 
@@ -657,6 +750,15 @@ export function AtlasHud(): JSX.Element {
             </div>
 
             <div className="ahud-chip-row">
+              <button
+                type="button"
+                className={`ahud-qchip ahud-highlights${showingHideouts ? ' active' : ''}`}
+                aria-expanded={showingHideouts}
+                onClick={() => setList(showingHideouts ? null : 'hideouts')}
+              >
+                <i className={`ahud-dot ${snap.highValueHideouts[0]?.beamTier ?? 'map'}`} />
+                {copy.hideoutRadar} {snap.highValueHideouts.length}
+              </button>
               {[copy.chipTroop, copy.chipMageblood, copy.chipHeadhunter, copy.chipDiv3].map((chip) => (
                 <button
                   key={chip}
@@ -672,7 +774,7 @@ export function AtlasHud(): JSX.Element {
               </span>
               {snap.demoMode && <span className="ahud-demo-badge">{copy.demoTag}</span>}
               {statusMsg && (
-                <span className={`ahud-jump-msg${statusErr ? ' err' : statusOk ? ' ok' : ''}`}>
+                <span title={statusMsg} className={`ahud-jump-msg${statusErr ? ' err' : statusOk ? ' ok' : ''}`}>
                   {statusMsg}
                 </span>
               )}
@@ -680,16 +782,30 @@ export function AtlasHud(): JSX.Element {
                 <button
                   type="button"
                   className="ahud-collapse-btn"
-                  onClick={() => setMatchesOpen((v) => !v)}
+                  aria-expanded={list === 'search'}
+                  aria-label={copy.results}
+                  onClick={() => setList(list === 'search' ? null : 'search')}
                 >
-                  {matchesOpen ? '▴' : '▾'}
+                  {list === 'search' ? '▴' : '▾'}
                 </button>
               )}
+              <button
+                type="button"
+                className="ahud-icon-x"
+                aria-label={copy.close}
+                title={copy.close}
+                onClick={() => void window.pot?.atlasNav?.closeHud()}
+              >
+                ×
+              </button>
             </div>
 
-            {matchesOpen && snap.searchMatches.length > 0 && (
+            {list && (showingHideouts || query.trim() || results.length > 0) && (
               <div className="ahud-match-pop">
-                {snap.searchMatches.slice(0, SHOT_MODE ? 4 : 6).map((m, idx) => {
+                {results.length === 0 && (
+                  <div className="ahud-empty">{showingHideouts ? copy.emptyHideouts : copy.emptyMatches}</div>
+                )}
+                {results.map((m, idx) => {
                   const req: AtlasJumpRequest = {
                     worldX: m.worldX,
                     worldY: m.worldY,
@@ -698,7 +814,7 @@ export function AtlasHud(): JSX.Element {
                     nodeKey: m.nodeKey,
                     label: `${m.title} ${formatOriginCoord(m.gridX, m.gridY, snap.origin)}`
                   }
-                  const isSel = pinnedTarget ? pinnedTarget.nodeKey === m.nodeKey : idx === snap.activeMatchIndex
+                  const isSel = pinnedTarget ? pinnedTarget.nodeKey === m.nodeKey : !showingHideouts && idx === snap.activeMatchIndex
                   const isPinned = bookmarkedKeys.has(m.nodeKey)
                   const cantPin = busy || isPinned || bmFull || isOriginKey(m.nodeKey, m.gridX, m.gridY)
                   return (
@@ -707,7 +823,11 @@ export function AtlasHud(): JSX.Element {
                       className={`ahud-match-row${isSel ? ' active' : ''}`}
                       onClick={() => setPinnedTarget(req)}
                     >
-                      <span className={`ahud-dot ${m.beamTier}`} />
+                      {showingHideouts ? (
+                        <span className={`ahud-tier-badge ${m.beamTier}`}>{m.beamTier.toUpperCase()}</span>
+                      ) : (
+                        <span className={`ahud-dot ${m.beamTier}`} />
+                      )}
                       <span className="ahud-row-title">{m.title}</span>
                       <span className="ahud-row-sub">{m.subtitle}</span>
                       {m.divineValue != null && <span className="ahud-div-tag">{m.divineValue}D</span>}
@@ -738,256 +858,11 @@ export function AtlasHud(): JSX.Element {
                 })}
               </div>
             )}
-          </div>
+          </DraggableHudPanel>
 
-          {/* 角落：高价值玩家藏身处全局雷达（小地图在右上角时自动移至左上角，绝不重叠） */}
-          <div
-            className={`ahud-radar-panel${corner === 'tr' ? ' pos-tl' : ''}`}
-            onMouseEnter={enterInteractive}
-            onMouseLeave={leaveInteractive}
-          >
-            <div className="ahud-panel-head">
-              <span className="ahud-panel-title">
-                <i className="ahud-dot t0" />
-                {copy.hideoutRadar}
-                <em>{snap.highValueHideouts.length}</em>
-              </span>
-              <div className="ahud-head-btns">
-                <button
-                  type="button"
-                  className="ahud-icon-x"
-                  onClick={() => setRadarCollapsed((v) => !v)}
-                  aria-label="Toggle"
-                >
-                  {radarCollapsed ? '+' : '−'}
-                </button>
-                <button
-                  type="button"
-                  className="ahud-icon-x"
-                  onClick={() => void window.pot?.atlasNav?.closeHud()}
-                  aria-label={copy.close}
-                >
-                  ×
-                </button>
-              </div>
-            </div>
-            {!radarCollapsed && (
-              <div className="ahud-radar-list">
-                {snap.highValueHideouts.slice(0, 7).map((h) => {
-                  const req: AtlasJumpRequest = {
-                    worldX: h.worldX,
-                    worldY: h.worldY,
-                    gridX: h.gridX,
-                    gridY: h.gridY,
-                    nodeKey: h.nodeKey,
-                    label: `${h.title} ${formatOriginCoord(h.gridX, h.gridY, snap.origin)}`
-                  }
-                  return (
-                    <div
-                      key={h.nodeKey}
-                      className={`ahud-radar-item ${h.beamTier}${pinnedTarget?.nodeKey === h.nodeKey ? ' selected' : ''}`}
-                      onClick={() => setPinnedTarget(req)}
-                    >
-                      <span className={`ahud-tier-badge ${h.beamTier}`}>
-                        {h.beamTier === 't0' ? 'T0' : 'T1'}
-                      </span>
-                      <span className="ahud-radar-main">
-                        <strong>{h.title}</strong>
-                        <span>{h.subtitle}</span>
-                      </span>
-                      {h.divineValue != null && <span className="ahud-div-tag">{h.divineValue}D</span>}
-                      <button
-                        type="button"
-                        className={`ahud-row-bm${bookmarkedKeys.has(h.nodeKey) ? ' done' : ''}`}
-                        disabled={busy || bookmarkedKeys.has(h.nodeKey) || bmFull || isOriginKey(h.nodeKey, h.gridX, h.gridY)}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onBookmarkMatch(h)
-                        }}
-                      >
-                        {bookmarkedKeys.has(h.nodeKey) ? copy.bookmarked : copy.bookmark}
-                      </button>
-                      <button
-                        type="button"
-                        className="ahud-row-jump"
-                        disabled={busy}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onManualJump(req)
-                        }}
-                      >
-                        {copy.jump}
-                      </button>
-                    </div>
-                  )
-                })}
-                {snap.highValueHideouts.length === 0 && (
-                  <div className="ahud-empty">{copy.emptyHideouts}</div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* 角落全局小地图（点击任意区块/节点跨空洞跳转） */}
-          {snap.config.showMinimap && !fullscreenMap && (
-            <div
-              className={`ahud-minimap-dock corner-${corner}`}
-              onMouseEnter={enterInteractive}
-              onMouseLeave={leaveInteractive}
-            >
-              <div className="ahud-panel-head">
-                <span className="ahud-panel-title">
-                  {copy.clustersNodes(snap.clusters.length, snap.nodes.length)}
-                </span>
-                <div className="ahud-head-btns">
-                  <button
-                    type="button"
-                    className="ahud-mini-btn"
-                    title={copy.home}
-                    onClick={() => {
-                      const o = snap.origin
-                      setPinnedTarget({
-                        worldX: o.worldX,
-                        worldY: o.worldY,
-                        gridX: o.gridX,
-                        gridY: o.gridY,
-                        nodeKey: o.nodeKey,
-                        label: `${o.name} (0, 0)`
-                      })
-                    }}
-                  >
-                    H
-                  </button>
-                  <button
-                    type="button"
-                    className="ahud-mini-btn"
-                    title={copy.fullscreen}
-                    onClick={() => setFullscreenMap(true)}
-                  >
-                    M
-                  </button>
-                </div>
-              </div>
-              <AtlasMinimapCanvas
-                nodes={snap.nodes}
-                edges={snap.edges}
-                clusters={snap.clusters}
-                highValueHideouts={snap.highValueHideouts}
-                starredRecruits={snap.starredRecruits}
-                searchMatches={snap.searchMatches}
-                bookmarks={snap.bookmarks}
-                activeMatchKey={activeMatch?.nodeKey ?? null}
-                selectedPoint={pinnedTarget}
-                origin={snap.origin}
-                viewport={snap.viewport}
-                width={miniW}
-                height={miniH}
-                onSelect={(req) => setPinnedTarget(req)}
-              />
-              {pinnedTarget && (
-                <div className="ahud-mini-foot">
-                  <span className="ahud-mini-target">{pinnedTarget.label}</span>
-                  <div className="ahud-mini-acts">
-                    {pinnedTarget.gridX != null &&
-                      pinnedTarget.gridY != null &&
-                      !isOriginKey(pinnedTarget.nodeKey, pinnedTarget.gridX, pinnedTarget.gridY) && (
-                        <button
-                          type="button"
-                          className={`ahud-row-bm${pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey) ? ' done' : ''}`}
-                          disabled={busy || bmFull || !!(pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey))}
-                          onClick={() => onBookmarkJumpReq(pinnedTarget)}
-                        >
-                          {pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey) ? copy.bookmarked : copy.bookmark}
-                        </button>
-                      )}
-                    <button
-                      type="button"
-                      className="ahud-row-jump primary"
-                      disabled={busy}
-                      onClick={() => onManualJump(pinnedTarget)}
-                    >
-                      {copy.jump}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* M 键全屏战略小地图（点击先选中目标，手动点「跳转」按钮再移动） */}
-          {fullscreenMap && (
-            <div
-              className="ahud-fs-backdrop"
-              onMouseEnter={enterInteractive}
-              onMouseLeave={leaveInteractive}
-              onClick={() => setFullscreenMap(false)}
-            >
-              <div className="ahud-fs-card" onClick={(e) => e.stopPropagation()}>
-                <div className="ahud-panel-head">
-                  <span className="ahud-panel-title">
-                    {copy.clustersNodes(snap.clusters.length, snap.nodes.length)}
-                  </span>
-                  <div className="ahud-head-btns">
-                    {pinnedTarget && (
-                      <>
-                        <span className="ahud-mini-target">{pinnedTarget.label}</span>
-                        {pinnedTarget.gridX != null &&
-                          pinnedTarget.gridY != null &&
-                          !isOriginKey(pinnedTarget.nodeKey, pinnedTarget.gridX, pinnedTarget.gridY) && (
-                            <button
-                              type="button"
-                              className="ahud-act-btn secondary"
-                              disabled={busy || bmFull || !!(pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey))}
-                              onClick={() => {
-                                onBookmarkJumpReq(pinnedTarget)
-                                setFullscreenMap(false)
-                              }}
-                            >
-                              {pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey) ? copy.bookmarked : copy.bookmark}
-                            </button>
-                          )}
-                        <button
-                          type="button"
-                          className="ahud-act-btn primary"
-                          disabled={busy}
-                          onClick={() => {
-                            onManualJump(pinnedTarget)
-                            setFullscreenMap(false)
-                          }}
-                        >
-                          {copy.jump}
-                        </button>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      className="ahud-icon-x"
-                      aria-label={copy.close}
-                      onClick={() => setFullscreenMap(false)}
-                    >
-                      ×
-                    </button>
-                  </div>
-                </div>
-                <AtlasMinimapCanvas
-                  nodes={snap.nodes}
-                  edges={snap.edges}
-                  clusters={snap.clusters}
-                  highValueHideouts={snap.highValueHideouts}
-                  starredRecruits={snap.starredRecruits}
-                  searchMatches={snap.searchMatches}
-                  bookmarks={snap.bookmarks}
-                  activeMatchKey={activeMatch?.nodeKey ?? null}
-                  selectedPoint={pinnedTarget}
-                  origin={snap.origin}
-                  viewport={snap.viewport}
-                  width={Math.min(1040, Math.max(640, window.innerWidth - 140))}
-                  height={Math.min(640, Math.max(420, window.innerHeight - 160))}
-                  onSelect={(req) => setPinnedTarget(req)}
-                />
-              </div>
-            </div>
-          )}
+          {fullscreenMap ? (
+            <div className="ahud-fs-backdrop" onMouseEnter={enterInteractive}>{mapPanel}</div>
+          ) : snap.config.showMinimap && mapPanel}
         </>
       )}
     </div>

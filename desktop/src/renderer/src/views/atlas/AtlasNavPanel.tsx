@@ -6,12 +6,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
 import {
+  DEFAULT_BEAM_COLORS,
   normalizeAtlasMarks,
   normalizeConquerorsPatch,
   type AtlasMarksConfig
 } from '@shared/atlas-marks'
 import {
   ATLAS_BOOKMARK_LIMIT,
+  RECRUIT_BEAM_TOKEN,
   baseTroopId,
   buildAtlasBookmarkLabel,
   formatOriginCoord,
@@ -60,11 +62,7 @@ function syncNavAndMarks(
       ...curMarks,
       conquerors: {
         ...curConq,
-        hideoutBeam: nextNav.staticFallback.hideoutBeam,
-        // 绝不给全部 677 个普通招募据点挂常驻静态光柱，仅升级招募图钉的原生 3D HighlightEPK
-        recruitBeam: false,
-        highlightRewards: nextNav.staticFallback.highlightRewards,
-        highlightTroops: nextNav.staticFallback.highlightTroops,
+        ...nextNav.staticFallback,
         starredTroops: nextNav.starredTroops,
         watchRewardIds: nextNav.hideoutWatchIds,
         muteRewardIds: nextNav.hideoutMuteIds
@@ -193,6 +191,12 @@ export function AtlasNavPanel({
   }, [rewardQuery, rewardFilter, config.hideoutWatchIds, config.hideoutMuteIds])
 
   // ---- 招募兵种目录（按基础兵种去重聚合 basic/veteran/elite） ----
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
+  useEffect(() => {
+    if (copyStatus === 'idle') return
+    const timer = setTimeout(() => setCopyStatus('idle'), 2400)
+    return () => clearTimeout(timer)
+  }, [copyStatus])
   const [troopQuery, setTroopQuery] = useState('')
   const [factionFilter, setFactionFilter] = useState<string>('all')
 
@@ -390,6 +394,22 @@ export function AtlasNavPanel({
   }
 
   if (seg === 'recruit') {
+    const beams = new Set(config.beamTroops)
+    const toggleBeam = (id: string): void => {
+      setCopyStatus('idle')
+      const enable = !beams.has(id)
+      if (enable) beams.add(id)
+      else beams.delete(id)
+      updateNav({
+        beamTroops: [...beams],
+        staticFallback: enable ? { ...config.staticFallback, searchBeam: true } : config.staticFallback
+      })
+    }
+    const requirement = !config.staticFallback.searchBeam || !settings.appliedAtlasMarks?.conquerors?.searchBeam
+      ? t('atlasNav.recruit.applyBeam')
+      : config.jumpMode !== 'camera-write' || !config.probeEnabled
+        ? t('atlasNav.recruit.beamMode')
+        : t('atlasNav.recruit.refreshBeam')
     const starSet = new Set(config.starredTroops)
     return (
       <section className="regex-panel">
@@ -436,12 +456,32 @@ export function AtlasNavPanel({
             </button>
           ))}
         </div>
-        <div className="an-inline-switches">
+        <div className="an-inline-switches an-beam-tools">
           <Switch
             checked={config.hideEmptyRecruits}
             onChange={(v) => updateNav({ hideEmptyRecruits: v })}
             label={t('atlasNav.recruit.hideEmpty')}
           />
+          <div className="an-head-tools">
+            {(beams.size > 0 || (snap.atlasOpen && config.staticFallback.searchBeam)) && (
+              <span className="atlas-tag" role="status">{requirement}</span>
+            )}
+            <button
+              type="button"
+              className="btn sm ghost"
+              disabled={!beams.size}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(RECRUIT_BEAM_TOKEN)
+                  setCopyStatus('copied')
+                } catch { setCopyStatus('failed') }
+              }}
+            >
+              {copyStatus === 'idle'
+                ? t('atlasNav.recruit.copyBeam', { token: RECRUIT_BEAM_TOKEN, n: beams.size })
+                : t(`atlasNav.recruit.${copyStatus}`, { token: RECRUIT_BEAM_TOKEN })}
+            </button>
+          </div>
         </div>
         <table className="mark-table">
           <thead>
@@ -450,6 +490,7 @@ export function AtlasNavPanel({
               <th className="num">{t('atlasNav.recruit.th.faction')}</th>
               <th className="num">{t('atlasNav.recruit.th.tiers')}</th>
               <th className="num">{t('atlasNav.recruit.th.star')}</th>
+              <th className="num">{t('atlasNav.recruit.th.beam')}</th>
             </tr>
           </thead>
           <tbody>
@@ -483,12 +524,19 @@ export function AtlasNavPanel({
                       {starred ? t('atlasNav.recruit.starred') : t('atlasNav.recruit.star')}
                     </button>
                   </td>
+                  <td className="num an-beam-cell">
+                    <Switch
+                      label={t('atlasNav.recruit.beamTitle', { name: g.name[lang] || g.name.en })}
+                      checked={beams.has(g.baseId)}
+                      onChange={() => toggleBeam(g.baseId)}
+                    />
+                  </td>
                 </tr>
               )
             })}
             {filteredTroops.length === 0 && (
               <tr>
-                <td colSpan={4} className="mark-empty">
+                <td colSpan={5} className="mark-empty">
                   {t('atlasNav.emptySearch')}
                 </td>
               </tr>
@@ -500,18 +548,47 @@ export function AtlasNavPanel({
   }
 
   if (seg === 'fallback') {
+    const { beamColors } = config.staticFallback
+    const colorInputs = (['recruit', 'hideout', 'search', 'map'] as const).map((kind) => {
+      const key = `${kind}Beam` as const
+      const label = t(`atlasNav.fallback.${key}`)
+      const enabled = key === 'mapBeam' || config.staticFallback[key]
+      return (
+        <div className="an-beam-row" key={kind}>
+          {key === 'mapBeam' ? (
+            <strong>{label}</strong>
+          ) : (
+            <Switch label={label} checked={enabled} onChange={(v) => updateFallback({ [key]: v })} />
+          )}
+          <label className="an-beam-color">
+            <input
+              type="color"
+              aria-label={t('atlasNav.fallback.color', { label })}
+              disabled={!enabled}
+              value={beamColors[kind]}
+              onChange={(e) => updateFallback({ beamColors: { ...beamColors, [kind]: e.target.value } })}
+            />
+            <span>{beamColors[kind].toUpperCase()}</span>
+          </label>
+        </div>
+      )
+    })
+
     return (
       <section className="regex-panel">
         <div className="atlas-panel-head">
           <h4>{t('atlasNav.fallback.title')}</h4>
-          <span className="atlas-tag preset">{t('atlasNav.fallback.badge')}</span>
+          <button
+            type="button"
+            className="btn sm ghost"
+            disabled={Object.entries(DEFAULT_BEAM_COLORS).every(([k, v]) => beamColors[k as keyof typeof beamColors] === v)}
+            onClick={() => updateFallback({ beamColors: DEFAULT_BEAM_COLORS })}
+          >
+            {t('atlasNav.fallback.resetColors')}
+          </button>
         </div>
-        <div className="exp-switches">
-          <Switch
-            checked={config.staticFallback.hideoutBeam}
-            onChange={(v) => updateFallback({ hideoutBeam: v, recruitBeam: false })}
-            label={t('atlasNav.fallback.hideoutBeam')}
-          />
+        <div className="exp-switches">{colorInputs}</div>
+        <div className="an-section-block exp-switches">
           <Switch
             checked={config.staticFallback.highlightRewards}
             onChange={(v) => updateFallback({ highlightRewards: v })}
@@ -666,6 +743,8 @@ export function AtlasNavSide({
   const bookmarkedKeys = useMemo(() => new Set(snap.bookmarks.map((b) => b.nodeKey)), [snap.bookmarks])
   const batchTargets = useMemo(() => selectBatchBookmarkTargets(snap), [snap])
   const bookmarking = snap.bookmarkState === 'running'
+  const busy = bookmarking || snap.jumpState === 'flying' || snap.jumpState === 'centering'
+  const canLocate = snap.demoMode || (snap.attached && snap.atlasOpen)
   const bmFull = snap.bookmarks.length >= (snap.bookmarkLimit || ATLAS_BOOKMARK_LIMIT)
 
   return (
@@ -712,7 +791,8 @@ export function AtlasNavSide({
               viewport={snap.viewport}
               width={334}
               height={224}
-              onSelect={(req) => setSelected(req)}
+              disabled={busy}
+              onSelect={canLocate ? onManualJump : setSelected}
             />
           ) : (
             <div className="an-empty-shot">
@@ -732,7 +812,7 @@ export function AtlasNavSide({
         {selected && (
           <div className="an-selected-bar">
             <span>{selected.label}</span>
-            <button type="button" className="btn sm primary" onClick={() => onManualJump(selected)}>
+            <button type="button" className="btn sm primary" disabled={!canLocate || busy} onClick={() => onManualJump(selected)}>
               {t('atlasNav.side.jumpBtn')}
             </button>
           </div>

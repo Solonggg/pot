@@ -94,7 +94,6 @@ function parseRect(raw: unknown): { x: number; y: number; w: number; h: number }
 export class AtlasProbeClient {
   private child: ChildProcessWithoutNullStreams | null = null
   private buf = ''
-  private stopping = false
 
   constructor(private readonly cb: AtlasProbeCallbacks) {}
 
@@ -115,7 +114,6 @@ export class AtlasProbeClient {
       return { ok: false, error: `探针程序缺失：${exe}` }
     }
 
-    this.stopping = false
     this.buf = ''
     const child = spawn(exe, [], {
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -125,6 +123,7 @@ export class AtlasProbeClient {
 
     child.stdout.setEncoding('utf8')
     child.stdout.on('data', (chunk: string) => {
+      if (this.child !== child) return
       this.buf += chunk
       let idx = this.buf.indexOf('\n')
       while (idx >= 0) {
@@ -141,17 +140,19 @@ export class AtlasProbeClient {
       stderrText = (stderrText + chunk).slice(-400)
     })
 
-    child.on('error', (err) => {
-      if (this.child === child) this.child = null
-      if (!this.stopping) this.cb.onExit(err.message)
+    const finish = (message: string | null): void => {
+      if (this.child !== child) return
+      this.child = null
+      this.cb.onExit(message)
+    }
+    child.on('error', (err) => finish(err.message))
+    child.stdin.on('error', (err) => {
+      if (this.child !== child) return
+      child.kill()
+      finish(err.message)
     })
-
     child.on('exit', (code) => {
-      if (this.child === child) this.child = null
-      if (!this.stopping) {
-        const msg = code === 0 ? null : stderrText.trim() || `探针进程退出（code=${code ?? 'null'}）`
-        this.cb.onExit(msg)
-      }
+      finish(code === 0 ? null : stderrText.trim() || `探针进程退出（code=${code ?? 'null'}）`)
     })
 
     this.sendConfig(280, allowWrite)
@@ -160,7 +161,6 @@ export class AtlasProbeClient {
 
   stop(): void {
     if (!this.child) return
-    this.stopping = true
     const proc = this.child
     this.child = null
     try {
