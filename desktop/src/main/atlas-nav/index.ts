@@ -74,6 +74,7 @@ let searchMode: AtlasSearchMode = 'all'
 let activeMatchIndex = 0
 let lastSnapshot: AtlasNavSnapshot | null = null
 let broadcastTimer: ReturnType<typeof setTimeout> | null = null
+let lastWatchSig = ''
 
 function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en' } {
   const s = loadSettings()
@@ -176,6 +177,24 @@ function buildSnapshot(): AtlasNavSnapshot {
     lang
   }
   lastSnapshot = snap
+  // 同步仅高价值目标坐标给探针（供 30fps 锁钉掉落光柱，绝不追踪普通招募点）
+  if (!useDemo && probe?.running) {
+    const grids: [number, number][] = []
+    const seen = new Set<string>()
+    const addMatch = (m: { nodeKey: string; gridX: number; gridY: number }): void => {
+      if (seen.has(m.nodeKey) || grids.length >= 120) return
+      seen.add(m.nodeKey)
+      grids.push([m.gridX, m.gridY])
+    }
+    for (const m of highValueHideouts) addMatch(m)
+    for (const m of starredRecruits) addMatch(m)
+    for (const m of searchMatches) addMatch(m)
+    const sig = grids.map(([x, y]) => `${x},${y}`).join(';')
+    if (sig !== lastWatchSig) {
+      lastWatchSig = sig
+      probe.sendWatchPins(grids)
+    }
+  }
   return snap
 }
 
@@ -339,6 +358,12 @@ function ensureProbeClient(): AtlasProbeClient {
         syncHudWindowState()
         scheduleBroadcast(50)
       },
+      onPins(ev) {
+        // 30fps 高价值图钉锁钉坐标直推 HUD，零防抖、零重算
+        if (hudWin && !hudWin.isDestroyed() && hudWin.isVisible() && !demoMode) {
+          hudWin.webContents.send(IPC.atlasNavPins, ev)
+        }
+      },
       onJump(ev) {
         jumpState = ev.state
         jumpMessage = ev.message
@@ -370,6 +395,7 @@ export function reconfigureAtlasNav(): void {
       probeStatus = probeError
     } else {
       probeError = null
+      lastWatchSig = ''
     }
   } else if (probe?.running) {
     probe.stop()

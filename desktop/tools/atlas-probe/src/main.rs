@@ -17,12 +17,13 @@ use std::time::Duration;
 
 use json::{
     json_opt_f32, json_opt_i32, json_opt_str, json_str, parse_bool_field, parse_f64_field,
-    parse_str_field,
+    parse_grid_pairs_field, parse_str_field,
 };
 
 enum ProbeCmd {
     Ping,
     Config { poll_ms: u64, allow_write: bool },
+    WatchPins { grids: Vec<(i32, i32)> },
     Jump { mode: String, world_x: f32, world_y: f32, grid_x: Option<i32>, grid_y: Option<i32> },
     AbortJump,
     Quit,
@@ -55,6 +56,10 @@ fn main() {
                     let poll_ms = parse_f64_field(trimmed, "pollMs").unwrap_or(280.0).clamp(120.0, 2000.0) as u64;
                     let allow_write = parse_bool_field(trimmed, "allowWrite").unwrap_or(false);
                     let _ = tx.send(ProbeCmd::Config { poll_ms, allow_write });
+                }
+                Some("watch_pins") => {
+                    let grids = parse_grid_pairs_field(trimmed, "grids");
+                    let _ = tx.send(ProbeCmd::WatchPins { grids });
                 }
                 Some("jump") => {
                     abort_for_reader.store(false, Ordering::Relaxed);
@@ -101,6 +106,8 @@ fn main() {
 fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
     use jumper::{execute_jump, JumpRequest};
     use scanner::AtlasScanner;
+    use std::collections::HashSet;
+    use std::time::Instant;
     use win32::{enable_dpi_awareness, find_game_window, find_poe2_pid, is_window_foreground, ProcessMem};
 
     enable_dpi_awareness();
@@ -110,6 +117,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
     let mut proc_mem: Option<ProcessMem> = None;
     let mut scanner = AtlasScanner::new();
     let mut last_status_sig = String::new();
+    let mut watched_grids: HashSet<(i32, i32)> = HashSet::new();
 
     emit_line(r#"{"type":"ready","version":"1.0.0"}"#);
 
@@ -124,6 +132,9 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                         allow_write = aw;
                         proc_mem = None; // 权限变化时重新打开句柄
                     }
+                }
+                ProbeCmd::WatchPins { grids } => {
+                    watched_grids = grids.into_iter().collect();
                 }
                 ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y } => {
                     pending_jump = Some(JumpRequest {
@@ -200,11 +211,69 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
 
         if frame.atlas_open {
             emit_frame(&frame, [rect.x, rect.y, rect.w, rect.h]);
-            thread::sleep(Duration::from_millis(poll_ms));
+            // 在两帧全图扫描之间按 ~30fps（33ms）超轻量刷新高价值关注图钉坐标，拖拽异界时零滞后锁钉
+            let deadline = Instant::now() + Duration::from_millis(poll_ms);
+            while Instant::now() < deadline {
+                if let Ok(cmd) = rx.recv_timeout(Duration::from_millis(33)) {
+                    match cmd {
+                        ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
+                        ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
+                            poll_ms = p;
+                            if aw != allow_write {
+                                allow_write = aw;
+                                proc_mem = None;
+                                break;
+                            }
+                        }
+                        ProbeCmd::WatchPins { grids } => {
+                            watched_grids = grids.into_iter().collect();
+                        }
+                        ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y } => {
+                            let req = JumpRequest {
+                                mode,
+                                target_wx: world_x,
+                                target_wy: world_y,
+                                target_grid: grid_x.zip(grid_y),
+                            };
+                            abort_jump.store(false, Ordering::Relaxed);
+                            execute_jump(&req, mem, hwnd, rect, &mut scanner, &abort_jump, |st, msg| {
+                                emit_line(&format!(
+                                    r#"{{"type":"jump","state":{},"message":{}}}"#,
+                                    json_str(st),
+                                    json_str(msg)
+                                ));
+                            });
+                            break;
+                        }
+                        ProbeCmd::AbortJump => abort_jump.store(true, Ordering::Relaxed),
+                        ProbeCmd::Quit => return,
+                    }
+                }
+                if !watched_grids.is_empty() {
+                    match scanner.sample_watched_pins(mem, rect, &watched_grids) {
+                        Some(pins) => emit_pins(rect.w, rect.h, &pins),
+                        None => break, // 异界已关闭，立刻退出等待回到主循环更新状态
+                    }
+                }
+            }
         } else {
             thread::sleep(Duration::from_millis(poll_ms.max(450)));
         }
     }
+}
+
+#[cfg(windows)]
+fn emit_pins(sw: i32, sh: i32, pins: &[(i32, i32, f32, f32)]) {
+    let mut arr = String::with_capacity(pins.len() * 28 + 2);
+    arr.push('[');
+    for (i, &(gx, gy, sx, sy)) in pins.iter().enumerate() {
+        if i > 0 {
+            arr.push(',');
+        }
+        arr.push_str(&format!("[{},{},{:.1},{:.1}]", gx, gy, sx, sy));
+    }
+    arr.push(']');
+    emit_line(&format!(r#"{{"type":"pins","sw":{},"sh":{},"pins":{}}}"#, sw, sh, arr));
 }
 
 #[cfg(windows)]

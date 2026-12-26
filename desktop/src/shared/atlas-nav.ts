@@ -293,6 +293,13 @@ export interface AtlasJumpRequest {
   label?: string
 }
 
+/** 30fps 高价值图钉物理像素坐标流（仅含关注兵种与 T0/T1 藏身处） */
+export interface AtlasPinStreamFrame {
+  sw: number
+  sh: number
+  pins: Record<string, [number, number]>
+}
+
 /** 网格坐标键 */
 export const gridKey = (x: number, y: number): string => `${x},${y}`
 

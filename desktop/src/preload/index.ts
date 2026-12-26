@@ -136,6 +136,11 @@ const api: PotApi = {
       const handler = (_e: unknown, st: unknown): void => cb(st as never)
       ipcRenderer.on(IPC.atlasNavState, handler)
       return () => ipcRenderer.removeListener(IPC.atlasNavState, handler)
+    },
+    onPins: (cb) => {
+      const handler = (_e: unknown, ev: unknown): void => cb(ev as never)
+      ipcRenderer.on(IPC.atlasNavPins, handler)
+      return () => ipcRenderer.removeListener(IPC.atlasNavPins, handler)
     }
   }
 }

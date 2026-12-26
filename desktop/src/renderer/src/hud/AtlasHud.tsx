@@ -12,6 +12,7 @@ import {
   formatOriginCoord,
   type AtlasJumpRequest,
   type AtlasNavSnapshot,
+  type AtlasPinStreamFrame,
   type AtlasSearchMatch,
   type AtlasSearchMode
 } from '@shared/atlas-nav'
@@ -134,13 +135,21 @@ function playT0Chime(): void {
   }
 }
 
-/** 底层全屏 Canvas2D 渲染：仅绘制屏外目标方向箭头（不自绘会偏移的 2D 光柱、不绘制路径；光柱统一用游戏原生 3D 图钉素材） */
+/**
+ * 底层全屏 Canvas2D 渲染（方案 1 + A）：
+ *   - 仅针对高价值目标（已关注/搜索命中的招募兵种 + T0/T1 藏身处）在 30fps 锁钉坐标上绘制
+ *     Style A「过滤器掉落光柱」（极细垂直光束 + 图钉底座涟漪环 + 简洁名称标签），绝不点亮其余 670+ 普通招募点；
+ *   - 若玩家同时启用了玩家藏身处游戏原生 3D 掉落光柱补丁，真实游戏模式下藏身处仅叠加轻量奖励胶囊避免双光柱重叠；
+ *   - 另在屏幕边缘绘制屏外方向箭头，不绘制自动路径线。
+ */
 function AtlasWorldOverlayCanvas({
   snap,
-  activeMatch
+  activeMatch,
+  livePins
 }: {
   snap: AtlasNavSnapshot
   activeMatch: AtlasSearchMatch | null
+  livePins: AtlasPinStreamFrame | null
 }): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -213,6 +222,45 @@ function AtlasWorldOverlayCanvas({
       return
     }
 
+    // 方案 1 + A：仅在「高价值目标」（关注/搜索命中的招募兵种、T0/T1 藏身处）图钉中心绘制 Style A 过滤器掉落光柱
+    if (snap.config.showBeams) {
+      const hvMap = new Map<string, AtlasSearchMatch>()
+      for (const m of snap.starredRecruits) hvMap.set(m.nodeKey, m)
+      for (const m of snap.searchMatches) {
+        if (m.matchKind === 'recruit' || m.beamTier === 't0' || m.beamTier === 't1') {
+          hvMap.set(m.nodeKey, m)
+        }
+      }
+      for (const m of snap.highValueHideouts) hvMap.set(m.nodeKey, m)
+
+      const useNativeHideoutBeam = !snap.demoMode && !SHOT_MODE && snap.config.staticFallback.hideoutBeam
+      const pinScaleX = livePins && livePins.sw > 0 ? w / livePins.sw : sxScale
+      const pinScaleY = livePins && livePins.sh > 0 ? h / livePins.sh : syScale
+
+      for (const m of hvMap.values()) {
+        // 优先使用 30fps 高刷锁钉物理像素流；演示模式或首帧未到时回退节点投影坐标
+        let rawX: number | null = null
+        let rawY: number | null = null
+        if (!snap.demoMode && !SHOT_MODE && livePins) {
+          const hit = livePins.pins[m.nodeKey]
+          if (!hit) continue // 当前不在屏内（或已滤除背面翻转投影）
+          rawX = hit[0]
+          rawY = hit[1]
+        } else {
+          if (!m.loaded || m.screenX == null || m.screenY == null) continue
+          rawX = m.screenX
+          rawY = m.screenY
+        }
+        const sx = rawX * pinScaleX
+        const sy = rawY * pinScaleY
+        if (sx < -30 || sx > w + 30 || sy < -30 || sy > h + 30) continue
+
+        const label = m.divineValue != null ? `${m.title} ~${m.divineValue}D` : m.title
+        const pillOnly = useNativeHideoutBeam && m.matchKind === 'hideout'
+        drawItemFilterPinBeam(ctx, sx, sy, m.beamTier, label, pillOnly)
+      }
+    }
+
     // 屏外方向箭头（仅在屏幕边缘指示未在当前视口内的高价值藏身处与当前选中搜索目标）
     if (snap.config.showOffscreenArrows && vp) {
       const offTargets: AtlasSearchMatch[] = []
@@ -236,9 +284,105 @@ function AtlasWorldOverlayCanvas({
         drawOffscreenArrow(ctx, w, h, vp.centerX, vp.centerY, m, placed)
       }
     }
-  }, [snap, activeMatch])
+  }, [snap, activeMatch, livePins])
 
   return <canvas ref={canvasRef} className="ahud-world-canvas" />
+}
+
+/**
+ * Style A · 过滤器掉落光柱（极细锐利垂直光柱 + 底座等距涟漪光环 + 简洁高价值标牌）：
+ *   - t0（绯红金） / t1（琥珀金） / recruit（亮天青）
+ *   - pillOnly=true 时跳过光柱身（供已启用游戏原生 3D 掉落光柱的玩家藏身处仅叠轻量奖励标牌）
+ */
+function drawItemFilterPinBeam(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  tier: AtlasSearchMatch['beamTier'],
+  label: string,
+  pillOnly: boolean
+): void {
+  const palette =
+    tier === 't0'
+      ? { core: '#fff5f7', main: '#ff3b5c', glow: 'rgba(255, 59, 92, 0.42)', ring: 'rgba(255, 118, 140, 0.72)', height: 210 }
+      : tier === 't1'
+        ? { core: '#fffbeb', main: '#fbbf24', glow: 'rgba(251, 191, 36, 0.38)', ring: 'rgba(253, 224, 71, 0.68)', height: 175 }
+        : { core: '#f0f9ff', main: '#38bdf8', glow: 'rgba(56, 189, 248, 0.40)', ring: 'rgba(125, 211, 252, 0.72)', height: 165 }
+
+  ctx.save()
+  if (!pillOnly) {
+    // 1. 底座等距涟漪双环（紧贴 3D 地图图钉中心）
+    ctx.strokeStyle = palette.ring
+    ctx.lineWidth = 1.6
+    ctx.beginPath()
+    ctx.ellipse(sx, sy, 22, 11, 0, 0, Math.PI * 2)
+    ctx.stroke()
+
+    ctx.strokeStyle = palette.glow
+    ctx.lineWidth = 1.1
+    ctx.beginPath()
+    ctx.ellipse(sx, sy, 31, 15.5, 0, 0, Math.PI * 2)
+    ctx.stroke()
+
+    // 底座中心热光点
+    const baseGlow = ctx.createRadialGradient(sx, sy, 1, sx, sy, 22)
+    baseGlow.addColorStop(0, palette.core)
+    baseGlow.addColorStop(0.32, palette.glow)
+    baseGlow.addColorStop(1, 'rgba(0, 0, 0, 0)')
+    ctx.fillStyle = baseGlow
+    ctx.beginPath()
+    ctx.ellipse(sx, sy, 22, 11, 0, 0, Math.PI * 2)
+    ctx.fill()
+
+    // 2. 过滤器外层窄光晕（上收尖锥，零遮挡周围节点）
+    const h = palette.height
+    const outerGrad = ctx.createLinearGradient(sx, sy, sx, sy - h)
+    outerGrad.addColorStop(0, palette.glow)
+    outerGrad.addColorStop(0.55, palette.glow.replace('0.4', '0.18').replace('0.38', '0.16'))
+    outerGrad.addColorStop(1, 'rgba(0, 0, 0, 0)')
+    ctx.fillStyle = outerGrad
+    ctx.beginPath()
+    ctx.moveTo(sx - 9, sy)
+    ctx.lineTo(sx - 2, sy - h)
+    ctx.lineTo(sx + 2, sy - h)
+    ctx.lineTo(sx + 9, sy)
+    ctx.closePath()
+    ctx.fill()
+
+    // 3. 锐利亮白核心光柱（Item Filter 经典细柱）
+    const coreGrad = ctx.createLinearGradient(sx, sy, sx, sy - h * 0.94)
+    coreGrad.addColorStop(0, palette.core)
+    coreGrad.addColorStop(0.28, palette.main)
+    coreGrad.addColorStop(0.78, palette.glow)
+    coreGrad.addColorStop(1, 'rgba(0, 0, 0, 0)')
+    ctx.fillStyle = coreGrad
+    ctx.beginPath()
+    ctx.moveTo(sx - 2.3, sy)
+    ctx.lineTo(sx - 0.6, sy - h * 0.94)
+    ctx.lineTo(sx + 0.6, sy - h * 0.94)
+    ctx.lineTo(sx + 2.3, sy)
+    ctx.closePath()
+    ctx.fill()
+  }
+
+  // 4. 紧凑高价值名称标牌（悬浮在图钉正上方）
+  ctx.font = '600 11px "Microsoft YaHei UI", sans-serif'
+  const tw = ctx.measureText(label).width + 14
+  const th = 20
+  const px = sx - tw * 0.5
+  const py = sy - (pillOnly ? 44 : 52)
+  ctx.fillStyle = 'rgba(10, 14, 22, 0.88)'
+  ctx.strokeStyle = palette.main
+  ctx.lineWidth = 1.1
+  ctx.beginPath()
+  ctx.roundRect(px, py, tw, th, 5)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#f8fafc'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(label, sx, py + th * 0.5 + 0.5)
+  ctx.restore()
 }
 
 function drawOffscreenArrow(
@@ -315,6 +459,7 @@ function drawOffscreenArrow(
 
 export function AtlasHud(): JSX.Element {
   const [snap, setSnap] = useState<AtlasNavSnapshot | null>(null)
+  const [livePins, setLivePins] = useState<AtlasPinStreamFrame | null>(null)
   const [query, setQuery] = useState('')
   const [fullscreenMap, setFullscreenMap] = useState(false)
   const [radarCollapsed, setRadarCollapsed] = useState(false)
@@ -337,6 +482,7 @@ export function AtlasHud(): JSX.Element {
     })
     const off = api.onState((st) => {
       setSnap(st)
+      if (!st.atlasOpen) setLivePins(null)
       if (!SHOT_MODE && st.config.hideoutAlertSound && !st.demoMode) {
         let fresh = false
         for (const h of st.highValueHideouts) {
@@ -348,9 +494,11 @@ export function AtlasHud(): JSX.Element {
         if (fresh) playT0Chime()
       }
     })
+    const offPins = api.onPins ? api.onPins((pf) => setLivePins(pf)) : () => {}
     return () => {
       alive = false
       off()
+      offPins()
     }
   }, [])
 
@@ -448,7 +596,7 @@ export function AtlasHud(): JSX.Element {
 
   return (
     <div className="ahud-shell">
-      <AtlasWorldOverlayCanvas snap={snap} activeMatch={activeMatch} />
+      <AtlasWorldOverlayCanvas snap={snap} activeMatch={activeMatch} livePins={livePins} />
 
       {!showChrome && (
         <div

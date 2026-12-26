@@ -127,12 +127,14 @@ describe('AtlasMarksView', () => {
     expect(onSave).toHaveBeenCalled()
     expect(onSave.mock.calls.at(-1)?.[0].atlasNav?.jumpMode).toBe('camera-write')
 
-    // 切到原生光柱与着色并开启藏身处光柱，确认同步写入 atlasMarks.conquerors
+    // 切到原生光柱与着色并开启藏身处掉落光柱，确认同步写入 atlasMarks.conquerors 且不给全部招募点加静态光柱
     fireEvent.click(screen.getByRole('button', { name: '原生光柱与着色' }))
-    const sw = screen.getByRole('switch', { name: /玩家藏身处.*原生 3D 城塞光柱/ })
+    const sw = screen.getByRole('switch', { name: /玩家藏身处.*原生 3D 掉落光柱/ })
     fireEvent.click(sw)
     const lastSaved = onSave.mock.calls.at(-1)?.[0]
     expect(lastSaved?.atlasNav?.staticFallback.hideoutBeam).toBe(true)
     expect(lastSaved?.atlasMarks?.conquerors?.hideoutBeam).toBe(true)
+    expect(lastSaved?.atlasMarks?.conquerors?.recruitBeam).toBe(false)
+    expect(screen.getByRole('switch', { name: /仅高价值目标.*锁钉掉落光柱/ })).toBeTruthy()
   })
 })

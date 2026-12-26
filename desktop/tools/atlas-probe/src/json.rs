@@ -105,6 +105,50 @@ pub fn parse_bool_field(line: &str, key: &str) -> Option<bool> {
     }
 }
 
+/// 解析 `"grids":[[gx,gy],...]` 整数网格坐标对列表（供 30fps 高价值图钉锁钉追踪）。
+pub fn parse_grid_pairs_field(line: &str, key: &str) -> Vec<(i32, i32)> {
+    let mut out = Vec::new();
+    let needle = format!("\"{}\"", key);
+    let Some(idx) = line.find(&needle) else { return out; };
+    let rest = &line[idx + needle.len()..];
+    let Some(colon) = rest.find(':') else { return out; };
+    let after = rest[colon + 1..].trim_start();
+    if !after.starts_with('[') {
+        return out;
+    }
+    let bytes = after.as_bytes();
+    let mut i = 1usize;
+    let mut depth = 1i32;
+    while i < bytes.len() && depth > 0 {
+        match bytes[i] {
+            b'[' => {
+                depth += 1;
+                i += 1;
+                if depth == 2 {
+                    let start = i;
+                    while i < bytes.len() && bytes[i] != b']' {
+                        i += 1;
+                    }
+                    if let Ok(inner) = std::str::from_utf8(&bytes[start..i]) {
+                        let mut parts = inner.split(',');
+                        if let (Some(a), Some(b)) = (parts.next(), parts.next()) {
+                            if let (Ok(gx), Ok(gy)) = (a.trim().parse::<i32>(), b.trim().parse::<i32>()) {
+                                out.push((gx, gy));
+                            }
+                        }
+                    }
+                }
+            }
+            b']' => {
+                depth -= 1;
+                i += 1;
+            }
+            _ => i += 1,
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -122,5 +166,11 @@ mod tests {
     #[test]
     fn escapes_json_strings() {
         assert_eq!(escape_json("a\"b\\c\n"), "a\\\"b\\\\c\\n");
+    }
+
+    #[test]
+    fn parses_grid_pairs() {
+        let line = r#"{"cmd":"watch_pins","grids":[[61,289],[-40,193],[8,7]]}"#;
+        assert_eq!(parse_grid_pairs_field(line, "grids"), vec![(61, 289), (-40, 193), (8, 7)]);
     }
 }

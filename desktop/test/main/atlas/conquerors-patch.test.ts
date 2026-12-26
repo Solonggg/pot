@@ -116,20 +116,35 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(readForeignRowId(nextEgm, 1, 132)).toBe(0)
     expect(readForeignRowId(nextEgm, 2, 132)).toBe(1)
 
-    // PlayerAtlasHideout（标准硬币）→ 城塞 3D 光柱并保留原硬币材质
+    // PlayerAtlasHideout → 保留原硬币图钉并挂接静默常亮红色过滤器掉落光柱（彻底移除城塞闪电）
     const hideoutAo = out.additions.find((a) => a.path.endsWith('pot_hideout_hideout_idle.ao'))
     expect(hideoutAo).toBeDefined()
     const hideoutText = decodeUtf16(hideoutAo!.data)
-    expect(hideoutText).toContain('FarudinCitadelMap_pin_01.fmt')
     expect(hideoutText).toContain('MapCoin01_Blue.mat:0')
-    expect(hideoutText).toContain(CONQ_BEAM_SPECS.hideout.mats[0].target)
+    expect(hideoutText).toContain(CONQ_BEAM_SPECS.hideout.aoPath)
+    expect(hideoutText).toContain('attached_object_scale')
+    expect(hideoutText).not.toContain('FarudinCitadelMap_pin_01.fmt')
 
-    // Conquerors_Endgame_Recruit（专属旗帜图钉）→ 保留旗帜并在 <root> 挂接天青光柱模型
+    const hideoutDrop = out.additions.find((a) => a.path === CONQ_BEAM_SPECS.hideout.aoPath.toLowerCase())
+    expect(hideoutDrop).toBeDefined()
+    const hideoutDropText = decodeUtf16(hideoutDrop!.data)
+    expect(hideoutDropText).toContain('extends "Metadata/Parent"')
+    expect(hideoutDropText).toContain('RedItemdrop.sm')
+    expect(hideoutDropText).toContain('default_animation = "idle"')
+    expect(hideoutDropText).not.toContain('SoundEvents')
+    expect(hideoutDropText).not.toContain('farudin_midline')
+
+    // Conquerors_Endgame_Recruit → 保留原旗帜并追加挂接静默蓝色过滤器掉落光柱（索引顺序不变）
     const recruitAo = out.additions.find((a) => a.path.endsWith('pot_recruit_recruit_idle.ao'))
     expect(recruitAo).toBeDefined()
     const recruitText = decodeUtf16(recruitAo!.data)
     expect(recruitText).toContain('Metadata/Banner.ao')
     expect(recruitText).toContain(CONQ_BEAM_SPECS.recruit.aoPath)
+    expect(recruitText.indexOf('Metadata/Banner.ao')).toBeLessThan(recruitText.indexOf(CONQ_BEAM_SPECS.recruit.aoPath))
+
+    const recruitDrop = out.additions.find((a) => a.path === CONQ_BEAM_SPECS.recruit.aoPath.toLowerCase())
+    expect(recruitDrop).toBeDefined()
+    expect(decodeUtf16(recruitDrop!.data)).toContain('BlueItemdrop.sm')
   })
 
   it('高价值藏身处奖励按 T0/T1/自定义关注/屏蔽正确着色且幂等', () => {

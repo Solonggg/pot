@@ -58,7 +58,8 @@ function syncNavAndMarks(
       conquerors: {
         ...curConq,
         hideoutBeam: nextNav.staticFallback.hideoutBeam,
-        recruitBeam: nextNav.staticFallback.recruitBeam,
+        // 方案 1：招募前哨仅对已关注/搜索命中的高价值点加锁钉光柱，绝不给全部 677 个招募点加静态特效
+        recruitBeam: false,
         highlightRewards: nextNav.staticFallback.highlightRewards,
         highlightTroops: nextNav.staticFallback.highlightTroops,
         starredTroops: nextNav.starredTroops,
@@ -501,13 +502,13 @@ export function AtlasNavPanel({
         <div className="exp-switches">
           <Switch
             checked={config.staticFallback.hideoutBeam}
-            onChange={(v) => updateFallback({ hideoutBeam: v })}
+            onChange={(v) => updateFallback({ hideoutBeam: v, recruitBeam: false })}
             label={t('atlasNav.fallback.hideoutBeam')}
           />
           <Switch
-            checked={config.staticFallback.recruitBeam}
-            onChange={(v) => updateFallback({ recruitBeam: v })}
-            label={t('atlasNav.fallback.recruitBeam')}
+            checked={config.showBeams}
+            onChange={(v) => updateNav({ showBeams: v })}
+            label={t('atlasNav.fallback.highValuePins')}
           />
           <Switch
             checked={config.staticFallback.highlightRewards}

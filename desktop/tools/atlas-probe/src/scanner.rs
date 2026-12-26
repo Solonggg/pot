@@ -247,6 +247,54 @@ impl AtlasScanner {
         self.last_affine = None;
     }
 
+    /// 30fps 高价值图钉锁钉采样（仅投射 watched 集合中的少数高价值节点，单次耗时 <0.4ms）：
+    /// 同步校验池化节点坐标一致 + 屏内范围 + 与仿射投影方向一致，彻底消除 3D 倾斜相机背后的误投射漂移。
+    pub fn sample_watched_pins(
+        &self,
+        mem: &ProcessMem,
+        rect: ClientRectScreen,
+        watched: &HashSet<(i32, i32)>,
+    ) -> Option<Vec<(i32, i32, f32, f32)>> {
+        if self.panel_addr == 0 || !is_hierarchically_visible(mem, self.panel_addr) {
+            return None;
+        }
+        if watched.is_empty() || self.node_handles.is_empty() {
+            return Some(Vec::new());
+        }
+        let sw = rect.w as f32;
+        let sh = rect.h as f32;
+        let mut out = Vec::new();
+        let mut g = [0u8; 8];
+        for &(el, gx, gy, wx, wy) in &self.node_handles {
+            if !watched.contains(&(gx, gy)) {
+                continue;
+            }
+            if !mem.read_bytes(el + NODE_GRID_X_OFF, &mut g) {
+                continue;
+            }
+            let rgx = i32::from_le_bytes(g[0..4].try_into().unwrap());
+            let rgy = i32::from_le_bytes(g[4..8].try_into().unwrap());
+            if rgx != gx || rgy != gy {
+                continue;
+            }
+            let Some((sx, sy)) = project_ui_center(mem, el, sw, sh) else {
+                continue;
+            };
+            if sx < -40.0 || sx > sw + 40.0 || sy < -40.0 || sy > sh + 40.0 {
+                continue;
+            }
+            // 与仿射预测偏差过大（> 半屏）视为相机背面透视翻转，直接过滤
+            if let Some(af) = self.last_affine {
+                let (px, py) = af.world_to_screen(wx, wy);
+                if (px - sx).hypot(py - sy) > sw.max(sh) * 0.48 {
+                    continue;
+                }
+            }
+            out.push((gx, gy, sx, sy));
+        }
+        Some(out)
+    }
+
     /// 跨区跳转专用轻量视口采样：
     ///   - 优先从缓存节点句柄做 O(1) 采样；
     ///   - 若进入新区块或缓存不足，直接轻量重扫 AtlasPanel 子元素的 Grid+屏幕投影（不读名称/边/招募表，耗时 <12ms），
