@@ -75,6 +75,7 @@ let probeError: string | null = null
 let liveViewport: AtlasViewport | null = null
 let liveBookmarks: AtlasBookmarkEntry[] = []
 let lastGameRect: { x: number; y: number; w: number; h: number } | null = null
+let lastAppliedOverlayBounds: { x: number; y: number; width: number; height: number } | null = null
 
 let jumpState: AtlasJumpState = 'idle'
 let jumpMessage: string | null = null
@@ -258,16 +259,13 @@ function resolveGameOverlayBounds(win: BrowserWindow | null): { x: number; y: nu
 }
 
 /** 根据实时 PoE2 状态（异界是否打开 + 游戏/HUD 是否在前台）自动同步透明覆盖层的位置与显隐。 */
-function syncHudWindowState(): void {
+function syncHudWindowState(focusJustGained = false): void {
   if (!hudWin || hudWin.isDestroyed() || shotActive) return
   if (!hudEnabled) {
     if (hudWin.isVisible()) hudWin.hide()
     return
   }
   if (!hudReady) return
-
-  const { config } = currentConfig()
-  hudWin.setOpacity(config.hudOpacity)
 
   if (demoMode) {
     const primary = screen.getPrimaryDisplay().workArea
@@ -313,13 +311,15 @@ function syncHudWindowState(): void {
 
   const targetBounds = resolveGameOverlayBounds(hudWin)
   if (targetBounds) {
-    const cur = hudWin.getBounds()
-    if (
-      Math.abs(cur.x - targetBounds.x) > 2 ||
-      Math.abs(cur.y - targetBounds.y) > 2 ||
-      Math.abs(cur.width - targetBounds.width) > 2 ||
-      Math.abs(cur.height - targetBounds.height) > 2
-    ) {
+    const prev = lastAppliedOverlayBounds
+    const changed =
+      !prev ||
+      Math.abs(prev.x - targetBounds.x) > 2 ||
+      Math.abs(prev.y - targetBounds.y) > 2 ||
+      Math.abs(prev.width - targetBounds.width) > 2 ||
+      Math.abs(prev.height - targetBounds.height) > 2
+    if (changed) {
+      lastAppliedOverlayBounds = targetBounds
       hudWin.setBounds(targetBounds)
     }
   }
@@ -328,6 +328,11 @@ function syncHudWindowState(): void {
     hudWin.setIgnoreMouseEvents(true, { forward: true })
     hudWin.setAlwaysOnTop(true, 'screen-saver', 1)
     hudWin.showInactive()
+    hudWin.moveTop()
+  } else if (focusJustGained) {
+    // 切回全屏/无边框 PoE2 时重申置顶层级，防止游戏窗口抢占 Z 序压住透明悬浮层
+    hudWin.setAlwaysOnTop(true, 'screen-saver', 1)
+    hudWin.moveTop()
   }
 }
 
@@ -346,6 +351,7 @@ function ensureProbeClient(): AtlasProbeClient {
     probe = new AtlasProbeClient({
       onStatus(ev) {
         const wasOpen = atlasOpen
+        const wasFocused = gameFocused
         attached = ev.attached
         atlasOpen = ev.atlasOpen
         gameFocused = ev.gameFocused
@@ -354,7 +360,7 @@ function ensureProbeClient(): AtlasProbeClient {
         if (ev.attached) probeError = null
         // 离开异界界面时立刻把增量更新过的地图落盘保存，确保下次打开完整复用
         if (wasOpen && !atlasOpen) flushGraphIfDirty()
-        syncHudWindowState()
+        syncHudWindowState(!wasFocused && gameFocused)
         scheduleBroadcast(40)
       },
       onFrame(ev) {
@@ -446,6 +452,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
   }
 
   hudReady = false
+  lastAppliedOverlayBounds = null
   const win = new BrowserWindow({
     x: bounds.x,
     y: bounds.y,
@@ -464,7 +471,8 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
-      backgroundThrottling: shotPath ? false : true
+      // 透明覆盖层在 hide/showInactive 切换时禁止后台节流，确保首次切入异界立即可见无空白帧
+      backgroundThrottling: false
     }
   })
 
@@ -484,11 +492,14 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
       app.quit()
     })
   } else {
-    win.once('ready-to-show', () => {
+    const markHudReady = (): void => {
+      if (hudReady || win.isDestroyed()) return
       hudReady = true
       win.setIgnoreMouseEvents(true, { forward: true })
-      syncHudWindowState()
-    })
+      syncHudWindowState(true)
+    }
+    win.once('ready-to-show', markHudReady)
+    win.webContents.once('did-finish-load', markHudReady)
   }
 
   win.on('focus', () => {
@@ -504,6 +515,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     hudEnabled = false
     hudFocused = false
     hudReady = false
+    lastAppliedOverlayBounds = null
     broadcastNow()
   })
 

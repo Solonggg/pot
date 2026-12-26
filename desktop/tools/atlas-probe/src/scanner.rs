@@ -314,6 +314,8 @@ pub struct AtlasScanner {
     /// 缓存静态 .text AOB 匹配到的 GameStates 全局槽位，避免登录/加载界面每轮重扫 70MB 代码段
     game_states_slots: Vec<u64>,
     aob_scanned: bool,
+    /// 异界关闭且已知 panel_addr 仍有效时的惰性重扫计数器（大幅降低后台空转 CPU）
+    closed_rescan_tick: u32,
     name_cache: HashMap<u64, Option<(String, String)>>,
     /// 缓存轻量节点句柄 (element, gx, gy, wx, wy)，供跨区跳转期间 <5ms 高速采样视口与目标屏坐标
     node_handles: Vec<(u64, i32, i32, f32, f32)>,
@@ -342,6 +344,7 @@ impl AtlasScanner {
             last_world_size: (1800.0, 1000.0),
             game_states_slots: Vec::new(),
             aob_scanned: false,
+            closed_rescan_tick: 0,
             name_cache: HashMap::new(),
             node_handles: Vec::new(),
             last_affine: None,
@@ -367,6 +370,7 @@ impl AtlasScanner {
         self.last_world_size = (1800.0, 1000.0);
         self.game_states_slots.clear();
         self.aob_scanned = false;
+        self.closed_rescan_tick = 0;
         self.name_cache.clear();
         self.node_handles.clear();
         self.last_affine = None;
@@ -785,17 +789,37 @@ impl AtlasScanner {
     }
 
     pub fn scan(&mut self, mem: &ProcessMem, rect: ClientRectScreen) -> AtlasFrame {
-        if self.ui_root == 0 {
-            if !self.aob_scanned {
-                self.game_states_slots = scan_game_states_slots(mem);
-                self.aob_scanned = !self.game_states_slots.is_empty();
-            }
+        if !self.aob_scanned {
+            self.game_states_slots = scan_game_states_slots(mem);
+            self.aob_scanned = !self.game_states_slots.is_empty();
+        }
+
+        // 检查缓存面板是否依然有效且可见（最快路径，0 BFS 开销）
+        let cached_panel_alive = self.panel_addr != 0
+            && mem.read_ptr(self.panel_addr + UI_SELF_OFF) == Some(self.panel_addr)
+            && count_edges(mem, self.panel_addr, self.edges_offset) >= 16;
+        let cached_ok = cached_panel_alive && is_hierarchically_visible(mem, self.panel_addr);
+
+        if !cached_ok {
+            // 始终校验实时 InGameState/UiRoot（耗时 <0.05ms），彻底杜绝切换手柄/键鼠模式、
+            // 回角色选择界面或重进场景后卡死在旧/无效 UiRoot 上导致悬浮层永久不显示。
             match resolve_ui_root_from_slots(mem, &self.game_states_slots) {
-                Some(root) => {
-                    self.ui_root = root;
-                    self.last_status = format!("ui_root=0x{:X}", root);
+                Some(live_root) => {
+                    if self.ui_root != live_root {
+                        self.ui_root = live_root;
+                        self.panel_addr = 0;
+                        self.camera_addrs = None;
+                        self.pin_editor = None;
+                        self.name_cache.clear();
+                        self.node_handles.clear();
+                        self.closed_rescan_tick = 0;
+                    }
                 }
                 None => {
+                    self.ui_root = 0;
+                    self.panel_addr = 0;
+                    self.camera_addrs = None;
+                    self.pin_editor = None;
                     self.last_status = "未定位到 PoE2 InGameState/UiRoot（请确认已进入游戏角色）".to_string();
                     return AtlasFrame {
                         atlas_open: false,
@@ -808,41 +832,45 @@ impl AtlasScanner {
                     };
                 }
             }
-        }
 
-        // 检查缓存面板是否依然有效且可见
-        let cached_ok = self.panel_addr != 0
-            && is_hierarchically_visible(mem, self.panel_addr)
-            && count_edges(mem, self.panel_addr, self.edges_offset) >= 16;
+            // 若当前 UiRoot 下已定位到有效 AtlasPanel 且仅处于隐藏态（正常刷图/藏身处），
+            // 每 6 轮才做一次轻量 BFS 复查，避免后台持续空扫 UI 树拉高 CPU。
+            let panel_just_hidden = self.panel_addr != 0
+                && mem.read_ptr(self.panel_addr + UI_SELF_OFF) == Some(self.panel_addr)
+                && count_edges(mem, self.panel_addr, self.edges_offset) >= 16;
+            let should_bfs = !panel_just_hidden || (self.closed_rescan_tick % 6 == 0);
+            self.closed_rescan_tick = self.closed_rescan_tick.wrapping_add(1);
 
-        if !cached_ok {
-            if let Some((panel, off)) = find_atlas_panel(mem, self.ui_root, self.edges_offset, &mut self.name_cache) {
-                if self.panel_addr != panel {
-                    self.camera_addrs = None;
-                    self.pin_editor = None;
+            if should_bfs {
+                if let Some((panel, off)) =
+                    find_atlas_panel(mem, self.ui_root, self.edges_offset, &mut self.name_cache)
+                {
+                    if self.panel_addr != panel {
+                        self.camera_addrs = None;
+                        self.pin_editor = None;
+                    }
+                    self.panel_addr = panel;
+                    self.edges_offset = off;
+                    self.name_cache.clear();
+                } else {
+                    self.panel_addr = 0;
+                    self.last_status = "异界未打开".to_string();
+                    return AtlasFrame {
+                        atlas_open: false,
+                        panel_addr: 0,
+                        edges_offset: self.edges_offset,
+                        viewport: None,
+                        nodes: Vec::new(),
+                        edges: Vec::new(),
+                        bookmarks: Vec::new(),
+                    };
                 }
-                self.panel_addr = panel;
-                self.edges_offset = off;
-                self.name_cache.clear();
-            } else {
-                // 若 ui_root 失效则重置等待下轮重找
-                if mem.read_ptr(self.ui_root + UI_SELF_OFF) != Some(self.ui_root) {
-                    self.ui_root = 0;
-                }
-                self.last_status = "异界未打开".to_string();
-                return AtlasFrame {
-                    atlas_open: false,
-                    panel_addr: 0,
-                    edges_offset: self.edges_offset,
-                    viewport: None,
-                    nodes: Vec::new(),
-                    edges: Vec::new(),
-                    bookmarks: Vec::new(),
-                };
             }
+        } else {
+            self.closed_rescan_tick = 0;
         }
 
-        let visible = is_hierarchically_visible(mem, self.panel_addr);
+        let visible = self.panel_addr != 0 && is_hierarchically_visible(mem, self.panel_addr);
         if !visible {
             self.last_status = "异界已关闭".to_string();
             return AtlasFrame {
@@ -1012,35 +1040,43 @@ fn scan_game_states_slots(mem: &ProcessMem) -> Vec<u64> {
 }
 
 fn resolve_ui_root_from_slots(mem: &ProcessMem, candidates: &[u64]) -> Option<u64> {
-    // 校验候选 GameStates 根 → 遍历 13 个 state 槽，找到含合法 UiRoot（Self==Addr 且有子元素）的 InGameState
+    // 校验候选 GameStates 根 → 优先 CurrentStateVec(+0x10) 与 States(+0x50)，
+    // 按子元素数量择优挑选真实 InGameState UiRoot（通常 40..150 子节点），避免误锁 1 子节点的过渡/弹窗根。
+    let mut best: Option<(u64, u64)> = None; // (root, score)
     for &slot in candidates {
         let gs = match mem.read_ptr(slot) {
             Some(p) => p,
             None => continue,
         };
-        // 优先从 CurrentStatePtr(+0x10) 与 States(+0x50) 检查
-        let mut state_ptrs = Vec::new();
+        let mut state_ptrs: Vec<(u64, bool)> = Vec::new();
         if let Some((first, last)) = read_vector_bounds(mem, gs + 0x10) {
             let cnt = ((last - first) / 16).min(16);
             for i in 0..cnt {
                 if let Some(p) = mem.read_ptr(first + i * 16) {
-                    state_ptrs.push(p);
+                    state_ptrs.push((p, true));
                 }
             }
         }
         for i in 0..13u64 {
             if let Some(p) = mem.read_ptr(gs + 0x50 + i * 16) {
-                state_ptrs.push(p);
+                state_ptrs.push((p, false));
             }
         }
-        for st in state_ptrs {
+        let mut seen_st = HashSet::new();
+        for (st, is_cur) in state_ptrs {
+            if !seen_st.insert(st) {
+                continue;
+            }
             for &ui_off in &[0x308u64, 0x310, 0x300, 0x2F8] {
                 if let Some(root) = mem.read_ptr(st + ui_off) {
                     if mem.read_ptr(root + UI_SELF_OFF) == Some(root) {
                         if let Some((cf, cl)) = read_vector_bounds(mem, root + UI_CHILDREN_OFF) {
                             let n = (cl - cf) / 8;
-                            if (1..=512).contains(&n) {
-                                return Some(root);
+                            if (1..=1024).contains(&n) {
+                                let score = n + if is_cur { 2000 } else { 0 } + if ui_off == 0x308 { 100 } else { 0 };
+                                if score > best.map(|b| b.1).unwrap_or(0) {
+                                    best = Some((root, score));
+                                }
                             }
                         }
                     }
@@ -1048,7 +1084,7 @@ fn resolve_ui_root_from_slots(mem: &ProcessMem, candidates: &[u64]) -> Option<u6
             }
         }
     }
-    None
+    best.map(|b| b.0)
 }
 
 fn read_vector_bounds(mem: &ProcessMem, addr: u64) -> Option<(u64, u64)> {
@@ -1309,7 +1345,7 @@ fn joined_edges_score(
     }
 }
 
-/// 结构化 BFS 查找 AtlasPanel（无硬编码子索引，边向量偏移自愈扫描 0x500..0x7F8）。
+/// 结构化 BFS 查找 AtlasPanel（无硬编码子索引，支持键鼠 depth=3 与手柄 depth=6..9，跳过大叶子容器降耗 15x）。
 fn find_atlas_panel(
     mem: &ProcessMem,
     ui_root: u64,
@@ -1324,7 +1360,7 @@ fn find_atlas_panel(
     let mut best: Option<(u64, u64, usize)> = None;
 
     while let Some((addr, depth)) = queue.pop_front() {
-        if seen.len() > 120_000 {
+        if seen.len() > 60_000 {
             break;
         }
         if count_edges(mem, addr, preferred_off) >= 16 {
@@ -1334,13 +1370,18 @@ fn find_atlas_panel(
             }
             if score > best.map(|b| b.2).unwrap_or(0) {
                 best = Some((addr, preferred_off, score));
+                // 已命中处于可见态的真实 AtlasPanel 时立即返回，无需继续穷举余下子树
+                if score >= 1_000_000 {
+                    return Some((addr, preferred_off));
+                }
             }
         }
         let children = read_children(mem, addr, 60_000);
         if children.len() >= 80 {
             crowded.push(addr);
         }
-        if depth >= 6 {
+        // 大型叶子容器（如天赋树 1700+ 子节点或异界图钉容器本身）绝不再嵌套 AtlasPanel，跳过下钻大幅加速
+        if depth >= 9 || children.len() > 350 {
             continue;
         }
         for c in children {

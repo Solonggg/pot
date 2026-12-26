@@ -533,7 +533,7 @@ export function AtlasHud(): JSX.Element {
     key === snap.origin.nodeKey || (gx === 8 && gy === 7)
 
   return (
-    <div className="ahud-shell">
+    <div className="ahud-shell" style={SHOT_MODE ? undefined : { opacity: snap.config.hudOpacity }}>
       <AtlasWorldOverlayCanvas snap={snap} activeMatch={activeMatch} />
 
       {!showChrome && (
