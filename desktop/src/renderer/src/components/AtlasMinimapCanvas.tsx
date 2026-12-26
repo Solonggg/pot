@@ -6,7 +6,19 @@
  * author: wangjie
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { AtlasCluster, AtlasJumpRequest, AtlasNodeRecord, AtlasSearchMatch, AtlasViewport } from '@shared/atlas-nav'
+import {
+  formatOriginCoord,
+  gridKey,
+  gridToWorld,
+  resolveAtlasOrigin,
+  worldToGrid,
+  type AtlasCluster,
+  type AtlasJumpRequest,
+  type AtlasNodeRecord,
+  type AtlasOrigin,
+  type AtlasSearchMatch,
+  type AtlasViewport
+} from '@shared/atlas-nav'
 
 interface FactionPalette {
   fill: string
@@ -123,11 +135,13 @@ export interface AtlasMinimapCanvasProps {
   searchMatches: AtlasSearchMatch[]
   activeMatchKey: string | null
   selectedPoint?: { worldX: number; worldY: number } | null
+  /** 以高地神塔庇护所为 (0, 0) 的零点坐标锚点 */
+  origin?: AtlasOrigin | null
   viewport: AtlasViewport | null
   width: number
   height: number
   showClusterLabels?: boolean
-  /** 点击小地图仅选中目标，不自动跳转；跳转必须由用户手动点「跳转」按钮触发 */
+  /** 点击小地图仅选中目标坐标点，不自动跳转；跳转必须由用户手动点「跳转」按钮触发 */
   onSelect?(req: AtlasJumpRequest): void
   className?: string
 }
@@ -141,6 +155,7 @@ export function AtlasMinimapCanvas({
   searchMatches,
   activeMatchKey,
   selectedPoint,
+  origin,
   viewport,
   width,
   height,
@@ -154,13 +169,14 @@ export function AtlasMinimapCanvas({
   const [hoverInfo, setHoverInfo] = useState<{ x: number; y: number; text: string } | null>(null)
 
   const nodeMap = useMemo(() => new Map(nodes.map((n) => [n.key, n])), [nodes])
+  const resolvedOrigin = useMemo(() => origin ?? resolveAtlasOrigin(nodes), [origin, nodes])
   // 静态坐标系仅依赖已探索节点包络，拖动游戏视口时不引起小地图缩放抖动，直接复用已绘制静态地图层
   const fit = useMemo(
     () => computeFit(nodes, width, height, showClusterLabels ? 18 : 12),
     [nodes, width, height, showClusterLabels]
   )
 
-  // 计算静态地图拓扑签名（节点数、边数、完成数、可进入数、区块数、尺寸）：签名不变则 100% 复用离屏画布
+  // 计算静态地图拓扑签名（含原点坐标）：签名不变则 100% 复用离屏画布
   const staticSig = useMemo(() => {
     let done = 0
     let acc = 0
@@ -174,6 +190,8 @@ export function AtlasMinimapCanvas({
       clusters.length,
       done,
       acc,
+      resolvedOrigin.gridX,
+      resolvedOrigin.gridY,
       Math.round(fit.minX),
       Math.round(fit.maxX),
       Math.round(fit.minY),
@@ -182,7 +200,7 @@ export function AtlasMinimapCanvas({
       height,
       showClusterLabels ? 1 : 0
     ].join(':')
-  }, [nodes, edges.length, clusters.length, fit, width, height, showClusterLabels])
+  }, [nodes, edges.length, clusters.length, resolvedOrigin.gridX, resolvedOrigin.gridY, fit, width, height, showClusterLabels])
 
   const matchByKey = useMemo(() => {
     const m = new Map<string, AtlasSearchMatch>()
@@ -254,6 +272,22 @@ export function AtlasMinimapCanvas({
           sctx.moveTo(0, y + 0.5)
           sctx.lineTo(width, y + 0.5)
           sctx.stroke()
+        }
+
+        // 以高地神塔庇护所 (0, 0) 为零点的参考坐标轴
+        const op = toCanvas(resolvedOrigin.worldX, resolvedOrigin.worldY)
+        if (op.x >= -10 && op.x <= width + 10 && op.y >= -10 && op.y <= height + 10) {
+          sctx.save()
+          sctx.strokeStyle = 'rgba(245, 198, 92, 0.22)'
+          sctx.lineWidth = 1
+          sctx.setLineDash([4, 4])
+          sctx.beginPath()
+          sctx.moveTo(op.x, 0)
+          sctx.lineTo(op.x, height)
+          sctx.moveTo(0, op.y)
+          sctx.lineTo(width, op.y)
+          sctx.stroke()
+          sctx.restore()
         }
 
         const hullPad = width > 500 ? 22 : 12
@@ -375,6 +409,36 @@ export function AtlasMinimapCanvas({
     for (const m of searchMatches) drawMarker(m)
     for (const m of highValueHideouts) drawMarker(m)
 
+    // 高地神塔庇护所 (0, 0) 零点菱形锚标
+    const originPt = toCanvas(resolvedOrigin.worldX, resolvedOrigin.worldY)
+    if (originPt.x >= -12 && originPt.x <= width + 12 && originPt.y >= -12 && originPt.y <= height + 12) {
+      const sz = width > 500 ? 6.5 : 4.8
+      ctx.save()
+      ctx.translate(originPt.x, originPt.y)
+      ctx.rotate(Math.PI / 4)
+      ctx.fillStyle = '#f5c65c'
+      ctx.strokeStyle = '#1f1607'
+      ctx.lineWidth = 1.4
+      ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz)
+      ctx.strokeRect(-sz * 0.5, -sz * 0.5, sz, sz)
+      ctx.restore()
+      if (width > 260) {
+        ctx.save()
+        ctx.font = width > 500 ? '600 10.5px "Microsoft YaHei UI", sans-serif' : '600 9px "Microsoft YaHei UI", sans-serif'
+        ctx.textAlign = 'left'
+        ctx.textBaseline = 'middle'
+        const tag = '(0,0)'
+        const tw = ctx.measureText(tag).width + 6
+        const tx = Math.min(width - tw - 4, originPt.x + sz + 3)
+        const ty = Math.max(10, Math.min(height - 10, originPt.y))
+        ctx.fillStyle = 'rgba(12, 16, 24, 0.84)'
+        ctx.fillRect(tx - 2, ty - 7, tw, 14)
+        ctx.fillStyle = '#fde68a'
+        ctx.fillText(tag, tx + 1, ty)
+        ctx.restore()
+      }
+    }
+
     // 选中待跳转目标十字靶环
     const pinPt = selectedPoint
       ? toCanvas(selectedPoint.worldX, selectedPoint.worldY)
@@ -414,6 +478,7 @@ export function AtlasMinimapCanvas({
     const cx = ((clientX - rect.left) / rect.width) * width
     const cy = ((clientY - rect.top) / rect.height) * height
 
+    // 1. 优先命中高价值藏身处 / 搜索目标 / 关注招募信标（14px 内）
     let bestMatch: { m: AtlasSearchMatch; d: number } | null = null
     for (const m of matchByKey.values()) {
       const p = toCanvas(m.worldX, m.worldY)
@@ -422,30 +487,59 @@ export function AtlasMinimapCanvas({
     }
     if (bestMatch) {
       const m = bestMatch.m
+      const coord = formatOriginCoord(m.gridX, m.gridY, resolvedOrigin)
       return {
-        target: { worldX: m.worldX, worldY: m.worldY, nodeKey: m.nodeKey, label: m.title },
-        tip: `${m.title} · ${m.clusterLabel}`
+        target: {
+          worldX: m.worldX,
+          worldY: m.worldY,
+          gridX: m.gridX,
+          gridY: m.gridY,
+          nodeKey: m.nodeKey,
+          label: `${m.title} ${coord}`
+        },
+        tip: `${m.title} ${coord} · ${m.clusterLabel}`
       }
     }
 
-    let bestCluster: { cl: AtlasCluster; d: number } | null = null
-    for (const cl of clusters) {
-      const p = toCanvas(cl.centroid.x, cl.centroid.y)
+    // 2. 精准吸附至最近的已探索真实节点坐标点（18px 内，绝不误劫持到区块空质心）
+    let bestNode: { n: AtlasNodeRecord; d: number } | null = null
+    for (const n of nodes) {
+      const p = toCanvas(n.worldX, n.worldY)
       const d = Math.hypot(p.x - cx, p.y - cy)
-      if (d <= 44 && (!bestCluster || d < bestCluster.d)) bestCluster = { cl, d }
+      if (d <= 18 && (!bestNode || d < bestNode.d)) bestNode = { n, d }
     }
-    if (bestCluster) {
-      const cl = bestCluster.cl
+    if (bestNode) {
+      const n = bestNode.n
+      const coord = formatOriginCoord(n.gridX, n.gridY, resolvedOrigin)
+      const title = n.name || n.areaId
       return {
-        target: { worldX: cl.centroid.x, worldY: cl.centroid.y, label: cl.label },
-        tip: `${cl.label} (${cl.nodeCount})`
+        target: {
+          worldX: n.worldX,
+          worldY: n.worldY,
+          gridX: n.gridX,
+          gridY: n.gridY,
+          nodeKey: n.key,
+          label: `${title} ${coord}`
+        },
+        tip: `${title} ${coord}`
       }
     }
 
+    // 3. 点击空白空洞处时反算为整数网格坐标点（相对高地神塔庇护所 (0, 0)）
     const { wx, wy } = toWorld(cx, cy)
+    const snapped = worldToGrid(wx, wy)
+    const wSnapped = gridToWorld(snapped.gx, snapped.gy)
+    const coord = formatOriginCoord(snapped.gx, snapped.gy, resolvedOrigin)
     return {
-      target: { worldX: wx, worldY: wy, label: `(${Math.round(wx)}, ${Math.round(wy)})` },
-      tip: `(${Math.round(wx)}, ${Math.round(wy)})`
+      target: {
+        worldX: wSnapped.x,
+        worldY: wSnapped.y,
+        gridX: snapped.gx,
+        gridY: snapped.gy,
+        nodeKey: gridKey(snapped.gx, snapped.gy),
+        label: coord
+      },
+      tip: coord
     }
   }
 

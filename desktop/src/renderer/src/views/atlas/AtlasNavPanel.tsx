@@ -12,7 +12,9 @@ import {
 } from '@shared/atlas-marks'
 import {
   baseTroopId,
+  formatOriginCoord,
   normalizeAtlasNavConfig,
+  resolveAtlasOrigin,
   type AtlasJumpMode,
   type AtlasJumpRequest,
   type AtlasNavConfig,
@@ -101,6 +103,7 @@ export function useAtlasNavState(config: AtlasNavConfig, lang: DisplayLang): {
       probeError: null,
       jumpState: 'idle',
       jumpMessage: null,
+      origin: resolveAtlasOrigin([], lang),
       viewport: null,
       nodes: [],
       edges: [],
@@ -697,6 +700,7 @@ export function AtlasNavSide({
               searchMatches={snap.searchMatches}
               activeMatchKey={activeMatch?.nodeKey ?? null}
               selectedPoint={selected}
+              origin={snap.origin}
               viewport={snap.viewport}
               width={334}
               height={224}
@@ -779,8 +783,10 @@ export function AtlasNavSide({
             const req: AtlasJumpRequest = {
               worldX: m.worldX,
               worldY: m.worldY,
+              gridX: m.gridX,
+              gridY: m.gridY,
               nodeKey: m.nodeKey,
-              label: m.title
+              label: `${m.title} ${formatOriginCoord(m.gridX, m.gridY, snap.origin)}`
             }
             const isActive = selected ? selected.nodeKey === m.nodeKey : activeMatch?.nodeKey === m.nodeKey
             return (

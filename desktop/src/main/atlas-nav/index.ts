@@ -20,6 +20,7 @@ import {
   indexAtlasCatalog,
   mergeAtlasGraph,
   normalizeAtlasNavConfig,
+  resolveAtlasOrigin,
   type AtlasCatalogIndex,
   type AtlasJumpRequest,
   type AtlasJumpState,
@@ -147,6 +148,7 @@ function buildSnapshot(): AtlasNavSnapshot {
   }
   const activeRoute: string[] = []
 
+  const origin = resolveAtlasOrigin(nodes, lang)
   const snap: AtlasNavSnapshot = {
     hudOpen: hudEnabled,
     probeRunning: !!probe?.running,
@@ -158,6 +160,7 @@ function buildSnapshot(): AtlasNavSnapshot {
     probeError: useDemo ? null : probeError,
     jumpState,
     jumpMessage,
+    origin,
     viewport,
     nodes,
     edges,
@@ -519,12 +522,18 @@ function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
     jumpMessage = '未附着 Path of Exile 2 客户端，无法执行跳转'
     return broadcastNow()
   }
-  // 发起跨区块拖拽跳转前立刻开启鼠标穿透，确保模拟拖拽全部落到 PoE2 游戏窗口内
+  // 发起跨区块拖拽跳转前立刻开启鼠标穿透并主动释放 HUD 前台焦点，确保 PoE2 窗口可靠获得焦点并接收拖拽
   if (hudWin && !hudWin.isDestroyed()) {
     hudWin.setIgnoreMouseEvents(true, { forward: true })
+    if (hudWin.isFocused()) hudWin.blur()
   }
-  const grid = req.nodeKey ? req.nodeKey.split(',').map(Number) : null
-  const gridPt = grid && grid.length === 2 && grid.every(Number.isFinite) ? { x: grid[0], y: grid[1] } : undefined
+  const parsedKey = req.nodeKey ? req.nodeKey.split(',').map(Number) : null
+  const gridPt =
+    typeof req.gridX === 'number' && typeof req.gridY === 'number' && Number.isFinite(req.gridX) && Number.isFinite(req.gridY)
+      ? { x: Math.round(req.gridX), y: Math.round(req.gridY) }
+      : parsedKey && parsedKey.length === 2 && parsedKey.every(Number.isFinite)
+        ? { x: parsedKey[0], y: parsedKey[1] }
+        : undefined
   jumpState = 'flying'
   jumpMessage = req.label ? `正在前往 ${req.label}…` : '正在跨区块跳转…'
   probe.sendJump(config.jumpMode, req.worldX, req.worldY, gridPt)

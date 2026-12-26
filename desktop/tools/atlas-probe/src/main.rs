@@ -101,7 +101,9 @@ fn main() {
 fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
     use jumper::{execute_jump, JumpRequest};
     use scanner::AtlasScanner;
-    use win32::{find_game_window, find_poe2_pid, is_window_foreground, ProcessMem};
+    use win32::{enable_dpi_awareness, find_game_window, find_poe2_pid, is_window_foreground, ProcessMem};
+
+    enable_dpi_awareness();
 
     let mut poll_ms = 280u64;
     let mut allow_write = false;

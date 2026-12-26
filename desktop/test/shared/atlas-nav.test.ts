@@ -21,10 +21,14 @@ import {
   DEFAULT_ATLAS_NAV_CONFIG,
   emptyAtlasGraph,
   evaluateHideoutReward,
+  formatOriginCoord,
   gridKey,
+  gridToWorld,
   indexAtlasCatalog,
   mergeAtlasGraph,
   reconstructBfsRoute,
+  resolveAtlasOrigin,
+  worldToGrid,
   type AtlasNavCatalog,
   type AtlasNodeRecord
 } from '@shared/atlas-nav'
@@ -213,5 +217,51 @@ describe('atlas-nav 领域算法', () => {
     expect(m3.reset).toBe(true)
     expect(Object.keys(m3.graph.nodes).length).toBe(60)
     expect(m3.graph.nodes['99,99']).toBeUndefined()
+  })
+
+  it('以高地神塔庇护所 G_Endgame_Town 作为 (0, 0) 原点，且世界坐标与整数网格互转无误差', () => {
+    const mk = (gx: number, gy: number, areaId: string, name: string): AtlasNodeRecord => {
+      const w = gridToWorld(gx, gy)
+      return {
+        key: gridKey(gx, gy),
+        gridX: gx,
+        gridY: gy,
+        worldX: w.x,
+        worldY: w.y,
+        worldZ: 0,
+        loaded: true,
+        areaId,
+        name,
+        biome: 0,
+        accessible: true,
+        completed: true,
+        failed: false,
+        kind: classifyNodeKind(areaId),
+        lastSeenAt: 0
+      }
+    }
+    const nodes = [
+      mk(1, 0, 'MapRiverhold', '河流堡'),
+      mk(8, 7, 'G_Endgame_Town', '高地神塔庇護所'),
+      mk(-15, 302, 'Conquerors_Endgame_Recruit', '招募前哨')
+    ]
+    const origin = resolveAtlasOrigin(nodes, 'tw')
+    expect(origin.gridX).toBe(8)
+    expect(origin.gridY).toBe(7)
+    expect(origin.nodeKey).toBe('8,7')
+    expect(formatOriginCoord(8, 7, origin)).toBe('(0, 0)')
+    expect(formatOriginCoord(1, 0, origin)).toBe('(-7, -7)')
+    expect(formatOriginCoord(-15, 302, origin)).toBe('(-23, 295)')
+
+    for (const [gx, gy] of [
+      [0, 0],
+      [8, 7],
+      [-15, 302],
+      [68, -42],
+      [-232, 149]
+    ]) {
+      const w = gridToWorld(gx, gy)
+      expect(worldToGrid(w.x, w.y)).toEqual({ gx, gy })
+    }
   })
 })

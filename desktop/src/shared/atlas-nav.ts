@@ -246,6 +246,16 @@ export interface AtlasViewport {
 
 export type AtlasJumpState = 'idle' | 'flying' | 'centering' | 'arrived' | 'aborted' | 'error'
 
+/** 异界原点坐标锚点（默认锚定高地神塔庇护所 G_Endgame_Town 作为 (0, 0) 零点） */
+export interface AtlasOrigin {
+  gridX: number
+  gridY: number
+  worldX: number
+  worldY: number
+  nodeKey: string
+  name: string
+}
+
 /** 主进程广播给桌面配置页和游戏内 HUD 的完整状态快照 */
 export interface AtlasNavSnapshot {
   hudOpen: boolean
@@ -258,6 +268,7 @@ export interface AtlasNavSnapshot {
   probeError: string | null
   jumpState: AtlasJumpState
   jumpMessage: string | null
+  origin: AtlasOrigin
   viewport: AtlasViewport | null
   nodes: AtlasNodeRecord[]
   edges: [string, string][]
@@ -276,6 +287,8 @@ export interface AtlasNavSnapshot {
 export interface AtlasJumpRequest {
   worldX: number
   worldY: number
+  gridX?: number
+  gridY?: number
   nodeKey?: string
   label?: string
 }
@@ -286,6 +299,55 @@ export const gridKey = (x: number, y: number): string => `${x},${y}`
 /** 将 PoE2 1.0 异界 45° 等距网格 (gx, gy) 转为与屏幕方向一致的世界坐标 */
 export function gridToWorld(gx: number, gy: number): { x: number; y: number } {
   return { x: (gx - gy) * 56, y: -(gx + gy) * 42 }
+}
+
+/** gridToWorld 的逆变换：由世界坐标反算最近的整数网格坐标 (gx, gy) */
+export function worldToGrid(wx: number, wy: number): { gx: number; gy: number } {
+  const u = wx / 56
+  const v = -wy / 42
+  return {
+    gx: Math.round((u + v) * 0.5),
+    gy: Math.round((v - u) * 0.5)
+  }
+}
+
+/**
+ * 解析异界原点（以高地神塔庇护所 G_Endgame_Town 为 (0, 0) 零点坐标）：
+ * - 优先命中 areaId === 'G_Endgame_Town'；
+ * - 其次匹配名称含高地神塔庇护所 / Ziggurat Refuge；
+ * - 无匹配时回退至 (0, 0) 默认原点。
+ */
+export function resolveAtlasOrigin(nodes: AtlasNodeRecord[], lang: 'cn' | 'tw' | 'en' = 'cn'): AtlasOrigin {
+  const defaultName = lang === 'en' ? 'Ziggurat Refuge' : lang === 'tw' ? '高地神塔庇護所' : '高地神塔庇护所'
+  const exact =
+    nodes.find((n) => n.areaId === 'G_Endgame_Town') ??
+    nodes.find((n) => /高地神塔庇[护護]所|ziggurat refuge/i.test(n.name))
+  if (exact) {
+    return {
+      gridX: exact.gridX,
+      gridY: exact.gridY,
+      worldX: exact.worldX,
+      worldY: exact.worldY,
+      nodeKey: exact.key,
+      name: exact.name || defaultName
+    }
+  }
+  const w = gridToWorld(0, 0)
+  return {
+    gridX: 0,
+    gridY: 0,
+    worldX: w.x,
+    worldY: w.y,
+    nodeKey: gridKey(0, 0),
+    name: defaultName
+  }
+}
+
+/** 格式化以高地神塔庇护所为 (0, 0) 的相对网格坐标 */
+export function formatOriginCoord(gridX: number, gridY: number, origin: AtlasOrigin): string {
+  const rx = gridX - origin.gridX
+  const ry = gridY - origin.gridY
+  return `(${rx}, ${ry})`
 }
 
 /** 去重基础兵种 ID（移除 Veteran / Elite 后缀） */
@@ -1089,8 +1151,8 @@ export function buildDemoAtlasGraph(catalog: AtlasNavCatalog): {
   })
 
   const nodes: AtlasNodeRecord[] = [
-    // 中央主区块
-    mk(0, 0, 2200, 1500, 'Conquerors_Castle_Unclaimed', '最后堡垒', { accessible: true }),
+    // 中央主区块（以高地神塔庇护所 G_Endgame_Town 作为 (0, 0) 零点坐标）
+    mk(0, 0, 2200, 1500, 'G_Endgame_Town', '高地神塔庇护所', { accessible: true, completed: true }),
     mk(-2, -1, 2020, 1440, 'MapRiverside', '河畔', { accessible: true }),
     mk(2, -1, 2380, 1430, 'MapHiddenGrotto', '隐蔽洞穴', { accessible: true }),
     mk(-4, -2, 1890, 1360, 'Conquerors_Endgame_Recruit', '招募据点', { accessible: true, recruitRow: exVet, recruitUnits: 5 }),

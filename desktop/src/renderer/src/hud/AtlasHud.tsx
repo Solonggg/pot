@@ -8,11 +8,12 @@
  * author: wangjie
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type {
-  AtlasJumpRequest,
-  AtlasNavSnapshot,
-  AtlasSearchMatch,
-  AtlasSearchMode
+import {
+  formatOriginCoord,
+  type AtlasJumpRequest,
+  type AtlasNavSnapshot,
+  type AtlasSearchMatch,
+  type AtlasSearchMode
 } from '@shared/atlas-nav'
 import { AtlasMinimapCanvas } from '../components/AtlasMinimapCanvas'
 
@@ -53,7 +54,7 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     jump: '跳转',
     abort: '停止',
     fullscreen: '全屏小地图 (M)',
-    home: '主区块 (H)',
+    home: '高地神塔庇护所 (0,0) (H)',
     close: '关闭悬浮层',
     demoTag: '演示模式',
     waitingAtlas: '等待进入 PoE2 异界界面…',
@@ -74,7 +75,7 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     jump: '跳轉',
     abort: '停止',
     fullscreen: '全螢幕小地圖 (M)',
-    home: '主區塊 (H)',
+    home: '高地神塔庇護所 (0,0) (H)',
     close: '關閉懸浮層',
     demoTag: '演示模式',
     waitingAtlas: '等待開啟 PoE2 異界介面…',
@@ -95,7 +96,7 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     jump: 'Jump',
     abort: 'Stop',
     fullscreen: 'Fullscreen Map (M)',
-    home: 'Main Hub (H)',
+    home: 'Ziggurat Refuge (0,0) (H)',
     close: 'Close HUD',
     demoTag: 'Demo',
     waitingAtlas: 'Waiting for PoE2 Atlas screen…',
@@ -388,9 +389,16 @@ export function AtlasHud(): JSX.Element {
       } else if (e.key === ']') {
         setPinnedTarget(null)
         void window.pot?.atlasNav?.stepMatch(1, false)
-      } else if ((e.key === 'h' || e.key === 'H') && snap?.clusters[0]) {
-        const home = snap.clusters[0]
-        setPinnedTarget({ worldX: home.centroid.x, worldY: home.centroid.y, label: home.label })
+      } else if ((e.key === 'h' || e.key === 'H') && snap?.origin) {
+        const o = snap.origin
+        setPinnedTarget({
+          worldX: o.worldX,
+          worldY: o.worldY,
+          gridX: o.gridX,
+          gridY: o.gridY,
+          nodeKey: o.nodeKey,
+          label: `${o.name} (0, 0)`
+        })
       }
     }
     window.addEventListener('keydown', onKey)
@@ -421,8 +429,10 @@ export function AtlasHud(): JSX.Element {
     return {
       worldX: activeMatch.worldX,
       worldY: activeMatch.worldY,
+      gridX: activeMatch.gridX,
+      gridY: activeMatch.gridY,
       nodeKey: activeMatch.nodeKey,
-      label: activeMatch.title
+      label: snap ? `${activeMatch.title} ${formatOriginCoord(activeMatch.gridX, activeMatch.gridY, snap.origin)}` : activeMatch.title
     }
   }, [pinnedTarget, activeMatch])
 
@@ -571,8 +581,10 @@ export function AtlasHud(): JSX.Element {
                   const req: AtlasJumpRequest = {
                     worldX: m.worldX,
                     worldY: m.worldY,
+                    gridX: m.gridX,
+                    gridY: m.gridY,
                     nodeKey: m.nodeKey,
-                    label: m.title
+                    label: `${m.title} ${formatOriginCoord(m.gridX, m.gridY, snap.origin)}`
                   }
                   const isSel = pinnedTarget ? pinnedTarget.nodeKey === m.nodeKey : idx === snap.activeMatchIndex
                   return (
@@ -639,8 +651,10 @@ export function AtlasHud(): JSX.Element {
                   const req: AtlasJumpRequest = {
                     worldX: h.worldX,
                     worldY: h.worldY,
+                    gridX: h.gridX,
+                    gridY: h.gridY,
                     nodeKey: h.nodeKey,
-                    label: h.title
+                    label: `${h.title} ${formatOriginCoord(h.gridX, h.gridY, snap.origin)}`
                   }
                   return (
                     <div
@@ -693,8 +707,15 @@ export function AtlasHud(): JSX.Element {
                     className="ahud-mini-btn"
                     title={copy.home}
                     onClick={() => {
-                      const home = snap.clusters[0]
-                      if (home) setPinnedTarget({ worldX: home.centroid.x, worldY: home.centroid.y, label: home.label })
+                      const o = snap.origin
+                      setPinnedTarget({
+                        worldX: o.worldX,
+                        worldY: o.worldY,
+                        gridX: o.gridX,
+                        gridY: o.gridY,
+                        nodeKey: o.nodeKey,
+                        label: `${o.name} (0, 0)`
+                      })
                     }}
                   >
                     H
@@ -718,6 +739,7 @@ export function AtlasHud(): JSX.Element {
                 searchMatches={snap.searchMatches}
                 activeMatchKey={activeMatch?.nodeKey ?? null}
                 selectedPoint={pinnedTarget}
+                origin={snap.origin}
                 viewport={snap.viewport}
                 width={miniW}
                 height={miniH}

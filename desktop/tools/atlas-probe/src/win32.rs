@@ -127,6 +127,9 @@ extern "system" {
         written: *mut usize,
     ) -> i32;
     fn CloseHandle(h: Handle) -> i32;
+    fn GetCurrentThreadId() -> u32;
+    fn GetModuleHandleA(name: *const u8) -> Handle;
+    fn GetProcAddress(module: Handle, proc_name: *const u8) -> *const c_void;
 }
 
 #[link(name = "user32")]
@@ -140,8 +143,30 @@ extern "system" {
     fn SendInput(c_inputs: u32, p_inputs: *const Input, cb_size: i32) -> u32;
     fn GetAsyncKeyState(vkey: i32) -> i16;
     fn SetForegroundWindow(hwnd: Hwnd) -> i32;
+    fn BringWindowToTop(hwnd: Hwnd) -> i32;
     fn GetForegroundWindow() -> Hwnd;
+    fn AttachThreadInput(id_attach: u32, id_attach_to: u32, attach: i32) -> i32;
     fn GetCursorPos(pt: *mut Point) -> i32;
+    fn SetProcessDPIAware() -> i32;
+}
+
+/// 启用 Per-Monitor V2 DPI 感知：确保 4K/150% 等缩放环境下 GetClientRect、GetSystemMetrics、
+/// GetCursorPos 与 SendInput 全部使用统一物理像素坐标，彻底消除 1.5x 偏移与误判中止。
+pub fn enable_dpi_awareness() {
+    unsafe {
+        let user32 = GetModuleHandleA(b"user32.dll\0".as_ptr());
+        if !user32.is_null() {
+            let p = GetProcAddress(user32, b"SetProcessDpiAwarenessContext\0".as_ptr());
+            if !p.is_null() {
+                let func: extern "system" fn(isize) -> i32 = std::mem::transmute(p);
+                // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4
+                if func(-4) != 0 {
+                    return;
+                }
+            }
+        }
+        let _ = SetProcessDPIAware();
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -417,8 +442,31 @@ pub fn find_game_window(pid: u32) -> Option<(Hwnd, ClientRectScreen)> {
 }
 
 pub fn focus_window(hwnd: Hwnd) {
-    if !hwnd.is_null() {
-        unsafe { SetForegroundWindow(hwnd) };
+    if hwnd.is_null() {
+        return;
+    }
+    unsafe {
+        if GetForegroundWindow() == hwnd {
+            return;
+        }
+        let fg = GetForegroundWindow();
+        let cur_tid = GetCurrentThreadId();
+        let fg_tid = if !fg.is_null() {
+            GetWindowThreadProcessId(fg, null_mut())
+        } else {
+            0
+        };
+        let target_tid = GetWindowThreadProcessId(hwnd, null_mut());
+        let attached_fg = fg_tid != 0 && fg_tid != cur_tid && AttachThreadInput(cur_tid, fg_tid, 1) != 0;
+        let attached_tgt = target_tid != 0 && target_tid != cur_tid && AttachThreadInput(cur_tid, target_tid, 1) != 0;
+        BringWindowToTop(hwnd);
+        SetForegroundWindow(hwnd);
+        if attached_tgt {
+            AttachThreadInput(cur_tid, target_tid, 0);
+        }
+        if attached_fg {
+            AttachThreadInput(cur_tid, fg_tid, 0);
+        }
     }
 }
 
@@ -477,17 +525,17 @@ fn send_mouse(sx: i32, sy: i32, flags: u32) {
 /// 在游戏中央安全区执行单段平滑左键拖拽（从 (x0, y0) 拖到 (x1, y1)）。
 /// 任何一步检测到 Esc、右键或用户手动抢移鼠标即立刻抬起左键并返回 false。
 pub fn drag_stroke(x0: i32, y0: i32, x1: i32, y1: i32, steps: usize) -> bool {
-    let n = steps.clamp(4, 14);
+    let n = steps.clamp(5, 16);
     if is_escape_down() || is_right_mouse_down() {
         return false;
     }
     send_mouse(x0, y0, MOUSEEVENTF_MOVE);
-    thread::sleep(Duration::from_millis(6));
+    thread::sleep(Duration::from_millis(12));
     if is_escape_down() || is_right_mouse_down() {
         return false;
     }
     send_mouse(x0, y0, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTDOWN);
-    thread::sleep(Duration::from_millis(8));
+    thread::sleep(Duration::from_millis(14));
     let mut last_x = x0;
     let mut last_y = y0;
     for i in 1..=n {
@@ -495,11 +543,13 @@ pub fn drag_stroke(x0: i32, y0: i32, x1: i32, y1: i32, steps: usize) -> bool {
             send_mouse(last_x, last_y, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
             return false;
         }
-        // 检测用户手动大幅移动鼠标（与上一步预期位置偏离 > 45px 立即停止放手）
-        if let Some((mx, my)) = get_cursor_pos() {
-            if (mx - last_x).abs() > 45 || (my - last_y).abs() > 45 {
-                send_mouse(mx, my, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
-                return false;
+        // 在统一物理像素坐标系下检测用户手动大幅抢移鼠标（> 90px 立即松手终止）
+        if i >= 2 {
+            if let Some((mx, my)) = get_cursor_pos() {
+                if (mx - last_x).abs() > 90 || (my - last_y).abs() > 90 {
+                    send_mouse(mx, my, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
+                    return false;
+                }
             }
         }
         let t = (i as f32) / (n as f32);
@@ -508,9 +558,10 @@ pub fn drag_stroke(x0: i32, y0: i32, x1: i32, y1: i32, steps: usize) -> bool {
         send_mouse(cx, cy, MOUSEEVENTF_MOVE);
         last_x = cx;
         last_y = cy;
-        thread::sleep(Duration::from_millis(4));
+        thread::sleep(Duration::from_millis(6));
     }
+    thread::sleep(Duration::from_millis(8));
     send_mouse(x1, y1, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
-    thread::sleep(Duration::from_millis(18));
+    thread::sleep(Duration::from_millis(24));
     true
 }

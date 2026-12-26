@@ -130,6 +130,18 @@ impl Affine2D {
     pub fn delta_world_to_screen(&self, dwx: f32, dwy: f32) -> (f32, f32) {
         (self.a11 * dwx + self.a12 * dwy, self.a21 * dwx + self.a22 * dwy)
     }
+
+    /// 给定屏幕像素位移向量 (dsx, dsy)，返回对应的世界位移向量（用于跨空洞航位推算）
+    pub fn screen_delta_to_world(&self, dsx: f32, dsy: f32) -> Option<(f32, f32)> {
+        let det = self.a11 * self.a22 - self.a12 * self.a21;
+        if det.abs() < 1e-8 {
+            return None;
+        }
+        Some((
+            (self.a22 * dsx - self.a12 * dsy) / det,
+            (-self.a21 * dsx + self.a11 * dsy) / det,
+        ))
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -198,6 +210,8 @@ pub struct AtlasScanner {
     name_cache: HashMap<u64, Option<(String, String)>>,
     /// 缓存轻量节点句柄 (element, gx, gy, wx, wy)，供跨区跳转期间 <5ms 高速采样视口与目标屏坐标
     node_handles: Vec<(u64, i32, i32, f32, f32)>,
+    /// 最近一次有效拟合的仿射矩阵（跨无节点空洞时用于航位推算，绝不中途报错中止）
+    pub last_affine: Option<Affine2D>,
     pub last_status: String,
 }
 
@@ -215,6 +229,7 @@ impl AtlasScanner {
             aob_scanned: false,
             name_cache: HashMap::new(),
             node_handles: Vec::new(),
+            last_affine: None,
             last_status: "waiting".to_string(),
         }
     }
@@ -229,9 +244,13 @@ impl AtlasScanner {
         self.aob_scanned = false;
         self.name_cache.clear();
         self.node_handles.clear();
+        self.last_affine = None;
     }
 
-    /// 跨区跳转专用轻量视口采样（不重读全量边/招募/藏身处，单步耗时 ~3-8ms，避免 3000+ 节点拖慢跳转收敛）。
+    /// 跨区跳转专用轻量视口采样：
+    ///   - 优先从缓存节点句柄做 O(1) 采样；
+    ///   - 若进入新区块或缓存不足，直接轻量重扫 AtlasPanel 子元素的 Grid+屏幕投影（不读名称/边/招募表，耗时 <12ms），
+    ///     彻底解决跨越空洞后找不到新区块节点的问题。
     pub fn scan_fast_viewport(
         &mut self,
         mem: &ProcessMem,
@@ -248,78 +267,81 @@ impl AtlasScanner {
         let sw = rect.w as f32;
         let sh = rect.h as f32;
 
-        // 若缓存节点句柄为空，回退完整扫一次以建立句柄表
-        if self.node_handles.is_empty() {
-            let full = self.scan(mem, rect);
-            let target_screen = target_grid.and_then(|(tx, ty)| {
-                full.nodes
-                    .iter()
-                    .find(|n| n.grid_x == tx && n.grid_y == ty)
-                    .and_then(|n| n.screen_x.zip(n.screen_y))
-            });
-            return FastViewportSample {
-                atlas_open: full.atlas_open,
-                viewport: full.viewport,
-                target_screen,
-            };
-        }
-
-        let mut pairs: Vec<(f32, f32, f32, f32)> = Vec::with_capacity(64);
-        let mut target_screen = None;
-        let mut found_target = false;
-
-        for &(el, gx, gy, wx, wy) in &self.node_handles {
-            if let Some((tx, ty)) = target_grid {
-                if gx == tx && gy == ty {
-                    found_target = true;
-                    // 校验池化元素仍属于目标网格
-                    let mut g = [0u8; 8];
-                    if mem.read_bytes(el + NODE_GRID_X_OFF, &mut g) {
-                        let rgx = i32::from_le_bytes(g[0..4].try_into().unwrap());
-                        let rgy = i32::from_le_bytes(g[4..8].try_into().unwrap());
-                        if rgx == tx && rgy == ty {
-                            target_screen = project_ui_center(mem, el, sw, sh);
-                        }
-                    }
-                }
-            }
-            if pairs.len() >= 48 && (target_grid.is_none() || found_target) {
-                break;
-            }
-            if pairs.len() < 48 {
-                if let Some((sx, sy)) = project_ui_center(mem, el, sw, sh) {
-                    if sx >= sw * 0.08 && sx <= sw * 0.92 && sy >= sh * 0.08 && sy <= sh * 0.92 {
-                        // 校验池化节点坐标未被游戏复用
+        let sample_from_handles = |handles: &[(u64, i32, i32, f32, f32)]| -> (Vec<(f32, f32, f32, f32)>, Option<(f32, f32)>, bool) {
+            let mut pairs: Vec<(f32, f32, f32, f32)> = Vec::with_capacity(64);
+            let mut target_screen = None;
+            let mut found_target = false;
+            for &(el, gx, gy, wx, wy) in handles {
+                if let Some((tx, ty)) = target_grid {
+                    if gx == tx && gy == ty {
+                        found_target = true;
                         let mut g = [0u8; 8];
                         if mem.read_bytes(el + NODE_GRID_X_OFF, &mut g) {
                             let rgx = i32::from_le_bytes(g[0..4].try_into().unwrap());
                             let rgy = i32::from_le_bytes(g[4..8].try_into().unwrap());
-                            if rgx == gx && rgy == gy {
-                                pairs.push((wx, wy, sx, sy));
+                            if rgx == tx && rgy == ty {
+                                target_screen = project_ui_center(mem, el, sw, sh);
+                            }
+                        }
+                    }
+                }
+                if pairs.len() >= 48 && (target_grid.is_none() || found_target) {
+                    break;
+                }
+                if pairs.len() < 48 {
+                    if let Some((sx, sy)) = project_ui_center(mem, el, sw, sh) {
+                        if sx >= sw * 0.06 && sx <= sw * 0.94 && sy >= sh * 0.06 && sy <= sh * 0.94 {
+                            let mut g = [0u8; 8];
+                            if mem.read_bytes(el + NODE_GRID_X_OFF, &mut g) {
+                                let rgx = i32::from_le_bytes(g[0..4].try_into().unwrap());
+                                let rgy = i32::from_le_bytes(g[4..8].try_into().unwrap());
+                                if rgx == gx && rgy == gy {
+                                    pairs.push((wx, wy, sx, sy));
+                                }
                             }
                         }
                     }
                 }
             }
-        }
+            (pairs, target_screen, found_target)
+        };
 
-        // 若目标节点之前尚未流式加载、或屏幕内样本不足，刷新一次完整扫描
-        if pairs.len() < 8 || (target_grid.is_some() && !found_target) {
-            let full = self.scan(mem, rect);
-            let ts = target_grid.and_then(|(tx, ty)| {
-                full.nodes
-                    .iter()
-                    .find(|n| n.grid_x == tx && n.grid_y == ty)
-                    .and_then(|n| n.screen_x.zip(n.screen_y))
-            });
-            return FastViewportSample {
-                atlas_open: full.atlas_open,
-                viewport: full.viewport,
-                target_screen: ts,
-            };
+        let (mut pairs, mut target_screen, mut found_target) = sample_from_handles(&self.node_handles);
+
+        // 若屏幕内样本不足或目标尚未在句柄表中，轻量重扫全部 AtlasPanel 子元素 Grid（不读字符串/招募/藏身处）
+        if pairs.len() < 6 || (target_grid.is_some() && !found_target) {
+            let children = read_children(mem, self.panel_addr, 60_000);
+            let mut refreshed = Vec::with_capacity(children.len());
+            let mut gbuf = [0u8; 8];
+            for el in children {
+                if !mem.read_bytes(el + NODE_GRID_X_OFF, &mut gbuf) {
+                    continue;
+                }
+                let gx = i32::from_le_bytes(gbuf[0..4].try_into().unwrap());
+                let gy = i32::from_le_bytes(gbuf[4..8].try_into().unwrap());
+                if !in_grid(gx) || !in_grid(gy) || (gx == 0 && gy == 0 && mem.read_ptr(el + NODE_NAME_ROW_OFF).is_none()) {
+                    continue;
+                }
+                if mem.read_ptr(el + NODE_NAME_ROW_OFF).is_none() {
+                    continue;
+                }
+                let (wx, wy) = grid_to_world(gx, gy);
+                refreshed.push((el, gx, gy, wx, wy));
+            }
+            if !refreshed.is_empty() {
+                self.node_handles = refreshed;
+                let res = sample_from_handles(&self.node_handles);
+                pairs = res.0;
+                target_screen = res.1;
+                found_target = res.2;
+            }
         }
+        let _ = found_target;
 
         let affine = fit_pairs_robust(pairs);
+        if let Some(af) = affine {
+            self.last_affine = Some(af);
+        }
         let viewport = affine.and_then(|af| compute_viewport_from_affine(af, rect));
         FastViewportSample {
             atlas_open: true,
@@ -431,6 +453,9 @@ impl AtlasScanner {
 
         // 鲁棒 2D 仿射拟合（仅使用位于屏幕中央区域内的可见节点，规避 12.15 远处倒置投影）
         let affine = fit_world_to_screen(&nodes, rect.w as f32, rect.h as f32);
+        if let Some(af) = affine {
+            self.last_affine = Some(af);
+        }
         let viewport = affine.and_then(|af| compute_viewport_from_affine(af, rect));
 
         self.last_status = format!("atlas={} nodes / {} edges", nodes.len(), edges.len());
@@ -1168,10 +1193,13 @@ pub fn fit_world_to_screen(nodes: &[LiveNode], sw: f32, sh: f32) -> Option<Affin
 }
 
 fn fit_pairs_robust(pairs: Vec<(f32, f32, f32, f32)>) -> Option<Affine2D> {
-    if pairs.len() < 6 {
+    if pairs.len() < 4 {
         return None;
     }
     let first = solve_affine(&pairs)?;
+    if pairs.len() < 6 {
+        return Some(first);
+    }
     let mut res: Vec<f32> = pairs
         .iter()
         .map(|&(wx, wy, sx, sy)| {
