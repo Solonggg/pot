@@ -195,8 +195,8 @@ export function conquerorsHighlightEpk(): { path: string; data: Buffer } {
  */
 export function buildConquerorsPinAo(ao: Buffer, kind: ConquerorsBeamKind): Buffer {
   const text = decodeUtf16(ao)
-  const coin = text.match(/MapCoin01[^"'\s]*/)
-  if (coin) return cleanPillarPinAo(kind, coin[0])
+  const coin = text.match(/= "([^"]*MapCoin01_[^"]*)"/)
+  if (coin) return cleanPillarPinAo(kind, coin[1])
   return attachCustomBeacon(ao, CONQ_BEAM_SPECS[kind].aoPath)
 }
 

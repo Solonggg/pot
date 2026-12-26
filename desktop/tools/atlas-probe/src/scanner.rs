@@ -42,12 +42,21 @@ const CONTAINER_PANEL_OFF: u64 = 0x3E8;
 const SCENE_TYPE_HOLDER_OFF: u64 = 0xA8;
 const SCENE_TYPE_ID_OFF: u64 = 0x1B4;
 const SCENE_TYPE_ATLAS: u32 = 0x23;
+const SCENE_ZOOM_OFF: u64 = 0x197C;
 const SCENE_CAM_OBJ_OFF: u64 = 0x1988;
 const CAM_OBJ_STATE_OFF: u64 = 0x98;
 const CAM_POS_Z_OFF: u64 = 0x4B0;
 const CAM_POS_X_OFF: u64 = 0x4B4;
 const CAM_DIRTY_OFF: u64 = 0x448;
 pub const GRID_TO_CAM_SCALE: f32 = 500.0;
+
+#[derive(Clone, Copy, Debug)]
+pub struct CameraAddrs {
+    pub pos_addr: u64,
+    pub z_addr: u64,
+    pub dirty_addr: u64,
+    pub zoom_addr: u64,
+}
 
 const DEFAULT_EDGES_OFF: u64 = 0x648;
 const EDGE_STRIDE: usize = 20;
@@ -228,8 +237,7 @@ pub struct AtlasScanner {
     pub recruit_idx_offset: Option<u64>,
     pub recruit_table_offset: Option<u64>,
     pub hideout_table_offset: u64,
-    pub camera_pan_addr: Option<u64>,
-    pub camera_dirty_addr: Option<u64>,
+    pub camera_addrs: Option<CameraAddrs>,
     pub last_world_size: (f32, f32),
     /// 缓存静态 .text AOB 匹配到的 GameStates 全局槽位，避免登录/加载界面每轮重扫 70MB 代码段
     game_states_slots: Vec<u64>,
@@ -251,8 +259,7 @@ impl AtlasScanner {
             recruit_idx_offset: None,
             recruit_table_offset: None,
             hideout_table_offset: 0x400,
-            camera_pan_addr: None,
-            camera_dirty_addr: None,
+            camera_addrs: None,
             last_world_size: (1800.0, 1000.0),
             game_states_slots: Vec::new(),
             aob_scanned: false,
@@ -268,8 +275,7 @@ impl AtlasScanner {
         self.panel_addr = 0;
         self.recruit_idx_offset = None;
         self.recruit_table_offset = None;
-        self.camera_pan_addr = None;
-        self.camera_dirty_addr = None;
+        self.camera_addrs = None;
         self.last_world_size = (1800.0, 1000.0);
         self.game_states_slots.clear();
         self.aob_scanned = false;
@@ -278,16 +284,15 @@ impl AtlasScanner {
         self.last_affine = None;
     }
 
-    /// 沿着 PoE2 1.0 官方 3D WorldMap 相机链定位实时相机坐标 (CameraPosX/Y) 与刷新脏标记 (CameraDirty)，
+    /// 沿着 PoE2 1.0 官方 3D WorldMap 相机链定位实时相机坐标 (CameraPosX/Y/Z)、刷新脏标记 (CameraDirty) 与场景缩放 (Zoom)，
     /// 附带严格金丝雀校验（坐标有界、Z 高度合理、与可见节点均值或 Atlas 场景类型码 0x23 一致）。
     pub fn resolve_camera_addrs(
         &mut self,
         mem: &ProcessMem,
         visible_grid_hint: Option<(f32, f32)>,
-    ) -> Option<(u64, u64)> {
+    ) -> Option<CameraAddrs> {
         if self.panel_addr == 0 {
-            self.camera_pan_addr = None;
-            self.camera_dirty_addr = None;
+            self.camera_addrs = None;
             return None;
         }
         const MAX_CAM_ABS: f32 = 10_000.0 * GRID_TO_CAM_SCALE;
@@ -308,12 +313,11 @@ impl AtlasScanner {
             true
         };
 
-        if let (Some(pos), Some(dirty)) = (self.camera_pan_addr, self.camera_dirty_addr) {
-            if check_cam(pos, visible_grid_hint) {
-                return Some((pos, dirty));
+        if let Some(addrs) = self.camera_addrs {
+            if check_cam(addrs.pos_addr, visible_grid_hint) {
+                return Some(addrs);
             }
-            self.camera_pan_addr = None;
-            self.camera_dirty_addr = None;
+            self.camera_addrs = None;
         }
 
         // 优先直接查 AtlasPanel + 0x318，同时兼容容器子指针 +0x3E8 与父节点防御性兜底
@@ -341,9 +345,11 @@ impl AtlasScanner {
                 continue;
             };
             let pos_addr = cam_state + CAM_POS_X_OFF;
+            let z_addr = cam_state + CAM_POS_Z_OFF;
             let dirty_addr = cam_state + CAM_DIRTY_OFF;
+            let zoom_addr = scene + SCENE_ZOOM_OFF;
             let z_ok = mem
-                .read_f32(cam_state + CAM_POS_Z_OFF)
+                .read_f32(z_addr)
                 .map(|z| z.abs() <= 500_000.0)
                 .unwrap_or(false);
             if !z_ok || !check_cam(pos_addr, visible_grid_hint) {
@@ -360,17 +366,22 @@ impl AtlasScanner {
                     continue;
                 }
             }
-            self.camera_pan_addr = Some(pos_addr);
-            self.camera_dirty_addr = Some(dirty_addr);
-            return Some((pos_addr, dirty_addr));
+            let addrs = CameraAddrs {
+                pos_addr,
+                z_addr,
+                dirty_addr,
+                zoom_addr,
+            };
+            self.camera_addrs = Some(addrs);
+            return Some(addrs);
         }
         None
     }
 
     /// 纯只读读取 PoE2 3D 异界相机的实时精确网格坐标 (gx, gy)，即使镜头悬停在无节点的黑色空洞上方也精确可用。
     pub fn read_camera_grid(&mut self, mem: &ProcessMem) -> Option<(f32, f32)> {
-        let (pos_addr, _) = self.resolve_camera_addrs(mem, None)?;
-        let (cx, cy) = mem.read_f32_pair(pos_addr)?;
+        let addrs = self.resolve_camera_addrs(mem, None)?;
+        let (cx, cy) = mem.read_f32_pair(addrs.pos_addr)?;
         Some((cx / GRID_TO_CAM_SCALE, cy / GRID_TO_CAM_SCALE))
     }
 
@@ -528,8 +539,7 @@ impl AtlasScanner {
         if !cached_ok {
             if let Some((panel, off)) = find_atlas_panel(mem, self.ui_root, self.edges_offset, &mut self.name_cache) {
                 if self.panel_addr != panel {
-                    self.camera_pan_addr = None;
-                    self.camera_dirty_addr = None;
+                    self.camera_addrs = None;
                 }
                 self.panel_addr = panel;
                 self.edges_offset = off;

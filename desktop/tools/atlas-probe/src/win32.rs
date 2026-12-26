@@ -27,6 +27,7 @@ const INPUT_MOUSE: u32 = 0;
 const MOUSEEVENTF_MOVE: u32 = 0x0001;
 const MOUSEEVENTF_LEFTDOWN: u32 = 0x0002;
 const MOUSEEVENTF_LEFTUP: u32 = 0x0004;
+const MOUSEEVENTF_WHEEL: u32 = 0x0800;
 const MOUSEEVENTF_ABSOLUTE: u32 = 0x8000;
 const MOUSEEVENTF_VIRTUALDESK: u32 = 0x4000;
 
@@ -284,6 +285,24 @@ impl ProcessMem {
 
     pub fn write_u32(&self, addr: u64, val: u32) -> bool {
         if !self.allow_write || addr < 0x10000 {
+            return false;
+        }
+        let b = val.to_le_bytes();
+        let mut wrote: usize = 0;
+        let ok = unsafe {
+            WriteProcessMemory(
+                self.handle,
+                addr as *mut c_void,
+                b.as_ptr() as *const c_void,
+                b.len(),
+                &mut wrote,
+            )
+        };
+        ok != 0 && wrote == b.len()
+    }
+
+    pub fn write_f32(&self, addr: u64, val: f32) -> bool {
+        if !self.allow_write || !val.is_finite() || addr < 0x10000 {
             return false;
         }
         let b = val.to_le_bytes();
@@ -572,6 +591,45 @@ fn send_mouse(sx: i32, sy: i32, flags: u32) {
         },
     };
     unsafe { SendInput(1, &input, size_of::<Input>() as i32) };
+}
+
+pub fn move_cursor_abs(sx: i32, sy: i32) {
+    send_mouse(sx, sy, MOUSEEVENTF_MOVE);
+}
+
+/// 将指针移至游戏视口安全点并发送单格滚轮事件，用于触发 PoE2 原生 `SetZoom -> PanMap -> StreamAroundCam`，
+/// 绝不触发左键点击，因此不会误点任何地图图钉。
+pub fn send_mouse_wheel(sx: i32, sy: i32, wheel_delta: i32) {
+    let (dx, dy) = abs_coords(sx, sy);
+    let inputs = [
+        Input {
+            r#type: INPUT_MOUSE,
+            u: InputUnion {
+                mi: MouseInput {
+                    dx,
+                    dy,
+                    mouse_data: 0,
+                    dw_flags: MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK,
+                    time: 0,
+                    dw_extra_info: 0,
+                },
+            },
+        },
+        Input {
+            r#type: INPUT_MOUSE,
+            u: InputUnion {
+                mi: MouseInput {
+                    dx,
+                    dy,
+                    mouse_data: wheel_delta as u32,
+                    dw_flags: MOUSEEVENTF_WHEEL,
+                    time: 0,
+                    dw_extra_info: 0,
+                },
+            },
+        },
+    ];
+    unsafe { SendInput(inputs.len() as u32, inputs.as_ptr(), size_of::<Input>() as i32) };
 }
 
 /// 在游戏中央安全区执行单段平滑左键拖拽（从 (x0, y0) 拖到 (x1, y1)）。

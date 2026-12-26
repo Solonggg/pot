@@ -2,9 +2,10 @@
 //!   1. `camera-write`（标签式镜头直跳）：
 //!      - 完全复刻 PoE2 1.0 原生地图标签点击后的平滑镜头飞行曲线（`0x140DC2320` 二次缓入缓出）：
 //!        沿 `AtlasPanel +0x318 -> WorldMapScene +0x1988 -> CameraObj +0x98 -> CameraState`
-//!        平滑插值写入 `CameraPosX = gx * 500.0`、`CameraPosY = gy * 500.0` 并置 `CameraDirty(+0x448) = 0`；
-//!      - 游戏每帧 `WorldMapContainer::Update` (`0x140D12A10 -> 0x140D2DFF0`) 会自动流式加载目标孤岛地形与图钉；
-//!      - 兼容鼠标键盘与 PlayStation/Xbox 手柄模式（手柄模式下鼠标拖拽会被游戏忽略，标签式镜头直跳依然秒达）。
+//!        平滑插值写入 `CameraPosX = gx * 500.0`、`CameraPosY = gy * 500.0`、`CameraPosZ = 0.0` 并置 `CameraDirty(+0x448) = 0`；
+//!      - 抵达后在游戏视口安全中区发送零点击的滚轮往返微扰（±1 格，复原原始缩放），触发 PoE2 原生
+//!        `SetZoom (0x140D5DB20) -> PanMap (0x140D5DE90) -> UpdateCam (0x140D12A10) -> StreamAroundCam (0x140D2DFF0)`，
+//!        立刻向服务端请求流式加载目标孤岛地形与图钉，随后再次精准锁定 `(dest_x, dest_y)` 并复原鼠标指针位置。
 //!   2. `safe-drag`（纯只读闭环拖拽）：
 //!      - 启动前先等待物理左键释放（避免 HUD 点击松手事件渗入游戏），切换前台焦点后稳定 60ms；
 //!      - 全程通过纯只读 3D 相机坐标 `read_camera_grid` 实时闭环追踪镜头精确位置，横跨无节点黑色空洞零漂移；
@@ -22,8 +23,9 @@ use crate::scanner::{
     grid_to_world_f32, world_to_grid_f32, Affine2D, AtlasScanner, GRID_TO_CAM_SCALE,
 };
 use crate::win32::{
-    drag_stroke, focus_window, is_escape_down, is_right_mouse_down, is_window_foreground,
-    wait_left_mouse_up, ClientRectScreen, Hwnd, ProcessMem,
+    drag_stroke, focus_window, get_cursor_pos, is_escape_down, is_right_mouse_down,
+    is_window_foreground, move_cursor_abs, send_mouse_wheel, wait_left_mouse_up, ClientRectScreen,
+    Hwnd, ProcessMem,
 };
 
 #[derive(Clone, Debug)]
@@ -117,14 +119,25 @@ fn execute_bookmark_pan<F>(
         let _ = scanner.scan_fast_viewport(mem, rect, target_grid);
         scanner.resolve_camera_addrs(mem, None)
     });
-    let Some((cam_addr, dirty_addr)) = addrs else {
+    let Some(addrs) = addrs else {
         emit("error", "未定位到 PoE2 3D 异界相机（请确认游戏已打开异界图谱界面）");
         return;
     };
 
-    let Some((start_x, start_y)) = mem.read_f32_pair(cam_addr) else {
+    let Some((start_x, start_y)) = mem.read_f32_pair(addrs.pos_addr) else {
         emit("error", "无法读取当前异界相机坐标");
         return;
+    };
+    let start_z = mem.read_f32(addrs.z_addr).unwrap_or(0.0);
+    let saved_cursor = get_cursor_pos();
+
+    let write_cam = |x: f32, y: f32| -> bool {
+        if !mem.write_f32_pair(addrs.pos_addr, x, y) {
+            return false;
+        }
+        let _ = mem.write_f32(addrs.z_addr, start_z);
+        let _ = mem.write_u32(addrs.dirty_addr, 0);
+        true
     };
 
     let dest_x = target_gx * GRID_TO_CAM_SCALE;
@@ -133,8 +146,8 @@ fn execute_bookmark_pan<F>(
 
     emit("flying", "正在按地图标签曲线平移镜头…");
 
-    // 18 步 × 20ms ≈ 360ms 二次缓入缓出平滑平移（同 0x140DC236A..0x140DC23A2）
-    let steps: usize = if total_dist < 40.0 { 1 } else { 18 };
+    // 14 步 × 18ms ≈ 250ms 二次缓入缓出平滑平移（同 0x140DC236A..0x140DC23A2）
+    let steps: usize = if total_dist < 40.0 { 1 } else { 14 };
     for step in 1..=steps {
         if abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
             emit("aborted", "已停止跳转");
@@ -149,28 +162,114 @@ fn execute_bookmark_pan<F>(
         };
         let cur_x = start_x + (dest_x - start_x) * eased;
         let cur_y = start_y + (dest_y - start_y) * eased;
-        if !mem.write_f32_pair(cam_addr, cur_x, cur_y) {
+        if !write_cam(cur_x, cur_y) {
             emit(
                 "error",
                 "写入 PoE2 异界相机坐标失败（请尝试以管理员身份启动 Pot）",
             );
             return;
         }
-        let _ = mem.write_u32(dirty_addr, 0);
         if step < steps {
-            thread::sleep(Duration::from_millis(20));
+            thread::sleep(Duration::from_millis(18));
         }
     }
 
-    // 末尾再落盘一次精确目标值，并等待 PoE2 引擎自动流式加载目标孤岛地形与图钉（0x140D2DFF0）
-    let _ = mem.write_f32_pair(cam_addr, dest_x, dest_y);
-    let _ = mem.write_u32(dirty_addr, 0);
-    emit("centering", "正在同步目标区块视图…");
-    thread::sleep(Duration::from_millis(95));
+    // 精确落盘目标坐标，然后主动触发 PoE2 原生 StreamAroundCam (0x140D2DFF0) 拉取目标孤岛地形与图钉
+    let _ = write_cam(dest_x, dest_y);
+    emit("centering", "正在触发目标孤岛流式加载…");
+
+    let safe_x = rect.x + rect.w / 2;
+    let safe_y = rect.y + ((rect.h as f32) * 0.56).round() as i32;
+    let mut stream_triggered = false;
+
+    // 方案 A（首选）：零点击滚轮 ±1 格微扰 → 必经 SetZoom(0x140D5DB20) -> PanMap(0x140D5DE90, r8b=1) -> UpdateCam -> StreamAroundCam(0x140D2DFF0)
+    let z0 = mem.read_f32(addrs.zoom_addr);
+    let first_delta: i32 = if z0.map(|z| z > 1.35).unwrap_or(false) {
+        -120
+    } else {
+        120
+    };
+    send_mouse_wheel(safe_x, safe_y, first_delta);
+    thread::sleep(Duration::from_millis(48));
+    let _ = write_cam(dest_x, dest_y);
+    let z1 = mem.read_f32(addrs.zoom_addr);
+    let first_changed = match (z0, z1) {
+        (Some(a), Some(b)) => (a - b).abs() > 1e-4,
+        _ => false,
+    };
+    if first_changed {
+        stream_triggered = true;
+        // 立刻还原玩家原始缩放，并第二次触发 StreamAroundCam，同时复写精确目标坐标消除光标锚点偏移
+        send_mouse_wheel(safe_x, safe_y, -first_delta);
+        thread::sleep(Duration::from_millis(48));
+        let _ = write_cam(dest_x, dest_y);
+    } else {
+        // 若首次方向已贴近缩放边界，尝试反方向 1 格并复原
+        send_mouse_wheel(safe_x, safe_y, -first_delta);
+        thread::sleep(Duration::from_millis(48));
+        let _ = write_cam(dest_x, dest_y);
+        let z2 = mem.read_f32(addrs.zoom_addr);
+        if match (z0, z2) {
+            (Some(a), Some(b)) => (a - b).abs() > 1e-4,
+            _ => false,
+        } {
+            stream_triggered = true;
+            send_mouse_wheel(safe_x, safe_y, first_delta);
+            thread::sleep(Duration::from_millis(48));
+            let _ = write_cam(dest_x, dest_y);
+        }
+    }
+
+    // 方案 B（兜底）：若滚轮未改缩放（例如自定义滚轮键位），用 12px 居中轻拖触发 PanMap -> StreamAroundCam 再精准复位
+    if !stream_triggered {
+        let before = mem.read_f32_pair(addrs.pos_addr);
+        if drag_stroke(safe_x - 6, safe_y, safe_x + 6, safe_y, 10) {
+            let after = mem.read_f32_pair(addrs.pos_addr);
+            if let (Some((bx, by)), Some((ax, ay))) = (before, after) {
+                if (ax - bx).hypot(ay - by) > 2.0 {
+                    stream_triggered = true;
+                }
+            }
+            let _ = write_cam(dest_x, dest_y);
+        }
+    }
+
+    // 等待目标孤岛图钉流式落地并再次锁死精准中心（避免微扰后游戏帧异步覆盖）
+    for _ in 0..4 {
+        if abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
+            break;
+        }
+        thread::sleep(Duration::from_millis(55));
+        if let Some((gx, gy)) = scanner.read_camera_grid(mem) {
+            if (gx - target_gx).hypot(gy - target_gy) > 0.35 {
+                let _ = write_cam(dest_x, dest_y);
+            }
+        }
+        if target_grid.is_some() {
+            let sample = scanner.scan_fast_viewport(mem, rect, target_grid);
+            if let Some((sx, sy)) = sample.target_screen {
+                if sx >= 0.0 && sx <= rect.w as f32 && sy >= 0.0 && sy <= rect.h as f32 {
+                    break;
+                }
+            }
+        }
+    }
+
+    // 复原用户鼠标指针，方便继续在悬浮搜索列表中连续点击下一条
+    if let Some((ox, oy)) = saved_cursor {
+        move_cursor_abs(ox, oy);
+    }
 
     if let Some((final_gx, final_gy)) = scanner.read_camera_grid(mem) {
         if (final_gx - target_gx).hypot(final_gy - target_gy) <= 1.2 {
-            emit("arrived", "已精准定位到目标坐标");
+            if stream_triggered {
+                emit("arrived", "已精准定位到目标坐标");
+            } else {
+                emit(
+                    "arrived",
+                    "镜头已移至目标坐标（手柄模式下轻推右摇杆即可加载地形）",
+                );
+            }
             return;
         }
     }

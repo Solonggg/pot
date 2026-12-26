@@ -118,11 +118,11 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(readForeignRowId(nextEgm, 1, 132)).toBe(0)
     expect(readForeignRowId(nextEgm, 2, 132)).toBe(1)
 
-    // PlayerAtlasHideout → 直接替换 FixedMesh 为 4474 高度绯红纯净垂直光柱（保留原硬币颜色，彻底无城塞闪电与音效）
+    // PlayerAtlasHideout → 直接替换 FixedMesh 为 4474 高度绯红纯净垂直光柱（保留完整原硬币材质路径，彻底无城塞闪电与音效）
     const hideoutAo = out.additions.find((a) => a.path.endsWith('pot_hideout_hideout_idle.ao'))
     expect(hideoutAo).toBeDefined()
     const hideoutText = decodeUtf16(hideoutAo!.data)
-    expect(hideoutText).toContain('MapCoin01_Blue.mat:0')
+    expect(hideoutText).toContain('EGM_MapPin01Shape = "Art/Models/Terrain/WorldMap/Maps/Textures/MapCoin01_Blue.mat:0"')
     expect(hideoutText).toContain('FarudinCitadelMap_pin_01.fmt')
     expect(hideoutText).toContain('pot_conq_hideout_lightbeam.mat:0')
     expect(hideoutText).not.toContain('farudin_midline')
