@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-26T03:55:10.310Z",
+  "updatedAt": "2026-12-26T19:03:29.041Z",
   "gameVersion": "1.0.0",
-  "dataRev": "20261226.1",
+  "dataRev": "20261226.2",
   "schemaVersion": 8,
   "tables": {
     "item_class": 68,
@@ -32,10 +32,10 @@
     "conquerors_troop": 137,
     "conquerors_recruit": 112,
     "hideout_reward": 1290,
-    "build_archetype": 24,
-    "build_entry": 24,
-    "build_stage": 72,
-    "build_slot_item": 730,
+    "build_archetype": 25,
+    "build_entry": 25,
+    "build_stage": 75,
+    "build_slot_item": 769,
     "passive_node": 5435,
     "passive_edge": 5713,
     "meta": 12

@@ -96,6 +96,16 @@ struct BuildsTests {
         #expect(aquaMikoBis.slots.contains { $0.slot == "weapon2" && $0.baseCode == "Two Hand Sword" })
         #expect(aquaMikoBis.slots.contains { $0.slot == "offhand2" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Svalinn" })
         #expect(aquaMikoBis.slots.contains { $0.slot == "body" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Temporalis" })
+
+        // 追猎者奥法箭术火弓冰射（NerfshadowRadahn 1.0）双武器组弓+法杖校验
+        let pfArcane = try #require(season.first { $0.archetypeId == "pathfinder-arcane-archery-ice-shot" })
+        let pfArcaneBis = try #require(pfArcane.stages.first { $0.stageKey == "endgame_bis" })
+        #expect(pfArcaneBis.keystones.contains("Arcane Archery"))
+        #expect(pfArcaneBis.slots.contains { $0.slot == "weapon1" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "The Flame of Hope" })
+        #expect(pfArcaneBis.slots.contains { $0.slot == "offhand" && $0.baseCode == "Wand" })
+        #expect(pfArcaneBis.slots.contains { $0.slot == "weapon2" && $0.baseCode == "Bow" })
+        #expect(pfArcaneBis.slots.contains { $0.slot == "offhand2" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Runeseeker's Call" })
+        #expect(filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "奥法箭术").contains { $0.archetypeId == "pathfinder-arcane-archery-ice-shot" })
     }
 
     @Test("赛季与标准区简写、阶段排序与装备槽规范排序")

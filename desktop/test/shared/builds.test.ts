@@ -156,6 +156,17 @@ describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
     expect(aquaMikoBis.keystones).toContain("Giant's Blood")
     expect(aquaMikoBis.keystones).toContain('Unwavering Stance')
 
+    // 新增追猎者奥法箭术火弓冰射（CloudConega#4427 / NerfshadowRadahn 1.0）双武器组弓+法杖完整入库
+    const pfArcane = season.find((e) => e.archetypeId === 'pathfinder-arcane-archery-ice-shot')
+    expect(pfArcane).toBeDefined()
+    const pfArcaneBis = pfArcane!.stages.find((s) => s.stageKey === 'endgame_bis')!
+    expect(pfArcaneBis.keystones).toContain('Arcane Archery')
+    expect(pfArcaneBis.slots.some((sl) => sl.slot === 'weapon1' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'The Flame of Hope')).toBe(true)
+    expect(pfArcaneBis.slots.some((sl) => sl.slot === 'offhand' && sl.baseCode === 'Wand')).toBe(true)
+    expect(pfArcaneBis.slots.some((sl) => sl.slot === 'weapon2' && sl.baseCode === 'Bow')).toBe(true)
+    expect(pfArcaneBis.slots.some((sl) => sl.slot === 'offhand2' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === "Runeseeker's Call")).toBe(true)
+    expect(pfArcaneBis.skillGroups.length).toBeGreaterThanOrEqual(11)
+
     // 全部流派的职业与升华官方立绘均存在于 shared/assets/class-icons/
     for (const arch of archetypes) {
       const clsIcon = buildClassIconPath(arch.classCode)

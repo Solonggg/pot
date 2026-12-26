@@ -2,7 +2,7 @@
   "leagueId": "Conquerors of Wraeclast",
   "leagueSlug": "conquerorsofwraeclast",
   "gameVersion": "1.0.0",
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-27",
   "entries": [
     {
       "id": "s10-duelist-maa-eviscerate",
@@ -25662,6 +25662,1464 @@
       "sort": 21
     },
     {
+      "id": "s10-pathfinder-arcane-archery-ice-shot",
+      "archetypeId": "pathfinder-arcane-archery-ice-shot",
+      "status": "active",
+      "stageScope": "both",
+      "transitionType": "pivot",
+      "transitionNoteEn": "Level smoothly with Bow + Quiver Ice Shot (Relentless Pursuit + Running Assault), then pivot into Arcane Archery Bow + Wand dual-set once The Flame of Hope & Runeseeker's Call are ready (verified CloudConega#4427 / NerfshadowRadahn Lv 96, 889k DPS).",
+      "transitionNoteCn": "前期用常规弓 + 箭袋冰霜射击流畅开荒入图，集齐「希望之火」与「符文猎手的呼唤」后点出「奥法箭术」无缝转双持弓+法杖体系（收录自 poe.ninja Lv 96 实测角色 CloudConega#4427 / NerfshadowRadahn）。",
+      "transitionNoteTw": "前期用常規弓 + 箭袋冰霜射擊流暢開荒入圖，集齊「希望之火」與「符文獵手的呼喚」後點出「奧法箭術」無縫轉雙持弓+法杖體系（收錄自 poe.ninja Lv 96 實測角色 CloudConega#4427 / NerfshadowRadahn）。",
+      "ratings": {
+        "starter": 4,
+        "clear": 5,
+        "boss": 5,
+        "tank": 4
+      },
+      "ninjaStats": {
+        "sharePct": 1.5,
+        "charCount": 1860,
+        "snapshot": "week2_plus",
+        "verifiedAt": "2026-12-27",
+        "hcViable": false,
+        "ssfViable": false,
+        "leagueSlug": "conquerorsofwraeclast",
+        "classFilter": "Pathfinder",
+        "skillsFilter": [
+          "Ice Shot"
+        ]
+      },
+      "patchDelta": {
+        "fromVersion": "1.0.0",
+        "summaryEn": "Conquerors 1.0 Arcane Archery + Runeseeker's Call synergy (CloudConega#4427 / NerfshadowRadahn): Pathfinder dual-wields Bow + Wand on both weapon sets, pairing Set I Flame of Hope + Exposure Wand with Set II Warbow + 100%-Rune-Effect Runeseeker's Call for 889k Ice Shot DPS and 149% Move Speed.",
+        "summaryCn": "1.0 征服者赛季「奥法箭术 + 符文猎手的呼唤」黑科技（收录自 CloudConega#4427 / NerfshadowRadahn）：追猎者双武器组全部弓+法杖双持，武器组 I 希望之火 + 曝露法杖铺场，武器组 II 毕业战弓 + 符文增效法杖直出 889k 冰射 DPS 与 149% 移速。",
+        "summaryTw": "1.0 征服者賽季「奧法箭術 + 符文獵手的呼喚」黑科技（收錄自 CloudConega#4427 / NerfshadowRadahn）：追獵者雙武器組全部弓+法杖雙持，武器組 I 希望之火 + 曝露法杖鋪場，武器組 II 畢業戰弓 + 符文增效法杖直出 889k 冰射 DPS 與 149% 移速。",
+        "changes": [
+          {
+            "kind": "new_item",
+            "en": "Arcane Archery enables offhand Runeseeker's Call (100% increased Rune effect) on Weapon Set II, converting socketed Extra Lightning / All-Elemental Runes into massive bow damage",
+            "cn": "基石「奥法箭术」解锁武器组 II 副手装备「符文猎手的呼唤」，100% 符文增效抵消副手减益并叠加巨额额外闪电/全元素伤",
+            "tw": "基石「奧法箭術」解鎖武器組 II 副手裝備「符文獵手的呼喚」，100% 符文增效抵消副手減益並疊加巨額額外閃電/全元素傷"
+          },
+          {
+            "kind": "new_item",
+            "en": "Weapon Set I pairs The Flame of Hope (Blazing Vortex) with a +3 Spell / Exposure Effect Rare Wand, amplifying Frost Bomb Exposure & Freezing Mark before swapping to Set II",
+            "cn": "武器组 I 用「希望之火」配 +3 法术/曝露效果黄法杖释放炽焰漩涡、寒霜爆与冰冻印记，切组 II 瞬爆全场",
+            "tw": "武器組 I 用「希望之火」配 +3 法術/曝露效果黃法杖釋放熾焰漩渦、寒霜爆與冰凍印記，切組 II 瞬爆全場"
+          },
+          {
+            "kind": "mechanic",
+            "en": "Pathfinder's Path of the Sorceress (+4 passives), Relentless Pursuit, Running Assault & Traveller's Wisdom combine with 6-Charm Pragmatism for top-tier clear speed and ES/EV defence",
+            "cn": "追猎者「女巫起点 +4 点 + 无尽追踪 + 奔波袭击 + 旅人的智慧」配 6 咒符「独断专行」，免减速高移速兼顾闪盾生存",
+            "tw": "追獵者「女巫起點 +4 點 + 無盡追蹤 + 奔波襲擊 + 旅人的智慧」配 6 護符「獨斷專行」，免減速高移速兼顧閃盾生存"
+          }
+        ]
+      },
+      "stages": [
+        {
+          "stageKey": "starter",
+          "titleEn": "Starter (Pre-Arcane Archery)",
+          "titleCn": "开荒（转奥法箭术前）",
+          "titleTw": "開荒（轉奧法箭術前）",
+          "levelRange": "Lv 1–78",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Ice Shot (Clear & Boss)",
+              "labelCn": "冰霜射击（主力清图/单体）",
+              "labelTw": "冰霜射擊（主力清圖/單體）",
+              "active": "Ice Shot",
+              "supports": [
+                "Ice Bite I",
+                "Elemental Armament I",
+                "Fork",
+                "Execute I"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Projected Mirage (Auto Ice Shot)",
+              "labelCn": "蜃影射手（自动触发冰射）",
+              "labelTw": "蜃影射手（自動觸發冰射）",
+              "active": "Projected Mirage",
+              "supports": [
+                "Ice Shot",
+                "Rapid Attacks I",
+                "Elemental Armament I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Barrage (Burst Multiplier)",
+              "labelCn": "弹幕（首领爆发倍增）",
+              "labelTw": "彈幕（首領爆發倍增）",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery I",
+                "Perpetual Charge",
+                "Rapid Casting I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ice (Pack Shatter)",
+              "labelCn": "寒冰之捷（群体碎冰连锁）",
+              "labelTw": "寒冰之捷（群體碎冰連鎖）",
+              "active": "Herald of Ice",
+              "supports": [
+                "Elemental Armament I",
+                "Magnified Area I",
+                "Longshot I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Freezing Mark (Freeze & Sustain)",
+              "labelCn": "冰冻印记（增冻与续航）",
+              "labelTw": "冰凍印記（增凍與續航）",
+              "active": "Freezing Mark",
+              "supports": [
+                "Prolonged Duration I",
+                "Eternal Mark",
+                "Mark of Siphoning I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Frost Bomb (Cold Exposure)",
+              "labelCn": "寒霜爆（冰霜曝露降抗）",
+              "labelTw": "寒霜爆（冰霜曝露降抗）",
+              "active": "Frost Bomb",
+              "supports": [
+                "Potent Exposure",
+                "Prolonged Duration I",
+                "Magnified Area I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer (Evasion Layer)",
+              "labelCn": "风舞者（闪避增益与反击）",
+              "labelTw": "風舞者（閃避增益與反擊）",
+              "active": "Wind Dancer",
+              "supports": [
+                "Clarity I",
+                "Cannibalism I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Ghost Dance (ES Recovery)",
+              "labelCn": "幽灵舞步（受击瞬回护盾）",
+              "labelTw": "幽靈舞步（受擊瞬回護盾）",
+              "active": "Ghost Dance",
+              "supports": [
+                "Cooldown Recovery I",
+                "Cool Headed"
+              ]
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "physical damage",
+              "cold damage",
+              "attack speed",
+              "movement speed",
+              "energy shield"
+            ],
+            "labelEn": "Pathfinder Ice Shot Starter Vendor",
+            "labelCn": "追猎冰射开荒淘货",
+            "labelTw": "追獵冰射開荒淘貨"
+          },
+          "notesEn": "Level smoothly with Bow + Quiver Ice Shot + Herald of Ice + Barrage; prioritize Pathfinder Relentless Pursuit & Running Assault for slow immunity and fast kiting, and transition into Arcane Archery Bow + Wand once The Flame of Hope and Runeseeker's Call are acquired.",
+          "notesCn": "前期常规弓 + 箭袋配冰霜射击、寒冰之捷与弹幕流畅平推剧情与白黄图；升华优先点出免减速与移动射击，拿到「希望之火」与「符文猎手的呼唤」后即可转型奥法箭术双持弓+法杖。",
+          "notesTw": "前期常規弓 + 箭袋配冰霜射擊、寒冰之捷與彈幕流暢平推劇情與白黃圖；昇華優先點出免減速與移動射擊，拿到「希望之火」與「符文獵手的呼喚」後即可轉型奧法箭術雙持弓+法杖。",
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Bow",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "LocalPhysicalDamagePercent",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "High pDPS + Cold Damage Rare Bow for leveling & early maps",
+              "noteCn": "前期优先高物理 + 冰伤 + 攻速黄弓过渡",
+              "noteTw": "前期優先高物理 + 冰傷 + 攻速黃弓過渡"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Quiver",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ProjectileSpeed",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreaseSocketedGemLevel",
+                  "tier": 1
+                }
+              ],
+              "noteEn": "Standard Quiver before pivoting to Arcane Archery offhand Wand",
+              "noteCn": "转奥法箭术前用常规冰伤/投射物等级箭袋过渡",
+              "noteTw": "轉奧法箭術前用常規冰傷/投射物等級箭袋過渡"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": false,
+              "noteEn": "Equip early on Weapon Set II as soon as affordable for Blazing Vortex boss burst",
+              "noteCn": "有预算后尽早入手希望之火放副武器组，解锁炽焰漩涡增伤",
+              "noteTw": "有預算後儘早入手希望之火放副武器組，解鎖熾焰漩渦增傷"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "armourCat": "int",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_4052037485",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_4015621042",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "High Energy Shield Helmet + Elemental Resistances (preps for Subterfuge Mask)",
+              "noteCn": "高护盾头盔 + 元素抗性，提前衔接中期诡计面纱",
+              "noteTw": "高護盾頭盔 + 元素抗性，提前銜接中期詭計面紗"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "armourCat": "dex",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_53045048",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_124859000",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "High Evasion Body Armour + Resistances (feeds Ghost Dance & Wind Dancer)",
+              "noteCn": "高闪避胸甲补抗性，配合风舞者与幽灵舞步",
+              "noteTw": "高閃避胸甲補抗性，配合風舞者與幽靈舞步"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "armourCat": "dex_int",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Flat Attack Damage + Attack Speed Gloves",
+              "noteCn": "攻击物理/冰霜点伤 + 攻速手套",
+              "noteTw": "攻擊物理/冰霜點傷 + 攻速手套"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "armourCat": "dex_int",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "MovementVelocity",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "30%+ Movement Speed + Life/ES + Resistance Boots",
+              "noteCn": "30%+ 移速 + 生命/护盾与抗性鞋子",
+              "noteTw": "30%+ 移速 + 生命/護盾與抗性鞋子"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "BaseSpirit",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedEnergyShield",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "statId": "explicit.stat_1202301673",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Spirit + Energy Shield + Projectile Skill Levels (Anoint: Alchemical Oil)",
+              "noteCn": "精魂 + 护盾 + 投射物技能等级（涂油：炼金秘油）",
+              "noteTw": "精魂 + 護盾 + 投射物技能等級（塗油：煉金秘油）"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Flat Physical + Cold Attack Damage + Fire Resistance",
+              "noteCn": "物理 + 冰霜点伤与火焰抗性戒指",
+              "noteTw": "物理 + 冰霜點傷與火焰抗性戒指"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Flat Cold Damage + Life + Resistances",
+              "noteCn": "冰霜点伤 + 生命与抗性补齐",
+              "noteTw": "冰霜點傷 + 生命與抗性補齊"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Maximum Life + Resistances Rare Belt (aim for 2 Charm Slots)",
+              "noteCn": "高生命 + 抗性黄腰带（优选 2 咒符槽）",
+              "noteTw": "高生命 + 抗性黃腰帶（優選 2 護符槽）"
+            }
+          ]
+        },
+        {
+          "stageKey": "endgame_budget",
+          "titleEn": "Endgame (Arcane Archery Pivot)",
+          "titleCn": "异界（奥法箭术成型）",
+          "titleTw": "異界（奧法箭術成型）",
+          "levelRange": "Lv 78–92",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Ice Shot (Set II Main DPS)",
+              "labelCn": "冰霜射击（武器组 II 主输出）",
+              "labelTw": "冰霜射擊（武器組 II 主輸出）",
+              "active": "Ice Shot",
+              "supports": [
+                "Ice Bite II",
+                "Elemental Armament II",
+                "Fork",
+                "Execute II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Projected Mirage (Set II Trigger)",
+              "labelCn": "蜃影射手（武器组 II 触发冰射）",
+              "labelTw": "蜃影射手（武器組 II 觸發冰射）",
+              "active": "Projected Mirage",
+              "supports": [
+                "Ice Shot",
+                "Rapid Attacks II",
+                "Deliberation",
+                "Elemental Armament II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Blazing Vortex (Set I Flame of Hope)",
+              "labelCn": "炽焰漩涡（武器组 I 希望之火自带）",
+              "labelTw": "熾焰漩渦（武器組 I 希望之火自帶）",
+              "active": "Blazing Vortex",
+              "supports": [
+                "Durability II",
+                "Cooldown Recovery II",
+                "Multishot II",
+                "Concentrated Area",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ice (Clear Chain)",
+              "labelCn": "寒冰之捷（清图连锁引爆）",
+              "labelTw": "寒冰之捷（清圖連鎖引爆）",
+              "active": "Herald of Ice",
+              "supports": [
+                "Elemental Armament II",
+                "Magnified Area II",
+                "Longshot II",
+                "Elemental Focus"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Freezing Mark (Set I Debuff)",
+              "labelCn": "冰冻印记（武器组 I 增冻充能）",
+              "labelTw": "冰凍印記（武器組 I 增凍充能）",
+              "active": "Freezing Mark",
+              "supports": [
+                "Prolonged Duration II",
+                "Eternal Mark",
+                "Charged Mark",
+                "Innervate",
+                "Mark of Siphoning II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mirage Deadeye (Extra Mirage)",
+              "labelCn": "蜃影神射（额外蜃影齐射）",
+              "labelTw": "蜃影神射（額外蜃影齊射）",
+              "active": "Mirage Deadeye",
+              "supports": [
+                "Elemental Armament II",
+                "Rapid Attacks II",
+                "Cooldown Recovery II",
+                "Deliberation"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Barrage (Boss Repeat)",
+              "labelCn": "弹幕（首领爆发连发）",
+              "labelTw": "彈幕（首領爆發連發）",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Perpetual Charge",
+                "Rapid Casting II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Frost Bomb (Set I Exposure)",
+              "labelCn": "寒霜爆（武器组 I 高额曝露）",
+              "labelTw": "寒霜爆（武器組 I 高額曝露）",
+              "active": "Frost Bomb",
+              "supports": [
+                "Potent Exposure",
+                "Prolonged Duration II",
+                "Magnified Area II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer (Evasion & Recovery)",
+              "labelCn": "风舞者（闪避层与回蓝回血）",
+              "labelTw": "風舞者（閃避層與回藍回血）",
+              "active": "Wind Dancer",
+              "supports": [
+                "Direstrike II",
+                "Clarity II",
+                "Cannibalism I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mana Remnants (Mana Sustain)",
+              "labelCn": "魔力残片（高频输出续航）",
+              "labelTw": "魔力殘片（高頻輸出續航）",
+              "active": "Mana Remnants",
+              "supports": [
+                "Harmonic Remnants II",
+                "Remnant Potency",
+                "Abundant Remnants II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Ghost Dance (ES Sustain)",
+              "labelCn": "幽灵舞步（闪避转瞬回护盾）",
+              "labelTw": "幽靈舞步（閃避轉瞬回護盾）",
+              "active": "Ghost Dance",
+              "supports": [
+                "Cooldown Recovery II",
+                "Cool Headed"
+              ]
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "exposure effect",
+              "spell skills",
+              "projectile skills",
+              "energy shield",
+              "spirit"
+            ],
+            "labelEn": "Arcane Archery Midgame Gear",
+            "labelCn": "奥法箭术中期装词缀",
+            "labelTw": "奧法箭術中期裝詞綴"
+          },
+          "notesEn": "Allocate Arcane Archery and lock in the dual Bow + Wand setup: Set I holds The Flame of Hope + Rare Exposure/Spell Wand (cast Blazing Vortex, Frost Bomb & Freezing Mark with WS1 Overexposure/Stripped Defences passives), then attack on Set II with Rare Bow + Runeseeker's Call (socket Extra Lightning / All-Elemental Runes). Switch Helmet to pure ES for Subterfuge Mask.",
+          "notesCn": "点出基石「奥法箭术」正式切入双持弓+法杖循环：武器组 I 持「希望之火」+ 曝露/法术等级黄法杖放炽焰漩涡、寒霜爆与冰冻印记，切武器组 II 高物伤黄弓 +「符文猎手的呼唤」（打满额外闪电/全元素伤符文）冰霜射击爆发；同步换纯盾头吃满诡计面纱闪避加成。",
+          "notesTw": "點出基石「奧法箭術」正式切入雙持弓+法杖循環：武器組 I 持「希望之火」+ 曝露/法術等級黃法杖放熾焰漩渦、寒霜爆與冰凍印記，切武器組 II 高物傷黃弓 +「符文獵手的呼喚」（打滿額外閃電/全元素傷符文）冰霜射擊爆發；同步換純盾頭吃滿詭計面紗閃避加成。",
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": true,
+              "noteEn": "Weapon Set I Bow: grants Blazing Vortex + Avatar of Fire + Ignite Spread for setup",
+              "noteCn": "武器组 I 主手火弓：自带炽焰漩涡，专门铺涡与点火起手",
+              "noteTw": "武器組 I 主手火弓：自帶熾焰漩渦，專門鋪渦與點火起手"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Wand",
+              "itemLevel": 78,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_124131830",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ExposureEffect",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "CurseEffectiveness",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Weapon Set I Offhand Wand (Arcane Archery): +Spell Skills + Exposure Effect + Curse Magnitude (socket +1 Spell Skill rune)",
+              "noteCn": "武器组 I 副手法杖（奥法箭术双持）：+法术等级 + 曝露效果 + 诅咒强度，镶嵌 +1 法术技能符文",
+              "noteTw": "武器組 I 副手法杖（奧法箭術雙持）：+法術等級 + 曝露效果 + 詛咒強度，鑲嵌 +1 法術技能符文"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Bow",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "LocalPhysicalDamagePercent",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreaseSocketedGemLevel",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Weapon Set II Main DPS Bow (Warmonger Bow): high pDPS + Attack Speed + Projectile Skill Levels",
+              "noteCn": "武器组 II 主力输出弓（优选战狂弓）：高物理点伤/百分比 + 攻速 + 投射物等级",
+              "noteTw": "武器組 II 主力輸出弓（優選戰狂弓）：高物理點傷/百分比 + 攻速 + 投射物等級"
+            },
+            {
+              "slot": "offhand2",
+              "itemKind": "unique",
+              "uniqueName": "Runeseeker's Call",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Offhand Wand (Arcane Archery): 100% increased Rune effect — socket Extra Lightning / All-Elemental Damage & Mana Regen runes",
+              "noteCn": "武器组 II 核心副手法杖：符文效果提高 100%，打满额外闪电/全元素伤与回蓝符文直放大冰射伤害",
+              "noteTw": "武器組 II 核心副手法杖：符文效果提高 100%，打滿額外閃電/全元素傷與回藍符文直放大冰射傷害"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "armourCat": "int",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_4052037485",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_4015621042",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Base: Kamasan Tiara / Ancestral Tiara · Pure ES Helmet feeding Subterfuge Mask (+1 EV per 1 ES)",
+              "noteCn": "基底：纯护盾冠冕 · 高盾值经诡计面纱 1:1 转海量闪避并补齐元素抗性",
+              "noteTw": "基底：純護盾頭冠 · 高盾值經詭計面紗 1:1 轉海量閃避並補齊元素抗性"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "armourCat": "dex_int",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_1999113824",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_53045048",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "High EV/ES Body Armour before upgrading to 6-Charm Pragmatism",
+              "noteCn": "高闪避/护盾胸甲过渡，凑齐 6 咒符后换「独断专行」",
+              "noteTw": "高閃避/護盾胸甲過渡，湊齊 6 護符後換「獨斷專行」"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "armourCat": "dex_int",
+              "itemLevel": 79,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Flat Physical + Fire/Cold Damage + Attack Speed (upgrade with Marksman +2 Projectile Skills rune/craft)",
+              "noteCn": "攻击物理 + 火/冰点伤与攻速（进阶可用神射手符文洗 +2 投射物等级）",
+              "noteTw": "攻擊物理 + 火/冰點傷與攻速（進階可用神射手符文洗 +2 投射物等級）"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "armourCat": "int",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "MovementVelocity",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_4015621042",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Base: Sekhema Sandals · 35% Movement Speed + High ES + Lightning/Chaos Resistance",
+              "noteCn": "基底：丝克玛便鞋 · 35% 移速 + 高护盾 + 电/混沌抗，衔接魂灵结界",
+              "noteTw": "基底：絲克瑪便鞋 · 35% 移速 + 高護盾 + 電/混沌抗，銜接魂靈結界"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "BaseSpirit",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedEnergyShield",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "statId": "explicit.stat_1202301673",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Spirit (~160 total needed for full Aura stack) + ES + +3 Projectile Skills (Anoint: Alchemical Oil)",
+              "noteCn": "高精魂（凑满 160 精魂开全套光环）+ 护盾 + 投射物等级 + 全抗（涂油：炼金秘油）",
+              "noteTw": "高精魂（湊滿 160 精魂開全套光環）+ 護盾 + 投射物等級 + 全抗（塗油：煉金秘油）"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Flat Physical + Cold Damage to Attacks + Fire & Chaos Resistance",
+              "noteCn": "物理 + 冰霜点伤 + 火抗与混沌抗",
+              "noteTw": "物理 + 冰霜點傷 + 火抗與混沌抗"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ItemFoundRarityIncreasePrefix",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Second Flat Damage + Resistance Ring before Kalandra's Touch",
+              "noteCn": "双点伤抗性/稀有度黄戒，毕业可换卡兰德之触镜像左戒",
+              "noteTw": "雙點傷抗性/稀有度黃戒，畢業可換卡蘭德之觸鏡像左戒"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "2-Charm-Slot Rare Belt with Life, Strength & Resistances before Headhunter",
+              "noteCn": "2 咒符槽高血抗性黄腰带过渡，毕业升猎首",
+              "noteTw": "2 護符槽高血抗性黃腰帶過渡，畢業升獵首"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Lavianga's Spirits",
+              "isRequired": false,
+              "noteEn": "Constant passive Mana recovery solves high-APS Ice Shot mana drain",
+              "noteCn": "拉维安加之灵常驻回蓝，解决高攻速冰射耗蓝问题",
+              "noteTw": "拉維安加之靈常駐回藍，解決高攻速冰射耗藍問題"
+            }
+          ]
+        },
+        {
+          "stageKey": "endgame_bis",
+          "titleEn": "BiS (Arcane Archery + 6-Charm Pragmatism)",
+          "titleCn": "毕业（奥法箭术 + 6 咒符独断专行）",
+          "titleTw": "畢業（奧法箭術 + 6 護符獨斷專行）",
+          "levelRange": "Lv 92–100",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Ice Shot (Set II Main 6L · 889k DPS)",
+              "labelCn": "冰霜射击（武器组 II 主 6 连 · 889k DPS）",
+              "labelTw": "冰霜射擊（武器組 II 主 6 連 · 889k DPS）",
+              "active": "Ice Shot",
+              "supports": [
+                "Ice Bite II",
+                "Elemental Armament II",
+                "Fork",
+                "Execute III",
+                "Rigwald's Ferocity"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Projected Mirage (Triggered Ice Shot)",
+              "labelCn": "蜃影射手（触发 29 级冰霜射击）",
+              "labelTw": "蜃影射手（觸發 29 級冰霜射擊）",
+              "active": "Projected Mirage",
+              "supports": [
+                "Ice Shot",
+                "Rapid Attacks II",
+                "Deliberation",
+                "Elemental Armament II",
+                "Execute III"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Blazing Vortex (Set I Flame of Hope)",
+              "labelCn": "炽焰漩涡（武器组 I 希望之火自带）",
+              "labelTw": "熾焰漩渦（武器組 I 希望之火自帶）",
+              "active": "Blazing Vortex",
+              "supports": [
+                "Durability II",
+                "Cooldown Recovery II",
+                "Multishot II",
+                "Concentrated Area",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ice (Full Screen Shatter)",
+              "labelCn": "寒冰之捷（全屏连锁清场）",
+              "labelTw": "寒冰之捷（全螢幕連鎖清場）",
+              "active": "Herald of Ice",
+              "supports": [
+                "Elemental Armament II",
+                "Magnified Area II",
+                "Longshot II",
+                "Execute III",
+                "Elemental Focus"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Freezing Mark (Set I Mark + Innervate)",
+              "labelCn": "冰冻印记（武器组 I 印记 + 闪电支配）",
+              "labelTw": "冰凍印記（武器組 I 印記 + 閃電支配）",
+              "active": "Freezing Mark",
+              "supports": [
+                "Prolonged Duration II",
+                "Eternal Mark",
+                "Charged Mark",
+                "Innervate",
+                "Mark of Siphoning II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mirage Deadeye (Spirit Trigger)",
+              "labelCn": "蜃影神射（精魂触发协同射击）",
+              "labelTw": "蜃影神射（精魂觸發協同射擊）",
+              "active": "Mirage Deadeye",
+              "supports": [
+                "Elemental Armament II",
+                "Rapid Attacks II",
+                "Cooldown Recovery II",
+                "Deliberation"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Barrage (Lineage Constellation Burst)",
+              "labelCn": "弹幕（乌崔德星图首领爆发）",
+              "labelTw": "彈幕（烏崔德星圖首領爆發）",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Perpetual Charge",
+                "Rapid Casting II",
+                "Uhtred's Constellation"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Frost Bomb (Set I Max Exposure)",
+              "labelCn": "寒霜爆（武器组 I 极限曝露）",
+              "labelTw": "寒霜爆（武器組 I 極限曝露）",
+              "active": "Frost Bomb",
+              "supports": [
+                "Potent Exposure",
+                "Prolonged Duration II",
+                "Magnified Area II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer (Atziri Lineage Aura)",
+              "labelCn": "风舞者（阿兹里的圣礼 + 回蓝回血）",
+              "labelTw": "風舞者（阿茲里的聖禮 + 回藍回血）",
+              "active": "Wind Dancer",
+              "supports": [
+                "Atziri's Communion",
+                "Direstrike II",
+                "Clarity II",
+                "Cannibalism I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mana Remnants (Spirit Sustain)",
+              "labelCn": "魔力残片（精魂回蓝保障）",
+              "labelTw": "魔力殘片（精魂回藍保障）",
+              "active": "Mana Remnants",
+              "supports": [
+                "Harmonic Remnants II",
+                "Remnant Potency",
+                "Abundant Remnants II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Ghost Dance (ES Recovery Layer)",
+              "labelCn": "幽灵舞步（受击瞬回能量护盾）",
+              "labelTw": "幽靈舞步（受擊瞬回能量護盾）",
+              "active": "Ghost Dance",
+              "supports": [
+                "Cooldown Recovery II",
+                "Cool Headed"
+              ]
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "surpassing",
+              "projectile skills",
+              "exposure effect",
+              "energy shield",
+              "movement speed"
+            ],
+            "labelEn": "Arcane Archery BiS Search",
+            "labelCn": "奥法箭术毕业词缀筛选",
+            "labelTw": "奧法箭術畢業詞綴篩選"
+          },
+          "notesEn": "Exact Lv 96 CloudConega#4427 / NerfshadowRadahn endgame blueprint (889k Ice Shot DPS, 3.27k ES / 7.16k EV / 149% MS): Set I The Flame of Hope + Exposure/Spell Wand drops Blazing Vortex, Frost Bomb & Freezing Mark (WS1 Overexposure/Stripped Defences/Frazzled); Set II Mirrored Warmonger Bow + Runeseeker's Call (144% Extra Lightning + 14% Extra All-Ele Runes) unleashes Ice Shot + Projected Mirage + Barrage. Pragmatism runs 6 Charms (The Fall of the Axe, Rite of Passage, Nascent Hope + Antidote/Thawing/Staunching) and Corrupted Kamasan Tiara anoints Zarokh's Gift for a 5th Jewel Socket.",
+          "notesCn": "完整复刻 poe.ninja Lv 96 实测角色 CloudConega#4427 / NerfshadowRadahn 毕业配置（889k 冰射 DPS · 3,267 护盾 / 7,158 闪避 / 149% 移速）：武器组 I「希望之火」+ 曝露法术法杖铺炽焰漩涡/寒霜爆/冰冻印记（配 WS1 过量曝露/剥夺防御/疲乏）；武器组 II 毕业战狂弓 + 腐化「符文猎手的呼唤」（144% 额外电 + 14% 额外全元素符文）打冰霜射击 + 蜃影射手 + 弹幕；胸甲「独断专行」带满 6 咒符（落刃时刻 + 仪式通道 + 新生希望 + 解毒/融冰/止血），瓦尔纯盾头涂油 Zarokh's Gift 开第 5 珠宝孔。",
+          "notesTw": "完整復刻 poe.ninja Lv 96 實測角色 CloudConega#4427 / NerfshadowRadahn 畢業配置（889k 冰射 DPS · 3,267 護盾 / 7,158 閃避 / 149% 移速）：武器組 I「希望之火」+ 曝露法術法杖鋪熾焰漩渦/寒霜爆/冰凍印記（配 WS1 過量曝露/剝奪防禦/疲乏）；武器組 II 畢業戰狂弓 + 腐化「符文獵手的呼喚」（144% 額外電 + 14% 額外全元素符文）打冰霜射擊 + 蜃影射手 + 彈幕；胸甲「獨斷專行」帶滿 6 護符（落刃時刻 + 儀式通道 + 新生希望 + 解毒/解凍/止血），瓦爾純盾頭塗油 Zarokh's Gift 開第 5 珠寶孔。",
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": true,
+              "noteEn": "Weapon Set I Bow (Tribal Bow): Lv 18 Blazing Vortex + Avatar of Fire + Ignite Spread; socket Phys/Attack Speed runes",
+              "noteCn": "武器组 I 希望之火（部落长弓）：释放炽焰漩涡 + 火之化身扩散，镶嵌物理/攻速符文",
+              "noteTw": "武器組 I 希望之火（部落長弓）：釋放熾焰漩渦 + 火之化身擴散，鑲嵌物理/攻速符文"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Wand",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_124131830",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ExposureEffect",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "CurseEffectiveness",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "CriticalStrikeMultiplier",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Weapon Set I Offhand Wand (Withered Wand · Arcane Archery): +3 all Spell Skills + 50% Exposure Effect + Curse Magnitude + +1 Spell Skill rune",
+              "noteCn": "武器组 I 副手法杖（枯萎法杖 · 奥法箭术）：+3 所有法术技能 + 50% 曝露效果 + 诅咒强度，镶嵌 +1 法术等级符文",
+              "noteTw": "武器組 I 副手法杖（枯萎法杖 · 奧法箭術）：+3 所有法術技能 + 50% 曝露效果 + 詛咒強度，鑲嵌 +1 法術等級符文"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Bow",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "LocalPhysicalDamagePercent",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreaseSocketedGemLevel",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AdditionalArrows",
+                  "tier": 1
+                }
+              ],
+              "noteEn": "Weapon Set II Main DPS Bow (Warmonger Bow, 800+ pDPS): T1 Phys/Hybrid Phys + 19% AS + +4 Projectile Skills + Surpassing Extra Arrow (+1 Arrow & +50% Surpassing runes)",
+              "noteCn": "武器组 II 毕业战狂弓（800+ 物理秒伤）：T1 高物理 + 攻速 +4 投射物等级 + 溢出额外箭矢，镶嵌额外箭矢与 +50% 溢出箭矢符文",
+              "noteTw": "武器組 II 畢業戰狂弓（800+ 物理秒傷）：T1 高物理 + 攻速 +4 投射物等級 + 溢出額外箭矢，鑲嵌額外箭矢與 +50% 溢出箭矢符文"
+            },
+            {
+              "slot": "offhand2",
+              "itemKind": "unique",
+              "uniqueName": "Runeseeker's Call",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Offhand Wand (Runic Fork · Arcane Archery): 100% increased Rune effect; socket Gain 144% Extra Lightning + 14% Extra All-Elements + 39% Mana Regen runes (Corrupted Shock enchant)",
+              "noteCn": "武器组 II 核心副手「符文猎手的呼唤」（奥法箭术）：符文增效 100%，镶嵌额外闪电(144%) + 额外全元素(14%) + 魔力再生符文",
+              "noteTw": "武器組 II 核心副手「符文獵手的呼喚」（奧法箭術）：符文增效 100%，鑲嵌額外閃電(144%) + 額外全元素(14%) + 魔力再生符文"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "armourCat": "int",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_4052037485",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_4015621042",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Base: Kamasan Tiara (530+ ES) · Triple ES + Tri-Res; Corrupted Anoint Zarokh's Gift (5th Jewel Socket) + +50 All Attributes Rune",
+              "noteCn": "基底：卡玛桑头冠（530+ 护盾）· 三盾前缀 + 三元素抗性；瓦尔涂油 Zarokh's Gift 解锁第 5 珠宝孔，镶嵌 +50 全属性符文",
+              "noteTw": "基底：卡瑪桑頭冠（530+ 護盾）· 三盾前綴 + 三元素抗性；瓦爾塗油 Zarokh's Gift 解鎖第 5 珠寶孔，鑲嵌 +50 全屬性符文"
+            },
+            {
+              "slot": "body",
+              "itemKind": "unique",
+              "uniqueName": "Pragmatism",
+              "isRequired": true,
+              "noteEn": "Maji Platemail (+3 Charm Slots · Wildwood Empowerment): pair with 6 Charms (The Fall of the Axe, Rite of Passage, Nascent Hope + Antidote/Thawing/Staunching)",
+              "noteCn": "独断专行（+3 咒符槽 · 荒林赋能）：带满 6 咒符（落刃时刻 + 仪式通道 + 新生希望 + 解毒/融冰/止血），镶嵌稀有度与电抗符文",
+              "noteTw": "獨斷專行（+3 護符槽 · 荒林賦能）：帶滿 6 護符（落刃時刻 + 儀式通道 + 新生希望 + 解毒/解凍/止血），鑲嵌稀有度與電抗符文"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "armourCat": "dex_int",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ItemFoundRarityIncrease",
+                  "tier": 1
+                }
+              ],
+              "noteEn": "Base: Vaal Wraps · Marksman rune (+2 Projectile Skills + +64% Surpassing Projectile + 40% Proj Damage) + Flat Phys/Fire + 8% AS rune",
+              "noteCn": "基底：瓦尔裹手 · 神射手符文出 +2 投射物等级 / 溢出额外投射物 / 投射物伤 + 物理/火焰点伤 + 8% 攻速符文",
+              "noteTw": "基底：瓦爾裹手 · 神射手符文出 +2 投射物等級 / 溢出額外投射物 / 投射物傷 + 物理/火焰點傷 + 8% 攻速符文"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "armourCat": "int",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "MovementVelocity",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_4015621042",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "Intelligence",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Base: Sekhema Sandals (230+ ES · Spectral Ward) · 35% MS + High ES + Int + Lightning/Chaos Res + Farrul's 5% MS Rune",
+              "noteCn": "基底：丝克玛便鞋（230+ 护盾 · 吃魂灵结界）· 35% 移速 + 高盾 + 智慧 + 电/混沌抗，镶嵌 5% 移速符文",
+              "noteTw": "基底：絲克瑪便鞋（230+ 護盾 · 吃魂靈結界）· 35% 移速 + 高盾 + 智慧 + 電/混沌抗，鑲嵌 5% 移速符文"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "BaseSpirit",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedEnergyShield",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "statId": "explicit.stat_1202301673",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Base: Amber Amulet (Defence Quality) · +50 Spirit + +87 ES + +3 Projectile Skills + All Res + Desecrated Cold/Chaos Res; Anoint: Alchemical Oil (+40% Exposure Effect)",
+              "noteCn": "基底：琥珀护身符（防御品质）· +50 精魂 + 护盾 +3 投射物等级 + 全抗 + 亵渎冰/混沌抗；涂油：炼金秘油（+40% 曝露效果）",
+              "noteTw": "基底：琥珀護身符（防禦品質）· +50 精魂 + 護盾 +3 投射物等級 + 全抗 + 褻瀆冰/混沌抗；塗油：煉金秘油（+40% 曝露效果）"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ItemFoundRarityIncreasePrefix",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Base: Gold Ring (Attack Quality) · Flat Phys + Cold Attack Damage + Double Rarity + Fire & Desecrated Cold/Chaos Res (mirrored by Kalandra's Touch)",
+              "noteCn": "基底：金光戒指（攻击品质）· 物理 + 冰霜点伤 + 双物品稀有度 + 火抗与亵渎冰/混沌抗（供右戒卡兰德之触镜像）",
+              "noteTw": "基底：金光戒指（攻擊品質）· 物理 + 冰霜點傷 + 雙物品稀有度 + 火抗與褻瀆冰/混沌抗（供右戒卡蘭德之觸鏡像）"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "unique",
+              "uniqueName": "Kalandra's Touch",
+              "isRequired": false,
+              "noteEn": "Mirrors Ring 1 (double Flat Phys/Cold + Rarity + Resistances); swap in a high-damage rare ring before acquiring",
+              "noteCn": "镜像左戒（双倍物理/冰霜点伤、稀有度与抗性）；未入手前用第二枚双点伤抗性黄戒替代",
+              "noteTw": "鏡像左戒（雙倍物理/冰霜點傷、稀有度與抗性）；未入手前用第二枚雙點傷抗性黃戒替代"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "unique",
+              "uniqueName": "Headhunter",
+              "isRequired": false,
+              "noteEn": "Heavy Belt (2 Charm Slots): unmatched mapping clear speed & rare buffs",
+              "noteCn": "猎首（重革腰带 · 2 咒符槽）：极限刷图与稀有怪增益毕业",
+              "noteTw": "獵首（重革腰帶 · 2 護符槽）：極限刷圖與稀有怪增益畢業"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Lavianga's Spirits",
+              "isRequired": false,
+              "noteEn": "Constant Mana Recovery flask; pair with 6 Charms on Pragmatism: The Fall of the Axe, Rite of Passage, Nascent Hope + Antidote/Thawing/Staunching",
+              "noteCn": "拉维安加之灵常驻回蓝药；6 咒符配：落刃时刻 + 仪式通道 + 新生希望 + 解毒/融冰/止血咒符",
+              "noteTw": "拉維安加之靈常駐回藍藥；6 護符配：落刃時刻 + 儀式通道 + 新生希望 + 解毒/解凍/止血護符"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Heart of the Well",
+              "isRequired": false,
+              "noteEn": "Diamond: Gain 15% as Extra Lightning + 15% Extra Cold + 1% Move Speed + +1% Max Lightning Res",
+              "noteCn": "泉井之心（钻石）：15% 额外电伤 + 15% 额外冰伤 + 移速 +1% 最大电抗",
+              "noteTw": "泉井之心（鑽石）：15% 額外電傷 + 15% 額外冰傷 + 移速 +1% 最大電抗"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Pale Sovereign's Demand",
+              "isRequired": false,
+              "noteEn": "Diamond: Lesser Glacial + Moderate Berserk Affinity (Rage on Hit + Skill Speed); pair with Sapphire/Ruby/Emerald Exposure/Debilitate/Blind triad jewels",
+              "noteCn": "苍白王谕（钻石）：冰霜亲和 + 中级狂暴亲和（击中获怒火与技能速度），配合蓝/红/绿三色触发珠宝",
+              "noteTw": "蒼白王諭（鑽石）：冰霜親和 + 中級狂暴親和（擊中獲怒火與技能速度），配合藍/紅/綠三色觸發珠寶"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-27",
+      "sort": 22
+    },
+    {
       "id": "s10-shaman-walking-calamity",
       "archetypeId": "shaman-walking-calamity",
       "status": "active",
@@ -26714,7 +28172,7 @@
         }
       ],
       "updatedAt": "2026-12-24",
-      "sort": 22
+      "sort": 23
     },
     {
       "id": "s10-invoker-temporalis-eviscerate",
@@ -28642,7 +30100,7 @@
         }
       ],
       "updatedAt": "2026-12-26",
-      "sort": 23
+      "sort": 24
     }
   ]
 }

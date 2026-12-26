@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-27",
   "archetypes": [
     {
       "id": "duelist-maa-eviscerate",
@@ -2384,6 +2384,116 @@
       },
       "introducedVersion": "1.0.0",
       "sort": 23
+    },
+    {
+      "id": "pathfinder-arcane-archery-ice-shot",
+      "slug": "pathfinder-arcane-archery-ice-shot",
+      "nameEn": "Pathfinder Arcane Archery Ice Shot",
+      "nameCn": "追猎者奥法箭术火弓冰射",
+      "nameTw": "追獵者奧法箭術火弓冰射",
+      "classCode": "Ranger",
+      "ascendancyEn": "Pathfinder",
+      "ascendancyCn": "追猎者",
+      "ascendancyTw": "追獵者",
+      "mainSkill": "Ice Shot",
+      "playstyleTags": [
+        "attack",
+        "bow",
+        "wand",
+        "cold",
+        "fire",
+        "weapon-swap",
+        "speed"
+      ],
+      "damageTypes": [
+        "cold",
+        "lightning",
+        "fire"
+      ],
+      "defenceLayers": [
+        "es",
+        "evasion",
+        "deflection"
+      ],
+      "summaryEn": "1.0 Pathfinder Bow + Wand hybrid via Arcane Archery (verified Lv 96 CloudConega#4427 / NerfshadowRadahn, 889k Ice Shot DPS): Set I pairs The Flame of Hope + Exposure/Spell Wand for Blazing Vortex, Frost Bomb & Freezing Mark, while Set II pairs a high-pDPS Rare Bow + Runeseeker's Call (100% Rune effect → massive Extra Lightning/Elemental damage) to fuel Ice Shot + Projected Mirage.",
+      "summaryCn": "1.0 追猎者「奥法箭术」弓+法杖双持流（收录自 poe.ninja Lv 96 实测角色 CloudConega#4427 / NerfshadowRadahn，889k 冰霜射击 DPS）：武器组 I 用「希望之火」+ 高曝露黄法杖铺炽焰漩涡/寒霜爆/冰冻印记，武器组 II 用高物伤黄弓 + 暗金法杖「符文猎手的呼唤」（符文效果翻倍直给海量额外元素伤）驱动冰霜射击 + 蜃影射手，兼具追猎免减速与 6 咒符独断专行闪盾防线。",
+      "summaryTw": "1.0 追獵者「奧法箭術」弓+法杖雙持流（收錄自 poe.ninja Lv 96 實測角色 CloudConega#4427 / NerfshadowRadahn，889k 冰霜射擊 DPS）：武器組 I 用「希望之火」+ 高曝露黃法杖鋪熾焰漩渦/寒霜爆/冰凍印記，武器組 II 用高物傷黃弓 + 傳奇法杖「符文獵手的呼喚」（符文效果翻倍直給海量額外元素傷）驅動冰霜射擊 + 蜃影射手，兼具追獵免減速與 6 護符獨斷專行閃盾防線。",
+      "mechanics": [
+        {
+          "en": "Arcane Archery Dual Bow + Wand Swap: Set I equips The Flame of Hope + Exposure/Spell Wand (WS1 passives: Overexposure, Stripped Defences, Frazzled) for Blazing Vortex, Frost Bomb & Freezing Mark; Set II equips Rare Warbow + Runeseeker's Call (100% increased Rune effect offsets the 50% wand penalty and adds huge Extra Lightning/Elemental damage) with WS2 DPS passives",
+          "cn": "奥法箭术双武器组弓+法杖联动：武器组 I 持「希望之火」+ 高曝露/法术等级黄法杖（绑定过量曝露/剥夺防御/疲乏）负责铺炽焰漩涡、寒霜爆与冰冻印记；武器组 II 持高物伤黄弓 +「符文猎手的呼唤」（100% 符文增效抵消奥法箭术副手惩罚并叠加巨额额外闪电/全元素伤）搭配伤害分支主输出",
+          "tw": "奧法箭術雙武器組弓+法杖聯動：武器組 I 持「希望之火」+ 高曝露/法術等級黃法杖（綁定過量曝露/剝奪防禦/疲乏）負責鋪熾焰漩渦、寒霜爆與冰凍印記；武器組 II 持高物傷黃弓 +「符文獵手的呼喚」（100% 符文增效抵消奧法箭術副手懲罰並疊加巨額額外閃電/全元素傷）搭配傷害分支主輸出"
+        },
+        {
+          "en": "Multi-Mirage Ice Shot Burst: 6-link Ice Shot fires alongside Projected Mirage (triggered Ice Shot), Mirage Deadeye, Barrage & Herald of Ice through Blazing Vortex for screen-wide shatters and 880k+ single-target DPS",
+          "cn": "多蜃影冰射复合爆发：主 6 连冰霜射击联动「蜃影射手（触发冰霜射击）」+「蜃影神射」+「弹幕」+「寒冰之捷」，穿炽焰漩涡与寒霜爆高额曝露打出全屏碎冰与近 90 万面板 DPS",
+          "tw": "多蜃影冰射複合爆發：主 6 連冰霜射擊聯動「蜃影射手（觸發冰霜射擊）」+「蜃影神射」+「彈幕」+「寒冰之捷」，穿熾焰漩渦與寒霜爆高額曝露打出全螢幕碎冰與近 90 萬面板 DPS"
+        },
+        {
+          "en": "Pathfinder Speed & Hybrid ES/EV Shell: Path Seeker (Path of the Sorceress +4 pts) + Relentless Pursuit (Slow Immunity) + Running Assault + Traveller's Wisdom pair with pure ES Kamasan Tiara (Subterfuge Mask + Zarokh's Gift anoint), Sekhema Sandals (Spectral Ward), 6-Charm Pragmatism, Ghost Dance & Wind Dancer",
+          "cn": "追猎者高机动与闪盾体系：升华「寻路者（女巫起点 +4 点）」+「无尽追踪（免疫减速）」+「奔波袭击」+「旅人的智慧」，配合纯盾头（诡计面纱 + Zarokh's Gift 涂油）+ 丝克玛便鞋（魂灵结界）+ 6 咒符「独断专行」+ 幽灵舞步/风舞者，149% 移速丝滑刷图",
+          "tw": "追獵者高機動與閃盾體系：昇華「尋路者（女巫起點 +4 點）」+「無盡追蹤（免疫減速）」+「奔波襲擊」+「旅人的智慧」，配合純盾頭（詭計面紗 + Zarokh's Gift 塗油）+ 絲克瑪便鞋（魂靈結界）+ 6 護符「獨斷專行」+ 幽靈舞步/風舞者，149% 移速絲滑刷圖"
+        }
+      ],
+      "avoidMapMods": [
+        {
+          "en": "Monsters have +#% Elemental Ailment Threshold",
+          "cn": "怪物元素异常状态阈值提高（影响冻结与寒冰之捷连锁）",
+          "tw": "怪物元素異常狀態閾值提高（影響凍結與寒冰之捷連鎖）",
+          "regexEn": "ailment threshold",
+          "regexTw": "異常狀態閾值"
+        },
+        {
+          "en": "Monster Damage Penetrates Elemental Resistances",
+          "cn": "怪物伤害穿透元素抗性",
+          "tw": "怪物傷害穿透元素抗性",
+          "regexEn": "penetrates",
+          "regexTw": "穿透"
+        },
+        {
+          "en": "-#% maximum Player Resistances",
+          "cn": "玩家最大元素抗性降低",
+          "tw": "玩家最大元素抗性降低",
+          "regexEn": "maximum player",
+          "regexTw": "最大抗性"
+        },
+        {
+          "en": "Players have #% less Recovery Rate of Life and Energy Shield",
+          "cn": "玩家生命与能量护盾回复速率降低",
+          "tw": "玩家生命與能量護盾回復速率降低",
+          "regexEn": "less recovery rate",
+          "regexTw": "回復速率降低"
+        }
+      ],
+      "filterHints": {
+        "baseClasses": [
+          "Bows",
+          "Wands",
+          "Helmets",
+          "Body Armours",
+          "Gloves",
+          "Boots",
+          "Amulets",
+          "Rings"
+        ],
+        "armourDefences": [
+          "es",
+          "evasion",
+          "evasion_es"
+        ],
+        "uniqueNames": [
+          "The Flame of Hope",
+          "Runeseeker's Call",
+          "Pragmatism",
+          "Kalandra's Touch",
+          "Headhunter",
+          "Lavianga's Spirits",
+          "Heart of the Well",
+          "Pale Sovereign's Demand"
+        ]
+      },
+      "introducedVersion": "1.0.0",
+      "sort": 24
     }
   ],
   "standardEntries": []

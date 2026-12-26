@@ -1378,5 +1378,78 @@
         ]
       }
     }
+  },
+  "pathfinder-arcane-archery-ice-shot": {
+    "ascendancy": [
+      "Path Seeker",
+      "Relentless Pursuit",
+      "Running Assault",
+      "Traveller's Wisdom"
+    ],
+    "anoint": "Alchemical Oil",
+    "weaponSet1": [
+      "Overexposure",
+      "Stripped Defences",
+      "Frazzled"
+    ],
+    "weaponSet2": [
+      "Deep Freeze",
+      "Coming Calamity",
+      "Crashing Wave",
+      "Killer Instinct",
+      "Blinding Strike",
+      "Maiming Strike"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Rare Jewel Triad: Sapphire (Max ES + Ele Damage + 2% Mana on Kill + Inflict Elemental Exposure on Hit), Ruby (Attack/Ele Damage + Debilitate on Hit), Emerald (Attack/Projectile Damage + Attack Speed + Blind on Hit)",
+        "cn": "三色稀有珠宝联动：蓝玉（最大护盾 + 元素伤 + 击杀回 2% 魔力 + 击中元素曝露）、红玉（攻击/元素伤 + 击中衰弱）、翡翠（攻击/投射物伤 + 攻速 + 击中致盲）",
+        "tw": "三色稀有珠寶聯動：藍玉（最大護盾 + 元素傷 + 擊殺回 2% 魔力 + 擊中元素曝露）、紅玉（攻擊/元素傷 + 擊中衰弱）、翡翠（攻擊/投射物傷 + 攻速 + 擊中致盲）"
+      },
+      {
+        "en": "Endgame Unique Jewels: Heart of the Well (double Gain 15% as Extra Cold/Lightning + Max Lightning Res) + Pale Sovereign's Demand (Lesser Glacial + Moderate Berserk Affinity); Corrupted Helmet Anoint Zarokh's Gift unlocks a 5th Jewel Socket (Amulet keeps Alchemical Oil for +40% Exposure Effect)",
+        "cn": "巅峰暗金珠宝：泉井之心（双 15% 额外冰/电伤害 + 最大电抗）+ 苍白王谕（冰霜亲和 + 中级狂暴亲和 怒火增伤）；头盔瓦尔涂油 Zarokh's Gift 解锁第 5 珠宝孔，项链固定涂油「炼金秘油（+40% 曝露效果）」",
+        "tw": "巔峰傳奇珠寶：泉井之心（雙 15% 額外冰/電傷害 + 最大電抗）+ 蒼白王諭（冰霜親和 + 中級狂暴親和 怒火增傷）；頭盔瓦爾塗油 Zarokh's Gift 解鎖第 5 珠寶孔，項鍊固定塗油「煉金秘油（+40% 曝露效果）」"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Honed Instincts",
+          "Essence of the Mountain",
+          "Acceleration",
+          "Tenfold Attacks",
+          "Flow Like Water",
+          "Vile Wounds",
+          "Kite Runner"
+        ],
+        "jewels": 1
+      },
+      "endgame_budget": {
+        "targets": [
+          "Arcane Archery",
+          "Subterfuge Mask",
+          "Shimmering",
+          "Immaterial",
+          "Step Like Mist",
+          "Mindful Awareness",
+          "Conservative Casting",
+          "Escape Velocity"
+        ],
+        "jewels": 2
+      },
+      "endgame_bis": {
+        "targets": [
+          "Spectral Ward",
+          "Harness the Elements",
+          "Catalysis",
+          "Agile Succession",
+          "Altered Brain Chemistry",
+          "Flow State",
+          "Marathon Runner"
+        ],
+        "jewels": 4
+      }
+    }
   }
 }
