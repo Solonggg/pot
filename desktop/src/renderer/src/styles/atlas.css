@@ -405,6 +405,20 @@
 .an-hud-live-bar .state-dot { background: var(--gold); }
 .an-hud-live-bar.active { border-color: color-mix(in srgb, var(--success) 40%, var(--border)); color: var(--success); }
 .an-hud-live-bar.active .state-dot { background: var(--success); }
+.an-selected-bar {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--gold-line);
+  background: var(--gold-soft);
+  font-size: 12px;
+  color: var(--fg);
+}
+.an-selected-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .an-stepper { display: inline-flex; align-items: center; gap: 4px; }
 .an-step-num { font: 600 11.5px var(--font-mono); color: var(--fg-2); min-width: 30px; text-align: center; }

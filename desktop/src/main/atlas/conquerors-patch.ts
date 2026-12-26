@@ -63,7 +63,8 @@ export const CONQ_BEAM_SPECS = {
     areaId: CONQ_HIDEOUT_AREA_ID,
     prefix: 'PotConqHideout',
     aoPath: 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_conq_hideout_beam.ao',
-    rgb: [1.0, 0.72, 0.18] as [number, number, number],
+    // 绯红锻金光柱：与普通黄硬币、重点地图亮绿光柱清晰区分
+    rgb: [1.0, 0.36, 0.18] as [number, number, number],
     mats: [
       { source: BEAM_MATS[0].source, target: `${TEX}pot_conq_hideout_lightbeam.mat` },
       { source: BEAM_MATS[1].source, target: `${TEX}pot_conq_hideout_lightbeam_secondary.mat` }
@@ -73,7 +74,8 @@ export const CONQ_BEAM_SPECS = {
     areaId: CONQ_RECRUIT_AREA_ID,
     prefix: 'PotConqRecruit',
     aoPath: 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_conq_recruit_beam.ao',
-    rgb: [0.22, 0.78, 1.0] as [number, number, number],
+    // 亮天青光柱：挂在征服者招募旗帜图钉上，远距离一眼识别
+    rgb: [0.18, 0.82, 1.0] as [number, number, number],
     mats: [
       { source: BEAM_MATS[0].source, target: `${TEX}pot_conq_recruit_lightbeam.mat` },
       { source: BEAM_MATS[1].source, target: `${TEX}pot_conq_recruit_lightbeam_secondary.mat` }
@@ -112,8 +114,8 @@ export function conquerorsTablePaths(clientLang: string): {
   }
 }
 
-/** 构造独立颜色光柱模型（硬币面透明，叠加在原有藏身处/招募据点图钉上）。 */
-export function conquerorsBeamAo(kind: ConquerorsBeamKind): Buffer {
+/** 构造带指定硬币材质的原生城塞 3D 光柱图钉（同重点地图实机验证方案，零偏移贴合游戏图钉）。 */
+export function conquerorsCitadelBeamAo(kind: ConquerorsBeamKind, coinMat: string): Buffer {
   const spec = CONQ_BEAM_SPECS[kind]
   return encodeUtf16Bom(
     [
@@ -133,12 +135,26 @@ export function conquerorsBeamAo(kind: ConquerorsBeamKind): Buffer {
       `\t\tloftedSurfaceShape9 = "${spec.mats[0].target}:0"`,
       `\t\tloftedSurfaceShape8 = "${spec.mats[1].target}:0"`,
       `\t\tloftedSurfaceShape7 = "${spec.mats[0].target}:0"`,
-      `\t\tEGM_MapPin01Shape = "${TRANSPARENT_MAT}"`,
+      `\t\tEGM_MapPin01Shape = "${coinMat}"`,
       '\t}',
       '}',
       ''
     ].join('\r\n')
   )
+}
+
+/** 构造独立颜色光柱模型（硬币面透明，挂到无标准硬币的专属图钉如招募前哨旗帜上）。 */
+export const conquerorsBeamAo = (kind: ConquerorsBeamKind): Buffer =>
+  conquerorsCitadelBeamAo(kind, TRANSPARENT_MAT)
+
+/**
+ * 为图钉 .ao 生成带游戏原生 3D 城塞光柱的新 .ao：
+ * - 带标准硬币（MapCoin01_*，如 PlayerAtlasHideout）直接替换为城塞 3D 光柱图钉并保留原硬币色；
+ * - 专属 3D 图钉模型（如 Conquerors_Endgame_Recruit 的旗帜+火盆）挂接透明硬币光柱模型到 <root>。
+ */
+export function buildConquerorsPinAo(ao: Buffer, kind: ConquerorsBeamKind): Buffer {
+  const coin = decodeUtf16(ao).match(/= "([^"]*MapCoin01_[^"]*)"/)
+  return coin ? conquerorsCitadelBeamAo(kind, coin[1]) : attachCustomBeacon(ao, CONQ_BEAM_SPECS[kind].aoPath)
 }
 
 /** 把指定路径的自定义光柱模型挂进目标图钉 .ao（幂等）。 */
@@ -294,7 +310,7 @@ export function applyConquerorsBeams(params: {
       const newAo = `${srcAo.slice(0, srcAo.length - file.length)}pot_${kind}_${file}`
       additions.push({
         path: newAo.toLowerCase(),
-        data: attachCustomBeacon(params.readAsset(srcAo.toLowerCase()), spec.aoPath)
+        data: buildConquerorsPinAo(params.readAsset(srcAo.toLowerCase()), kind)
       })
       const id = `${spec.prefix}${readCellString(m, src, o.miscIdCol)}`
       let hash = fnv1a(id)

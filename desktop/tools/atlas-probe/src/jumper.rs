@@ -1,7 +1,9 @@
 //! 两阶段跨未加载空洞闭环跳转引擎：
-//!   - 默认模式（safe-drag）：纯只读内存 + 游戏中央安全区分段模拟左键拖拽，实时跟踪视口收敛，按 Esc 秒停；
-//!   - 可选模式（camera-write）：仅当用户显式开启写权限且相机偏移校验通过时，直写 float2 跨空洞瞬移后微调居中，
-//!     未通过校验自动优雅回退 safe-drag，绝不乱写未知地址。
+//!   - 严格规避 PoE2 1.0 倾斜透视相机的远距坐标翻转：
+//!       * 阶段 A（远距直飞）：目标尚未真正进入屏幕范围时，始终使用屏幕中央节点拟合的仿射模型（Phase A）飞向目标世界坐标；
+//!       * 阶段 B（精准居中）：仅当目标节点的实时屏幕坐标落入屏幕附近（±25%）且方向与仿射预测一致（夹角 < 45°）时，
+//!         才使用实时屏幕坐标做像素级居中，杜绝“朝反方向拖飞到没有招募点的空地”；
+//!   - 任何时刻检测到用户手动移动鼠标、点右键或按 Esc，立刻松开左键并终止跳转，绝不抢鼠标。
 //! author: wangjie
 
 #![cfg(windows)]
@@ -12,7 +14,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::scanner::{AtlasScanner, ViewportInfo};
-use crate::win32::{drag_stroke, focus_window, is_escape_down, ClientRectScreen, Hwnd, ProcessMem};
+use crate::win32::{
+    drag_stroke, focus_window, is_escape_down, is_right_mouse_down, ClientRectScreen, Hwnd,
+    ProcessMem,
+};
 
 #[derive(Clone, Debug)]
 pub struct JumpRequest {
@@ -38,79 +43,99 @@ pub fn execute_jump<F>(
     thread::sleep(Duration::from_millis(25));
 
     let started = Instant::now();
-    let max_duration = Duration::from_secs(9);
+    let max_duration = Duration::from_secs(15);
     let mut last_dist = f32::MAX;
     let mut stall_ticks = 0u32;
 
-    // 尝试可选直写模式（仅在用户开启 allow_write 且校验到相机平移槽时启用）
     if req.mode == "camera-write" && mem.allow_write {
         if let Some(cam_addr) = scanner.camera_pan_addr {
-            if let Some((cx, cy)) = mem.read_f32_pair(cam_addr) {
-                let _ = (cx, cy);
-                if mem.write_f32_pair(cam_addr, req.target_wx, req.target_wy) {
-                    emit("centering", "直写相机瞬移完成，等待区块流式加载并居中…");
-                    thread::sleep(Duration::from_millis(120));
-                }
+            if mem.read_f32_pair(cam_addr).is_some()
+                && mem.write_f32_pair(cam_addr, req.target_wx, req.target_wy)
+            {
+                emit("centering", "直写相机瞬移完成，正在居中…");
+                thread::sleep(Duration::from_millis(120));
             }
         }
     }
 
-    for _step in 0..36 {
-        if abort.load(Ordering::Relaxed) || is_escape_down() {
-            emit("aborted", "已中断跳转");
+    let sw = rect.w as f32;
+    let sh = rect.h as f32;
+
+    for _step in 0..64 {
+        if abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
+            emit("aborted", "已停止跳转");
             return;
         }
         if started.elapsed() > max_duration {
-            emit("aborted", "跳转超时，已自动停止");
+            emit("aborted", "跳转超时，已停止");
             return;
         }
 
-        let frame = scanner.scan(mem, rect);
-        if !frame.atlas_open {
+        let sample = scanner.scan_fast_viewport(mem, rect, req.target_grid);
+        if !sample.atlas_open {
             emit("aborted", "异界界面已关闭");
             return;
         }
 
-        // 阶段 B：若目标节点已经流式加载进内存，则直接用其实时屏幕坐标做精准居中
-        if let Some((gx, gy)) = req.target_grid {
-            if let Some(target_node) = frame.nodes.iter().find(|n| n.grid_x == gx && n.grid_y == gy) {
-                if let (Some(sx), Some(sy)) = (target_node.screen_x, target_node.screen_y) {
-                    let err_x = rect.w as f32 * 0.5 - sx;
-                    let err_y = rect.h as f32 * 0.5 - sy;
-                    let err = err_x.hypot(err_y);
-                    if err <= 14.0 {
-                        emit("arrived", "已精准定位到目标节点");
-                        return;
-                    }
-                    emit("centering", "目标已加载，正在居中微调…");
-                    if !drag_by_screen_delta(rect, err_x * 0.85, err_y * 0.85) {
-                        emit("aborted", "用户按 Esc 中断");
-                        return;
-                    }
-                    continue;
-                }
-            }
-        }
-
-        // 阶段 A：目标尚未加载（或点击的是小地图空白/区块中心），按实时拟合视口世界坐标闭环跨越空洞
-        let vp: ViewportInfo = match frame.viewport {
+        let vp: ViewportInfo = match sample.viewport {
             Some(v) => v,
             None => {
                 emit("error", "无法解算当前异界视口投影");
                 return;
             }
         };
+
         let dwx = req.target_wx - vp.center_x;
         let dwy = req.target_wy - vp.center_y;
         let dist = dwx.hypot(dwy);
-        if dist <= vp.world_w.min(vp.world_h) * 0.08 {
+
+        // 阶段 B：仅当目标节点的屏幕坐标真正处于屏幕及紧邻周边（避免 PoE2 倾斜相机背后翻转坐标！）
+        // 且方向与仿射预测一致（夹角 <= 45°）时，使用其实时屏幕坐标做像素级精准居中
+        if let Some((sx, sy)) = sample.target_screen {
+            let near_screen = sx >= -sw * 0.25 && sx <= sw * 1.25 && sy >= -sh * 0.25 && sy <= sh * 1.25;
+            let dir_consistent = match vp.affine {
+                Some(af) => {
+                    let (px, py) = af.delta_world_to_screen(dwx, dwy);
+                    let rx = sx - sw * 0.5;
+                    let ry = sy - sh * 0.5;
+                    let p_len = px.hypot(py);
+                    let r_len = rx.hypot(ry);
+                    if p_len < 60.0 || r_len < 60.0 {
+                        true
+                    } else {
+                        (px * rx + py * ry) / (p_len * r_len) > 0.70
+                    }
+                }
+                None => true,
+            };
+
+            if near_screen && dir_consistent {
+                let err_x = sw * 0.5 - sx;
+                let err_y = sh * 0.5 - sy;
+                let err = err_x.hypot(err_y);
+                if err <= 32.0 {
+                    emit("arrived", "已精准定位到目标位置");
+                    return;
+                }
+                emit("centering", "目标已进入视野，正在居中…");
+                if !drag_by_screen_delta(rect, err_x * 0.88, err_y * 0.88) {
+                    emit("aborted", "检测到手动操作，已停止跳转");
+                    return;
+                }
+                thread::sleep(Duration::from_millis(28));
+                continue;
+            }
+        }
+
+        // 阶段 A：目标尚在屏幕外或远方孤岛，严格沿屏幕中心拟合仿射方向跨越空洞
+        if req.target_grid.is_none() && dist <= vp.world_w.min(vp.world_h) * 0.10 {
             emit("arrived", "已抵达目标区块");
             return;
         }
-        if dist >= last_dist - 12.0 {
+        if dist >= last_dist - 15.0 {
             stall_ticks += 1;
             if stall_ticks >= 5 {
-                emit("aborted", "视口未继续收敛，已停止跳转");
+                emit("aborted", "视口未继续收敛（可能触达异界边界），已停止");
                 return;
             }
         } else {
@@ -118,7 +143,6 @@ pub fn execute_jump<F>(
             stall_ticks = 0;
         }
 
-        // 把世界方向转换为屏幕拖拽向量（往左拖画布 = 相机往右看，因此拖拽方向与目标屏幕偏移相反）
         let (dx_screen, dy_screen) = match vp.affine {
             Some(af) => {
                 let (px, py) = af.delta_world_to_screen(dwx, dwy);
@@ -127,25 +151,25 @@ pub fn execute_jump<F>(
             None => (-dwx, -dwy),
         };
         if !drag_by_screen_delta(rect, dx_screen, dy_screen) {
-            emit("aborted", "用户按 Esc 中断");
+            emit("aborted", "检测到手动操作，已停止跳转");
             return;
         }
-        thread::sleep(Duration::from_millis(45));
+        thread::sleep(Duration::from_millis(28));
     }
 
-    emit("arrived", "已完成跨区块跳转");
+    emit("aborted", "距离过远，已停止跳转（可再次点击继续逼近）");
 }
 
-/// 在游戏中央安全区（避开顶部搜索栏、右侧任务栏、底部军队栏）执行单次限幅拖拽。
+/// 在游戏中央安全区执行单次限幅拖拽（避开顶部搜索栏、侧栏与底部栏）。
 fn drag_by_screen_delta(rect: ClientRectScreen, want_dx: f32, want_dy: f32) -> bool {
-    let max_x = (rect.w as f32) * 0.30;
-    let max_y = (rect.h as f32) * 0.28;
+    let max_x = (rect.w as f32) * 0.50;
+    let max_y = (rect.h as f32) * 0.44;
     let scale = (max_x / want_dx.abs().max(1.0))
         .min(max_y / want_dy.abs().max(1.0))
         .min(1.0);
     let dx = want_dx * scale;
     let dy = want_dy * scale;
-    if dx.hypot(dy) < 4.0 {
+    if dx.hypot(dy) < 5.0 {
         return true;
     }
     let cx = rect.x + rect.w / 2;
@@ -154,6 +178,6 @@ fn drag_by_screen_delta(rect: ClientRectScreen, want_dx: f32, want_dy: f32) -> b
     let y0 = cy - (dy * 0.5).round() as i32;
     let x1 = cx + (dx * 0.5).round() as i32;
     let y1 = cy + (dy * 0.5).round() as i32;
-    let steps = ((dx.hypot(dy) / 28.0).ceil() as usize).clamp(5, 16);
+    let steps = ((dx.hypot(dy) / 85.0).ceil() as usize).clamp(5, 12);
     drag_stroke(x0, y0, x1, y1, steps)
 }

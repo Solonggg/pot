@@ -1,8 +1,8 @@
 /**
  * 异界全局小地图共享 Canvas2D 组件（桌面端右侧深色预览 + 游戏内 HUD 角落/全屏小地图共用）：
- *   - 自动归一化全部独立区块的世界坐标并绘制凸包孤岛轮廓与阵营配色；
- *   - 标注 T0 绯红星标、T1 锻金菱形、招募天青信标、当前命中目标靶环、BFS 路径与白色虚线视口框；
- *   - 支持悬停节点/区块提示与点击任意区块/节点立即跨区跳转。
+ *   - 离屏静态图缓存层：已经绘制过的探索区块、节点与连线缓存在离屏画布中直接复用，仅在地图出现新增/更新时增量重绘；
+ *   - 轻量动态层：每帧仅叠画 T0/T1/招募信标、当前选中目标靶标与白色虚线视口框，零闪烁且不自动绘制路径；
+ *   - 仅选中不自动跳转：点击小地图任意区块/节点仅回调 onSelect 标记目标，由用户手动点击「跳转」按钮才触发跨区移动。
  * author: wangjie
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -38,7 +38,6 @@ interface Bounds {
 
 function computeFit(
   nodes: AtlasNodeRecord[],
-  viewport: AtlasViewport | null,
   width: number,
   height: number,
   pad: number
@@ -53,12 +52,6 @@ function computeFit(
     if (n.worldY < minY) minY = n.worldY
     if (n.worldY > maxY) maxY = n.worldY
   }
-  if (viewport) {
-    minX = Math.min(minX, viewport.centerX - viewport.worldWidth * 0.5)
-    maxX = Math.max(maxX, viewport.centerX + viewport.worldWidth * 0.5)
-    minY = Math.min(minY, viewport.centerY - viewport.worldHeight * 0.5)
-    maxY = Math.max(maxY, viewport.centerY + viewport.worldHeight * 0.5)
-  }
   if (!Number.isFinite(minX)) {
     minX = 0
     maxX = 1000
@@ -67,7 +60,6 @@ function computeFit(
   }
   const spanX = Math.max(240, maxX - minX)
   const spanY = Math.max(240, maxY - minY)
-  // 给孤岛四周留 10% 世界缓冲，避免凸包圆角贴边裁切
   const marginX = spanX * 0.08
   const marginY = spanY * 0.08
   minX -= marginX
@@ -102,7 +94,6 @@ function drawRoundedHull(ctx: CanvasRenderingContext2D, pts: { x: number; y: num
     ctx.closePath()
     return
   }
-  // 向外膨胀凸包点并做平滑二次曲线连接
   const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length
   const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length
   const expanded = pts.map((p) => {
@@ -131,12 +122,13 @@ export interface AtlasMinimapCanvasProps {
   starredRecruits: AtlasSearchMatch[]
   searchMatches: AtlasSearchMatch[]
   activeMatchKey: string | null
-  activeRoute: string[]
+  selectedPoint?: { worldX: number; worldY: number } | null
   viewport: AtlasViewport | null
   width: number
   height: number
   showClusterLabels?: boolean
-  onJump?(req: AtlasJumpRequest): void
+  /** 点击小地图仅选中目标，不自动跳转；跳转必须由用户手动点「跳转」按钮触发 */
+  onSelect?(req: AtlasJumpRequest): void
   className?: string
 }
 
@@ -148,19 +140,49 @@ export function AtlasMinimapCanvas({
   starredRecruits,
   searchMatches,
   activeMatchKey,
-  activeRoute,
+  selectedPoint,
   viewport,
   width,
   height,
   showClusterLabels = true,
-  onJump,
+  onSelect,
   className
 }: AtlasMinimapCanvasProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const staticCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const staticSigRef = useRef<string>('')
   const [hoverInfo, setHoverInfo] = useState<{ x: number; y: number; text: string } | null>(null)
 
   const nodeMap = useMemo(() => new Map(nodes.map((n) => [n.key, n])), [nodes])
-  const fit = useMemo(() => computeFit(nodes, viewport, width, height, showClusterLabels ? 18 : 12), [nodes, viewport, width, height, showClusterLabels])
+  // 静态坐标系仅依赖已探索节点包络，拖动游戏视口时不引起小地图缩放抖动，直接复用已绘制静态地图层
+  const fit = useMemo(
+    () => computeFit(nodes, width, height, showClusterLabels ? 18 : 12),
+    [nodes, width, height, showClusterLabels]
+  )
+
+  // 计算静态地图拓扑签名（节点数、边数、完成数、可进入数、区块数、尺寸）：签名不变则 100% 复用离屏画布
+  const staticSig = useMemo(() => {
+    let done = 0
+    let acc = 0
+    for (const n of nodes) {
+      if (n.completed) done++
+      else if (n.accessible) acc++
+    }
+    return [
+      nodes.length,
+      edges.length,
+      clusters.length,
+      done,
+      acc,
+      Math.round(fit.minX),
+      Math.round(fit.maxX),
+      Math.round(fit.minY),
+      Math.round(fit.maxY),
+      width,
+      height,
+      showClusterLabels ? 1 : 0
+    ].join(':')
+  }, [nodes, edges.length, clusters.length, fit, width, height, showClusterLabels])
 
   const matchByKey = useMemo(() => {
     const m = new Map<string, AtlasSearchMatch>()
@@ -186,102 +208,126 @@ export function AtlasMinimapCanvas({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    canvas.width = Math.round(width * dpr)
-    canvas.height = Math.round(height * dpr)
+    const pw = Math.round(width * dpr)
+    const ph = Math.round(height * dpr)
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw
+      canvas.height = ph
+    }
+
+    // 1. 离屏静态地图层：已绘制过的地图直接记忆复用，仅在地图节点/连线/完成态有更新时增量重绘
+    if (!staticCanvasRef.current) {
+      staticCanvasRef.current = document.createElement('canvas')
+    }
+    const staticCanvas = staticCanvasRef.current
+    if (staticSigRef.current !== staticSig || staticCanvas.width !== pw || staticCanvas.height !== ph) {
+      staticSigRef.current = staticSig
+      staticCanvas.width = pw
+      staticCanvas.height = ph
+      const sctx = staticCanvas.getContext('2d')
+      if (sctx) {
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        const bg = sctx.createRadialGradient(
+          width * 0.5,
+          height * 0.5,
+          10,
+          width * 0.5,
+          height * 0.5,
+          Math.max(width, height) * 0.72
+        )
+        bg.addColorStop(0, '#131722')
+        bg.addColorStop(1, '#080b12')
+        sctx.fillStyle = bg
+        sctx.fillRect(0, 0, width, height)
+
+        sctx.strokeStyle = 'rgba(148, 163, 184, 0.07)'
+        sctx.lineWidth = 1
+        const step = Math.max(36, Math.round(Math.min(width, height) / 6))
+        for (let x = step; x < width; x += step) {
+          sctx.beginPath()
+          sctx.moveTo(x + 0.5, 0)
+          sctx.lineTo(x + 0.5, height)
+          sctx.stroke()
+        }
+        for (let y = step; y < height; y += step) {
+          sctx.beginPath()
+          sctx.moveTo(0, y + 0.5)
+          sctx.lineTo(width, y + 0.5)
+          sctx.stroke()
+        }
+
+        const hullPad = width > 500 ? 22 : 12
+        for (const cl of clusters) {
+          const pal = paletteFor(cl.factionId)
+          const pts = cl.hull.map((p) => toCanvas(p.x, p.y))
+          drawRoundedHull(sctx, pts, hullPad)
+          sctx.fillStyle = pal.fill
+          sctx.fill()
+          sctx.strokeStyle = pal.stroke
+          sctx.lineWidth = cl.t0Count > 0 ? 1.6 : 1.1
+          sctx.stroke()
+        }
+
+        sctx.strokeStyle = nodes.length > 200 ? 'rgba(203, 213, 225, 0.14)' : 'rgba(203, 213, 225, 0.24)'
+        sctx.lineWidth = width > 500 ? 1.2 : nodes.length > 200 ? 0.8 : 1
+        sctx.beginPath()
+        for (const [aKey, bKey] of edges) {
+          const a = nodeMap.get(aKey)
+          const b = nodeMap.get(bKey)
+          if (!a || !b) continue
+          const pa = toCanvas(a.worldX, a.worldY)
+          const pb = toCanvas(b.worldX, b.worldY)
+          sctx.moveTo(pa.x, pa.y)
+          sctx.lineTo(pb.x, pb.y)
+        }
+        sctx.stroke()
+
+        const baseR = width > 500 ? (nodes.length > 200 ? 2.2 : 3.2) : nodes.length > 200 ? 1.3 : 2.1
+        for (const n of nodes) {
+          const p = toCanvas(n.worldX, n.worldY)
+          sctx.beginPath()
+          if (n.kind === 'castle') {
+            sctx.fillStyle = '#e5c171'
+            sctx.arc(p.x, p.y, baseR + 1.4, 0, Math.PI * 2)
+          } else if (n.completed) {
+            sctx.fillStyle = 'rgba(100, 116, 139, 0.45)'
+            sctx.arc(p.x, p.y, baseR * 0.8, 0, Math.PI * 2)
+          } else if (n.accessible) {
+            sctx.fillStyle = '#e2e8f0'
+            sctx.arc(p.x, p.y, baseR + 0.4, 0, Math.PI * 2)
+          } else {
+            sctx.fillStyle = 'rgba(148, 163, 184, 0.6)'
+            sctx.arc(p.x, p.y, baseR * 0.9, 0, Math.PI * 2)
+          }
+          sctx.fill()
+        }
+
+        if (showClusterLabels) {
+          sctx.font = width > 500 ? '600 12px "Microsoft YaHei UI", sans-serif' : '600 10px "Microsoft YaHei UI", sans-serif'
+          sctx.textAlign = 'center'
+          sctx.textBaseline = 'bottom'
+          for (const cl of clusters) {
+            if (clusters.length > 6 && cl.nodeCount < 4) continue
+            const pal = paletteFor(cl.factionId)
+            const topY = toCanvas(cl.centroid.x, cl.bounds.minY).y - (width > 500 ? 22 : 12)
+            const cx = toCanvas(cl.centroid.x, cl.centroid.y).x
+            const y = Math.max(14, Math.min(height - 6, topY))
+            const label = cl.label
+            sctx.fillStyle = 'rgba(8, 11, 18, 0.78)'
+            const tw = sctx.measureText(label).width + 8
+            sctx.fillRect(cx - tw * 0.5, y - 12, tw, 13)
+            sctx.fillStyle = pal.text
+            sctx.fillText(label, cx, y)
+          }
+        }
+      }
+    }
+
+    // 2. 复写缓存的静态地图 + 仅绘制动态高亮信标、选中靶环与实时视口框
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.drawImage(staticCanvas, 0, 0)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-    // 深色异界星图底板
-    const bg = ctx.createRadialGradient(width * 0.5, height * 0.5, 10, width * 0.5, height * 0.5, Math.max(width, height) * 0.72)
-    bg.addColorStop(0, '#131722')
-    bg.addColorStop(1, '#080b12')
-    ctx.fillStyle = bg
-    ctx.fillRect(0, 0, width, height)
-
-    // 柔和坐标参考网格
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)'
-    ctx.lineWidth = 1
-    const step = Math.max(36, Math.round(Math.min(width, height) / 6))
-    for (let x = step; x < width; x += step) {
-      ctx.beginPath()
-      ctx.moveTo(x + 0.5, 0)
-      ctx.lineTo(x + 0.5, height)
-      ctx.stroke()
-    }
-    for (let y = step; y < height; y += step) {
-      ctx.beginPath()
-      ctx.moveTo(0, y + 0.5)
-      ctx.lineTo(width, y + 0.5)
-      ctx.stroke()
-    }
-
-    // 1. 独立区块凸包孤岛
-    const hullPad = width > 500 ? 22 : 12
-    for (const cl of clusters) {
-      const pal = paletteFor(cl.factionId)
-      const pts = cl.hull.map((p) => toCanvas(p.x, p.y))
-      drawRoundedHull(ctx, pts, hullPad)
-      ctx.fillStyle = pal.fill
-      ctx.fill()
-      ctx.strokeStyle = pal.stroke
-      ctx.lineWidth = cl.t0Count > 0 ? 1.6 : 1.1
-      ctx.stroke()
-    }
-
-    // 2. 连线（大规模真实异界降低线透明度，避免数百节点糊成一团）
-    ctx.strokeStyle = nodes.length > 200 ? 'rgba(203, 213, 225, 0.14)' : 'rgba(203, 213, 225, 0.24)'
-    ctx.lineWidth = width > 500 ? 1.2 : nodes.length > 200 ? 0.8 : 1
-    ctx.beginPath()
-    for (const [aKey, bKey] of edges) {
-      const a = nodeMap.get(aKey)
-      const b = nodeMap.get(bKey)
-      if (!a || !b) continue
-      const pa = toCanvas(a.worldX, a.worldY)
-      const pb = toCanvas(b.worldX, b.worldY)
-      ctx.moveTo(pa.x, pa.y)
-      ctx.lineTo(pb.x, pb.y)
-    }
-    ctx.stroke()
-
-    // 3. 当前命中目标的 BFS 路径
-    if (activeRoute.length >= 2) {
-      ctx.save()
-      ctx.strokeStyle = '#38bdf8'
-      ctx.lineWidth = width > 500 ? 2.4 : 1.8
-      ctx.setLineDash([4, 3])
-      ctx.beginPath()
-      activeRoute.forEach((k, idx) => {
-        const n = nodeMap.get(k)
-        if (!n) return
-        const p = toCanvas(n.worldX, n.worldY)
-        if (idx === 0) ctx.moveTo(p.x, p.y)
-        else ctx.lineTo(p.x, p.y)
-      })
-      ctx.stroke()
-      ctx.restore()
-    }
-
-    // 4. 普通节点与城堡节点
-    const baseR = width > 500 ? (nodes.length > 200 ? 2.2 : 3.2) : nodes.length > 200 ? 1.3 : 2.1
-    for (const n of nodes) {
-      const p = toCanvas(n.worldX, n.worldY)
-      ctx.beginPath()
-      if (n.kind === 'castle') {
-        ctx.fillStyle = '#e5c171'
-        ctx.arc(p.x, p.y, baseR + 1.4, 0, Math.PI * 2)
-      } else if (n.completed) {
-        ctx.fillStyle = 'rgba(100, 116, 139, 0.45)'
-        ctx.arc(p.x, p.y, baseR * 0.8, 0, Math.PI * 2)
-      } else if (n.accessible) {
-        ctx.fillStyle = '#e2e8f0'
-        ctx.arc(p.x, p.y, baseR + 0.4, 0, Math.PI * 2)
-      } else {
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.6)'
-        ctx.arc(p.x, p.y, baseR * 0.9, 0, Math.PI * 2)
-      }
-      ctx.fill()
-    }
-
-    // 5. 高亮信标（招募天青 / T1 锻金 / T0 绯红）
     const drawMarker = (m: AtlasSearchMatch): void => {
       const p = toCanvas(m.worldX, m.worldY)
       const big = width > 500
@@ -329,28 +375,29 @@ export function AtlasMinimapCanvas({
     for (const m of searchMatches) drawMarker(m)
     for (const m of highValueHideouts) drawMarker(m)
 
-    // 6. 当前选中的顺序跳转目标靶环
-    if (activeMatchKey) {
-      const target = nodeMap.get(activeMatchKey)
-      if (target) {
-        const p = toCanvas(target.worldX, target.worldY)
-        ctx.save()
-        ctx.strokeStyle = '#ffffff'
-        ctx.lineWidth = 1.8
-        ctx.setLineDash([3, 2])
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, width > 500 ? 13 : 9.5, 0, Math.PI * 2)
-        ctx.stroke()
-        ctx.restore()
-      }
+    // 选中待跳转目标十字靶环
+    const pinPt = selectedPoint
+      ? toCanvas(selectedPoint.worldX, selectedPoint.worldY)
+      : activeMatchKey && nodeMap.get(activeMatchKey)
+        ? toCanvas(nodeMap.get(activeMatchKey)!.worldX, nodeMap.get(activeMatchKey)!.worldY)
+        : null
+    if (pinPt) {
+      ctx.save()
+      ctx.strokeStyle = '#ffffff'
+      ctx.lineWidth = 1.8
+      ctx.setLineDash([3, 2])
+      ctx.beginPath()
+      ctx.arc(pinPt.x, pinPt.y, width > 500 ? 13 : 9.5, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.restore()
     }
 
-    // 7. 实时视口白虚线框
+    // 实时视口白虚线框
     if (viewport) {
       const tl = toCanvas(viewport.centerX - viewport.worldWidth * 0.5, viewport.centerY - viewport.worldHeight * 0.5)
       const br = toCanvas(viewport.centerX + viewport.worldWidth * 0.5, viewport.centerY + viewport.worldHeight * 0.5)
       ctx.save()
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)'
       ctx.fillStyle = 'rgba(255, 255, 255, 0.06)'
       ctx.lineWidth = 1.3
       ctx.setLineDash([4, 3])
@@ -358,27 +405,7 @@ export function AtlasMinimapCanvas({
       ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y)
       ctx.restore()
     }
-
-    // 8. 区块名称与高价值角标（过滤 1~3 节点碎片，避免真实大图标签堆叠）
-    if (showClusterLabels) {
-      ctx.font = width > 500 ? '600 12px "Microsoft YaHei UI", sans-serif' : '600 10px "Microsoft YaHei UI", sans-serif'
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'bottom'
-      for (const cl of clusters) {
-        if (clusters.length > 6 && cl.nodeCount < 4) continue
-        const pal = paletteFor(cl.factionId)
-        const topY = toCanvas(cl.centroid.x, cl.bounds.minY).y - (width > 500 ? 22 : 12)
-        const cx = toCanvas(cl.centroid.x, cl.centroid.y).x
-        const y = Math.max(14, Math.min(height - 6, topY))
-        const label = cl.label
-        ctx.fillStyle = 'rgba(8, 11, 18, 0.78)'
-        const tw = ctx.measureText(label).width + 8
-        ctx.fillRect(cx - tw * 0.5, y - 12, tw, 13)
-        ctx.fillStyle = pal.text
-        ctx.fillText(label, cx, y)
-      }
-    }
-  }, [nodes, edges, clusters, highValueHideouts, starredRecruits, searchMatches, activeMatchKey, activeRoute, viewport, width, height, showClusterLabels, fit, nodeMap])
+  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, searchMatches, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
 
   const hitTest = (clientX: number, clientY: number): { target: AtlasJumpRequest; tip: string } | null => {
     const canvas = canvasRef.current
@@ -387,7 +414,6 @@ export function AtlasMinimapCanvas({
     const cx = ((clientX - rect.left) / rect.width) * width
     const cy = ((clientY - rect.top) / rect.height) * height
 
-    // 优先命中附近的高亮节点（藏身处/招募/搜索命中）
     let bestMatch: { m: AtlasSearchMatch; d: number } | null = null
     for (const m of matchByKey.values()) {
       const p = toCanvas(m.worldX, m.worldY)
@@ -402,7 +428,6 @@ export function AtlasMinimapCanvas({
       }
     }
 
-    // 其次命中最近的区块质心
     let bestCluster: { cl: AtlasCluster; d: number } | null = null
     for (const cl of clusters) {
       const p = toCanvas(cl.centroid.x, cl.centroid.y)
@@ -417,10 +442,9 @@ export function AtlasMinimapCanvas({
       }
     }
 
-    // 任意点击支持跨空洞直飞
     const { wx, wy } = toWorld(cx, cy)
     return {
-      target: { worldX: wx, worldY: wy },
+      target: { worldX: wx, worldY: wy, label: `(${Math.round(wx)}, ${Math.round(wy)})` },
       tip: `(${Math.round(wx)}, ${Math.round(wy)})`
     }
   }
@@ -446,9 +470,9 @@ export function AtlasMinimapCanvas({
         }}
         onMouseLeave={() => setHoverInfo(null)}
         onClick={(e) => {
-          if (!onJump) return
+          if (!onSelect) return
           const hit = hitTest(e.clientX, e.clientY)
-          if (hit) onJump(hit.target)
+          if (hit) onSelect(hit.target)
         }}
       />
       {hoverInfo && (

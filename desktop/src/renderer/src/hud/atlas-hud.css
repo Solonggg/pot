@@ -533,3 +533,49 @@ html.hud-root #root {
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
   overflow: hidden;
 }
+
+.ahud-row-jump {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 165, 92, 0.5);
+  background: rgba(184, 122, 36, 0.28);
+  color: #f8e5b8;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: none;
+}
+
+.ahud-row-jump:hover {
+  background: rgba(184, 122, 36, 0.52);
+  color: #fff;
+}
+
+.ahud-row-jump.primary {
+  background: linear-gradient(180deg, #b87a24, #8d5813);
+  color: #fff9ec;
+}
+
+.ahud-radar-item.selected {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.ahud-mini-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(14, 18, 28, 0.96);
+}
+
+.ahud-mini-target {
+  font-size: 11.5px;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}

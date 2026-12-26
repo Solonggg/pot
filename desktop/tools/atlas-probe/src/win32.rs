@@ -36,6 +36,7 @@ const SM_CXVIRTUALSCREEN: i32 = 78;
 const SM_CYVIRTUALSCREEN: i32 = 79;
 
 pub const VK_ESCAPE: i32 = 0x1B;
+pub const VK_RBUTTON: i32 = 0x02;
 
 #[repr(C)]
 struct ProcessEntry32W {
@@ -140,6 +141,7 @@ extern "system" {
     fn GetAsyncKeyState(vkey: i32) -> i16;
     fn SetForegroundWindow(hwnd: Hwnd) -> i32;
     fn GetForegroundWindow() -> Hwnd;
+    fn GetCursorPos(pt: *mut Point) -> i32;
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -431,6 +433,19 @@ pub fn is_escape_down() -> bool {
     unsafe { (GetAsyncKeyState(VK_ESCAPE) as u16 & 0x8000) != 0 }
 }
 
+pub fn is_right_mouse_down() -> bool {
+    unsafe { (GetAsyncKeyState(VK_RBUTTON) as u16 & 0x8000) != 0 }
+}
+
+pub fn get_cursor_pos() -> Option<(i32, i32)> {
+    let mut pt = Point::default();
+    if unsafe { GetCursorPos(&mut pt) } != 0 {
+        Some((pt.x, pt.y))
+    } else {
+        None
+    }
+}
+
 fn abs_coords(sx: i32, sy: i32) -> (i32, i32) {
     let vx = unsafe { GetSystemMetrics(SM_XVIRTUALSCREEN) };
     let vy = unsafe { GetSystemMetrics(SM_YVIRTUALSCREEN) };
@@ -460,28 +475,42 @@ fn send_mouse(sx: i32, sy: i32, flags: u32) {
 }
 
 /// 在游戏中央安全区执行单段平滑左键拖拽（从 (x0, y0) 拖到 (x1, y1)）。
-/// 任何一步检测到 Esc 按下即立刻抬起左键并返回 false。
+/// 任何一步检测到 Esc、右键或用户手动抢移鼠标即立刻抬起左键并返回 false。
 pub fn drag_stroke(x0: i32, y0: i32, x1: i32, y1: i32, steps: usize) -> bool {
-    let n = steps.clamp(4, 24);
+    let n = steps.clamp(4, 14);
+    if is_escape_down() || is_right_mouse_down() {
+        return false;
+    }
     send_mouse(x0, y0, MOUSEEVENTF_MOVE);
-    thread::sleep(Duration::from_millis(8));
-    if is_escape_down() {
+    thread::sleep(Duration::from_millis(6));
+    if is_escape_down() || is_right_mouse_down() {
         return false;
     }
     send_mouse(x0, y0, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTDOWN);
-    thread::sleep(Duration::from_millis(10));
+    thread::sleep(Duration::from_millis(8));
+    let mut last_x = x0;
+    let mut last_y = y0;
     for i in 1..=n {
-        if is_escape_down() {
-            send_mouse(x1, y1, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
+        if is_escape_down() || is_right_mouse_down() {
+            send_mouse(last_x, last_y, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
             return false;
+        }
+        // 检测用户手动大幅移动鼠标（与上一步预期位置偏离 > 45px 立即停止放手）
+        if let Some((mx, my)) = get_cursor_pos() {
+            if (mx - last_x).abs() > 45 || (my - last_y).abs() > 45 {
+                send_mouse(mx, my, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
+                return false;
+            }
         }
         let t = (i as f32) / (n as f32);
         let cx = (x0 as f32 + (x1 - x0) as f32 * t).round() as i32;
         let cy = (y0 as f32 + (y1 - y0) as f32 * t).round() as i32;
         send_mouse(cx, cy, MOUSEEVENTF_MOVE);
-        thread::sleep(Duration::from_millis(6));
+        last_x = cx;
+        last_y = cy;
+        thread::sleep(Duration::from_millis(4));
     }
     send_mouse(x1, y1, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
-    thread::sleep(Duration::from_millis(16));
+    thread::sleep(Duration::from_millis(18));
     true
 }

@@ -322,8 +322,8 @@ export function emptyAtlasGraph(): PersistedAtlasGraph {
 
 /**
  * 将实时探针读到的视口节点与边合并进持久化图缓存：
- * - 若有 >= 20 个同坐标节点且 > 5% 的 areaId 不一致，判定切换角色/联盟，自动重置旧图；
- * - 未在本次视口中的历史节点标记 loaded=false，但保留坐标、兵种、藏身处奖励以便小地图与跨区跳转。
+ * - 已有探索地图永久记忆复用，任何节点状态/兵种/藏身处奖励更新就地增量更新；
+ * - 仅当 >= 50 个重叠节点且 >= 40% 的 areaId 不一致时判定为切换角色/联盟并重置旧图，避免赛季战局更新误清空缓存。
  */
 export function mergeAtlasGraph(
   graph: PersistedAtlasGraph,
@@ -345,7 +345,7 @@ export function mergeAtlasGraph(
   const nextNodes: Record<string, AtlasNodeRecord> = {}
   const edgeSet = new Set<string>()
 
-  if (overlap >= 20 && mismatch * 20 >= overlap) {
+  if (overlap >= 50 && mismatch * 5 >= overlap * 2) {
     reset = true
     changed = true
   } else {
@@ -375,11 +375,16 @@ export function mergeAtlasGraph(
     if (
       !prev ||
       prev.areaId !== merged.areaId ||
+      prev.name !== merged.name ||
+      prev.biome !== merged.biome ||
       prev.completed !== merged.completed ||
+      prev.failed !== merged.failed ||
       prev.accessible !== merged.accessible ||
       prev.recruitRow !== merged.recruitRow ||
+      prev.recruitTroopId !== merged.recruitTroopId ||
       prev.recruitUnits !== merged.recruitUnits ||
-      prev.hideoutRewardId !== merged.hideoutRewardId
+      prev.hideoutRewardId !== merged.hideoutRewardId ||
+      prev.hideoutRewardName !== merged.hideoutRewardName
     ) {
       changed = true
     }
@@ -848,20 +853,19 @@ export function buildAtlasMatches(params: {
             : lang === 'tw'
               ? '待解鎖'
               : '待解锁'
-      const stepText =
-        steps === 0
+      const statusText = n.accessible
+        ? lang === 'en'
+          ? 'open now'
+          : '可立即招募'
+        : steps != null
           ? lang === 'en'
-            ? 'open now'
-            : '可立即招募'
-          : steps != null
-            ? lang === 'en'
-              ? `${steps} steps`
-              : `${steps} 步`
-            : lang === 'en'
-              ? 'cross-cluster'
-              : lang === 'tw'
-                ? '跨區'
-                : '跨区'
+            ? `${steps} steps`
+            : `${steps} 步`
+          : lang === 'en'
+            ? 'locked'
+            : lang === 'tw'
+              ? '未解鎖'
+              : '未解锁'
       const item: AtlasSearchMatch = {
         nodeKey: n.key,
         gridX: n.gridX,
@@ -875,7 +879,7 @@ export function buildAtlasMatches(params: {
         loaded: n.loaded,
         matchKind: 'recruit',
         title: `${tName} [${tTier}]`,
-        subtitle: `${clusterLabel} · ${unitsText} · ${cost}G · ${stepText}`,
+        subtitle: `${clusterLabel} · ${unitsText} · ${cost}G · ${statusText}`,
         beamTier: 'recruit',
         divineValue: null,
         steps,

@@ -167,7 +167,7 @@ describe('atlas-nav 领域算法', () => {
     expect(divRes.searchMatches[0].beamTier).toBe('t0')
   })
 
-  it('流式图缓存合并保留历史视野外节点，且 >5% 重叠失配时自动重置旧图', () => {
+  it('流式图缓存合并永久记忆历史视野外节点、增量更新状态，且仅在 >=40% 大面积失配时判定切换角色重置', () => {
     const mk = (x: number, y: number, areaId: string): AtlasNodeRecord => ({
       key: gridKey(x, y),
       gridX: x,
@@ -186,24 +186,32 @@ describe('atlas-nav 领域算法', () => {
       lastSeenAt: 100
     })
 
-    const batch1 = Array.from({ length: 24 }, (_, i) => mk(i, 0, `MapA_${i}`))
+    const batch1 = Array.from({ length: 60 }, (_, i) => mk(i, 0, `MapA_${i}`))
     const m1 = mergeAtlasGraph(emptyAtlasGraph(), batch1, [['0,0', '1,0']], 1000)
     expect(m1.reset).toBe(false)
-    expect(Object.keys(m1.graph.nodes).length).toBe(24)
+    expect(Object.keys(m1.graph.nodes).length).toBe(60)
 
-    // 视野挪到远方新区块：旧节点保留但 loaded=false
+    // 视野挪到远方新区块：旧节点保留记忆但 loaded=false
     const batch2 = [mk(99, 99, 'MapFar')]
     const m2 = mergeAtlasGraph(m1.graph, batch2, [], 2000)
     expect(m2.reset).toBe(false)
-    expect(Object.keys(m2.graph.nodes).length).toBe(25)
+    expect(Object.keys(m2.graph.nodes).length).toBe(61)
     expect(m2.graph.nodes['0,0'].loaded).toBe(false)
     expect(m2.graph.nodes['99,99'].loaded).toBe(true)
 
-    // 切换角色/联盟：24 个重叠节点中 3 个 areaId 不同（12.5% > 5%）→ 自动清空旧缓存
-    const swapped = batch1.map((n, i) => (i < 3 ? mk(n.gridX, n.gridY, `MapOther_${i}`) : n))
-    const m3 = mergeAtlasGraph(m2.graph, swapped, [], 3000)
+    // 局部战局更新（60 节点中 5 个变化 = 8.3% < 40%）：增量更新，绝不清空已记忆的远方节点
+    const minorUpdate = batch1.map((n, i) => (i < 5 ? mk(n.gridX, n.gridY, `MapUpdated_${i}`) : n))
+    const m2b = mergeAtlasGraph(m2.graph, minorUpdate, [], 2500)
+    expect(m2b.reset).toBe(false)
+    expect(m2b.changed).toBe(true)
+    expect(m2b.graph.nodes['0,0'].areaId).toBe('MapUpdated_0')
+    expect(m2b.graph.nodes['99,99']).toBeDefined()
+
+    // 真正切换角色/联盟（60 重叠节点中 30 个不同 = 50% >= 40%）：重置旧图
+    const swapped = batch1.map((n, i) => (i < 30 ? mk(n.gridX, n.gridY, `MapOther_${i}`) : n))
+    const m3 = mergeAtlasGraph(m2b.graph, swapped, [], 3000)
     expect(m3.reset).toBe(true)
-    expect(Object.keys(m3.graph.nodes).length).toBe(24)
+    expect(Object.keys(m3.graph.nodes).length).toBe(60)
     expect(m3.graph.nodes['99,99']).toBeUndefined()
   })
 })

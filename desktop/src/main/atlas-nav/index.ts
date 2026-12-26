@@ -16,12 +16,10 @@ import {
   buildAtlasMatches,
   buildDemoAtlasGraph,
   computeAtlasClusters,
-  computeBfsTree,
   emptyAtlasGraph,
   indexAtlasCatalog,
   mergeAtlasGraph,
   normalizeAtlasNavConfig,
-  reconstructBfsRoute,
   type AtlasCatalogIndex,
   type AtlasJumpRequest,
   type AtlasJumpState,
@@ -127,12 +125,13 @@ function buildSnapshot(): AtlasNavSnapshot {
   const prices = buildDivinePriceLookup(useDemo)
 
   const { clusters, clusterByNode } = computeAtlasClusters(nodes, edges, lang)
-  const bfsTree = computeBfsTree(nodes, edges)
+  // 不自动计算与绘制路径（尊重用户设置并大幅降低大图 CPU 占用）
+  const emptyBfs = new Map<string, string>()
   const { highValueHideouts, starredRecruits, searchMatches } = buildAtlasMatches({
     nodes,
     clusters,
     clusterByNode,
-    bfsTree,
+    bfsTree: emptyBfs,
     catalogIndex: catalogIdx,
     prices,
     config,
@@ -146,8 +145,7 @@ function buildSnapshot(): AtlasNavSnapshot {
   } else if (activeMatchIndex >= searchMatches.length || activeMatchIndex < 0) {
     activeMatchIndex = 0
   }
-  const activeTarget = searchMatches[activeMatchIndex]
-  const activeRoute = activeTarget ? reconstructBfsRoute(bfsTree, activeTarget.nodeKey) : []
+  const activeRoute: string[] = []
 
   const snap: AtlasNavSnapshot = {
     hudOpen: hudEnabled,
@@ -312,12 +310,15 @@ function ensureProbeClient(): AtlasProbeClient {
   if (!probe) {
     probe = new AtlasProbeClient({
       onStatus(ev) {
+        const wasOpen = atlasOpen
         attached = ev.attached
         atlasOpen = ev.atlasOpen
         gameFocused = ev.gameFocused
         probeStatus = ev.message
         if (ev.gameRect) lastGameRect = ev.gameRect
         if (ev.attached) probeError = null
+        // 离开异界界面时立刻把增量更新过的地图落盘保存，确保下次打开完整复用
+        if (wasOpen && !atlasOpen) flushGraphIfDirty()
         syncHudWindowState()
         scheduleBroadcast(40)
       },
@@ -565,7 +566,8 @@ export function registerAtlasNavIpc(): void {
     })
     .catch(() => {})
 
-  flushTimer = setInterval(flushGraphIfDirty, 10_000)
+  // 每 2 秒将增量更新的探索地图落盘保存，下次打开直接复用
+  flushTimer = setInterval(flushGraphIfDirty, 2_000)
   flushTimer.unref()
 
   reconfigureAtlasNav()
@@ -574,11 +576,12 @@ export function registerAtlasNavIpc(): void {
     globalShortcut.register('Alt+Shift+M', () => {
       toggleAtlasHud()
     })
+    // 快捷键仅切换选中目标，绝不自动抢鼠标跳转；需用户手动点击「跳转」按钮才执行
     globalShortcut.register('Alt+Shift+[', () => {
-      if (hudEnabled && hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(-1, true)
+      if (hudEnabled && hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(-1, false)
     })
     globalShortcut.register('Alt+Shift+]', () => {
-      if (hudEnabled && hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(1, true)
+      if (hudEnabled && hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(1, false)
     })
   } catch {
     /* 忽略受限环境热键占用 */
@@ -598,8 +601,8 @@ export function registerAtlasNavIpc(): void {
     return broadcastNow()
   })
 
-  ipcMain.handle(IPC.atlasNavStepMatch, (_e, delta: 1 | -1, autoJump = true): AtlasNavSnapshot => {
-    return stepMatchAndMaybeJump(delta === -1 ? -1 : 1, autoJump)
+  ipcMain.handle(IPC.atlasNavStepMatch, (_e, delta: 1 | -1, autoJump = false): AtlasNavSnapshot => {
+    return stepMatchAndMaybeJump(delta === -1 ? -1 : 1, !!autoJump)
   })
 
   ipcMain.handle(IPC.atlasNavJump, (_e, req: AtlasJumpRequest): AtlasNavSnapshot => {

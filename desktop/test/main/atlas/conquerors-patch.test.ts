@@ -62,7 +62,12 @@ const EGM = buildDat(
     { offset: 132, values: [0, 0, 1] }
   ]
 )
-const AO = encodeUtf16Bom('version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n}\r\n')
+const AO_COIN = encodeUtf16Bom(
+  'version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n\tFixedMesh\r\n\t{\r\n\t\tfixed_mesh = "Art/Models/Terrain/WorldMap/Maps/Decorations/endgamemap_pin_01.fmt"\r\n\t\t\tfixed_endgamemap_pin_01|EGM_MapPin01|EGM_MapPin01Shape = "Art/Models/Terrain/WorldMap/Maps/Textures/MapCoin01_Blue.mat:0"\r\n\t}\r\n}\r\n'
+)
+const AO_BANNER = encodeUtf16Bom(
+  'version 3\r\nextends "Metadata/FmtParent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> Metadata/Banner.ao"\r\n}\r\n\r\nclient\r\n{\r\n}\r\n'
+)
 const pts = (vs: string[]): string =>
   '{"points":[' +
   vs.map((v, i) => `{"time":${['0.0', '0.5', '1.0'][i]},"value":${v},"type":"Linear"}`).join(',') +
@@ -74,8 +79,8 @@ const MAT = Buffer.from(
   'utf16le'
 )
 
-describe('conquerors-patch 零内存 Bundles2 静态兜底', () => {
-  it('为藏身处与招募据点分别追加独立颜色光柱图钉且不动完成态', () => {
+describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
+  it('藏身处标准硬币图钉替换为原生城塞光柱、招募旗帜图钉挂接光柱，且不动完成态', () => {
     const cfg = {
       hideoutBeam: true,
       recruitBeam: true,
@@ -96,7 +101,7 @@ describe('conquerors-patch 零内存 Bundles2 静态兜底', () => {
       egmEnBuf: null,
       waEnBuf: WA_EN,
       byKind: src.byKind,
-      readAsset: (p) => (p.endsWith('.mat') ? MAT : AO)
+      readAsset: (p) => (p.endsWith('.mat') ? MAT : p.includes('hideout') ? AO_COIN : AO_BANNER)
     })
 
     const nextPins = parseDat(out.pins)
@@ -111,9 +116,20 @@ describe('conquerors-patch 零内存 Bundles2 静态兜底', () => {
     expect(readForeignRowId(nextEgm, 1, 132)).toBe(0)
     expect(readForeignRowId(nextEgm, 2, 132)).toBe(1)
 
+    // PlayerAtlasHideout（标准硬币）→ 城塞 3D 光柱并保留原硬币材质
     const hideoutAo = out.additions.find((a) => a.path.endsWith('pot_hideout_hideout_idle.ao'))
     expect(hideoutAo).toBeDefined()
-    expect(decodeUtf16(hideoutAo!.data)).toContain(CONQ_BEAM_SPECS.hideout.aoPath)
+    const hideoutText = decodeUtf16(hideoutAo!.data)
+    expect(hideoutText).toContain('FarudinCitadelMap_pin_01.fmt')
+    expect(hideoutText).toContain('MapCoin01_Blue.mat:0')
+    expect(hideoutText).toContain(CONQ_BEAM_SPECS.hideout.mats[0].target)
+
+    // Conquerors_Endgame_Recruit（专属旗帜图钉）→ 保留旗帜并在 <root> 挂接天青光柱模型
+    const recruitAo = out.additions.find((a) => a.path.endsWith('pot_recruit_recruit_idle.ao'))
+    expect(recruitAo).toBeDefined()
+    const recruitText = decodeUtf16(recruitAo!.data)
+    expect(recruitText).toContain('Metadata/Banner.ao')
+    expect(recruitText).toContain(CONQ_BEAM_SPECS.recruit.aoPath)
   })
 
   it('高价值藏身处奖励按 T0/T1/自定义关注/屏蔽正确着色且幂等', () => {

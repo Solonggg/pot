@@ -184,6 +184,7 @@ export async function buildAtlasPlan(
   let egmEnBuf: Buffer | null = null
   let pinsOut: Buffer | null = null
   let miscOut: Buffer | null = null
+  let clearedLeagueAtlas = false
   if (doRumours) {
     try {
       for (const p of [rt.egmLoc, rt.waEn, rt.waLoc]) {
@@ -229,7 +230,10 @@ export async function buildAtlasPlan(
         }
         // 玩法区域的格子退回地图自己的图钉，光柱在这些区域也生效
         const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins), io.datSchema)
-        if (atlas) replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
+        if (atlas) {
+          replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
+          clearedLeagueAtlas = true
+        }
       }
       egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRows, io.datSchema) ?? egmLoc
       // 非英文客户端：英文基准表也换图钉
@@ -278,6 +282,14 @@ export async function buildAtlasPlan(
         if (out.egmEn) egmEnBuf = out.egmEn
         for (const x of out.additions) {
           additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'conq.ao', x.data) })
+        }
+        // 玩法区覆盖图钉置空，确保藏身处/招募据点的原生 3D 光柱在攻防/玩法区内不被覆盖
+        if (!clearedLeagueAtlas && extracted[mt.atlas]) {
+          const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins), io.datSchema)
+          if (atlas) {
+            replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
+            clearedLeagueAtlas = true
+          }
         }
       }
     } catch (e) {

@@ -1,9 +1,9 @@
 /**
  * 游戏内异界导航全屏透明悬浮 HUD（?mode=atlas-hud）：
- *   - 底层 Canvas2D：分级 3D 体积光柱（T0 绯红双柱 / T1 锻金 / 招募天青）、BFS 路径线与屏外方向箭头；
- *   - 顶部中央：统一三语搜索栏 + 快捷过滤胶囊 + ◀ n/N ▶ 顺序跳转控制条；
- *   - 右上角：全异界高价值藏身处雷达（跨已加载/未加载区块，点击一键跨空洞跳转）；
- *   - 角落（默认右下）：交互式全区块异界小地图，支持点击任意孤岛/节点跳转与 M 键全屏战略图；
+ *   - 底层 Canvas2D：仅绘制屏外目标方向箭头（不自绘会偏移的 2D 光柱、不绘制路径；光柱统一使用游戏原生 3D 图钉素材）；
+ *   - 顶部中央：统一三语搜索栏 + 快捷过滤胶囊 + ◀ n/N ▶ 顺序选择 + 显式「跳转」按钮；
+ *   - 左上角：全异界高价值藏身处雷达（点击行仅选中，点击「跳转」才移动镜头）；
+ *   - 右上角：交互式全区块异界小地图，支持复用已绘制地图、点击选中节点并在底部点「跳转」、M 键全屏战略图；
  *   - 仅在鼠标悬停交互卡片时关闭鼠标穿透（setInteractive），空白画布完全穿透游戏操作。
  * author: wangjie
  */
@@ -133,7 +133,7 @@ function playT0Chime(): void {
   }
 }
 
-/** 底层全屏 Canvas2D 渲染：3D 体积光柱、脉冲光环、BFS 路径线、屏外方向箭头与演示模式背景 */
+/** 底层全屏 Canvas2D 渲染：仅绘制屏外目标方向箭头（不自绘会偏移的 2D 光柱、不绘制路径；光柱统一用游戏原生 3D 图钉素材） */
 function AtlasWorldOverlayCanvas({
   snap,
   activeMatch
@@ -149,252 +149,95 @@ function AtlasWorldOverlayCanvas({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    let rafId = 0
-    const render = (ts: number): void => {
-      const w = window.innerWidth
-      const h = window.innerHeight
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        canvas.width = Math.round(w * dpr)
-        canvas.height = Math.round(h * dpr)
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.clearRect(0, 0, w, h)
+    const w = window.innerWidth
+    const h = window.innerHeight
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, w, h)
 
-      const vp = snap.viewport
-      const pulse = SHOT_MODE ? 0.65 : (Math.sin(ts * 0.0042) + 1) * 0.5
-      const sxScale = vp ? w / vp.screenW : 1
-      const syScale = vp ? h / vp.screenH : 1
+    const vp = snap.viewport
+    const sxScale = vp ? w / vp.screenW : 1
+    const syScale = vp ? h / vp.screenH : 1
 
-      // 演示 / 截图模式绘制逼真的 PoE2 异界暗色星云底板与当前视口节点连线
-      if (snap.demoMode || SHOT_MODE) {
-        const bg = ctx.createRadialGradient(w * 0.48, h * 0.46, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.72)
-        bg.addColorStop(0, '#161b28')
-        bg.addColorStop(0.55, '#0d1018')
-        bg.addColorStop(1, '#06080d')
-        ctx.fillStyle = bg
-        ctx.fillRect(0, 0, w, h)
-
-        // 柔和星云透视网格
-        ctx.strokeStyle = 'rgba(180, 148, 86, 0.06)'
-        ctx.lineWidth = 1
-        for (let x = 80; x < w; x += 96) {
-          ctx.beginPath()
-          ctx.moveTo(x, 0)
-          ctx.lineTo(x, h)
-          ctx.stroke()
-        }
-        for (let y = 80; y < h; y += 96) {
-          ctx.beginPath()
-          ctx.moveTo(0, y)
-          ctx.lineTo(w, y)
-          ctx.stroke()
-        }
-
-        const nodeMap = new Map(snap.nodes.map((n) => [n.key, n]))
-        // 绘制当前视口内连线
-        ctx.strokeStyle = 'rgba(214, 184, 124, 0.28)'
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        for (const [aKey, bKey] of snap.edges) {
-          const a = nodeMap.get(aKey)
-          const b = nodeMap.get(bKey)
-          if (!a?.loaded || !b?.loaded || a.screenX == null || a.screenY == null || b.screenX == null || b.screenY == null) {
-            continue
-          }
-          ctx.moveTo(a.screenX * sxScale, a.screenY * syScale)
-          ctx.lineTo(b.screenX * sxScale, b.screenY * syScale)
-        }
-        ctx.stroke()
-
-        // 绘制当前视口内节点硬币底座
-        for (const n of snap.nodes) {
-          if (!n.loaded || n.screenX == null || n.screenY == null) continue
-          const sx = n.screenX * sxScale
-          const sy = n.screenY * syScale
-          ctx.save()
-          ctx.beginPath()
-          ctx.fillStyle = n.kind === 'castle' ? '#7c5318' : n.kind === 'hideout' ? '#4a1b24' : n.kind === 'recruit' ? '#10354a' : '#1f2533'
-          ctx.strokeStyle = n.accessible ? '#e5c171' : 'rgba(148, 163, 184, 0.5)'
-          ctx.lineWidth = n.kind === 'castle' ? 2.5 : 1.6
-          ctx.arc(sx, sy, n.kind === 'castle' ? 16 : 12, 0, Math.PI * 2)
-          ctx.fill()
-          ctx.stroke()
-          ctx.font = '500 11px "Microsoft YaHei UI", sans-serif'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'top'
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.78)'
-          ctx.fillText(n.name, sx, sy + 18)
-          ctx.restore()
-        }
-      }
-
-      if (!snap.atlasOpen && !snap.demoMode && !SHOT_MODE) {
-        return
-      }
+    // 仅在演示/截图模式下绘制离线星图背景与节点，真实游戏模式画布 100% 透明
+    if (snap.demoMode || SHOT_MODE) {
+      const bg = ctx.createRadialGradient(w * 0.48, h * 0.46, 30, w * 0.5, h * 0.5, Math.max(w, h) * 0.72)
+      bg.addColorStop(0, '#161b28')
+      bg.addColorStop(0.55, '#0d1018')
+      bg.addColorStop(1, '#06080d')
+      ctx.fillStyle = bg
+      ctx.fillRect(0, 0, w, h)
 
       const nodeMap = new Map(snap.nodes.map((n) => [n.key, n]))
-
-      // 1. BFS 路径连线（当前视口内可见段）
-      if (snap.activeRoute.length >= 2) {
-        ctx.save()
-        ctx.strokeStyle = '#38bdf8'
-        ctx.lineWidth = 3
-        ctx.shadowColor = 'rgba(56, 189, 248, 0.85)'
-        ctx.shadowBlur = 10
-        ctx.setLineDash([8, 6])
-        ctx.beginPath()
-        let started = false
-        for (const k of snap.activeRoute) {
-          const n = nodeMap.get(k)
-          if (!n?.loaded || n.screenX == null || n.screenY == null) {
-            started = false
-            continue
-          }
-          const sx = n.screenX * sxScale
-          const sy = n.screenY * syScale
-          if (!started) {
-            ctx.moveTo(sx, sy)
-            started = true
-          } else {
-            ctx.lineTo(sx, sy)
-          }
+      ctx.strokeStyle = 'rgba(214, 184, 124, 0.28)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      for (const [aKey, bKey] of snap.edges) {
+        const a = nodeMap.get(aKey)
+        const b = nodeMap.get(bKey)
+        if (!a?.loaded || !b?.loaded || a.screenX == null || a.screenY == null || b.screenX == null || b.screenY == null) {
+          continue
         }
+        ctx.moveTo(a.screenX * sxScale, a.screenY * syScale)
+        ctx.lineTo(b.screenX * sxScale, b.screenY * syScale)
+      }
+      ctx.stroke()
+
+      for (const n of snap.nodes) {
+        if (!n.loaded || n.screenX == null || n.screenY == null) continue
+        const sx = n.screenX * sxScale
+        const sy = n.screenY * syScale
+        ctx.save()
+        ctx.beginPath()
+        ctx.fillStyle = n.kind === 'castle' ? '#7c5318' : n.kind === 'hideout' ? '#4a1b24' : n.kind === 'recruit' ? '#10354a' : '#1f2533'
+        ctx.strokeStyle = n.accessible ? '#e5c171' : 'rgba(148, 163, 184, 0.5)'
+        ctx.lineWidth = n.kind === 'castle' ? 2.5 : 1.6
+        ctx.arc(sx, sy, n.kind === 'castle' ? 16 : 12, 0, Math.PI * 2)
+        ctx.fill()
         ctx.stroke()
+        ctx.font = '500 11px "Microsoft YaHei UI", sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'top'
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.78)'
+        ctx.fillText(n.name, sx, sy + 18)
         ctx.restore()
       }
-
-      // 2. 分级 3D 体积光柱与地面脉冲环
-      const beamList = new Map<string, AtlasSearchMatch>()
-      for (const m of snap.starredRecruits) beamList.set(m.nodeKey, m)
-      for (const m of snap.searchMatches) beamList.set(m.nodeKey, m)
-      for (const m of snap.highValueHideouts) beamList.set(m.nodeKey, m)
-
-      if (snap.config.showBeams) {
-        for (const m of beamList.values()) {
-          if (!m.loaded || m.screenX == null || m.screenY == null) continue
-          const sx = m.screenX * sxScale
-          const sy = m.screenY * syScale
-          if (sx < -60 || sx > w + 60 || sy < -60 || sy > h + 60) continue
-          const isActive = activeMatch?.nodeKey === m.nodeKey
-          drawBeam(ctx, sx, sy, m, pulse, isActive)
-        }
-      }
-
-      // 3. 屏外方向箭头（指向不在当前屏幕内的 T0 藏身处与当前选中搜索目标）
-      if (snap.config.showOffscreenArrows && vp) {
-        const offTargets: AtlasSearchMatch[] = []
-        const seen = new Set<string>()
-        const pushIfOffscreen = (m: AtlasSearchMatch): void => {
-          if (seen.has(m.nodeKey)) return
-          const onScreen =
-            m.loaded &&
-            m.screenX != null &&
-            m.screenY != null &&
-            m.screenX * sxScale >= 40 &&
-            m.screenX * sxScale <= w - 40 &&
-            m.screenY * syScale >= 40 &&
-            m.screenY * syScale <= h - 40
-          if (!onScreen) {
-            seen.add(m.nodeKey)
-            offTargets.push(m)
-          }
-        }
-        if (activeMatch) pushIfOffscreen(activeMatch)
-        for (const m of snap.highValueHideouts) {
-          if (m.beamTier === 't0') pushIfOffscreen(m)
-        }
-        for (const m of offTargets.slice(0, 4)) {
-          drawOffscreenArrow(ctx, w, h, vp.centerX, vp.centerY, m)
-        }
-      }
-
-      if (!SHOT_MODE) rafId = requestAnimationFrame(render)
     }
 
-    rafId = requestAnimationFrame(render)
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId)
+    if (!snap.atlasOpen && !snap.demoMode && !SHOT_MODE) {
+      return
+    }
+
+    // 屏外方向箭头（仅在屏幕边缘指示未在当前视口内的高价值藏身处与当前选中搜索目标）
+    if (snap.config.showOffscreenArrows && vp) {
+      const offTargets: AtlasSearchMatch[] = []
+      const seen = new Set<string>()
+      const pushIfOffscreen = (m: AtlasSearchMatch): void => {
+        if (seen.has(m.nodeKey)) return
+        const nearWorld =
+          Math.abs(m.worldX - vp.centerX) <= vp.worldWidth * 0.55 &&
+          Math.abs(m.worldY - vp.centerY) <= vp.worldHeight * 0.55
+        if (!nearWorld) {
+          seen.add(m.nodeKey)
+          offTargets.push(m)
+        }
+      }
+      if (activeMatch) pushIfOffscreen(activeMatch)
+      for (const m of snap.highValueHideouts) {
+        if (m.beamTier === 't0') pushIfOffscreen(m)
+      }
+      const placed: Array<{ x: number; y: number; w: number; h: number }> = []
+      for (const m of offTargets.slice(0, 4)) {
+        drawOffscreenArrow(ctx, w, h, vp.centerX, vp.centerY, m, placed)
+      }
     }
   }, [snap, activeMatch])
 
   return <canvas ref={canvasRef} className="ahud-world-canvas" />
-}
-
-function drawBeam(
-  ctx: CanvasRenderingContext2D,
-  sx: number,
-  sy: number,
-  m: AtlasSearchMatch,
-  pulse: number,
-  isActive: boolean
-): void {
-  const isT0 = m.beamTier === 't0'
-  const isT1 = m.beamTier === 't1'
-  const mainColor = isT0 ? '#ff3b5c' : isT1 ? '#fbbf24' : '#38bdf8'
-  const coreColor = isT0 ? '#ffe082' : isT1 ? '#fef08a' : '#e0f2fe'
-  const height = isT0 ? 250 : isT1 ? 195 : 170
-  const halfW = isT0 ? 26 : isT1 ? 18 : 15
-
-  ctx.save()
-  // 外层体积光柱渐变
-  const grad = ctx.createLinearGradient(sx, sy, sx, sy - height)
-  grad.addColorStop(0, isT0 ? 'rgba(255, 59, 92, 0.72)' : isT1 ? 'rgba(251, 191, 36, 0.62)' : 'rgba(56, 189, 248, 0.56)')
-  grad.addColorStop(0.55, isT0 ? 'rgba(255, 110, 74, 0.24)' : isT1 ? 'rgba(251, 191, 36, 0.2)' : 'rgba(56, 189, 248, 0.18)')
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0)')
-  ctx.fillStyle = grad
-  ctx.beginPath()
-  ctx.moveTo(sx - halfW * 0.45, sy)
-  ctx.lineTo(sx - halfW, sy - height)
-  ctx.lineTo(sx + halfW, sy - height)
-  ctx.lineTo(sx + halfW * 0.45, sy)
-  ctx.closePath()
-  ctx.fill()
-
-  // 内层高亮光芯（T0 为赤金双芯）
-  const coreGrad = ctx.createLinearGradient(sx, sy, sx, sy - height * 0.92)
-  coreGrad.addColorStop(0, coreColor)
-  coreGrad.addColorStop(0.45, mainColor)
-  coreGrad.addColorStop(1, 'rgba(255, 255, 255, 0)')
-  ctx.fillStyle = coreGrad
-  ctx.fillRect(sx - (isT0 ? 3.5 : 2.2), sy - height * 0.92, isT0 ? 7 : 4.4, height * 0.92)
-
-  // 透视椭圆脉冲底座环
-  const r1 = 16 + pulse * 8
-  ctx.strokeStyle = mainColor
-  ctx.lineWidth = isT0 || isActive ? 2.4 : 1.7
-  ctx.beginPath()
-  ctx.ellipse(sx, sy, r1, r1 * 0.52, 0, 0, Math.PI * 2)
-  ctx.stroke()
-  if (isT0 || isActive) {
-    const r2 = 26 + pulse * 10
-    ctx.strokeStyle = isActive ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 210, 102, 0.65)'
-    ctx.lineWidth = 1.6
-    ctx.beginPath()
-    ctx.ellipse(sx, sy, r2, r2 * 0.52, 0, 0, Math.PI * 2)
-    ctx.stroke()
-  }
-
-  // 光柱顶悬停名牌
-  const label = m.divineValue != null ? `★ ${m.title} · ~${m.divineValue}D` : m.title
-  ctx.font = '700 12px "Microsoft YaHei UI", sans-serif'
-  const tw = ctx.measureText(label).width
-  const pw = tw + 18
-  const ph = 24
-  const px = sx - pw * 0.5
-  const py = Math.max(76, sy - height * 0.58 - ph)
-  ctx.fillStyle = isT0 ? 'rgba(42, 8, 16, 0.92)' : isT1 ? 'rgba(38, 25, 6, 0.9)' : 'rgba(8, 28, 42, 0.9)'
-  ctx.strokeStyle = mainColor
-  ctx.lineWidth = 1.4
-  ctx.beginPath()
-  ctx.roundRect(px, py, pw, ph, 6)
-  ctx.fill()
-  ctx.stroke()
-  ctx.fillStyle = '#fff8ee'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(label, sx, py + ph * 0.5 + 0.5)
-  ctx.restore()
 }
 
 function drawOffscreenArrow(
@@ -403,7 +246,8 @@ function drawOffscreenArrow(
   h: number,
   cx: number,
   cy: number,
-  m: AtlasSearchMatch
+  m: AtlasSearchMatch,
+  placed: Array<{ x: number; y: number; w: number; h: number }>
 ): void {
   const dx = m.worldX - cx
   const dy = m.worldY - cy
@@ -442,13 +286,23 @@ function drawOffscreenArrow(
   ctx.save()
   ctx.font = '600 11px "Microsoft YaHei UI", sans-serif'
   const tw = ctx.measureText(text).width + 14
+  const th = 21
   const lx = Math.max(12, Math.min(w - tw - 12, ax - cos * 38 - tw * 0.5))
-  const ly = Math.max(76, Math.min(h - 32, ay - sin * 28 - 10))
+  let ly = Math.max(76, Math.min(h - 32, ay - sin * 28 - 10))
+  const stepY = ay > h * 0.5 ? -(th + 6) : th + 6
+  for (let guard = 0; guard < 6; guard++) {
+    const overlaps = placed.some(
+      (r) => lx < r.x + r.w + 6 && lx + tw + 6 > r.x && ly < r.y + r.h + 4 && ly + th + 4 > r.y
+    )
+    if (!overlaps) break
+    ly = Math.max(76, Math.min(h - 32, ly + stepY))
+  }
+  placed.push({ x: lx, y: ly, w: tw, h: th })
   ctx.fillStyle = 'rgba(10, 14, 22, 0.88)'
   ctx.strokeStyle = color
   ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.roundRect(lx, ly, tw, 21, 5)
+  ctx.roundRect(lx, ly, tw, th, 5)
   ctx.fill()
   ctx.stroke()
   ctx.fillStyle = '#f8fafc'
@@ -464,6 +318,7 @@ export function AtlasHud(): JSX.Element {
   const [fullscreenMap, setFullscreenMap] = useState(false)
   const [radarCollapsed, setRadarCollapsed] = useState(false)
   const [matchesOpen, setMatchesOpen] = useState(SHOT_MODE)
+  const [pinnedTarget, setPinnedTarget] = useState<AtlasJumpRequest | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const seenT0Ref = useRef<Set<string>>(new Set())
 
@@ -527,12 +382,15 @@ export function AtlasHud(): JSX.Element {
       if (e.key === 'm' || e.key === 'M') {
         setFullscreenMap((v) => !v)
       } else if (e.key === '[') {
-        void window.pot?.atlasNav?.stepMatch(-1, true)
+        // 仅切换选中目标，绝不自动跳转；需手动点击「跳转」按钮
+        setPinnedTarget(null)
+        void window.pot?.atlasNav?.stepMatch(-1, false)
       } else if (e.key === ']') {
-        void window.pot?.atlasNav?.stepMatch(1, true)
+        setPinnedTarget(null)
+        void window.pot?.atlasNav?.stepMatch(1, false)
       } else if ((e.key === 'h' || e.key === 'H') && snap?.clusters[0]) {
         const home = snap.clusters[0]
-        void window.pot?.atlasNav?.jump({ worldX: home.centroid.x, worldY: home.centroid.y, label: home.label })
+        setPinnedTarget({ worldX: home.centroid.x, worldY: home.centroid.y, label: home.label })
       }
     }
     window.addEventListener('keydown', onKey)
@@ -541,11 +399,14 @@ export function AtlasHud(): JSX.Element {
 
   const submitSearch = (val: string, mode?: AtlasSearchMode): void => {
     setQuery(val)
+    setPinnedTarget(null)
     if (val.trim()) setMatchesOpen(true)
     void window.pot?.atlasNav?.setSearch(val, mode ?? snap?.searchMode ?? 'all')
   }
 
-  const onJump = (req: AtlasJumpRequest): void => {
+  /** 仅当用户手动点击明确「跳转」按钮时才执行跨区跳转 */
+  const onManualJump = (req: AtlasJumpRequest): void => {
+    setPinnedTarget(req)
     void window.pot?.atlasNav?.jump(req)
   }
 
@@ -553,6 +414,17 @@ export function AtlasHud(): JSX.Element {
     if (!snap) return null
     return snap.searchMatches[snap.activeMatchIndex] ?? snap.highValueHideouts[0] ?? null
   }, [snap])
+
+  const jumpTarget = useMemo<AtlasJumpRequest | null>(() => {
+    if (pinnedTarget) return pinnedTarget
+    if (!activeMatch) return null
+    return {
+      worldX: activeMatch.worldX,
+      worldY: activeMatch.worldY,
+      nodeKey: activeMatch.nodeKey,
+      label: activeMatch.title
+    }
+  }, [pinnedTarget, activeMatch])
 
   if (!snap) {
     return <div className="ahud-shell" />
@@ -624,7 +496,10 @@ export function AtlasHud(): JSX.Element {
                   type="button"
                   className="ahud-step-btn"
                   disabled={snap.searchMatches.length === 0}
-                  onClick={() => void window.pot?.atlasNav?.stepMatch(-1, true)}
+                  onClick={() => {
+                    setPinnedTarget(null)
+                    void window.pot?.atlasNav?.stepMatch(-1, false)
+                  }}
                   aria-label="Previous"
                 >
                   ‹
@@ -636,7 +511,10 @@ export function AtlasHud(): JSX.Element {
                   type="button"
                   className="ahud-step-btn"
                   disabled={snap.searchMatches.length === 0}
-                  onClick={() => void window.pot?.atlasNav?.stepMatch(1, true)}
+                  onClick={() => {
+                    setPinnedTarget(null)
+                    void window.pot?.atlasNav?.stepMatch(1, false)
+                  }}
                   aria-label="Next"
                 >
                   ›
@@ -655,16 +533,8 @@ export function AtlasHud(): JSX.Element {
                 <button
                   type="button"
                   className="ahud-act-btn primary"
-                  disabled={!activeMatch}
-                  onClick={() =>
-                    activeMatch &&
-                    onJump({
-                      worldX: activeMatch.worldX,
-                      worldY: activeMatch.worldY,
-                      nodeKey: activeMatch.nodeKey,
-                      label: activeMatch.title
-                    })
-                  }
+                  disabled={!jumpTarget}
+                  onClick={() => jumpTarget && onManualJump(jumpTarget)}
                 >
                   {copy.jump}
                 </button>
@@ -697,21 +567,37 @@ export function AtlasHud(): JSX.Element {
 
             {matchesOpen && snap.searchMatches.length > 0 && (
               <div className="ahud-match-pop">
-                {snap.searchMatches.slice(0, SHOT_MODE ? 4 : 6).map((m, idx) => (
-                  <button
-                    key={`${m.matchKind}:${m.nodeKey}`}
-                    type="button"
-                    className={`ahud-match-row${idx === snap.activeMatchIndex ? ' active' : ''}`}
-                    onClick={() =>
-                      onJump({ worldX: m.worldX, worldY: m.worldY, nodeKey: m.nodeKey, label: m.title })
-                    }
-                  >
-                    <span className={`ahud-dot ${m.beamTier}`} />
-                    <span className="ahud-row-title">{m.title}</span>
-                    <span className="ahud-row-sub">{m.subtitle}</span>
-                    {m.divineValue != null && <span className="ahud-div-tag">{m.divineValue}D</span>}
-                  </button>
-                ))}
+                {snap.searchMatches.slice(0, SHOT_MODE ? 4 : 6).map((m, idx) => {
+                  const req: AtlasJumpRequest = {
+                    worldX: m.worldX,
+                    worldY: m.worldY,
+                    nodeKey: m.nodeKey,
+                    label: m.title
+                  }
+                  const isSel = pinnedTarget ? pinnedTarget.nodeKey === m.nodeKey : idx === snap.activeMatchIndex
+                  return (
+                    <div
+                      key={`${m.matchKind}:${m.nodeKey}`}
+                      className={`ahud-match-row${isSel ? ' active' : ''}`}
+                      onClick={() => setPinnedTarget(req)}
+                    >
+                      <span className={`ahud-dot ${m.beamTier}`} />
+                      <span className="ahud-row-title">{m.title}</span>
+                      <span className="ahud-row-sub">{m.subtitle}</span>
+                      {m.divineValue != null && <span className="ahud-div-tag">{m.divineValue}D</span>}
+                      <button
+                        type="button"
+                        className="ahud-row-jump"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onManualJump(req)
+                        }}
+                      >
+                        {copy.jump}
+                      </button>
+                    </div>
+                  )
+                })}
               </div>
             )}
           </div>
@@ -749,25 +635,40 @@ export function AtlasHud(): JSX.Element {
             </div>
             {!radarCollapsed && (
               <div className="ahud-radar-list">
-                {snap.highValueHideouts.slice(0, 7).map((h) => (
-                  <button
-                    key={h.nodeKey}
-                    type="button"
-                    className={`ahud-radar-item ${h.beamTier}`}
-                    onClick={() =>
-                      onJump({ worldX: h.worldX, worldY: h.worldY, nodeKey: h.nodeKey, label: h.title })
-                    }
-                  >
-                    <span className={`ahud-tier-badge ${h.beamTier}`}>
-                      {h.beamTier === 't0' ? 'T0' : 'T1'}
-                    </span>
-                    <span className="ahud-radar-main">
-                      <strong>{h.title}</strong>
-                      <span>{h.subtitle}</span>
-                    </span>
-                    {h.divineValue != null && <span className="ahud-div-tag">{h.divineValue}D</span>}
-                  </button>
-                ))}
+                {snap.highValueHideouts.slice(0, 7).map((h) => {
+                  const req: AtlasJumpRequest = {
+                    worldX: h.worldX,
+                    worldY: h.worldY,
+                    nodeKey: h.nodeKey,
+                    label: h.title
+                  }
+                  return (
+                    <div
+                      key={h.nodeKey}
+                      className={`ahud-radar-item ${h.beamTier}${pinnedTarget?.nodeKey === h.nodeKey ? ' selected' : ''}`}
+                      onClick={() => setPinnedTarget(req)}
+                    >
+                      <span className={`ahud-tier-badge ${h.beamTier}`}>
+                        {h.beamTier === 't0' ? 'T0' : 'T1'}
+                      </span>
+                      <span className="ahud-radar-main">
+                        <strong>{h.title}</strong>
+                        <span>{h.subtitle}</span>
+                      </span>
+                      {h.divineValue != null && <span className="ahud-div-tag">{h.divineValue}D</span>}
+                      <button
+                        type="button"
+                        className="ahud-row-jump"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onManualJump(req)
+                        }}
+                      >
+                        {copy.jump}
+                      </button>
+                    </div>
+                  )
+                })}
                 {snap.highValueHideouts.length === 0 && (
                   <div className="ahud-empty">{copy.emptyHideouts}</div>
                 )}
@@ -793,7 +694,7 @@ export function AtlasHud(): JSX.Element {
                     title={copy.home}
                     onClick={() => {
                       const home = snap.clusters[0]
-                      if (home) onJump({ worldX: home.centroid.x, worldY: home.centroid.y, label: home.label })
+                      if (home) setPinnedTarget({ worldX: home.centroid.x, worldY: home.centroid.y, label: home.label })
                     }}
                   >
                     H
@@ -816,16 +717,28 @@ export function AtlasHud(): JSX.Element {
                 starredRecruits={snap.starredRecruits}
                 searchMatches={snap.searchMatches}
                 activeMatchKey={activeMatch?.nodeKey ?? null}
-                activeRoute={snap.activeRoute}
+                selectedPoint={pinnedTarget}
                 viewport={snap.viewport}
                 width={miniW}
                 height={miniH}
-                onJump={onJump}
+                onSelect={(req) => setPinnedTarget(req)}
               />
+              {pinnedTarget && (
+                <div className="ahud-mini-foot">
+                  <span className="ahud-mini-target">{pinnedTarget.label}</span>
+                  <button
+                    type="button"
+                    className="ahud-row-jump primary"
+                    onClick={() => onManualJump(pinnedTarget)}
+                  >
+                    {copy.jump}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
-          {/* M 键全屏战略小地图 */}
+          {/* M 键全屏战略小地图（点击先选中目标，手动点「跳转」按钮再移动） */}
           {fullscreenMap && (
             <div
               className="ahud-fs-backdrop"
@@ -838,14 +751,31 @@ export function AtlasHud(): JSX.Element {
                   <span className="ahud-panel-title">
                     {copy.clustersNodes(snap.clusters.length, snap.nodes.length)}
                   </span>
-                  <button
-                    type="button"
-                    className="ahud-icon-x"
-                    aria-label={copy.close}
-                    onClick={() => setFullscreenMap(false)}
-                  >
-                    ×
-                  </button>
+                  <div className="ahud-head-btns">
+                    {pinnedTarget && (
+                      <>
+                        <span className="ahud-mini-target">{pinnedTarget.label}</span>
+                        <button
+                          type="button"
+                          className="ahud-act-btn primary"
+                          onClick={() => {
+                            onManualJump(pinnedTarget)
+                            setFullscreenMap(false)
+                          }}
+                        >
+                          {copy.jump}
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className="ahud-icon-x"
+                      aria-label={copy.close}
+                      onClick={() => setFullscreenMap(false)}
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
                 <AtlasMinimapCanvas
                   nodes={snap.nodes}
@@ -855,14 +785,11 @@ export function AtlasHud(): JSX.Element {
                   starredRecruits={snap.starredRecruits}
                   searchMatches={snap.searchMatches}
                   activeMatchKey={activeMatch?.nodeKey ?? null}
-                  activeRoute={snap.activeRoute}
+                  selectedPoint={pinnedTarget}
                   viewport={snap.viewport}
                   width={Math.min(1040, Math.max(640, window.innerWidth - 140))}
                   height={Math.min(640, Math.max(420, window.innerHeight - 160))}
-                  onJump={(req) => {
-                    onJump(req)
-                    setFullscreenMap(false)
-                  }}
+                  onSelect={(req) => setPinnedTarget(req)}
                 />
               </div>
             </div>

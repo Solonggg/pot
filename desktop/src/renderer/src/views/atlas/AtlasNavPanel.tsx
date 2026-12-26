@@ -569,11 +569,6 @@ export function AtlasNavPanel({
           label={t('atlasNav.minimap.showMinimap')}
         />
         <Switch
-          checked={config.showBeams}
-          onChange={(v) => updateNav({ showBeams: v })}
-          label={t('atlasNav.minimap.showBeams')}
-        />
-        <Switch
           checked={config.showOffscreenArrows}
           onChange={(v) => updateNav({ showOffscreenArrows: v })}
           label={t('atlasNav.minimap.showArrows')}
@@ -641,6 +636,7 @@ export function AtlasNavSide({
 }): JSX.Element {
   const t = useT()
   const [query, setQuery] = useState(snap.searchQuery)
+  const [selected, setSelected] = useState<AtlasJumpRequest | null>(null)
 
   useEffect(() => {
     setQuery(snap.searchQuery)
@@ -648,10 +644,12 @@ export function AtlasNavSide({
 
   const submitSearch = (val: string): void => {
     setQuery(val)
+    setSelected(null)
     void window.pot?.atlasNav?.setSearch(val, 'all')
   }
 
-  const onJump = (req: AtlasJumpRequest): void => {
+  const onManualJump = (req: AtlasJumpRequest): void => {
+    setSelected(req)
     void window.pot?.atlasNav?.jump(req)
   }
 
@@ -698,11 +696,11 @@ export function AtlasNavSide({
               starredRecruits={snap.starredRecruits}
               searchMatches={snap.searchMatches}
               activeMatchKey={activeMatch?.nodeKey ?? null}
-              activeRoute={snap.activeRoute}
+              selectedPoint={selected}
               viewport={snap.viewport}
               width={334}
               height={224}
-              onJump={onJump}
+              onSelect={(req) => setSelected(req)}
             />
           ) : (
             <div className="an-empty-shot">
@@ -716,6 +714,14 @@ export function AtlasNavSide({
             <span className="rec">{t('atlasNav.metric.recruits', { n: snap.starredRecruits.length })}</span>
           </div>
         </div>
+        {selected && (
+          <div className="an-selected-bar">
+            <span>{selected.label}</span>
+            <button type="button" className="btn sm primary" onClick={() => onManualJump(selected)}>
+              {t('atlasNav.side.jumpBtn')}
+            </button>
+          </div>
+        )}
         {snap.hudOpen && !snap.demoMode && (
           <div className={`an-hud-live-bar${snap.atlasOpen ? ' active' : ''}`}>
             <i className="state-dot" />
@@ -735,7 +741,10 @@ export function AtlasNavSide({
                 type="button"
                 className="btn sm ghost"
                 aria-label={t('atlasNav.step.prev')}
-                onClick={() => void window.pot?.atlasNav?.stepMatch(-1, true)}
+                onClick={() => {
+                  setSelected(null)
+                  void window.pot?.atlasNav?.stepMatch(-1, false)
+                }}
               >
                 ‹
               </button>
@@ -746,7 +755,10 @@ export function AtlasNavSide({
                 type="button"
                 className="btn sm ghost"
                 aria-label={t('atlasNav.step.next')}
-                onClick={() => void window.pot?.atlasNav?.stepMatch(1, true)}
+                onClick={() => {
+                  setSelected(null)
+                  void window.pot?.atlasNav?.stepMatch(1, false)
+                }}
               >
                 ›
               </button>
@@ -763,21 +775,39 @@ export function AtlasNavSide({
         />
 
         <div className="an-match-list">
-          {previewList.slice(0, 6).map((m) => (
-            <button
-              key={`${m.matchKind}:${m.nodeKey}`}
-              type="button"
-              className={`an-match-item${activeMatch?.nodeKey === m.nodeKey ? ' active' : ''}`}
-              onClick={() => onJump({ worldX: m.worldX, worldY: m.worldY, nodeKey: m.nodeKey, label: m.title })}
-            >
-              <span className={`an-tier-dot ${m.beamTier}`} />
-              <span className="an-match-main">
-                <strong>{m.title}</strong>
-                <span>{m.subtitle}</span>
-              </span>
-              {m.divineValue != null && <span className="an-div-pill">{m.divineValue}D</span>}
-            </button>
-          ))}
+          {previewList.slice(0, 6).map((m) => {
+            const req: AtlasJumpRequest = {
+              worldX: m.worldX,
+              worldY: m.worldY,
+              nodeKey: m.nodeKey,
+              label: m.title
+            }
+            const isActive = selected ? selected.nodeKey === m.nodeKey : activeMatch?.nodeKey === m.nodeKey
+            return (
+              <div
+                key={`${m.matchKind}:${m.nodeKey}`}
+                className={`an-match-item${isActive ? ' active' : ''}`}
+                onClick={() => setSelected(req)}
+              >
+                <span className={`an-tier-dot ${m.beamTier}`} />
+                <span className="an-match-main">
+                  <strong>{m.title}</strong>
+                  <span>{m.subtitle}</span>
+                </span>
+                {m.divineValue != null && <span className="an-div-pill">{m.divineValue}D</span>}
+                <button
+                  type="button"
+                  className="btn sm ghost"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onManualJump(req)
+                  }}
+                >
+                  {t('atlasNav.side.jumpBtn')}
+                </button>
+              </div>
+            )
+          })}
           {previewList.length === 0 && <div className="mark-empty">{t('atlasNav.emptySearch')}</div>}
         </div>
       </section>
