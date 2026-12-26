@@ -227,9 +227,9 @@ export function AtlasMinimapCanvas({
       ctx.stroke()
     }
 
-    // 2. 连线
-    ctx.strokeStyle = 'rgba(203, 213, 225, 0.24)'
-    ctx.lineWidth = width > 500 ? 1.3 : 1
+    // 2. 连线（大规模真实异界降低线透明度，避免数百节点糊成一团）
+    ctx.strokeStyle = nodes.length > 200 ? 'rgba(203, 213, 225, 0.14)' : 'rgba(203, 213, 225, 0.24)'
+    ctx.lineWidth = width > 500 ? 1.2 : nodes.length > 200 ? 0.8 : 1
     ctx.beginPath()
     for (const [aKey, bKey] of edges) {
       const a = nodeMap.get(aKey)
@@ -261,7 +261,7 @@ export function AtlasMinimapCanvas({
     }
 
     // 4. 普通节点与城堡节点
-    const baseR = width > 500 ? 3.2 : 2.1
+    const baseR = width > 500 ? (nodes.length > 200 ? 2.2 : 3.2) : nodes.length > 200 ? 1.3 : 2.1
     for (const n of nodes) {
       const p = toCanvas(n.worldX, n.worldY)
       ctx.beginPath()
@@ -359,12 +359,13 @@ export function AtlasMinimapCanvas({
       ctx.restore()
     }
 
-    // 8. 区块名称与高价值角标
+    // 8. 区块名称与高价值角标（过滤 1~3 节点碎片，避免真实大图标签堆叠）
     if (showClusterLabels) {
       ctx.font = width > 500 ? '600 12px "Microsoft YaHei UI", sans-serif' : '600 10px "Microsoft YaHei UI", sans-serif'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'bottom'
       for (const cl of clusters) {
+        if (clusters.length > 6 && cl.nodeCount < 4) continue
         const pal = paletteFor(cl.factionId)
         const topY = toCanvas(cl.centroid.x, cl.bounds.minY).y - (width > 500 ? 22 : 12)
         const cx = toCanvas(cl.centroid.x, cl.centroid.y).x

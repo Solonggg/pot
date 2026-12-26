@@ -12,13 +12,7 @@ import {
 } from '@shared/atlas-marks'
 import {
   baseTroopId,
-  buildAtlasMatches,
-  buildDemoAtlasGraph,
-  computeAtlasClusters,
-  computeBfsTree,
-  indexAtlasCatalog,
   normalizeAtlasNavConfig,
-  reconstructBfsRoute,
   type AtlasJumpMode,
   type AtlasJumpRequest,
   type AtlasNavConfig,
@@ -31,6 +25,7 @@ import { normalizeForMatch } from '@shared/modifier/normalize'
 import type { DisplayLang } from '../../modifier/match'
 import { atlasNavCatalog } from '../../modifier/atlas-nav'
 import { useT } from '../../i18n'
+import { useAppStore } from '../../store'
 import { Switch } from '../../components/Switch'
 import { Select } from '../../components/Select'
 import { AtlasMinimapCanvas } from '../../components/AtlasMinimapCanvas'
@@ -45,19 +40,6 @@ interface TroopGroup {
   name: ConquerorsTroop['name']
   tiers: Partial<Record<TroopTier, { rowIdx: number; cost: number | null; power: number }>>
   searchKey: string
-}
-
-const DEMO_PRICES: Record<string, number> = {
-  'mirror of kalandra': 920,
-  mageblood: 185,
-  headhunter: 78,
-  "kalandra's touch": 95,
-  astramentis: 64,
-  'dream fragments': 55,
-  temporalis: 240,
-  'original sin': 160,
-  ingenuity: 14,
-  'divine orb': 1
 }
 
 function syncNavAndMarks(
@@ -106,63 +88,37 @@ export function useAtlasNavState(config: AtlasNavConfig, lang: DisplayLang): {
     }
   }, [])
 
-  // 无 live 节点时用本地演示图填满预览（不篡改真实缓存），确保桌面预览始终可视化
-  const fallbackSnap = useMemo<AtlasNavSnapshot>(() => {
-    const demo = buildDemoAtlasGraph(atlasNavCatalog)
-    const idx = indexAtlasCatalog(atlasNavCatalog)
-    const { clusters, clusterByNode } = computeAtlasClusters(demo.nodes, demo.edges, lang)
-    const bfsTree = computeBfsTree(demo.nodes, demo.edges)
-    const { highValueHideouts, starredRecruits, searchMatches } = buildAtlasMatches({
-      nodes: demo.nodes,
-      clusters,
-      clusterByNode,
-      bfsTree,
-      catalogIndex: idx,
-      prices: DEMO_PRICES,
-      config,
-      query: '',
-      mode: 'all',
-      lang
-    })
-    const activeRoute = highValueHideouts[0] ? reconstructBfsRoute(bfsTree, highValueHideouts[0].nodeKey) : []
-    return {
+  // 始终展示主进程提供的真实异界数据（绝不偷偷替换为假演示图）；无数据时显示空态等待游戏同步
+  const emptySnap = useMemo<AtlasNavSnapshot>(
+    () => ({
       hudOpen: false,
       probeRunning: false,
       attached: false,
       atlasOpen: false,
-      demoMode: true,
+      gameFocused: false,
+      demoMode: false,
       probeStatus: '',
       probeError: null,
       jumpState: 'idle',
       jumpMessage: null,
-      viewport: demo.viewport,
-      nodes: demo.nodes,
-      edges: demo.edges,
-      clusters,
-      highValueHideouts,
-      starredRecruits,
+      viewport: null,
+      nodes: [],
+      edges: [],
+      clusters: [],
+      highValueHideouts: [],
+      starredRecruits: [],
       searchQuery: '',
       searchMode: 'all',
-      searchMatches,
+      searchMatches: [],
       activeMatchIndex: 0,
-      activeRoute,
+      activeRoute: [],
       config,
       lang
-    }
-  }, [config, lang])
+    }),
+    [config, lang]
+  )
 
-  const snap = liveSnap && (liveSnap.nodes.length > 0 || liveSnap.demoMode) ? liveSnap : {
-    ...fallbackSnap,
-    hudOpen: liveSnap?.hudOpen ?? false,
-    probeRunning: liveSnap?.probeRunning ?? false,
-    attached: liveSnap?.attached ?? false,
-    atlasOpen: liveSnap?.atlasOpen ?? false,
-    probeStatus: liveSnap?.probeStatus ?? '',
-    probeError: liveSnap?.probeError ?? null,
-    jumpState: liveSnap?.jumpState ?? 'idle',
-    jumpMessage: liveSnap?.jumpMessage ?? null
-  }
-  return { snap, hasBridge }
+  return { snap: liveSnap ?? emptySnap, hasBridge }
 }
 
 export function AtlasNavPanel({
@@ -603,7 +559,7 @@ export function AtlasNavPanel({
 
       <div className="exp-switches">
         <Switch
-          checked={config.probeEnabled}
+          checked={config.probeEnabled || snap.probeRunning}
           onChange={(v) => updateNav({ probeEnabled: v })}
           label={t('atlasNav.minimap.probeEnabled')}
         />
@@ -721,7 +677,11 @@ export function AtlasNavSide({
             <button
               type="button"
               className="btn sm primary"
-              onClick={() => void window.pot?.atlasNav?.toggleHud()}
+              onClick={() => {
+                void window.pot?.atlasNav?.toggleHud().then(() => {
+                  void useAppStore.getState().reloadSettings()
+                })
+              }}
             >
               {snap.hudOpen ? t('atlasNav.side.closeHud') : t('atlasNav.side.openHud')}
             </button>
@@ -729,20 +689,26 @@ export function AtlasNavSide({
         </div>
 
         <div className="game-shot an-side-shot">
-          <AtlasMinimapCanvas
-            nodes={snap.nodes}
-            edges={snap.edges}
-            clusters={snap.clusters}
-            highValueHideouts={snap.highValueHideouts}
-            starredRecruits={snap.starredRecruits}
-            searchMatches={snap.searchMatches}
-            activeMatchKey={activeMatch?.nodeKey ?? null}
-            activeRoute={snap.activeRoute}
-            viewport={snap.viewport}
-            width={334}
-            height={224}
-            onJump={onJump}
-          />
+          {snap.nodes.length > 0 ? (
+            <AtlasMinimapCanvas
+              nodes={snap.nodes}
+              edges={snap.edges}
+              clusters={snap.clusters}
+              highValueHideouts={snap.highValueHideouts}
+              starredRecruits={snap.starredRecruits}
+              searchMatches={snap.searchMatches}
+              activeMatchKey={activeMatch?.nodeKey ?? null}
+              activeRoute={snap.activeRoute}
+              viewport={snap.viewport}
+              width={334}
+              height={224}
+              onJump={onJump}
+            />
+          ) : (
+            <div className="an-empty-shot">
+              <span>{snap.probeError || t('atlasNav.side.waitingLive')}</span>
+            </div>
+          )}
           <div className="an-side-metrics">
             <span>{t('atlasNav.metric.clusters', { n: snap.clusters.length })}</span>
             <span>{t('atlasNav.metric.nodes', { n: snap.nodes.length })}</span>
@@ -750,6 +716,14 @@ export function AtlasNavSide({
             <span className="rec">{t('atlasNav.metric.recruits', { n: snap.starredRecruits.length })}</span>
           </div>
         </div>
+        {snap.hudOpen && !snap.demoMode && (
+          <div className={`an-hud-live-bar${snap.atlasOpen ? ' active' : ''}`}>
+            <i className="state-dot" />
+            <span>
+              {snap.atlasOpen ? t('atlasNav.hudState.showing') : t('atlasNav.hudState.armed')}
+            </span>
+          </div>
+        )}
       </section>
 
       <section className="regex-panel">

@@ -716,9 +716,9 @@ export function AtlasHud(): JSX.Element {
             )}
           </div>
 
-          {/* 右上角：高价值玩家藏身处全局雷达 */}
+          {/* 角落：高价值玩家藏身处全局雷达（小地图在右上角时自动移至左上角，绝不重叠） */}
           <div
-            className="ahud-radar-panel"
+            className={`ahud-radar-panel${corner === 'tr' ? ' pos-tl' : ''}`}
             onMouseEnter={enterInteractive}
             onMouseLeave={leaveInteractive}
           >

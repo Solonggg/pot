@@ -180,6 +180,8 @@ export interface AtlasNodeRecord {
   kind: AtlasNodeKind
   /** ConquerorsAtlasRecruits 行索引（0..111） */
   recruitRow?: number | null
+  /** 表指针直读到的兵种内部 Id（如 Vampire/ExecratusSpear），跨补丁兜底 */
+  recruitTroopId?: string | null
   /** map_num_recruits_remaining（仅已解锁据点可读，未知为 null） */
   recruitUnits?: number | null
   /** EndgamePlayerHideoutRewards 内部 Id（如 Mageblood / CurrencyModValuesx3） */
@@ -250,6 +252,7 @@ export interface AtlasNavSnapshot {
   probeRunning: boolean
   attached: boolean
   atlasOpen: boolean
+  gameFocused?: boolean
   demoMode: boolean
   probeStatus: string
   probeError: string | null
@@ -279,6 +282,11 @@ export interface AtlasJumpRequest {
 
 /** 网格坐标键 */
 export const gridKey = (x: number, y: number): string => `${x},${y}`
+
+/** 将 PoE2 1.0 异界 45° 等距网格 (gx, gy) 转为与屏幕方向一致的世界坐标 */
+export function gridToWorld(gx: number, gy: number): { x: number; y: number } {
+  return { x: (gx - gy) * 56, y: -(gx + gy) * 42 }
+}
 
 /** 去重基础兵种 ID（移除 Veteran / Elite 后缀） */
 export function baseTroopId(id: string): string {
@@ -357,6 +365,7 @@ export function mergeAtlasGraph(
       loaded: true,
       // 保留之前读到的招募/奖励信息，避免游戏面板刚刷新瞬间闪烁丢失
       recruitRow: n.recruitRow ?? (prev && prev.areaId === n.areaId ? prev.recruitRow : null),
+      recruitTroopId: n.recruitTroopId ?? (prev && prev.areaId === n.areaId ? prev.recruitTroopId : null),
       recruitUnits: n.recruitUnits ?? (prev && prev.areaId === n.areaId ? prev.recruitUnits : null),
       hideoutRewardId: n.hideoutRewardId ?? (prev && prev.areaId === n.areaId ? prev.hideoutRewardId : null),
       hideoutRewardName: n.hideoutRewardName ?? (prev && prev.areaId === n.areaId ? prev.hideoutRewardName : null),
@@ -707,23 +716,33 @@ function tierLabel(tier: TroopTier, lang: 'cn' | 'tw' | 'en'): string {
 /** 构造目录查找索引，避免搜索热路径重复 O(N) 扫描 */
 export interface AtlasCatalogIndex {
   troopByRow: Map<number, ConquerorsTroop>
+  troopById: Map<string, ConquerorsTroop>
   recruitByRow: Map<number, ConquerorsRecruitRow>
+  costByTroopRow: Map<number, number>
   rewardById: Map<string, HideoutRewardEntry>
   rewardByEn: Map<string, HideoutRewardEntry>
 }
 
 export function indexAtlasCatalog(catalog: AtlasNavCatalog): AtlasCatalogIndex {
   const troopByRow = new Map<number, ConquerorsTroop>()
-  for (const t of catalog.troops) troopByRow.set(t.rowIdx, t)
+  const troopById = new Map<string, ConquerorsTroop>()
+  for (const t of catalog.troops) {
+    troopByRow.set(t.rowIdx, t)
+    troopById.set(t.id, t)
+  }
   const recruitByRow = new Map<number, ConquerorsRecruitRow>()
-  for (const r of catalog.recruits) recruitByRow.set(r.rowIdx, r)
+  const costByTroopRow = new Map<number, number>()
+  for (const r of catalog.recruits) {
+    recruitByRow.set(r.rowIdx, r)
+    costByTroopRow.set(r.troopRow, r.cost)
+  }
   const rewardById = new Map<string, HideoutRewardEntry>()
   const rewardByEn = new Map<string, HideoutRewardEntry>()
   for (const rw of catalog.hideoutRewards) {
     rewardById.set(rw.id, rw)
     rewardByEn.set(rw.name.en.toLowerCase(), rw)
   }
-  return { troopByRow, recruitByRow, rewardById, rewardByEn }
+  return { troopByRow, troopById, recruitByRow, costByTroopRow, rewardById, rewardByEn }
 }
 
 /** 解析招募据点对应的兵种与招募费 */
@@ -731,7 +750,12 @@ export function resolveRecruitTroop(
   node: AtlasNodeRecord,
   idx: AtlasCatalogIndex
 ): { troop: ConquerorsTroop; cost: number } | null {
-  if (node.kind !== 'recruit' || node.recruitRow == null) return null
+  if (node.kind !== 'recruit') return null
+  if (node.recruitTroopId) {
+    const troop = idx.troopById.get(node.recruitTroopId)
+    if (troop) return { troop, cost: idx.costByTroopRow.get(troop.rowIdx) ?? 0 }
+  }
+  if (node.recruitRow == null) return null
   const rec = idx.recruitByRow.get(node.recruitRow)
   if (!rec) return null
   const troop = idx.troopByRow.get(rec.troopRow)

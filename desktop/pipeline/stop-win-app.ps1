@@ -14,11 +14,21 @@ function Get-TargetPotProcesses {
 }
 
 $procs = Get-TargetPotProcesses
-if ($procs.Count -eq 0) { exit 0 }
+$probes = @(Get-Process -Name "pot-atlas-probe" -ErrorAction SilentlyContinue)
+if ($procs.Count -eq 0 -and $probes.Count -eq 0) { exit 0 }
 
-Write-Host "[dist:win] stopping running Pot.exe ($($procs.Count) process(es))..."
-foreach ($p in $procs) {
-  Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+if ($probes.Count -gt 0) {
+  Write-Host "[dist:win] stopping running pot-atlas-probe.exe ($($probes.Count) process(es))..."
+  foreach ($pr in $probes) {
+    Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue
+  }
+}
+
+if ($procs.Count -gt 0) {
+  Write-Host "[dist:win] stopping running Pot.exe ($($procs.Count) process(es))..."
+  foreach ($p in $procs) {
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+  }
 }
 
 # Wait up to 5s for all Electron child processes to release Pot.exe / app.asar locks

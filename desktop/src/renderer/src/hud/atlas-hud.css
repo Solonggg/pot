@@ -287,7 +287,7 @@ html.hud-root #root {
   flex: 1;
 }
 
-/* 右上角高价值藏身处雷达 */
+/* 右上角（当小地图停靠右上角时自动让位至左上角）高价值藏身处雷达 */
 .ahud-radar-panel {
   position: absolute;
   top: 14px;
@@ -295,11 +295,16 @@ html.hud-root #root {
   width: 286px;
   border-radius: 10px;
   border: 1px solid rgba(244, 63, 94, 0.42);
-  background: rgba(12, 13, 20, 0.9);
+  background: rgba(12, 13, 20, 0.88);
   backdrop-filter: blur(8px);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
   overflow: hidden;
   pointer-events: auto;
+}
+
+.ahud-radar-panel.pos-tl {
+  right: auto;
+  left: 16px;
 }
 
 .ahud-panel-head {
@@ -483,8 +488,8 @@ html.hud-root #root {
 
 .ahud-minimap-dock.corner-br { right: 16px; bottom: 16px; }
 .ahud-minimap-dock.corner-bl { left: 16px; bottom: 16px; }
-.ahud-minimap-dock.corner-tr { right: 16px; top: 82px; }
-.ahud-minimap-dock.corner-tl { left: 16px; top: 16px; }
+.ahud-minimap-dock.corner-tr { right: 16px; top: 14px; }
+.ahud-minimap-dock.corner-tl { left: 16px; top: 14px; }
 
 .an-map-wrap {
   position: relative;

@@ -28,6 +28,7 @@ export interface ProbeStatusEvent {
   attached: boolean
   pid: number
   atlasOpen: boolean
+  gameFocused: boolean
   gameRect: { x: number; y: number; w: number; h: number } | null
   message: string
 }
@@ -65,6 +66,7 @@ interface RawNode {
   done: boolean
   fail: boolean
   rr: number | null
+  rtId?: string | null
   ru: number | null
   hrId: string | null
   hrName: string | null
@@ -204,6 +206,7 @@ export class AtlasProbeClient {
         attached: !!obj.attached,
         pid: Number(obj.pid) || 0,
         atlasOpen: !!obj.atlasOpen,
+        gameFocused: !!obj.gameFocused,
         gameRect: parseRect(obj.gameRect),
         message: typeof obj.message === 'string' ? obj.message : ''
       })
@@ -242,6 +245,7 @@ export class AtlasProbeClient {
         failed: !!r.fail,
         kind: classifyNodeKind(r.id),
         recruitRow: r.rr,
+        recruitTroopId: r.rtId ?? null,
         recruitUnits: r.ru,
         hideoutRewardId: r.hrId,
         hideoutRewardName: r.hrName,

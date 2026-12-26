@@ -379,6 +379,32 @@
 }
 .an-side-metrics .t0 { color: #fda4af; }
 .an-side-metrics .rec { color: #7dd3fc; }
+.an-empty-shot {
+  height: 224px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  background: #0d1018;
+  color: #94a3b8;
+  font: 500 12px/1.5 var(--font-body);
+}
+.an-hud-live-bar {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--fg-2);
+  font-size: 12px;
+}
+.an-hud-live-bar .state-dot { background: var(--gold); }
+.an-hud-live-bar.active { border-color: color-mix(in srgb, var(--success) 40%, var(--border)); color: var(--success); }
+.an-hud-live-bar.active .state-dot { background: var(--success); }
 
 .an-stepper { display: inline-flex; align-items: center; gap: 4px; }
 .an-step-num { font: 600 11.5px var(--font-mono); color: var(--fg-2); min-width: 30px; text-align: center; }

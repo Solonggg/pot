@@ -2,7 +2,10 @@
  * 异界导航主进程编排中心：
  *   - 汇总持久化图缓存 + 独立只读内存探针 + game.db 三语兵种/藏身处词典 + Pot 本地实时物价；
  *   - 计算连通分量区块聚类、BFS 最短步数路径、高价值藏身处与招募兵种匹配队列；
- *   - 管理透明置顶全屏异界 HUD（?mode=atlas-hud），支持动态点击穿透、贴合游戏窗口与离线演示预览；
+ *   - 管理贴合 PoE2 游戏窗口的透明置顶 HUD（?mode=atlas-hud）：
+ *       * 仅在 PoE2 异界界面打开且处于前台时自动浮现，关闭异界或切窗自动隐藏，绝不遮挡刷图与其他应用；
+ *       * 开启 HUD 自动拉起只读探针，绝不自动切换假演示数据（演示仅用于显式预览或 POT_SHOT 截图）；
+ *       * Windows 边框高度 -1 DIP 规避 DWM 全屏透明黑屏，跨区拖拽跳转期间强制开启鼠标穿透。
  *   - 绑定全局热键（Alt+Shift+M 切换 HUD，Alt+Shift+[ / Alt+Shift+] 顺序跳转匹配点）。
  * author: wangjie
  */
@@ -31,7 +34,7 @@ import {
   type PersistedAtlasGraph
 } from '@shared/atlas-nav'
 import { ensureGameData } from '../gamedata'
-import { loadSettings } from '../settings/service'
+import { loadSettings, saveSettings } from '../settings/service'
 import { clearAtlasGraphCache, loadAtlasGraphCache, saveAtlasGraphCache } from './cache'
 import { buildDivinePriceLookup } from './prices'
 import { AtlasProbeClient } from './probe'
@@ -39,6 +42,10 @@ import { AtlasProbeClient } from './probe'
 const EMPTY_CATALOG: AtlasNavCatalog = { troops: [], recruits: [], hideoutRewards: [] }
 
 let hudWin: BrowserWindow | null = null
+let hudEnabled = false
+let hudFocused = false
+let hudReady = false
+let hideDebounceTimer: ReturnType<typeof setTimeout> | null = null
 let probe: AtlasProbeClient | null = null
 let catalog: AtlasNavCatalog = EMPTY_CATALOG
 let catalogIdx: AtlasCatalogIndex = indexAtlasCatalog(EMPTY_CATALOG)
@@ -48,12 +55,14 @@ let graphDirty = false
 let flushTimer: ReturnType<typeof setInterval> | null = null
 
 let demoMode = false
+let shotActive = false
 let demoNodes: AtlasNodeRecord[] = []
 let demoEdges: [string, string][] = []
 let demoViewport: AtlasViewport | null = null
 
 let attached = false
 let atlasOpen = false
+let gameFocused = false
 let probeStatus = ''
 let probeError: string | null = null
 let liveViewport: AtlasViewport | null = null
@@ -85,7 +94,7 @@ function ensureDemoData(): void {
   demoViewport = demo.viewport
 }
 
-/** 演示模式下平滑移动虚拟视口并重新计算节点屏幕投影，便于离线体验点击小地图与顺序跳转。 */
+/** 演示模式下移动虚拟视口并重新计算节点屏幕投影。 */
 function moveDemoViewport(wx: number, wy: number): void {
   ensureDemoData()
   const vp = demoViewport ?? { centerX: wx, centerY: wy, worldWidth: 1120, worldHeight: 680, screenW: 1440, screenH: 900 }
@@ -141,10 +150,11 @@ function buildSnapshot(): AtlasNavSnapshot {
   const activeRoute = activeTarget ? reconstructBfsRoute(bfsTree, activeTarget.nodeKey) : []
 
   const snap: AtlasNavSnapshot = {
-    hudOpen: !!(hudWin && !hudWin.isDestroyed()),
+    hudOpen: hudEnabled,
     probeRunning: !!probe?.running,
     attached: useDemo ? true : attached,
     atlasOpen: useDemo ? true : atlasOpen,
+    gameFocused: useDemo ? true : gameFocused,
     demoMode: useDemo,
     probeStatus: useDemo ? '离线仿真 5 区块预览模式' : probeStatus,
     probeError: useDemo ? null : probeError,
@@ -188,29 +198,103 @@ function scheduleBroadcast(delayMs = 40): void {
   }, delayMs)
 }
 
-function syncHudBounds(): void {
-  if (!hudWin || hudWin.isDestroyed()) return
-  if (demoMode || !lastGameRect) return
+/** 计算与 PoE2 客户端区域精确对齐的 DIP 坐标（高度 -1 避免 Windows DWM 全屏黑屏优化）。 */
+function resolveGameOverlayBounds(win: BrowserWindow | null): { x: number; y: number; width: number; height: number } | null {
+  if (!lastGameRect) return null
   try {
-    const dip = screen.screenToDipRect(hudWin, {
+    const dip = screen.screenToDipRect(win, {
       x: lastGameRect.x,
       y: lastGameRect.y,
       width: lastGameRect.w,
       height: lastGameRect.h
     })
-    if (dip.width >= 640 && dip.height >= 480) {
-      const cur = hudWin.getBounds()
-      if (
-        Math.abs(cur.x - dip.x) > 2 ||
-        Math.abs(cur.y - dip.y) > 2 ||
-        Math.abs(cur.width - dip.width) > 2 ||
-        Math.abs(cur.height - dip.height) > 2
-      ) {
-        hudWin.setBounds(dip)
-      }
+    if (dip.width < 640 || dip.height < 480) return null
+    // Windows 下透明无边框窗口尺寸与显示器分辨率完全相等时会触发 DWM 全屏优化导致变黑或掉到游戏后面，高度减 1 像素彻底规避
+    const display = screen.getDisplayMatching(dip)
+    const fullMatch =
+      Math.abs(dip.width - display.bounds.width) <= 2 && Math.abs(dip.height - display.bounds.height) <= 2
+    return {
+      x: dip.x,
+      y: dip.y,
+      width: dip.width,
+      height: fullMatch ? Math.max(480, dip.height - 1) : dip.height
     }
   } catch {
-    /* 忽略显示器切换瞬态异常 */
+    return null
+  }
+}
+
+/** 根据实时 PoE2 状态（异界是否打开 + 游戏/HUD 是否在前台）自动同步透明覆盖层的位置与显隐。 */
+function syncHudWindowState(): void {
+  if (!hudWin || hudWin.isDestroyed() || shotActive) return
+  if (!hudEnabled) {
+    if (hudWin.isVisible()) hudWin.hide()
+    return
+  }
+  if (!hudReady) return
+
+  const { config } = currentConfig()
+  hudWin.setOpacity(config.hudOpacity)
+
+  if (demoMode) {
+    const primary = screen.getPrimaryDisplay().workArea
+    const want = {
+      x: primary.x + Math.round((primary.width - Math.min(1360, primary.width - 40)) / 2),
+      y: primary.y + Math.round((primary.height - Math.min(820, primary.height - 40)) / 2),
+      width: Math.min(1360, primary.width - 40),
+      height: Math.min(820, primary.height - 40)
+    }
+    hudWin.setBounds(want)
+    hudWin.setIgnoreMouseEvents(false)
+    if (!hudWin.isVisible()) hudWin.showInactive()
+    return
+  }
+
+  // 真实游戏叠加模式：仅当 PoE2 异界打开且游戏或本悬浮层处于前台时浮现，其余时刻完全隐藏
+  const focusedNow = gameFocused || hudFocused || hudWin.isFocused()
+  if (!attached || !atlasOpen) {
+    if (hideDebounceTimer) {
+      clearTimeout(hideDebounceTimer)
+      hideDebounceTimer = null
+    }
+    if (hudWin.isVisible()) hudWin.hide()
+    return
+  }
+  if (!focusedNow) {
+    // 切换焦点（在 PoE2 与 HUD 搜索框间点击）给 300ms 缓冲，避免瞬间闪烁隐藏
+    if (!hideDebounceTimer && hudWin.isVisible()) {
+      hideDebounceTimer = setTimeout(() => {
+        hideDebounceTimer = null
+        if (!hudWin || hudWin.isDestroyed() || demoMode) return
+        if (!gameFocused && !hudFocused && !hudWin.isFocused() && hudWin.isVisible()) {
+          hudWin.hide()
+        }
+      }, 300)
+    }
+    return
+  }
+  if (hideDebounceTimer) {
+    clearTimeout(hideDebounceTimer)
+    hideDebounceTimer = null
+  }
+
+  const targetBounds = resolveGameOverlayBounds(hudWin)
+  if (targetBounds) {
+    const cur = hudWin.getBounds()
+    if (
+      Math.abs(cur.x - targetBounds.x) > 2 ||
+      Math.abs(cur.y - targetBounds.y) > 2 ||
+      Math.abs(cur.width - targetBounds.width) > 2 ||
+      Math.abs(cur.height - targetBounds.height) > 2
+    ) {
+      hudWin.setBounds(targetBounds)
+    }
+  }
+
+  if (!hudWin.isVisible()) {
+    hudWin.setIgnoreMouseEvents(true, { forward: true })
+    hudWin.setAlwaysOnTop(true, 'screen-saver', 1)
+    hudWin.showInactive()
   }
 }
 
@@ -230,27 +314,26 @@ function ensureProbeClient(): AtlasProbeClient {
       onStatus(ev) {
         attached = ev.attached
         atlasOpen = ev.atlasOpen
+        gameFocused = ev.gameFocused
         probeStatus = ev.message
-        if (ev.gameRect) {
-          lastGameRect = ev.gameRect
-          syncHudBounds()
-        }
+        if (ev.gameRect) lastGameRect = ev.gameRect
         if (ev.attached) probeError = null
-        scheduleBroadcast(60)
+        syncHudWindowState()
+        scheduleBroadcast(40)
       },
       onFrame(ev) {
         atlasOpen = ev.atlasOpen
         liveViewport = ev.viewport
-        if (ev.viewport?.gameRect) {
-          lastGameRect = ev.viewport.gameRect
-          syncHudBounds()
-        }
+        if (ev.viewport?.gameRect) lastGameRect = ev.viewport.gameRect
         if (ev.nodes.length > 0) {
+          // 收到真实 PoE2 异界帧时自动退出非截图演示模式，立刻展示真实异界数据
+          if (demoMode && !shotActive) demoMode = false
           const merged = mergeAtlasGraph(graph, ev.nodes, ev.edges)
           graph = merged.graph
           if (merged.changed) graphDirty = true
         }
-        scheduleBroadcast(60)
+        syncHudWindowState()
+        scheduleBroadcast(50)
       },
       onJump(ev) {
         jumpState = ev.state
@@ -260,8 +343,10 @@ function ensureProbeClient(): AtlasProbeClient {
       onExit(err) {
         attached = false
         atlasOpen = false
+        gameFocused = false
         probeError = err
         probeStatus = err ?? '探针已停止'
+        syncHudWindowState()
         broadcastNow()
       }
     })
@@ -269,10 +354,11 @@ function ensureProbeClient(): AtlasProbeClient {
   return probe
 }
 
-/** 按当前设置启用或停用独立只读探针 Sidecar。 */
+/** 按当前设置（或 HUD 启用状态）启停独立只读探针 Sidecar。 */
 export function reconfigureAtlasNav(): void {
   const { config } = currentConfig()
-  if (config.probeEnabled) {
+  const wantProbe = config.probeEnabled || (hudEnabled && !demoMode)
+  if (wantProbe) {
     const client = ensureProbeClient()
     const res = client.start(config.jumpMode === 'camera-write')
     if (!res.ok) {
@@ -285,17 +371,16 @@ export function reconfigureAtlasNav(): void {
     probe.stop()
     attached = false
     atlasOpen = false
-    probeStatus = '实时探针未开启'
+    gameFocused = false
+    probeStatus = '探针未开启'
     probeError = null
   }
-  if (hudWin && !hudWin.isDestroyed()) {
-    hudWin.setOpacity(config.hudOpacity)
-  }
+  syncHudWindowState()
   scheduleBroadcast(20)
 }
 
 function createAtlasHudWindow(shotPath?: string): BrowserWindow {
-  const { config, lang } = currentConfig()
+  const { lang } = currentConfig()
   const primary = screen.getPrimaryDisplay().workArea
   let bounds = {
     x: primary.x + Math.round((primary.width - 1280) / 2),
@@ -305,20 +390,11 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
   }
   if (shotPath) {
     bounds = { x: 0, y: 0, width: 1440, height: 900 }
-  } else if (!demoMode && lastGameRect) {
-    try {
-      const dip = screen.screenToDipRect(null, {
-        x: lastGameRect.x,
-        y: lastGameRect.y,
-        width: lastGameRect.w,
-        height: lastGameRect.h
-      })
-      if (dip.width >= 640 && dip.height >= 480) bounds = dip
-    } catch {
-      /* fallback centered */
-    }
+  } else if (!demoMode) {
+    bounds = resolveGameOverlayBounds(null) ?? bounds
   }
 
+  hudReady = false
   const win = new BrowserWindow({
     x: bounds.x,
     y: bounds.y,
@@ -327,7 +403,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     show: false,
     frame: false,
     transparent: !shotPath,
-    backgroundColor: shotPath ? '#080A0F' : undefined,
+    backgroundColor: shotPath ? '#080A0F' : '#00000000',
     alwaysOnTop: !shotPath,
     skipTaskbar: !shotPath,
     hasShadow: false,
@@ -342,7 +418,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
   })
 
   if (!shotPath) {
-    win.setAlwaysOnTop(true, 'screen-saver')
+    win.setAlwaysOnTop(true, 'screen-saver', 1)
     win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
   }
 
@@ -358,19 +434,25 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     })
   } else {
     win.once('ready-to-show', () => {
-      win.setOpacity(config.hudOpacity)
-      // 真实游戏叠加态默认穿透空白画布，鼠标进入 HUD 交互卡片时由渲染层动态关闭穿透
-      if (!demoMode && attached) {
-        win.setIgnoreMouseEvents(true, { forward: true })
-      } else {
-        win.setIgnoreMouseEvents(false)
-      }
-      win.showInactive()
+      hudReady = true
+      win.setIgnoreMouseEvents(true, { forward: true })
+      syncHudWindowState()
     })
   }
 
+  win.on('focus', () => {
+    hudFocused = true
+    syncHudWindowState()
+  })
+  win.on('blur', () => {
+    hudFocused = false
+    syncHudWindowState()
+  })
   win.on('closed', () => {
     hudWin = null
+    hudEnabled = false
+    hudFocused = false
+    hudReady = false
     broadcastNow()
   })
 
@@ -384,33 +466,43 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
   return win
 }
 
-/** 打开异界导航全屏 HUD（shotPath 存在时用于 POT_SHOT_ATLAS_HUD=1 离屏截图）。 */
+/** 开启游戏内异界悬浮 HUD（一键自动拉起只读探针；绝不自动切换假演示图）。 */
 export function openAtlasHud(shotPath?: string): AtlasNavSnapshot {
+  hudEnabled = true
   if (shotPath) {
+    shotActive = true
     demoMode = true
     searchQuery = process.env['POT_SHOT_QUERY'] ?? '咒逐者长斧手'
     searchMode = 'all'
     activeMatchIndex = 0
-  } else if (!attached && Object.keys(graph.nodes).length === 0) {
-    // 尚未附着游戏且无历史缓存时自动开启演示数据，方便开窗即直观体验
-    demoMode = true
-  }
-  if (hudWin && !hudWin.isDestroyed()) {
-    if (!shotPath) hudWin.showInactive()
   } else {
+    // 真实开启 HUD 时自动打开并持久化只读探针，避免用户误踩未连接状态
+    const cur = loadSettings()
+    const nav = normalizeAtlasNavConfig(cur.atlasNav)
+    if (!nav.probeEnabled) {
+      saveSettings({ ...cur, atlasNav: { ...nav, probeEnabled: true } })
+    }
+    if (demoMode) demoMode = false
+    reconfigureAtlasNav()
+  }
+
+  if (!hudWin || hudWin.isDestroyed()) {
     hudWin = createAtlasHudWindow(shotPath)
+  } else {
+    syncHudWindowState()
   }
   return broadcastNow()
 }
 
 export function closeAtlasHud(): AtlasNavSnapshot {
+  hudEnabled = false
   if (hudWin && !hudWin.isDestroyed()) hudWin.close()
   hudWin = null
   return broadcastNow()
 }
 
 export function toggleAtlasHud(): AtlasNavSnapshot {
-  return hudWin && !hudWin.isDestroyed() ? closeAtlasHud() : openAtlasHud()
+  return hudEnabled && hudWin && !hudWin.isDestroyed() ? closeAtlasHud() : openAtlasHud()
 }
 
 function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
@@ -425,6 +517,10 @@ function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
     jumpState = 'error'
     jumpMessage = '未附着 Path of Exile 2 客户端，无法执行跳转'
     return broadcastNow()
+  }
+  // 发起跨区块拖拽跳转前立刻开启鼠标穿透，确保模拟拖拽全部落到 PoE2 游戏窗口内
+  if (hudWin && !hudWin.isDestroyed()) {
+    hudWin.setIgnoreMouseEvents(true, { forward: true })
   }
   const grid = req.nodeKey ? req.nodeKey.split(',').map(Number) : null
   const gridPt = grid && grid.length === 2 && grid.every(Number.isFinite) ? { x: grid[0], y: grid[1] } : undefined
@@ -479,10 +575,10 @@ export function registerAtlasNavIpc(): void {
       toggleAtlasHud()
     })
     globalShortcut.register('Alt+Shift+[', () => {
-      if (hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(-1, true)
+      if (hudEnabled && hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(-1, true)
     })
     globalShortcut.register('Alt+Shift+]', () => {
-      if (hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(1, true)
+      if (hudEnabled && hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(1, true)
     })
   } catch {
     /* 忽略受限环境热键占用 */
@@ -528,20 +624,22 @@ export function registerAtlasNavIpc(): void {
     if (demoMode) {
       demoNodes = []
       ensureDemoData()
-      if (hudWin && !hudWin.isDestroyed()) hudWin.setIgnoreMouseEvents(false)
-    } else if (hudWin && !hudWin.isDestroyed() && attached) {
-      hudWin.setIgnoreMouseEvents(true, { forward: true })
     }
     jumpState = 'idle'
     jumpMessage = null
+    syncHudWindowState()
     return broadcastNow()
   })
 
   ipcMain.on(IPC.atlasNavSetInteractive, (_e, interactive: boolean) => {
     if (!hudWin || hudWin.isDestroyed()) return
-    // 离线演示模式保持全窗可交互（可直接点画布和拖拽）；实时游戏叠加态按悬停切穿透
-    if (demoMode || !attached) {
+    if (demoMode) {
       hudWin.setIgnoreMouseEvents(false)
+      return
+    }
+    // 跨区拖拽跳转进行中始终保持穿透
+    if (jumpState === 'flying' || jumpState === 'centering') {
+      hudWin.setIgnoreMouseEvents(true, { forward: true })
       return
     }
     if (interactive) hudWin.setIgnoreMouseEvents(false)
@@ -554,9 +652,14 @@ export function disposeAtlasNav(): void {
     clearInterval(flushTimer)
     flushTimer = null
   }
+  if (hideDebounceTimer) {
+    clearTimeout(hideDebounceTimer)
+    hideDebounceTimer = null
+  }
   flushGraphIfDirty()
   probe?.stop()
   probe = null
   if (hudWin && !hudWin.isDestroyed()) hudWin.destroy()
   hudWin = null
+  hudEnabled = false
 }

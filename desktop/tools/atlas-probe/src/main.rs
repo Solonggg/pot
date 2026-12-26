@@ -101,7 +101,7 @@ fn main() {
 fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
     use jumper::{execute_jump, JumpRequest};
     use scanner::AtlasScanner;
-    use win32::{find_game_window, find_poe2_pid, ProcessMem};
+    use win32::{find_game_window, find_poe2_pid, is_window_foreground, ProcessMem};
 
     let mut poll_ms = 280u64;
     let mut allow_write = false;
@@ -146,7 +146,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                 scanner.reset();
                 proc_mem = ProcessMem::open(pid, allow_write);
                 if proc_mem.is_none() {
-                    emit_status(&mut last_status_sig, false, pid, false, None, "无法打开游戏进程（若游戏以管理员运行，请同样以管理员启动 Pot）");
+                    emit_status(&mut last_status_sig, false, pid, false, false, None, "无法打开游戏进程（若游戏以管理员运行，请同样以管理员启动 Pot）");
                     thread::sleep(Duration::from_millis(1200));
                     continue;
                 }
@@ -156,7 +156,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                     proc_mem = None;
                     scanner.reset();
                 }
-                emit_status(&mut last_status_sig, false, 0, false, None, "等待 Path of Exile 2 客户端启动");
+                emit_status(&mut last_status_sig, false, 0, false, false, None, "等待 Path of Exile 2 客户端启动");
                 thread::sleep(Duration::from_millis(1200));
                 continue;
             }
@@ -166,7 +166,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         let (hwnd, rect) = match find_game_window(mem.pid) {
             Some(v) => v,
             None => {
-                emit_status(&mut last_status_sig, true, mem.pid, false, None, "未找到可见的游戏窗口");
+                emit_status(&mut last_status_sig, true, mem.pid, false, false, None, "未找到可见的游戏窗口");
                 thread::sleep(Duration::from_millis(800));
                 continue;
             }
@@ -185,11 +185,13 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         }
 
         let frame = scanner.scan(mem, rect);
+        let game_focused = is_window_foreground(hwnd);
         emit_status(
             &mut last_status_sig,
             true,
             mem.pid,
             frame.atlas_open,
+            game_focused,
             Some([rect.x, rect.y, rect.w, rect.h]),
             &scanner.last_status,
         );
@@ -209,6 +211,7 @@ fn emit_status(
     attached: bool,
     pid: u32,
     atlas_open: bool,
+    game_focused: bool,
     rect: Option<[i32; 4]>,
     msg: &str,
 ) {
@@ -217,10 +220,11 @@ fn emit_status(
         None => "null".to_string(),
     };
     let line = format!(
-        r#"{{"type":"status","attached":{},"pid":{},"atlasOpen":{},"gameRect":{},"message":{}}}"#,
+        r#"{{"type":"status","attached":{},"pid":{},"atlasOpen":{},"gameFocused":{},"gameRect":{},"message":{}}}"#,
         attached,
         pid,
         atlas_open,
+        game_focused,
         rect_json,
         json_str(msg)
     );
@@ -247,7 +251,7 @@ fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4]) {
             nodes_json.push(',');
         }
         nodes_json.push_str(&format!(
-            r#"{{"gx":{},"gy":{},"wx":{:.1},"wy":{:.1},"sx":{},"sy":{},"id":{},"name":{},"b":{},"acc":{},"done":{},"fail":{},"rr":{},"ru":{},"hrId":{},"hrName":{},"hrSc":{}}}"#,
+            r#"{{"gx":{},"gy":{},"wx":{:.1},"wy":{:.1},"sx":{},"sy":{},"id":{},"name":{},"b":{},"acc":{},"done":{},"fail":{},"rr":{},"rtId":{},"ru":{},"hrId":{},"hrName":{},"hrSc":{}}}"#,
             n.grid_x,
             n.grid_y,
             n.world_x,
@@ -261,6 +265,7 @@ fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4]) {
             n.completed,
             n.failed,
             json_opt_i32(n.recruit_row),
+            json_opt_str(n.recruit_troop_id.as_deref()),
             json_opt_i32(n.recruit_units),
             json_opt_str(n.hideout_reward_id.as_deref()),
             json_opt_str(n.hideout_reward_name.as_deref()),

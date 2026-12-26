@@ -37,6 +37,7 @@ const DEFAULT_EDGES_OFF: u64 = 0x648;
 const EDGE_STRIDE: usize = 20;
 
 const RECRUIT_AREA_ID: &str = "Conquerors_Endgame_Recruit";
+const RECRUIT_TABLE: &str = "ConquerorsAtlasRecruits.dat";
 const HIDEOUT_AREA_ID: &str = "PlayerAtlasHideout";
 const HIDEOUT_REWARD_TABLE: &str = "EndgamePlayerHideoutRewards.dat";
 
@@ -44,8 +45,13 @@ const HIDEOUT_REWARD_TABLE: &str = "EndgamePlayerHideoutRewards.dat";
 const BASE_RES_X: f32 = 2560.0;
 const BASE_RES_Y: f32 = 1600.0;
 
-/// 规范网格 → 世界坐标比例（使未加载与已加载节点共用稳定世界坐标系）
-pub const GRID_TO_WORLD: f32 = 80.0;
+/// 将 PoE2 1.0 异界 45° 等距网格 (gx, gy) 投影为与游戏屏幕方向一致的世界坐标：
+/// 实机核验：+gx 朝右上、+gy 朝左上 → 屏幕向右为 (gx - gy)，屏幕向下为 -(gx + gy)。
+pub fn grid_to_world(gx: i32, gy: i32) -> (f32, f32) {
+    let x = gx as f32;
+    let y = gy as f32;
+    ((x - y) * 56.0, -(x + y) * 42.0)
+}
 
 /// PoE2 "Game States" AOB：48 39 2D ?? ?? ?? ?? 0F 85 ?? ?? ?? ?? B9 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B F8 48 89 44 24 50
 const GAME_STATES_AOB: &[Option<u8>] = &[
@@ -73,6 +79,7 @@ pub struct LiveNode {
     pub completed: bool,
     pub failed: bool,
     pub recruit_row: Option<i32>,
+    pub recruit_troop_id: Option<String>,
     pub recruit_units: Option<i32>,
     pub hideout_reward_id: Option<String>,
     pub hideout_reward_name: Option<String>,
@@ -175,6 +182,8 @@ pub struct AtlasScanner {
     pub ui_root: u64,
     pub panel_addr: u64,
     pub edges_offset: u64,
+    pub recruit_idx_offset: Option<u64>,
+    pub recruit_table_offset: Option<u64>,
     pub hideout_table_offset: u64,
     pub camera_pan_addr: Option<u64>,
     name_cache: HashMap<u64, Option<(String, String)>>,
@@ -187,6 +196,8 @@ impl AtlasScanner {
             ui_root: 0,
             panel_addr: 0,
             edges_offset: DEFAULT_EDGES_OFF,
+            recruit_idx_offset: None,
+            recruit_table_offset: None,
             hideout_table_offset: 0x400,
             camera_pan_addr: None,
             name_cache: HashMap::new(),
@@ -197,6 +208,8 @@ impl AtlasScanner {
     pub fn reset(&mut self) {
         self.ui_root = 0;
         self.panel_addr = 0;
+        self.recruit_idx_offset = None;
+        self.recruit_table_offset = None;
         self.camera_pan_addr = None;
         self.name_cache.clear();
     }
@@ -284,20 +297,36 @@ impl AtlasScanner {
             };
         }
 
-        // 金丝雀自检后填充招募据点索引与余量
-        populate_recruits(mem, &mut nodes);
+        // 金丝雀自愈定位并填充招募据点索引/兵种与余量
+        populate_recruits(
+            mem,
+            &mut nodes,
+            &mut self.recruit_idx_offset,
+            &mut self.recruit_table_offset,
+        );
 
         // 鲁棒 2D 仿射拟合（仅使用位于屏幕中央区域内的可见节点，规避 12.15 远处倒置投影）
+        // 用屏幕四角反算真实屏幕方向对齐的世界视口范围，修正 45° 等距视角下的宽高比
         let affine = fit_world_to_screen(&nodes, rect.w as f32, rect.h as f32);
         let viewport = affine.and_then(|af| {
-            let (cx, cy) = af.screen_to_world(rect.w as f32 * 0.5, rect.h as f32 * 0.5)?;
-            let (x0, y0) = af.screen_to_world(0.0, 0.0)?;
-            let (x1, y1) = af.screen_to_world(rect.w as f32, rect.h as f32)?;
+            let sw = rect.w as f32;
+            let sh = rect.h as f32;
+            let (cx, cy) = af.screen_to_world(sw * 0.5, sh * 0.5)?;
+            let corners = [
+                af.screen_to_world(0.0, 0.0)?,
+                af.screen_to_world(sw, 0.0)?,
+                af.screen_to_world(sw, sh)?,
+                af.screen_to_world(0.0, sh)?,
+            ];
+            let min_x = corners.iter().map(|c| c.0).fold(f32::INFINITY, f32::min);
+            let max_x = corners.iter().map(|c| c.0).fold(f32::NEG_INFINITY, f32::max);
+            let min_y = corners.iter().map(|c| c.1).fold(f32::INFINITY, f32::min);
+            let max_y = corners.iter().map(|c| c.1).fold(f32::NEG_INFINITY, f32::max);
             Some(ViewportInfo {
                 center_x: cx,
                 center_y: cy,
-                world_w: (x1 - x0).abs().max(200.0),
-                world_h: (y1 - y0).abs().max(200.0),
+                world_w: (max_x - min_x).max(200.0),
+                world_h: (max_y - min_y).max(200.0),
                 screen_w: rect.w,
                 screen_h: rect.h,
                 affine: Some(af),
@@ -786,7 +815,7 @@ fn read_nodes(
         let mut hideout_reward_id = None;
         let mut hideout_reward_name = None;
         let mut hideout_scarce = false;
-        if area_id == HIDEOUT_AREA_ID && !completed && !failed {
+        if (area_id == HIDEOUT_AREA_ID || area_id.contains("PlayerAtlasHideout")) && !completed && !failed {
             if let Some((rid, rname, scarce)) = read_hideout_reward(mem, el, hideout_table_offset) {
                 hideout_reward_id = rid;
                 hideout_reward_name = rname;
@@ -794,12 +823,13 @@ fn read_nodes(
             }
         }
 
+        let (world_x, world_y) = grid_to_world(gx, gy);
         out.push(LiveNode {
             element: el,
             grid_x: gx,
             grid_y: gy,
-            world_x: gx as f32 * GRID_TO_WORLD,
-            world_y: gy as f32 * GRID_TO_WORLD,
+            world_x,
+            world_y,
             screen_x,
             screen_y,
             area_id,
@@ -809,6 +839,7 @@ fn read_nodes(
             completed,
             failed,
             recruit_row: None,
+            recruit_troop_id: None,
             recruit_units: None,
             hideout_reward_id,
             hideout_reward_name,
@@ -818,44 +849,129 @@ fn read_nodes(
     out
 }
 
-/// 金丝雀校验 + 读取招募据点行号与剩余可招人数（同 RecruitTracker 算法）。
-fn populate_recruits(mem: &ProcessMem, nodes: &mut [LiveNode]) {
-    let mut outpost_indices = Vec::new();
-    let mut recruit_rows = Vec::new();
-    for (i, n) in nodes.iter().enumerate() {
-        if n.area_id != RECRUIT_AREA_ID {
-            continue;
-        }
-        let mut b = [0u8; 1];
-        if !mem.read_bytes(n.element + NODE_RECRUIT_IDX_OFF, &mut b) || b[0] >= 160 {
-            return;
-        }
-        outpost_indices.push(i);
-        recruit_rows.push(b[0] as i32);
-    }
+/// 金丝雀自愈定位招募据点兵种：
+///   1. 优先尝试表指针锚定（+0x300..+0x600 搜 "ConquerorsAtlasRecruits.dat"，直接读 Troop.Id）；
+///   2. 否则按 byte 索引自愈扫描（0x367 优先，失配时全扫 0x358..0x560）：
+///      要求所有据点值 < 112、至少 2 种不同取值（杜绝全 0 假阳性）且 ≥85% 普通地图该字节为 0。
+fn populate_recruits(
+    mem: &ProcessMem,
+    nodes: &mut [LiveNode],
+    cached_idx_off: &mut Option<u64>,
+    cached_tbl_off: &mut Option<u64>,
+) {
+    let outpost_indices: Vec<usize> = nodes
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| n.area_id == RECRUIT_AREA_ID)
+        .map(|(i, _)| i)
+        .collect();
     if outpost_indices.is_empty() {
         return;
     }
 
-    // 金丝雀：抽样最多 50 张普通图，确认 +0x367 绝大多数为 0
-    let mut others = 0usize;
-    let mut non_zero = 0usize;
-    for n in nodes.iter().filter(|n| n.area_id != RECRUIT_AREA_ID).take(50) {
-        others += 1;
-        let mut b = [0u8; 1];
-        if mem.read_bytes(n.element + NODE_RECRUIT_IDX_OFF, &mut b) && b[0] != 0 {
-            non_zero += 1;
+    // 路径 1：尝试表指针直接读取 Troop.Id（跨补丁最稳定）
+    let first_el = nodes[outpost_indices[0]].element;
+    let tbl_off = cached_tbl_off
+        .filter(|&o| is_dat_table(mem, first_el, o, RECRUIT_TABLE))
+        .or_else(|| (0x300u64..0x600).step_by(8).find(|&o| is_dat_table(mem, first_el, o, RECRUIT_TABLE)));
+    if let Some(off) = tbl_off {
+        *cached_tbl_off = Some(off);
+        let mut any_ok = false;
+        for &idx in &outpost_indices {
+            let el = nodes[idx].element;
+            if let Some(row) = mem.read_ptr(el + off - 8) {
+                if let Some(troop_row) = mem.read_ptr(row + 24) {
+                    if let Some(tid) = mem.read_ptr(troop_row).and_then(|p| mem.read_text_auto(p, 128)) {
+                        if tid.contains('/') {
+                            nodes[idx].recruit_troop_id = Some(tid);
+                            any_ok = true;
+                        }
+                    }
+                }
+            }
+            if nodes[idx].accessible && !nodes[idx].completed {
+                nodes[idx].recruit_units = read_recruit_units(mem, el);
+            }
         }
-    }
-    if others >= 10 && non_zero * 5 > others {
-        return;
+        if any_ok {
+            return;
+        }
     }
 
-    for (&node_idx, &row) in outpost_indices.iter().zip(recruit_rows.iter()) {
-        nodes[node_idx].recruit_row = Some(row);
-        if nodes[node_idx].accessible && !nodes[node_idx].completed {
-            nodes[node_idx].recruit_units = read_recruit_units(mem, nodes[node_idx].element);
+    // 路径 2：自愈定位 byte 招募索引（0x367 优先，失配自动扫描 0x358..0x560）
+    let ordinary: Vec<u64> = nodes
+        .iter()
+        .filter(|n| n.area_id != RECRUIT_AREA_ID)
+        .take(50)
+        .map(|n| n.element)
+        .collect();
+
+    let test_offset = |off: u64| -> Option<(Vec<i32>, usize)> {
+        let mut vals = Vec::with_capacity(outpost_indices.len());
+        let mut distinct = HashSet::new();
+        for &i in &outpost_indices {
+            let mut b = [0u8; 1];
+            if !mem.read_bytes(nodes[i].element + off, &mut b) || b[0] >= 112 {
+                return None;
+            }
+            vals.push(b[0] as i32);
+            distinct.insert(b[0]);
         }
+        // 多据点时必须有多种兵种取值，杜绝全 0 填充字节误判
+        if outpost_indices.len() >= 5 && distinct.len() < 2 {
+            return None;
+        }
+        let mut non_zero = 0usize;
+        for &el in &ordinary {
+            let mut b = [0u8; 1];
+            if mem.read_bytes(el + off, &mut b) && b[0] != 0 {
+                non_zero += 1;
+            }
+        }
+        if ordinary.len() >= 10 && non_zero * 7 > ordinary.len() {
+            return None;
+        }
+        Some((vals, distinct.len() * 100 - non_zero * 10))
+    };
+
+    let chosen = cached_idx_off
+        .and_then(|o| test_offset(o).map(|(v, _)| (o, v)))
+        .or_else(|| test_offset(NODE_RECRUIT_IDX_OFF).map(|(v, _)| (NODE_RECRUIT_IDX_OFF, v)))
+        .or_else(|| {
+            let mut best: Option<(u64, Vec<i32>, usize)> = None;
+            for off in 0x358u64..0x560 {
+                if let Some((vals, score)) = test_offset(off) {
+                    if score > best.as_ref().map(|b| b.2).unwrap_or(0) {
+                        best = Some((off, vals, score));
+                    }
+                }
+            }
+            best.map(|(o, v, _)| (o, v))
+        });
+
+    if let Some((off, vals)) = chosen {
+        *cached_idx_off = Some(off);
+        for (&node_idx, row) in outpost_indices.iter().zip(vals.into_iter()) {
+            nodes[node_idx].recruit_row = Some(row);
+            if nodes[node_idx].accessible && !nodes[node_idx].completed {
+                nodes[node_idx].recruit_units = read_recruit_units(mem, nodes[node_idx].element);
+            }
+        }
+    }
+}
+
+fn is_dat_table(mem: &ProcessMem, element: u64, off: u64, suffix: &str) -> bool {
+    let tbl = match mem.read_ptr(element + off) {
+        Some(p) => p,
+        None => return false,
+    };
+    let file_ptr = match mem.read_ptr(tbl + 8) {
+        Some(p) => p,
+        None => return false,
+    };
+    match mem.read_text_auto(file_ptr, 160) {
+        Some(s) => s.ends_with(suffix),
+        None => false,
     }
 }
 
@@ -885,40 +1001,27 @@ fn read_hideout_reward(
     element: u64,
     cached_table_off: &mut u64,
 ) -> Option<(Option<String>, Option<String>, bool)> {
-    let at = if is_reward_table(mem, element, *cached_table_off) {
+    let at = if is_dat_table(mem, element, *cached_table_off, HIDEOUT_REWARD_TABLE) {
         *cached_table_off
     } else {
-        let found = (0x300u64..0x600).step_by(8).find(|&off| is_reward_table(mem, element, off))?;
+        let found = (0x300u64..0x600)
+            .step_by(8)
+            .find(|&off| is_dat_table(mem, element, off, HIDEOUT_REWARD_TABLE))?;
         *cached_table_off = found;
         found
     };
     let row = mem.read_ptr(element + at - 8)?;
-    let id = mem.read_ptr(row).and_then(|p| mem.read_utf16(p, 72));
-    let name = mem.read_ptr(row + 0x1E).and_then(|p| mem.read_utf16(p, 72));
+    let id = mem.read_ptr(row).and_then(|p| mem.read_text_auto(p, 160));
+    let name = mem.read_ptr(row + 0x1E).and_then(|p| mem.read_text_auto(p, 160));
     let tier = mem
         .read_ptr(row + 0x27)
         .and_then(|tp| mem.read_ptr(tp))
-        .and_then(|p| mem.read_utf16(p, 48));
+        .and_then(|p| mem.read_text_auto(p, 96));
     let scarce = tier.as_deref().map(|s| s.ends_with("Scarce")).unwrap_or(false);
     if id.is_none() && name.is_none() {
         return None;
     }
     Some((id, name, scarce))
-}
-
-fn is_reward_table(mem: &ProcessMem, element: u64, off: u64) -> bool {
-    let tbl = match mem.read_ptr(element + off) {
-        Some(p) => p,
-        None => return false,
-    };
-    let file_ptr = match mem.read_ptr(tbl + 8) {
-        Some(p) => p,
-        None => return false,
-    };
-    match mem.read_utf16(file_ptr, 80) {
-        Some(s) => s.ends_with(HIDEOUT_REWARD_TABLE),
-        None => false,
-    }
 }
 
 /// 用屏幕核心区可见节点做最小二乘 2D 仿射拟合（并剔除外点重拟合一次），抗 12.15 远处投影翻转干扰。

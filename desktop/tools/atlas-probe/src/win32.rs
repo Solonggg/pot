@@ -139,6 +139,7 @@ extern "system" {
     fn SendInput(c_inputs: u32, p_inputs: *const Input, cb_size: i32) -> u32;
     fn GetAsyncKeyState(vkey: i32) -> i16;
     fn SetForegroundWindow(hwnd: Hwnd) -> i32;
+    fn GetForegroundWindow() -> Hwnd;
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -280,6 +281,44 @@ impl ProcessMem {
         }
         String::from_utf16(&units).ok()
     }
+
+    /// 读取 UTF-16LE（若非可打印字符则退回 ASCII），对齐 PoE2-MapRadar AtlasHideout 行为。
+    pub fn read_text_auto(&self, addr: u64, max_bytes: usize) -> Option<String> {
+        if addr < 0x10000 || max_bytes < 4 {
+            return None;
+        }
+        let mut buf = vec![0u8; max_bytes];
+        if !self.read_bytes(addr, &mut buf) {
+            buf.resize(64.min(max_bytes), 0);
+            if !self.read_bytes(addr, &mut buf) {
+                return None;
+            }
+        }
+        // 1. 尝试 UTF-16LE
+        let mut units = Vec::with_capacity(buf.len() / 2);
+        let mut found_nul16 = false;
+        for chunk in buf.chunks_exact(2) {
+            let u = u16::from_le_bytes([chunk[0], chunk[1]]);
+            if u == 0 {
+                found_nul16 = true;
+                break;
+            }
+            units.push(u);
+        }
+        if found_nul16 && units.len() >= 2 {
+            if let Ok(s) = String::from_utf16(&units) {
+                if s.chars().all(|c| !c.is_control()) {
+                    return Some(s);
+                }
+            }
+        }
+        // 2. 退回单字节 ASCII
+        let end = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
+        if end >= 2 && buf[..end].iter().all(|&b| (0x20..=0x7E).contains(&b)) {
+            return String::from_utf8(buf[..end].to_vec()).ok();
+        }
+        None
+    }
 }
 
 const POE2_EXES: &[&str] = &[
@@ -379,6 +418,13 @@ pub fn focus_window(hwnd: Hwnd) {
     if !hwnd.is_null() {
         unsafe { SetForegroundWindow(hwnd) };
     }
+}
+
+pub fn is_window_foreground(hwnd: Hwnd) -> bool {
+    if hwnd.is_null() {
+        return false;
+    }
+    unsafe { GetForegroundWindow() == hwnd }
 }
 
 pub fn is_escape_down() -> bool {
