@@ -167,6 +167,26 @@ describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
     expect(pfArcaneBis.slots.some((sl) => sl.slot === 'offhand2' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === "Runeseeker's Call")).toBe(true)
     expect(pfArcaneBis.skillGroups.length).toBeGreaterThanOrEqual(11)
 
+    // 新增武器大师双玄锋血魔流血（Xx_Rusi0216_xX#8433 / ハードな剣士ルシ 1.0）
+    const rusiBleed = season.find((e) => e.archetypeId === 'duelist-maa-sable-edge-bleed')
+    expect(rusiBleed).toBeDefined()
+    const rusiBis = rusiBleed!.stages.find((s) => s.stageKey === 'endgame_bis')!
+    expect(rusiBis.keystones).toContain("Giant's Blood")
+    expect(rusiBis.keystones).toContain('Blood Magic')
+    expect(rusiBis.keystones).toContain('Iron Reflexes')
+    expect(rusiBis.slots.filter((sl) => (sl.slot === 'weapon1' || sl.slot === 'offhand') && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'Sable Edge').length).toBe(2)
+    expect(rusiBis.slots.some((sl) => sl.slot === 'weapon2' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'Benevolence')).toBe(true)
+    expect(rusiBis.slots.some((sl) => sl.slot === 'offhand2' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'Crest of Ardura')).toBe(true)
+
+    // 新增潜行者希望之火完美狙击（Yucled#2544 / ゆくゆくりっど 1.0）
+    const yucledSnipe = season.find((e) => e.archetypeId === 'shadow-infiltrator-flame-snipe')
+    expect(yucledSnipe).toBeDefined()
+    const yucledBis = yucledSnipe!.stages.find((s) => s.stageKey === 'endgame_bis')!
+    expect(yucledBis.keystones).toContain('Avatar of Fire')
+    expect(yucledBis.slots.some((sl) => sl.slot === 'weapon1' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'The Flame of Hope')).toBe(true)
+    expect(yucledBis.slots.some((sl) => sl.slot === 'helm' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'Decree of Acuity')).toBe(true)
+    expect(yucledBis.slots.some((sl) => sl.slot === 'flask' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'Opportunity')).toBe(true)
+
     // 全部流派的职业与升华官方立绘均存在于 shared/assets/class-icons/
     for (const arch of archetypes) {
       const clsIcon = buildClassIconPath(arch.classCode)

@@ -28175,6 +28175,2366 @@
       "sort": 23
     },
     {
+      "id": "s10-duelist-maa-sable-edge-bleed",
+      "archetypeId": "duelist-maa-sable-edge-bleed",
+      "status": "active",
+      "stageScope": "both",
+      "transitionType": "pivot",
+      "transitionNoteEn": "Level with 2H Sword Perforate + Herald of Blood, then pivot at Lv 65+ into Giant's Blood Dual Sable Edge + Blood Price + The Fallen Formation (verified Lv 95 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ).",
+      "transitionNoteCn": "前期双手剑连环突刺 + 赤血之捷平滑开荒，65 级点出巨人之血并备齐双玄锋、血债与溃灭之阵后转型三武器组血魔流血（收录自 poe.ninja Lv 95 角色 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ）。",
+      "transitionNoteTw": "前期雙手劍連環突刺 + 赤血之捷平滑開荒，65 級點出巨人之血並備齊雙玄鋒、血債與潰滅之陣後轉型三武器組血魔流血（收錄自 poe.ninja Lv 95 角色 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ）。",
+      "ratings": {
+        "starter": 4,
+        "clear": 5,
+        "boss": 5,
+        "tank": 5
+      },
+      "ninjaStats": {
+        "sharePct": 1.3,
+        "charCount": 1612,
+        "snapshot": "week2_plus",
+        "verifiedAt": "2026-12-27",
+        "hcViable": true,
+        "ssfViable": false,
+        "leagueSlug": "conquerorsofwraeclast",
+        "classFilter": "Master at Arms",
+        "skillsFilter": [
+          "Perforate",
+          "Gladiator's Prowess"
+        ]
+      },
+      "patchDelta": {
+        "fromVersion": "1.0.0",
+        "summaryEn": "Conquerors 1.0 Tri-Weapon-Set Master at Arms (Xx_Rusi0216_xX#8433 / ハードな剣士ルシ): Giant's Blood dual-wields two Sable Edge swords (+6 Melee Skills, 100% faster Bleed, Overleech) with Set II Benevolence + Crest of Ardura & Set III Dual Greentusk, reaching 173% MS and 10k Iron Reflexes Armour.",
+        "summaryCn": "1.0 武器大师三武器组流血黑科技（收录自 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ）：巨人之血双持双「玄锋」叠加 +6 近战等级与极速流血过量偷取，配武器组 II 仁善之心 + 阿杜拉荣徽与武器组 III 双翠绿獠牙，兼具 173% 移速与霸体高护甲。",
+        "summaryTw": "1.0 武器大師三武器組流血黑科技（收錄自 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ）：巨人之血雙持雙「玄鋒」疊加 +6 近戰等級與極速流血過量偷取，配武器組 II 仁善之心 + 阿杜拉榮徽與武器組 III 雙翠綠獠牙，兼具 173% 移速與霸體高護甲。",
+        "changes": [
+          {
+            "kind": "new_item",
+            "en": "Giant's Blood dual-wielding Sable Edge stacks +6 Melee Skills, 100% faster Bleed & permanent Overleech +25% AS while leeching",
+            "cn": "巨人之血双持两把「玄锋」叠加 +6 近战等级、流血提速 100% 与满血不移除过量偷取",
+            "tw": "巨人之血雙持兩把「玄鋒」疊加 +6 近戰等級、流血提速 100% 與滿血不移除過量偷取"
+          },
+          {
+            "kind": "mechanic",
+            "en": "Manifold Master 3 Weapon Sets combine Set I Dual Sable Edge, Set II Benevolence + Crest of Ardura (50% CDR Tear Through Reality) & Set III Dual Greentusk",
+            "cn": "升华「多面大师」联动三套武器组：双玄锋主输出 + 仁善之心/阿杜拉荣徽高冷却撕裂现实 + 双翠绿獠牙招架增伤",
+            "tw": "昇華「多面大師」聯動三套武器組：雙玄鋒主輸出 + 仁善之心/阿杜拉榮徽高冷卻撕裂現實 + 雙翠綠獠牙招架增傷"
+          },
+          {
+            "kind": "new_item",
+            "en": "Blood Price (Blood Magic + 17% Life Cost added as Phys) + The Fallen Formation (Enduring Legacy War/Defiance Banners) + Cradle of Blood (Bloodwell)",
+            "cn": "「血债」头盔血耗转物理点伤 +「溃灭之阵」不灭传承双战旗 +「血色摇篮」血井续航闭环",
+            "tw": "「血債」頭盔血耗轉物理點傷 +「潰滅之陣」不滅傳承雙戰旗 +「血色搖籃」血井續航閉環"
+          }
+        ]
+      },
+      "stages": [
+        {
+          "stageKey": "starter",
+          "titleEn": "Starter (2H Sword Bleed)",
+          "titleCn": "开荒（双手剑流血过渡）",
+          "titleTw": "開荒（雙手劍流血過渡）",
+          "levelRange": "Lv 1–75",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Perforate (Main Bleed)",
+              "labelCn": "连环突刺（主力流血输出）",
+              "labelTw": "連環突刺（主力流血輸出）",
+              "active": "Perforate",
+              "supports": [
+                "Swift Affliction I",
+                "Rapid Attacks I",
+                "Heavy Swing",
+                "Deep Cuts I"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Gladiator's Prowess (Burst)",
+              "labelCn": "角斗士的勇武（怒火爆发）",
+              "labelTw": "角鬥士的勇武（怒火爆發）",
+              "active": "Gladiator's Prowess",
+              "supports": [
+                "Rage I",
+                "Perpetual Charge",
+                "Open Wound",
+                "Rapid Attacks I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Rending Dash (Mobility)",
+              "labelCn": "撕裂冲刺（位移清怪）",
+              "labelTw": "撕裂衝刺（位移清怪）",
+              "active": "Rending Dash",
+              "supports": [
+                "Magnified Area I",
+                "Cooldown Recovery I",
+                "Rapid Attacks I"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Engage (Gap Closer & Maim)",
+              "labelCn": "迅猛突刺（突进挂瘫痪）",
+              "labelTw": "迅猛突刺（突進掛癱瘓）",
+              "active": "Engage",
+              "supports": [
+                "Efficiency I",
+                "Rapid Attacks I",
+                "Maim"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Blood (Pack Pop)",
+              "labelCn": "赤血之捷（流血爆炸清屏）",
+              "labelTw": "赤血之捷（流血爆炸清屏）",
+              "active": "Herald of Blood",
+              "supports": [
+                "Magnified Area I",
+                "Life Leech I",
+                "Physical Mastery"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Intimidate (Corrupting Cry)",
+              "labelCn": "威吓（腐化战吼增伤）",
+              "labelTw": "威嚇（腐化戰吼增傷）",
+              "active": "Intimidate",
+              "supports": [
+                "Cooldown Recovery I",
+                "Stun I",
+                "Corrupting Cry I"
+              ]
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "physical damage",
+              "attack speed",
+              "melee skills",
+              "maximum life",
+              "armour"
+            ],
+            "labelEn": "Duelist Bleed Starter Vendor",
+            "labelCn": "武器大师流血开荒淘货",
+            "labelTw": "武器大師流血開荒淘貨"
+          },
+          "notesEn": "Level smoothly with a high-pDPS Two-Hand Sword using Perforate, Gladiator's Prowess & Herald of Blood; pick up Greentusk early for Parry consumption and transition to Giant's Blood dual Sable Edge at Lv 65+.",
+          "notesCn": "前期用高物伤双手剑打连环突刺 + 角斗士的勇武 + 赤血之捷顺滑开荒，备齐力量与双玄锋、血债后于 65 级起转巨人之血双持。",
+          "notesTw": "前期用高物傷雙手劍打連環突刺 + 角鬥士的勇武 + 赤血之捷順滑開荒，備齊力量與雙玄鋒、血債後於 65 級起轉巨人之血雙持。",
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Two Hand Sword",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "LocalPhysicalDamagePercent",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "High pDPS Two-Hand Sword before dual-wielding Sable Edge",
+              "noteCn": "转双玄锋前用高物理伤害与攻速双手剑过渡",
+              "noteTw": "轉雙玄鋒前用高物理傷害與攻速雙手劍過渡"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "unique",
+              "uniqueName": "Greentusk",
+              "isRequired": false,
+              "noteEn": "Weapon Set II Parry generator with Engage during leveling",
+              "noteCn": "开荒期副武器组带翠绿獠牙配合迅猛突刺吃招架增伤",
+              "noteTw": "開荒期副武器組帶翠綠獠牙配合迅猛突刺吃招架增傷"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "armourCat": "str",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Armour Helmet with Life & Resistances before Blood Price",
+              "noteCn": "入手血债前用高生命高抗性护甲头过渡",
+              "noteTw": "入手血債前用高生命高抗性護甲頭過渡"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "armourCat": "str",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3484657501",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "High Armour + Life Body Armour before The Fallen Formation",
+              "noteCn": "高护甲高生命胸甲过渡，中期换溃灭之阵开双战旗",
+              "noteTw": "高護甲高生命胸甲過渡，中期換潰滅之陣開雙戰旗"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "armourCat": "str",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Flat Physical Damage + Attack Speed Armour Gloves",
+              "noteCn": "物理点伤 + 攻速护甲手套",
+              "noteTw": "物理點傷 + 攻速護甲手套"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "armourCat": "str",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "MovementVelocity",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3484657501",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "30%+ Movement Speed + Armour + Fire Resistance Boots",
+              "noteCn": "30%+ 移速 + 护甲与抗性战靴",
+              "noteTw": "30%+ 移速 + 護甲與抗性戰靴"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "statId": "explicit.stat_9187492",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Life + Melee Skill Levels + All Resistances (Anoint: Polished Iron)",
+              "noteCn": "生命 + 近战技能等级 + 全抗（涂油：辉光之钢）",
+              "noteTw": "生命 + 近戰技能等級 + 全抗（塗油：輝光之鋼）"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Flat Physical Damage + Resistances Ring",
+              "noteCn": "物理点伤 + 元素抗性戒指",
+              "noteTw": "物理點傷 + 元素抗性戒指"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Life + Lightning/Chaos Resistance Ring before Grip of Kulemak",
+              "noteCn": "生命 + 电/混沌抗黄戒过渡，毕业换库勒马克之握",
+              "noteTw": "生命 + 電/混沌抗黃戒過渡，畢業換庫勒馬克之握"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "High Life + Resistance Rare Belt before Mageblood",
+              "noteCn": "高血抗性黄腰带过渡，巅峰换法师之血",
+              "noteTw": "高血抗性黃腰帶過渡，巔峰換法師之血"
+            }
+          ]
+        },
+        {
+          "stageKey": "endgame_budget",
+          "titleEn": "Endgame (Dual Sable Edge + Blood Price)",
+          "titleCn": "异界（双玄锋 + 血债成型）",
+          "titleTw": "異界（雙玄鋒 + 血債成型）",
+          "levelRange": "Lv 75–92",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Perforate (Set I Dual Sable Edge)",
+              "labelCn": "连环突刺（武器组 I 双玄锋主攻）",
+              "labelTw": "連環突刺（武器組 I 雙玄鋒主攻）",
+              "active": "Perforate",
+              "supports": [
+                "Swift Affliction II",
+                "Rapid Attacks II",
+                "Heavy Swing",
+                "Deep Cuts II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Gladiator's Prowess (Rage & Bleed)",
+              "labelCn": "角斗士的勇武（怒火开放创口）",
+              "labelTw": "角鬥士的勇武（怒火開放創口）",
+              "active": "Gladiator's Prowess",
+              "supports": [
+                "Rage II",
+                "Perpetual Charge",
+                "Open Wound II",
+                "Rapid Attacks II",
+                "Cleaving Stance"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Rending Dash (Fast Clear Dash)",
+              "labelCn": "撕裂冲刺（高冷却高频位移）",
+              "labelTw": "撕裂衝刺（高冷卻高頻位移）",
+              "active": "Rending Dash",
+              "supports": [
+                "Magnified Area I",
+                "Cooldown Recovery II",
+                "Rapid Attacks II",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Tear Through Reality (Set II Benevolence)",
+              "labelCn": "撕裂现实（武器组 II 仁善之心自带）",
+              "labelTw": "撕裂現實（武器組 II 仁善之心自帶）",
+              "active": "Tear Through Reality",
+              "supports": [
+                "Efficiency II",
+                "Magnified Area II",
+                "Cooldown Recovery II",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Engage (Set III Dual Greentusk)",
+              "labelCn": "迅猛突刺（武器组 III 双翠绿獠牙）",
+              "labelTw": "迅猛突刺（武器組 III 雙翠綠獠牙）",
+              "active": "Engage",
+              "supports": [
+                "Efficiency I",
+                "Rapid Attacks II",
+                "Maim",
+                "Magnified Area I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Intimidate (Corrupting Cry)",
+              "labelCn": "威吓（腐化战吼触发）",
+              "labelTw": "威嚇（腐化戰吼觸發）",
+              "active": "Intimidate",
+              "supports": [
+                "Cooldown Recovery II",
+                "Perpetual Charge",
+                "Stun II",
+                "Corrupting Cry II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Blood (Overleech Clear)",
+              "labelCn": "赤血之捷（吸血爆炸清场）",
+              "labelTw": "赤血之捷（吸血爆炸清場）",
+              "active": "Herald of Blood",
+              "supports": [
+                "Magnified Area II",
+                "Life Leech II",
+                "Physical Mastery",
+                "Open Wound"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Enduring Legacy (The Fallen Formation)",
+              "labelCn": "不灭传承（溃灭之阵挂双战旗）",
+              "labelTw": "不滅傳承（潰滅之陣掛雙戰旗）",
+              "active": "Enduring Legacy",
+              "supports": [
+                "War Banner",
+                "Defiance Banner",
+                "Expanse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Berserk (Rage Multiplier)",
+              "labelCn": "盛怒（怒火常驻增伤）",
+              "labelTw": "盛怒（怒火常駐增傷）",
+              "active": "Berserk",
+              "supports": []
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "armour",
+              "melee skills",
+              "physical damage",
+              "chaos resistance",
+              "maximum life"
+            ],
+            "labelEn": "Dual Sable Edge Midgame Gear",
+            "labelCn": "双玄锋中期护甲与抗性装",
+            "labelTw": "雙玄鋒中期護甲與抗性裝"
+          },
+          "notesEn": "Equip Dual Sable Edge with Giant's Blood, Blood Price helm (free Blood Magic + Life Cost scaling), and The Fallen Formation body armour (War + Defiance Banners). Put Benevolence + Crest of Ardura on Set II (50% CDR) and dual Greentusk on Set III once Manifold Master is unlocked.",
+          "notesCn": "点出巨人之血与霸体，正式换装双「玄锋」+「血债」头盔 +「溃灭之阵」双战旗；武器组 II 放仁善之心 + 阿杜拉荣徽吃 50% 冷却回复，多面大师解锁武器组 III 放双翠绿獠牙。",
+          "notesTw": "點出巨人之血與霸體，正式換裝雙「玄鋒」+「血債」頭盔 +「潰滅之陣」雙戰旗；武器組 II 放仁善之心 + 阿杜拉榮徽吃 50% 冷卻回復，多面大師解鎖武器組 III 放雙翠綠獠牙。",
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "Sable Edge",
+              "isRequired": true,
+              "noteEn": "Weapon Set I Main Hand (Giant's Blood): +3 Melee Skills, 100% faster Bleed, Overleech & Feasting Blade",
+              "noteCn": "武器组 I 主手玄锋（巨人之血单手持）：+3 近战、流血提速 100%、满血不移除偷取",
+              "noteTw": "武器組 I 主手玄鋒（巨人之血單手持）：+3 近戰、流血提速 100%、滿血不移除偷取"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "unique",
+              "uniqueName": "Sable Edge",
+              "isRequired": true,
+              "noteEn": "Weapon Set I Off Hand: second Sable Edge doubles Melee levels (+6 total) & physical runes",
+              "noteCn": "武器组 I 副手第二把玄锋：双持叠加 +6 近战等级与高额物理符文",
+              "noteTw": "武器組 I 副手第二把玄鋒：雙持疊加 +6 近戰等級與高額物理符文"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "unique",
+              "uniqueName": "Benevolence",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Main Hand: grants Tear Through Reality (Set III holds dual Greentusk via Manifold Master)",
+              "noteCn": "武器组 II 主手仁善之心：自带撕裂现实；多面大师第 III 组配双翠绿獠牙",
+              "noteTw": "武器組 II 主手仁善之心：自帶撕裂現實；多面大師第 III 組配雙翠綠獠牙"
+            },
+            {
+              "slot": "offhand2",
+              "itemKind": "unique",
+              "uniqueName": "Crest of Ardura",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Shield: +50% Cooldown Recovery Rate for Tear Through Reality & utility skills",
+              "noteCn": "武器组 II 副手盾：+50% 冷却回复速度，大幅缩短撕裂现实与位移冷却",
+              "noteTw": "武器組 II 副手盾：+50% 冷卻回復速度，大幅縮短撕裂現實與位移冷卻"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "unique",
+              "uniqueName": "Blood Price",
+              "isRequired": true,
+              "noteEn": "Fierce Greathelm: Blood Magic + 200 Life + 17% of Attack Life Cost added as flat Physical damage",
+              "noteCn": "血债头盔：自带祭血术 + 200 生命 + 消耗生命 17% 转物理点伤，敌人保留 10% 血",
+              "noteTw": "血債頭盔：自帶祭血術 + 200 生命 + 消耗生命 17% 轉物理點傷，敵人保留 10% 血"
+            },
+            {
+              "slot": "body",
+              "itemKind": "unique",
+              "uniqueName": "The Fallen Formation",
+              "isRequired": true,
+              "noteEn": "Lamellar Mail: Enduring Legacy (War + Defiance Banner) + 20% CDR + +60 Spirit",
+              "noteCn": "溃灭之阵：自带不灭传承挂双战旗 + 20% 冷却 + 60 精魂，镶嵌双混沌抗符文",
+              "noteTw": "潰滅之陣：自帶不滅傳承掛雙戰旗 + 20% 冷卻 + 60 精魂，鑲嵌雙混沌抗符文"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "armourCat": "str",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_1062208444",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Armour Gloves with Flat Physical, 16% Attack Speed & Chaos/Lightning Res",
+              "noteCn": "高护甲手套：物理点伤 + 高攻速 + 混沌/电抗",
+              "noteTw": "高護甲手套：物理點傷 + 高攻速 + 混沌/電抗"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "armourCat": "str",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "MovementVelocity",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3484657501",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_1062208444",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "35% Movement Speed + High Armour + Fire/Chaos Resistance Boots",
+              "noteCn": "35% 移速 + 双护甲前缀 + 火/混沌抗战靴",
+              "noteTw": "35% 移速 + 雙護甲前綴 + 火/混沌抗戰靴"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedPhysicalDamageReductionRatingPercent",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "statId": "explicit.stat_9187492",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Solar Amulet (+Spirit) with Armour %, Life, +2 Melee Skills & All Res (Anoint: Polished Iron)",
+              "noteCn": "太阳护身符（精魂底）：百分比护甲 + 生命 +2 近战等级 + 全抗（涂油：辉光之钢）",
+              "noteTw": "太陽護身符（精魂底）：百分比護甲 + 生命 +2 近戰等級 + 全抗（塗油：輝光之鋼）"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Vitalic Ring (5% Max Life) with Flat Phys + Tri-Res",
+              "noteCn": "生命底材戒指：物理点伤 + 高元素抗性",
+              "noteTw": "生命底材戒指：物理點傷 + 高元素抗性"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "unique",
+              "uniqueName": "Grip of Kulemak",
+              "isRequired": false,
+              "noteEn": "Abyssal Signet: Abyssal Wasting + Extra Fire + Armour applies to Elemental Damage + 2% Life on Kill",
+              "noteCn": "库勒马克之握：深渊凋零 + 额外火伤 + 护甲转元素减伤 + 击杀回 2% 生命",
+              "noteTw": "庫勒馬克之握：深淵凋零 + 額外火傷 + 護甲轉元素減傷 + 擊殺回 2% 生命"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "High Life + Resistance Belt before upgrading to Mageblood",
+              "noteCn": "高血抗性黄腰带过渡，毕业升级法师之血",
+              "noteTw": "高血抗性黃腰帶過渡，畢業升級法師之血"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Cradle of Blood",
+              "isRequired": false,
+              "noteEn": "Anemic Flask: charges from Blood Magic Life Costs to grant Bloodwell for 10s",
+              "noteCn": "血色摇篮：祭血术消耗生命自动充能，提供 10 秒血井强效恢复",
+              "noteTw": "血色搖籃：祭血術消耗生命自動充能，提供 10 秒血井強效恢復"
+            }
+          ]
+        },
+        {
+          "stageKey": "endgame_bis",
+          "titleEn": "BiS (Tri-Set Dual Sable Edge + Mageblood)",
+          "titleCn": "毕业（三武器组双玄锋 + 法师之血）",
+          "titleTw": "畢業（三武器組雙玄鋒 + 法師之血）",
+          "levelRange": "Lv 92–100",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Perforate (Set I Dual Sable Edge 6L)",
+              "labelCn": "连环突刺（武器组 I 双玄锋 6 连主攻）",
+              "labelTw": "連環突刺（武器組 I 雙玄鋒 6 連主攻）",
+              "active": "Perforate",
+              "supports": [
+                "Swift Affliction II",
+                "Rapid Attacks II",
+                "Heavy Swing",
+                "Deep Cuts II",
+                "Ancestral Crescendo"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Gladiator's Prowess (6L Bleed & Rage)",
+              "labelCn": "角斗士的勇武（6 连狂怒流血核心）",
+              "labelTw": "角鬥士的勇武（6 連狂怒流血核心）",
+              "active": "Gladiator's Prowess",
+              "supports": [
+                "Rage III",
+                "Perpetual Charge",
+                "Open Wound II",
+                "Rapid Attacks II",
+                "Cleaving Stance"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Rending Dash (6L High-CDR Dash)",
+              "labelCn": "撕裂冲刺（6 连高冷却极速位移）",
+              "labelTw": "撕裂衝刺（6 連高冷卻極速位移）",
+              "active": "Rending Dash",
+              "supports": [
+                "Magnified Area I",
+                "Cooldown Recovery II",
+                "Rapid Attacks II",
+                "Second Wind III",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Tear Through Reality (Set II Benevolence)",
+              "labelCn": "撕裂现实（武器组 II 仁善之心自带）",
+              "labelTw": "撕裂現實（武器組 II 仁善之心自帶）",
+              "active": "Tear Through Reality",
+              "supports": [
+                "Efficiency II",
+                "Magnified Area II",
+                "Cooldown Recovery II",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Engage (Set III Dual Greentusk)",
+              "labelCn": "迅猛突刺（武器组 III 双翠绿獠牙招架）",
+              "labelTw": "迅猛突刺（武器組 III 雙翠綠獠牙招架）",
+              "active": "Engage",
+              "supports": [
+                "Efficiency I",
+                "Rapid Attacks II",
+                "Maim",
+                "Magnified Area I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Intimidate (Corrupting Cry Trigger)",
+              "labelCn": "威吓（腐化战吼触发增伤）",
+              "labelTw": "威嚇（腐化戰吼觸發增傷）",
+              "active": "Intimidate",
+              "supports": [
+                "Cooldown Recovery II",
+                "Perpetual Charge",
+                "Stun II",
+                "Corrupting Cry II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Blood (Overleech Pack Shatter)",
+              "labelCn": "赤血之捷（过量偷取爆炸清场）",
+              "labelTw": "赤血之捷（過量偷取爆炸清場）",
+              "active": "Herald of Blood",
+              "supports": [
+                "Magnified Area II",
+                "Life Leech II",
+                "Physical Mastery",
+                "Open Wound"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Enduring Legacy (The Fallen Formation)",
+              "labelCn": "不灭传承（溃灭之阵常驻双战旗）",
+              "labelTw": "不滅傳承（潰滅之陣常駐雙戰旗）",
+              "active": "Enduring Legacy",
+              "supports": [
+                "War Banner",
+                "Defiance Banner",
+                "Expanse"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Feasting Blade (Sable Edge Granted)",
+              "labelCn": "噬血之刃（玄锋自带流血飞刃）",
+              "labelTw": "噬血之刃（玄鋒自帶流血飛刃）",
+              "active": "Feasting Blade",
+              "supports": [
+                "Prolonged Duration II",
+                "Physical Mastery"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Berserk (Rage Multiplier)",
+              "labelCn": "盛怒（满怒常驻总增）",
+              "labelTw": "盛怒（滿怒常駐總增）",
+              "active": "Berserk",
+              "supports": []
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "armour",
+              "melee skills",
+              "physical damage",
+              "bleeding",
+              "movement speed"
+            ],
+            "labelEn": "Sable Edge BiS Search",
+            "labelCn": "双玄锋毕业装词缀筛选",
+            "labelTw": "雙玄鋒畢業裝詞綴篩選"
+          },
+          "notesEn": "Exact Lv 95 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ endgame setup (173% MS, 10k Armour / 67% Phys DR, 75/75/75/75 Res): Set I Dual Corrupted Sable Edge (611/634 pDPS) + Set II Benevolence & Crest of Ardura (50% CDR) + Set III Dual Greentusk (via Manifold Master). Blood Price + The Fallen Formation + Grip of Kulemak + Mageblood (Silver/Sulphur/Bismuth/Quicksilver) + Cradle of Blood + Nascent Hope ×2 & For Utopia charms.",
+          "notesCn": "完整复刻 poe.ninja Lv 95 角色 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ 毕业配置（173% 移速 · 10,048 护甲 / 67% 减伤 · 75 全抗与混沌抗）：武器组 I 双瓦尔「玄锋」（3 孔物理/流血幅度符文），武器组 II「仁善之心 + 阿杜拉荣徽（50% 冷却）」，多面大师武器组 III 双「翠绿獠牙」；防具绑定血债 + 溃灭之阵 + 库勒马克之握 + 法师之血（银/硫/铋/水银四遗赠）+ 血色摇篮 + 双新生希望/为了乌托邦咒符。",
+          "notesTw": "完整復刻 poe.ninja Lv 95 角色 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ 畢業配置（173% 移速 · 10,048 護甲 / 67% 減傷 · 75 全抗與混沌抗）：武器組 I 雙瓦爾「玄鋒」（3 孔物理/流血幅度符文），武器組 II「仁善之心 + 阿杜拉榮徽（50% 冷卻）」，多面大師武器組 III 雙「翠綠獠牙」；防具綁定血債 + 潰滅之陣 + 庫勒馬克之握 + 法師之血（銀/硫/鉍/水銀四遺贈）+ 血色搖籃 + 雙新生希望/為了烏托邦護符。",
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "Sable Edge",
+              "isRequired": true,
+              "noteEn": "Weapon Set I Main Hand (Corrupted 3-socket · Giant's Blood): 611+ pDPS, +3 Melee Skills, 100% faster Bleed, Overleech; socket Phys & 40% Bleed Magnitude runes",
+              "noteCn": "武器组 I 主手瓦尔玄锋（3 孔 · 巨人之血）：+3 近战 / 350% 物伤 / 流血提速 100% / 过量偷取，镶嵌物理与 40% 流血幅度符文",
+              "noteTw": "武器組 I 主手瓦爾玄鋒（3 孔 · 巨人之血）：+3 近戰 / 350% 物傷 / 流血提速 100% / 過量偷取，鑲嵌物理與 40% 流血幅度符文"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "unique",
+              "uniqueName": "Sable Edge",
+              "isRequired": true,
+              "noteEn": "Weapon Set I Off Hand (Corrupted 3-socket): 634+ pDPS, +3 Melee Skills; socket triple 20% Physical Damage runes",
+              "noteCn": "武器组 I 副手第二把瓦尔玄锋（3 孔）：再叠 +3 近战与过量偷取，镶嵌 3 枚物理增伤符文",
+              "noteTw": "武器組 I 副手第二把瓦爾玄鋒（3 孔）：再疊 +3 近戰與過量偷取，鑲嵌 3 枚物理增傷符文"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "unique",
+              "uniqueName": "Benevolence",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Main Hand: Lv 18 Tear Through Reality + Chaos Incarnate (+12 Dex rune); Weapon Set III (Manifold Master) holds Dual Greentusk",
+              "noteCn": "武器组 II 仁善之心：自带 18 级撕裂现实；升华多面大师武器组 III 装备双「翠绿獠牙」",
+              "noteTw": "武器組 II 仁善之心：自帶 18 級撕裂現實；昇華多面大師武器組 III 裝備雙「翠綠獠牙」"
+            },
+            {
+              "slot": "offhand2",
+              "itemKind": "unique",
+              "uniqueName": "Crest of Ardura",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Off Hand: +50% Cooldown Recovery Rate + +12 Dex rune",
+              "noteCn": "武器组 II 阿杜拉荣徽：+50% 冷却回复速度，镶嵌敏捷符文",
+              "noteTw": "武器組 II 阿杜拉榮徽：+50% 冷卻回復速度，鑲嵌敏捷符文"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "unique",
+              "uniqueName": "Blood Price",
+              "isRequired": true,
+              "noteEn": "Corrupted 2-socket Fierce Greathelm: Blood Magic + 200 Life + 17% Life Cost as Phys + Cold/Chaos Res runes",
+              "noteCn": "血债（瓦尔 2 孔）：祭血术 + 200 生命 + 17% 血耗转物理点伤，镶嵌冰抗/混沌抗符文",
+              "noteTw": "血債（瓦爾 2 孔）：祭血術 + 200 生命 + 17% 血耗轉物理點傷，鑲嵌冰抗/混沌抗符文"
+            },
+            {
+              "slot": "body",
+              "itemKind": "unique",
+              "uniqueName": "The Fallen Formation",
+              "isRequired": true,
+              "noteEn": "Lamellar Mail: Lv 18 Enduring Legacy (War + Defiance Banners) + 20% CDR + +60 Spirit + double Chaos Res runes",
+              "noteCn": "溃灭之阵：18 级不灭传承双战旗 + 20% 冷却 + 60 精魂，双孔镶嵌 +26% 混沌抗符文",
+              "noteTw": "潰滅之陣：18 級不滅傳承雙戰旗 + 20% 冷卻 + 60 精魂，雙孔鑲嵌 +26% 混沌抗符文"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "armourCat": "str",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "LightningDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_1062208444",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 4
+                }
+              ],
+              "noteEn": "Base: Massive Mitts (426 Armour) · T1 Phys + T1 16% AS + Armour + Chaos/Lightning Res + 20% Damaging Ailment Magnitude rune",
+              "noteCn": "基底：纯护甲手套（426 护甲）· T1 物理点伤 + 16% 攻速 + 混沌/电抗，镶嵌 20% 异常伤害幅度符文",
+              "noteTw": "基底：純護甲手套（426 護甲）· T1 物理點傷 + 16% 攻速 + 混沌/電抗，鑲嵌 20% 異常傷害幅度符文"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "armourCat": "str",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "MovementVelocity",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3484657501",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_1062208444",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Base: Vaal Greaves (1000+ Armour) · 35% MS + T1 Flat/% Armour + Fire/Chaos Res + Blood Ground while moving rune",
+              "noteCn": "基底：瓦尔胫甲（1000+ 护甲）· 35% 移速 + 双 T1 护甲 + 火/混沌抗，镶嵌移动生成血地符文",
+              "noteTw": "基底：瓦爾脛甲（1000+ 護甲）· 35% 移速 + 雙 T1 護甲 + 火/混沌抗，鑲嵌移動生成血地符文"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedPhysicalDamageReductionRatingPercent",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "EvasionRatingPercent",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "statId": "explicit.stat_9187492",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Base: Solar Amulet (+12 Spirit, Life Quality) · Armour % + Evasion % (Iron Reflexes!) + +176 Life + +2 Melee Skills + Int + All Res; Anoint: Polished Iron",
+              "noteCn": "基底：太阳护身符（生命品质）· 护甲% + 闪避%（吃霸体双增！）+ 高生命 +2 近战 + 全抗；涂油：辉光之钢",
+              "noteTw": "基底：太陽護身符（生命品質）· 護甲% + 閃避%（吃霸體雙增！）+ 高生命 +2 近戰 + 全抗；塗油：輝光之鋼"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 81,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ColdDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Base: Vitalic Ring (5% Max Life) · T1 Phys + Cold + Tri-Res + Explicit Resistance Magnitude",
+              "noteCn": "基底：生命底材戒指（+5% 最大生命）· T1 物理/冰点伤 + 三元素抗性",
+              "noteTw": "基底：生命底材戒指（+5% 最大生命）· T1 物理/冰點傷 + 三元素抗性"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "unique",
+              "uniqueName": "Grip of Kulemak",
+              "isRequired": false,
+              "noteEn": "Abyssal Signet (Life Quality): Abyssal Wasting + 10% Extra Fire + 26% Armour applies to Ele + 8% Max Life + 2% Life on Kill",
+              "noteCn": "库勒马克之握（生命品质）：深渊凋零 + 10% 额外火 + 26% 护甲转元素减伤 + 8% 最大生命与击杀回血",
+              "noteTw": "庫勒馬克之握（生命品質）：深淵凋零 + 10% 額外火 + 26% 護甲轉元素減傷 + 8% 最大生命與擊殺回血"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "unique",
+              "uniqueName": "Mageblood",
+              "isRequired": false,
+              "noteEn": "Utility Belt: Legacy of Silver + Sulphur + Bismuth + Quicksilver (173% MS & effortless res cap)",
+              "noteCn": "法师之血（真银 / 硫磺 / 铋 / 水银四遗赠）：173% 极速移速与常驻满抗毕业",
+              "noteTw": "法師之血（真銀 / 硫磺 / 鉍 / 水銀四遺贈）：173% 極速移速與常駐滿抗畢業"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Cradle of Blood",
+              "isRequired": false,
+              "noteEn": "Bloodwell sustain flask; pair with 3 Charms: Nascent Hope ×2 + For Utopia (Stun immune + 200% Armour)",
+              "noteCn": "血色摇篮（血井恢复）；3 咒符配：双新生希望 + 为了乌托邦（免晕 + 200% 护甲防御）",
+              "noteTw": "血色搖籃（血井恢復）；3 護符配：雙新生希望 + 為了烏托邦（免暈 + 200% 護甲防禦）"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Heart of the Well",
+              "isRequired": false,
+              "noteEn": "Diamond: Gain 13% Extra Fire + 11% Extra Lightning + 3% Attack Speed + Ailment Threshold",
+              "noteCn": "泉井之心（钻石）：13% 额外火伤 + 11% 额外电伤 + 攻速 + 异常阈值",
+              "noteTw": "泉井之心（鑽石）：13% 額外火傷 + 11% 額外電傷 + 攻速 + 異常閾值"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Pale Sovereign's Demand",
+              "isRequired": false,
+              "noteEn": "Diamond: Moderate Viscera (Bleed Aggravate/Faster) + Greater Resilience (Armour to Chaos/Ele + Guard) + Lesser Defiance; pair with Time-Lost Ruby",
+              "noteCn": "苍白王谕（钻石）：脏腑流血恶化 + 韧性护甲转混沌/元素减伤与护盾 + 抗争全抗，搭配失时红玉",
+              "noteTw": "蒼白王諭（鑽石）：臟腑流血惡化 + 韌性護甲轉混沌/元素減傷與護盾 + 抗爭全抗，搭配失時紅玉"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-27",
+      "sort": 24
+    },
+    {
+      "id": "s10-shadow-infiltrator-flame-snipe",
+      "archetypeId": "shadow-infiltrator-flame-snipe",
+      "status": "active",
+      "stageScope": "both",
+      "transitionType": "pivot",
+      "transitionNoteEn": "Level smoothly with Bow + Snipe + Escape Shot, then lock in The Flame of Hope + Opportunity flask + Decree of Acuity at Lv 65+ for 43k Evasion / 87% Deflection Flame Snipe (verified Lv 96 Yucled#2544 / ゆくゆくりっど).",
+      "transitionNoteCn": "前期弓系技能配狙击与逃脱射击顺滑开荒，65 级装备「希望之火 + 机遇血药 + 敏锐法令」正式成型 4.3 万闪避完美时机火弓狙击（收录自 poe.ninja Lv 96 角色 Yucled#2544 / ゆくゆくりっど）。",
+      "transitionNoteTw": "前期弓系技能配狙擊與逃脫射擊順滑開荒，65 級裝備「希望之火 + 機遇血藥 + 敏銳法令」正式成型 4.3 萬閃避完美時機火弓狙擊（收錄自 poe.ninja Lv 96 角色 Yucled#2544 / ゆくゆくりっど）。",
+      "ratings": {
+        "starter": 4,
+        "clear": 5,
+        "boss": 5,
+        "tank": 4
+      },
+      "ninjaStats": {
+        "sharePct": 1.2,
+        "charCount": 1488,
+        "snapshot": "week2_plus",
+        "verifiedAt": "2026-12-27",
+        "hcViable": false,
+        "ssfViable": false,
+        "leagueSlug": "conquerorsofwraeclast",
+        "classFilter": "Infiltrator",
+        "skillsFilter": [
+          "Snipe"
+        ]
+      },
+      "patchDelta": {
+        "fromVersion": "1.0.0",
+        "summaryEn": "Conquerors 1.0 Infiltrator Flame-Bow Snipe (Yucled#2544 / ゆくゆくりっど): single-set The Flame of Hope + Opportunity (+120% Perfect Timing window) + Breachlord's Amalgam Snipe + Decree of Acuity reverse-Blind + double-Stibnite Mageblood (43k EV / 87% Deflection).",
+        "summaryCn": "1.0 潜行者单弓火弓狙击黑科技（收录自 Yucled#2544 / ゆくゆくりっど）：单武器组「希望之火」配「机遇」血药（+120% 完美时机窗口）与裂隙领主/西里之引狙击，叠加「敏锐法令」反转致盲与双辉锑法师之血达成 4.3 万闪避与 87% 偏斜。",
+        "summaryTw": "1.0 潛行者單弓火弓狙擊黑科技（收錄自 Yucled#2544 / ゆくゆくりっど）：單武器組「希望之火」配「機遇」血藥（+120% 完美時機視窗）與裂隙領主/西里之引狙擊，疊加「敏銳法令」反轉致盲與雙輝銻法師之血達成 4.3 萬閃避與 87% 偏斜。",
+        "changes": [
+          {
+            "kind": "new_item",
+            "en": "Opportunity Life Flask triggers automatically on Perfect Timing Snipe and extends the Perfect Timing window by 120%",
+            "cn": "暗金血药「机遇」在完美时机释放狙击时自动触发，并将完美时机判定窗口延长 120%",
+            "tw": "傳奇血藥「機遇」在完美時機釋放狙擊時自動觸發，並將完美時機判定視窗延長 120%"
+          },
+          {
+            "kind": "new_item",
+            "en": "Decree of Acuity reverses Blind on you (with Infiltrator Stolen Sight) and grants 17% of Evasion Rating as extra Armour",
+            "cn": "暗金头「敏锐法令」反转自身致盲效果（联动潜行者被窃之视）并将 17% 闪避转为额外护甲",
+            "tw": "傳奇頭「敏銳法令」反轉自身致盲效果（聯動潛行者被竊之視）並將 17% 閃避轉為額外護甲"
+          },
+          {
+            "kind": "mechanic",
+            "en": "Infiltrator Cadigan's Forge (Remnants of Kalguur) + Perfect Crime (Scapegoat) + Temporal Mastery CDR create a safe, single-weapon-set Snipe + Blazing Vortex loop",
+            "cn": "潜行者「卡古兰残片」+「替罪羔羊」+ 全身冷却回复构建单武器组极简高闪避狙击循环",
+            "tw": "潛行者「卡古蘭殘片」+「替罪羔羊」+ 全身冷卻回復構建單武器組極簡高閃避狙擊循環"
+          }
+        ]
+      },
+      "stages": [
+        {
+          "stageKey": "starter",
+          "titleEn": "Starter (Bow Snipe Leveling)",
+          "titleCn": "开荒（弓系狙击过渡）",
+          "titleTw": "開荒（弓系狙擊過渡）",
+          "levelRange": "Lv 1–75",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Snipe (Perfect Timing Burst)",
+              "labelCn": "狙击（主力完美时机爆发）",
+              "labelTw": "狙擊（主力完美時機爆發）",
+              "active": "Snipe",
+              "supports": [
+                "Window of Opportunity I",
+                "Heavy Projectiles I",
+                "Magnified Area I",
+                "Rapid Attacks I"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Escape Shot (Pack Clear & Mobility)",
+              "labelCn": "逃脱射击（拉扯位移清怪）",
+              "labelTw": "逃脫射擊（拉扯位移清怪）",
+              "active": "Escape Shot",
+              "supports": [
+                "Holy Descent",
+                "Rapid Attacks I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ash (Early Clear)",
+              "labelCn": "灰烬之捷（前期火焰清图）",
+              "labelTw": "灰燼之捷（前期火焰清圖）",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Scapegoat (Infiltrator Decoy)",
+              "labelCn": "替罪羔羊（潜行者分身抗伤）",
+              "labelTw": "替罪羔羊（潛行者分身抗傷）",
+              "active": "Scapegoat",
+              "supports": [
+                "Resilient Shades I",
+                "Cooldown Recovery I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Blink (Quick Reposition)",
+              "labelCn": "闪现（快速走位拉距离）",
+              "labelTw": "閃現（快速走位拉距離）",
+              "active": "Blink",
+              "supports": [
+                "Cooldown Recovery I",
+                "Second Wind I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer (Evasion Layer)",
+              "labelCn": "风舞者（闪避叠层防御）",
+              "labelTw": "風舞者（閃避疊層防禦）",
+              "active": "Wind Dancer",
+              "supports": [
+                "Cooldown Recovery I"
+              ]
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "fire damage",
+              "attack speed",
+              "evasion",
+              "movement speed",
+              "deflection"
+            ],
+            "labelEn": "Infiltrator Snipe Starter Vendor",
+            "labelCn": "潜行者狙击开荒淘货",
+            "labelTw": "潛行者狙擊開荒淘貨"
+          },
+          "notesEn": "Level with a high-damage Bow + Pierce Quiver using Snipe & Escape Shot; grab The Flame of Hope from Lv 50 and Opportunity flask at Lv 60 to unlock the core Flame Snipe rhythm.",
+          "notesCn": "前期用高元素/物理弓配穿透箭袋打狙击与逃脱射击，50 级换「希望之火」、60 级配「机遇」血药即可顺畅起飞。",
+          "notesTw": "前期用高元素/物理弓配穿透箭袋打狙擊與逃脫射擊，50 級換「希望之火」、60 級配「機遇」血藥即可順暢起飛。",
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": true,
+              "noteEn": "Tribal Bow (Lv 50+): Blazing Vortex + high Fire Damage + Ignite Spread + Avatar of Fire",
+              "noteCn": "50 级起直接绑定希望之火：自带炽焰漩涡、高额火点伤与点燃扩散",
+              "noteTw": "50 級起直接綁定希望之火：自帶熾焰漩渦、高額火點傷與點燃擴散"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Quiver",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "family": "DamageWithWeaponTypeSkill",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Penetrating Quiver (+100% Pierce) with Fire Damage, Bow Damage & Attack Speed",
+              "noteCn": "优选穿透箭袋底材：火焰点伤 + 弓技能伤害 + 攻速",
+              "noteTw": "優選穿透箭袋底材：火焰點傷 + 弓技能傷害 + 攻速"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "armourCat": "dex",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_53045048",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "High Evasion + Life Helmet before Decree of Acuity (Lv 65)",
+              "noteCn": "65 级换敏锐法令前用高闪避生命头盔过渡",
+              "noteTw": "65 級換敏銳法令前用高閃避生命頭盔過渡"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "armourCat": "dex",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_53045048",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_124859000",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "EvasionAppliesToDeflection",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Pure Evasion Body Armour with Deflection Rating",
+              "noteCn": "纯闪避胸甲配闪避转偏斜后缀",
+              "noteTw": "純閃避胸甲配閃避轉偏斜後綴"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "armourCat": "dex",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "EvasionAppliesToDeflection",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Fire Attack Damage + Attack Speed + Deflection Gloves",
+              "noteCn": "火焰点伤 + 攻速 + 偏斜手套",
+              "noteTw": "火焰點傷 + 攻速 + 偏斜手套"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "armourCat": "dex",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "MovementVelocity",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Movement Speed + Life + Evasion Boots",
+              "noteCn": "移速 + 生命与闪避抗性鞋子",
+              "noteTw": "移速 + 生命與閃避抗性鞋子"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "EvasionRatingPercent",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "statId": "explicit.stat_1202301673",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Evasion % + Life + Projectile Skill Levels (Anoint: Temporal Mastery)",
+              "noteCn": "闪避% + 生命 + 投射物等级（涂油：时光掌控）",
+              "noteTw": "閃避% + 生命 + 投射物等級（塗油：時光掌控）"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedEvasionRating",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Evasion + All Resistances & Chaos Res Ring",
+              "noteCn": "闪避 + 全元素抗性与混沌抗戒指",
+              "noteTw": "閃避 + 全元素抗性與混沌抗戒指"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedEvasionRating",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Second Evasion + Resistance Ring",
+              "noteCn": "第二枚闪避与抗性补齐黄戒",
+              "noteTw": "第二枚閃避與抗性補齊黃戒"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Life + Resistances Rare Belt before Mageblood",
+              "noteCn": "高生命抗性黄腰带过渡",
+              "noteTw": "高生命抗性黃腰帶過渡"
+            }
+          ]
+        },
+        {
+          "stageKey": "endgame_budget",
+          "titleEn": "Endgame (Opportunity + Decree of Acuity)",
+          "titleCn": "异界（机遇 + 敏锐法令成型）",
+          "titleTw": "異界（機遇 + 敏銳法令成型）",
+          "levelRange": "Lv 75–92",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Snipe (Perfect Timing Main)",
+              "labelCn": "狙击（完美时机主力爆发）",
+              "labelTw": "狙擊（完美時機主力爆發）",
+              "active": "Snipe",
+              "supports": [
+                "Window of Opportunity II",
+                "Heavy Projectiles II",
+                "Magnified Area II",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Remnants of Kalguur (Cadigan's Forge)",
+              "labelCn": "卡古兰残片（卡迪甘熔炉自带）",
+              "labelTw": "卡古蘭殘片（卡迪甘熔爐自帶）",
+              "active": "Remnants of Kalguur",
+              "supports": [
+                "Abundant Remnants II",
+                "Harmonic Remnants II",
+                "Remnant Potency"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Blazing Vortex (The Flame of Hope)",
+              "labelCn": "炽焰漩涡（希望之火自带铺场）",
+              "labelTw": "熾焰漩渦（希望之火自帶鋪場）",
+              "active": "Blazing Vortex",
+              "supports": [
+                "Durability II",
+                "Cooldown Recovery II",
+                "Rapid Attacks II",
+                "Multishot II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Scapegoat (Perfect Crime Trigger)",
+              "labelCn": "替罪羔羊（完美犯罪分身抗伤）",
+              "labelTw": "替罪羔羊（完美犯罪分身抗傷）",
+              "active": "Scapegoat",
+              "supports": [
+                "Resilient Shades II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Blink (High-CDR Reposition)",
+              "labelCn": "闪现（高冷却双充能位移）",
+              "labelTw": "閃現（高冷卻雙充能位移）",
+              "active": "Blink",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind III"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Escape Shot (Trigger Utility)",
+              "labelCn": "逃脱射击（神圣降临触发辅助）",
+              "labelTw": "逃脫射擊（神聖降臨觸發輔助）",
+              "active": "Escape Shot",
+              "supports": [
+                "Holy Descent",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer (Evasion Layer)",
+              "labelCn": "风舞者（核心闪避防御层）",
+              "labelTw": "風舞者（核心閃避防禦層）",
+              "active": "Wind Dancer",
+              "supports": [
+                "Cooldown Recovery I"
+              ]
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "evasion",
+              "deflection",
+              "cooldown recovery",
+              "projectile skills",
+              "fire damage"
+            ],
+            "labelEn": "Infiltrator Flame Snipe Midgame",
+            "labelCn": "潜行者火弓狙击中期装",
+            "labelTw": "潛行者火弓狙擊中期裝"
+          },
+          "notesEn": "Lock in The Flame of Hope + Decree of Acuity (reverse Blind) + Opportunity (+120% Perfect Timing window) + Lavianga's Spirits, and stack pure Evasion + Deflection + Cooldown Recovery across chest, gloves, boots & Temporal Mastery anoint.",
+          "notesCn": "核心三件套「希望之火 + 敏锐法令 + 机遇血药」配「拉维安加之灵」正式成型；胸甲与手套拉满纯闪避 + 偏斜，鞋子与涂油堆冷却回复保证狙击与炽焰漩涡无缝衔接。",
+          "notesTw": "核心三件套「希望之火 + 敏銳法令 + 機遇血藥」配「拉維安加之靈」正式成型；胸甲與手套拉滿純閃避 + 偏斜，鞋子與塗油堆冷卻回復保證狙擊與熾焰漩渦無縫銜接。",
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": true,
+              "noteEn": "Tribal Bow: high Fire roll + Attack Speed + Lv 18 Blazing Vortex + Avatar of Fire",
+              "noteCn": "希望之火：优选高火焰点伤与高攻速 Roll，镶嵌攻速/技能速度符文",
+              "noteTw": "希望之火：優選高火焰點傷與高攻速 Roll，鑲嵌攻速/技能速度符文"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Quiver",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "LightningDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "DamageWithWeaponTypeSkill",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Base: Penetrating Quiver · Fire + Lightning Damage + Bow Damage + Attack Speed (+1 Projectile Skills)",
+              "noteCn": "基底：穿透箭袋 · 火焰/闪电点伤 + 弓技能伤 + 攻速（进阶补 +1 投射物等级）",
+              "noteTw": "基底：穿透箭袋 · 火焰/閃電點傷 + 弓技能傷 + 攻速（進階補 +1 投射物等級）"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "unique",
+              "uniqueName": "Decree of Acuity",
+              "isRequired": true,
+              "noteEn": "Ancient Visor: Reverses Blind on you + 17% Evasion as extra Armour; socket CDR, Duration & Chaos Res runes",
+              "noteCn": "敏锐法令：反转自身致盲 + 17% 闪避转额外护甲，镶嵌冷却/持续时间/混沌抗符文",
+              "noteTw": "敏銳法令：反轉自身致盲 + 17% 閃避轉額外護甲，鑲嵌冷卻/持續時間/混沌抗符文"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "armourCat": "dex",
+              "itemLevel": 79,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_53045048",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_124859000",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "EvasionAppliesToDeflection",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Base: Slipstrike Vest (2000+ EV) · Pure Evasion + Deflection + Resistances + Chaos Res runes",
+              "noteCn": "基底：纯闪避胸甲（2000+ 闪避）· 双闪避前缀 + 闪避转偏斜 + 抗性，镶嵌双混沌抗符文",
+              "noteTw": "基底：純閃避胸甲（2000+ 閃避）· 雙閃避前綴 + 閃避轉偏斜 + 抗性，鑲嵌雙混沌抗符文"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "armourCat": "dex",
+              "itemLevel": 79,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "LightningDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "EvasionAppliesToDeflection",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Evasion Gloves: Fire/Lightning Damage + Attack Speed + Deflection + Chaos Res (8% AS rune)",
+              "noteCn": "闪避手套：火/电点伤 + 攻速 + 偏斜 + 混沌抗，镶嵌 8% 攻速符文",
+              "noteTw": "閃避手套：火/電點傷 + 攻速 + 偏斜 + 混沌抗，鑲嵌 8% 攻速符文"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "armourCat": "dex",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "MovementVelocity",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_124859000",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Evasion Boots with Chronomancy rune for 20%+ Cooldown Recovery Rate + MS + Life",
+              "noteCn": "闪避战靴：用时序符文出高冷却回复 + 移速 + 生命与火/混沌抗",
+              "noteTw": "閃避戰靴：用時序符文出高冷卻回復 + 移速 + 生命與火/混沌抗"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "EvasionRatingPercent",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "MaximumLifeIncreasePercent",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "statId": "explicit.stat_1202301673",
+                  "tier": 1
+                }
+              ],
+              "noteEn": "Bloodstone Amulet: Evasion % + %Max Life + +3 Projectile Skills + CDR (Anoint: Temporal Mastery)",
+              "noteCn": "血石护身符：闪避% + 最大生命% +3 投射物等级 + 冷却回复（涂油：时光掌控）",
+              "noteTw": "血石護身符：閃避% + 最大生命% +3 投射物等級 + 冷卻回復（塗油：時光掌控）"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedEvasionRating",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Amethyst Ring (Chaos Res): Evasion + Flat Damage + All Res + Attack Speed",
+              "noteCn": "紫晶戒指：闪避值 + 攻击点伤 + 全抗与攻速",
+              "noteTw": "紫晶戒指：閃避值 + 攻擊點傷 + 全抗與攻速"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 76,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedEvasionRating",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ItemFoundRarityIncreasePrefix",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Sapphire Ring: Evasion + Accuracy + All Res + Rarity",
+              "noteCn": "蓝玉戒指：闪避值 + 命中 + 全抗与稀有度",
+              "noteTw": "藍玉戒指：閃避值 + 命中 + 全抗與稀有度"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "High Life + Resistance Belt before Mageblood",
+              "noteCn": "高血抗性黄腰带过渡，毕业换双辉锑法师之血",
+              "noteTw": "高血抗性黃腰帶過渡，畢業換雙輝銻法師之血"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Opportunity",
+              "isRequired": true,
+              "noteEn": "Ultimate Life Flask: auto-triggers on Perfect Timing Snipe & widens Perfect Timing window by 120% (pair with Lavianga's Spirits)",
+              "noteCn": "机遇（核心必带血药）：完美时机自动触发并将完美判定窗口延长 120%，副药配拉维安加之灵",
+              "noteTw": "機遇（核心必帶血藥）：完美時機自動觸發並將完美判定視窗延長 120%，副藥配拉維安加之靈"
+            }
+          ]
+        },
+        {
+          "stageKey": "endgame_bis",
+          "titleEn": "BiS (43k EV Flame Snipe + Mageblood)",
+          "titleCn": "毕业（4.3 万闪避火弓狙击 + 法师之血）",
+          "titleTw": "畢業（4.3 萬閃避火弓狙擊 + 法師之血）",
+          "levelRange": "Lv 92–100",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Snipe (6L Breachlord + Hyrris Draw)",
+              "labelCn": "狙击（6 连裂隙领主 + 西里之引主攻）",
+              "labelTw": "狙擊（6 連裂隙領主 + 西里之引主攻）",
+              "active": "Snipe",
+              "supports": [
+                "Breachlord's Amalgam",
+                "Window of Opportunity II",
+                "Heavy Projectiles II",
+                "Magnified Area II",
+                "Hyrris Draw"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Remnants of Kalguur (Cadigan's Forge)",
+              "labelCn": "卡古兰残片（卡迪甘熔炉 + 卡哈塔复苏）",
+              "labelTw": "卡古蘭殘片（卡迪甘熔爐 + 卡哈塔復甦）",
+              "active": "Remnants of Kalguur",
+              "supports": [
+                "Abundant Remnants II",
+                "Harmonic Remnants II",
+                "Remnant Potency",
+                "Khatal's Rejuvenation"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Blazing Vortex (The Flame of Hope)",
+              "labelCn": "炽焰漩涡（希望之火自带 5 连铺涡）",
+              "labelTw": "熾焰漩渦（希望之火自帶 5 連鋪渦）",
+              "active": "Blazing Vortex",
+              "supports": [
+                "Durability II",
+                "Cooldown Recovery II",
+                "Rapid Attacks II",
+                "Multishot II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Scapegoat (Perfect Crime Decoy)",
+              "labelCn": "替罪羔羊（完美犯罪替身抗伤）",
+              "labelTw": "替罪羔羊（完美犯罪替身抗傷）",
+              "active": "Scapegoat",
+              "supports": [
+                "Resilient Shades II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Blink (High-CDR Reposition)",
+              "labelCn": "闪现（高冷却双充能位移）",
+              "labelTw": "閃現（高冷卻雙充能位移）",
+              "active": "Blink",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind III"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Escape Shot (Holy Descent Trigger)",
+              "labelCn": "逃脱射击（神圣降临触发）",
+              "labelTw": "逃脫射擊（神聖降臨觸發）",
+              "active": "Escape Shot",
+              "supports": [
+                "Holy Descent",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer (Evasion Layer)",
+              "labelCn": "风舞者（4.3 万闪避防御核心）",
+              "labelTw": "風舞者（4.3 萬閃避防禦核心）",
+              "active": "Wind Dancer",
+              "supports": [
+                "Cooldown Recovery I"
+              ]
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "evasion",
+              "deflection",
+              "cooldown recovery",
+              "projectile skills",
+              "fire damage"
+            ],
+            "labelEn": "Infiltrator Flame Snipe BiS",
+            "labelCn": "潜行者火弓狙击毕业词缀",
+            "labelTw": "潛行者火弓狙擊畢業詞綴"
+          },
+          "notesEn": "Exact Lv 96 Yucled#2544 / ゆくゆくりっど endgame blueprint (43,003 Evasion / 79% Evade, 24,528 Deflection / 87% Deflect, 29k EHP, 75/75/75/75 Res): single-set The Flame of Hope (678 DPS) + Penetrating Quiver + Decree of Acuity (3-socket CDR/Duration/Chaos Res) + 2,406 EV Slipstrike Vest + Chronomancy CDR Boots + Mageblood (Stibnite ×2, Bismuth, Silver) + Opportunity + Lavianga's Spirits + Heart of the Well (18% CDR + 2% Mana on Kill).",
+          "notesCn": "完整复刻 poe.ninja Lv 96 角色 Yucled#2544 / ゆくゆくりっど 毕业配置（43,003 闪避 / 79% 闪避率 · 24,528 偏斜 / 87% 偏斜率 · 29k EHP · 75 全抗与混沌抗）：单武器组「希望之火」+ 穿透箭袋，6 连狙击装满「裂隙领主的融合体 + 西里之引」，头盔「敏锐法令」3 孔符文，2,406 闪避胸甲 + 时序冷却鞋 + 法师之血（双辉锑/铋/真银遗赠）+ 机遇血药 + 拉维安加之灵 + 泉井之心（18% 冷却 + 击杀回 2% 魔力）。",
+          "notesTw": "完整復刻 poe.ninja Lv 96 角色 Yucled#2544 / ゆくゆくりっど 畢業配置（43,003 閃避 / 79% 閃避率 · 24,528 偏斜 / 87% 偏斜率 · 29k EHP · 75 全抗與混沌抗）：單武器組「希望之火」+ 穿透箭袋，6 連狙擊裝滿「裂隙領主的融合體 + 西里之引」，頭盔「敏銳法令」3 孔符文，2,406 閃避胸甲 + 時序冷卻鞋 + 法師之血（雙輝銻/鉍/真銀遺贈）+ 機遇血藥 + 拉維安加之靈 + 泉井之心（18% 冷卻 + 擊殺回 2% 魔力）。",
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": true,
+              "noteEn": "Corrupted Tribal Bow (678 DPS): 200-619 Fire Damage, 22% AS, 60% faster Ignite, Lv 18 Blazing Vortex + 8% Skill Speed / 5% AS runes",
+              "noteCn": "瓦尔希望之火（678 DPS）：高火伤 + 22% 攻速 + 18 级炽焰漩涡 + 火之化身，镶嵌技能速度与攻速符文",
+              "noteTw": "瓦爾希望之火（678 DPS）：高火傷 + 22% 攻速 + 18 級熾焰漩渦 + 火之化身，鑲嵌技能速度與攻速符文"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Quiver",
+              "itemLevel": 81,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "LightningDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "DamageWithWeaponTypeSkill",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreaseSocketedGemLevel",
+                  "tier": 1
+                }
+              ],
+              "noteEn": "Base: Penetrating Quiver (+100% Pierce) · T1 Fire + T2 Lightning + 40% Bow Damage + T1 14% AS + Desecrated +1 Projectile Skills",
+              "noteCn": "基底：穿透箭袋（+100% 穿透）· T1 火伤 + T2 电伤 + 40% 弓技能伤 + T1 14% 攻速 + 亵渎 +1 投射物等级",
+              "noteTw": "基底：穿透箭袋（+100% 穿透）· T1 火傷 + T2 電傷 + 40% 弓技能傷 + T1 14% 攻速 + 褻瀆 +1 投射物等級"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "unique",
+              "uniqueName": "Decree of Acuity",
+              "isRequired": true,
+              "noteEn": "Corrupted 3-socket Ancient Visor: Reverse Blind + 17% Evasion as extra Armour; socket +13% Chaos Res, 8% Duration & 8% CDR runes",
+              "noteCn": "敏锐法令（瓦尔 3 孔）：反转致盲 + 17% 闪避转护甲，镶嵌混沌抗 / 8% 持续时间 / 8% 冷却符文",
+              "noteTw": "敏銳法令（瓦爾 3 孔）：反轉致盲 + 17% 閃避轉護甲，鑲嵌混沌抗 / 8% 持續時間 / 8% 冷卻符文"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "armourCat": "dex",
+              "itemLevel": 79,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_53045048",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_124859000",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "EvasionAppliesToDeflection",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "LightningResistance",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ColdResistance",
+                  "tier": 4
+                }
+              ],
+              "noteEn": "Base: Slipstrike Vest (2,406 Evasion) · Triple EV + Deflection + Resistances + double +13% Chaos Res runes",
+              "noteCn": "基底：纯闪避胸甲（2,406 闪避）· 三闪避前缀 + 闪避转偏斜 + 冰电抗，双孔镶嵌 +26% 混沌抗符文",
+              "noteTw": "基底：純閃避胸甲（2,406 閃避）· 三閃避前綴 + 閃避轉偏斜 + 冰電抗，雙孔鑲嵌 +26% 混沌抗符文"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "armourCat": "dex",
+              "itemLevel": 79,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "LightningDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "ChaosResistance",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "EvasionAppliesToDeflection",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Base: Engraved Bracers · Marksman Proj Damage + T1 Lightning/Fire + T1 16% AS + Chaos Res + Deflection + 8% AS rune",
+              "noteCn": "基底：闪避护腕 · 神射手投射物伤 + T1 闪电/火点伤 + 16% 攻速 + 混沌抗 + 偏斜，镶嵌 8% 攻速符文",
+              "noteTw": "基底：閃避護腕 · 神射手投射物傷 + T1 閃電/火點傷 + 16% 攻速 + 混沌抗 + 偏斜，鑲嵌 8% 攻速符文"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "armourCat": "dex",
+              "itemLevel": 81,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "MovementVelocity",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_3299347043",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "statId": "explicit.stat_124859000",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 3
+                }
+              ],
+              "noteEn": "Base: Dragonscale Boots · Chronomancy rune rolls T1 26% Cooldown Recovery Rate & 61% faster Debuff expiry + MS + Life + Chaos Res rune",
+              "noteCn": "基底：闪避长靴 · 时序符文洗出 T1 26% 冷却回复 + 减益加速消退 61%，搭移速、生命与混沌抗符文",
+              "noteTw": "基底：閃避長靴 · 時序符文洗出 T1 26% 冷卻回復 + 減益加速消退 61%，搭移速、生命與混沌抗符文"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "EvasionRatingPercent",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "MaximumLifeIncreasePercent",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "statId": "explicit.stat_1202301673",
+                  "tier": 1
+                }
+              ],
+              "noteEn": "Base: Bloodstone Amulet · 45% Evasion + 7% Max Life + 9% CDR + +3 Projectile Skills + Global Defences; Anoint: Temporal Mastery (16% CDR)",
+              "noteCn": "基底：血石护身符 · 45% 闪避 + 7% 最大生命 + 9% 冷却 +3 投射物等级；涂油：时光掌控（16% 冷却回复）",
+              "noteTw": "基底：血石護身符 · 45% 閃避 + 7% 最大生命 + 9% 冷卻 +3 投射物等級；塗油：時光掌控（16% 冷卻回復）"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedMana",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedEvasionRating",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "PhysicalDamage",
+                  "tier": 3
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 1
+                }
+              ],
+              "noteEn": "Base: Amethyst Ring (+13% Chaos Res, Attack Quality) · Mana + Evasion + Phys + T1 16% All Res + Rarity + 8% AS",
+              "noteCn": "基底：紫晶戒指（攻击品质）· 高蓝 + 闪避 + 物理点伤 + T1 16% 全抗 + 稀有度 + 攻速",
+              "noteTw": "基底：紫晶戒指（攻擊品質）· 高藍 + 閃避 + 物理點傷 + T1 16% 全抗 + 稀有度 + 攻速"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 76,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedAccuracy",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedEvasionRating",
+                  "tier": 3
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ItemFoundRarityIncreasePrefix",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "AllResistances",
+                  "tier": 1
+                }
+              ],
+              "noteEn": "Base: Sapphire Ring · Accuracy + Evasion + Double Rarity + T1 15% All Res + 8% AS",
+              "noteCn": "基底：蓝玉戒指 · 命中 + 闪避 + 双稀有度 + T1 15% 全抗 + 攻速",
+              "noteTw": "基底：藍玉戒指 · 命中 + 閃避 + 雙稀有度 + T1 15% 全抗 + 攻速"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "unique",
+              "uniqueName": "Mageblood",
+              "isRequired": false,
+              "noteEn": "Utility Belt: Legacy of Stibnite ×2 (48% boosted!) + Bismuth + Silver → pushes Evasion to 43,003 (79% Evade / 87% Deflect)",
+              "noteCn": "法师之血（双辉锑 + 铋 + 真银遗赠）：双倍叠效把闪避直接推到 4.3 万（79% 闪避 / 87% 偏斜）",
+              "noteTw": "法師之血（雙輝銻 + 鉍 + 真銀遺贈）：雙倍疊效把閃避直接推到 4.3 萬（79% 閃避 / 87% 偏斜）"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Opportunity",
+              "isRequired": true,
+              "noteEn": "Ultimate Life Flask (+120% Perfect Timing window); pair with Lavianga's Spirits mana flask & 3 Charms: Rite of Passage (Cat) + The Fall of the Axe + Nascent Hope",
+              "noteCn": "机遇（+120% 完美时机窗口）；副药配拉维安加之灵，3 咒符配：仪式通道（猫灵）+ 落刃时刻 + 新生希望",
+              "noteTw": "機遇（+120% 完美時機視窗）；副藥配拉維安加之靈，3 護符配：儀式通道（貓靈）+ 落刃時刻 + 新生希望"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Heart of the Well",
+              "isRequired": false,
+              "noteEn": "Diamond: 18% Cooldown Recovery Rate + Gain 13% Extra Lightning + 2% Attack Speed + Recover 2% Mana on Kill",
+              "noteCn": "泉井之心（钻石）：18% 冷却回复 + 13% 额外电伤 + 2% 攻速 + 击杀回 2% 魔力",
+              "noteTw": "泉井之心（鑽石）：18% 冷卻回復 + 13% 額外電傷 + 2% 攻速 + 擊殺回 2% 魔力"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-27",
+      "sort": 25
+    },
+    {
       "id": "s10-invoker-temporalis-eviscerate",
       "archetypeId": "invoker-temporalis-eviscerate",
       "status": "active",
@@ -30100,7 +32460,7 @@
         }
       ],
       "updatedAt": "2026-12-26",
-      "sort": 24
+      "sort": 26
     }
   ]
 }

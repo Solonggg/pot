@@ -2494,6 +2494,218 @@
       },
       "introducedVersion": "1.0.0",
       "sort": 24
+    },
+    {
+      "id": "duelist-maa-sable-edge-bleed",
+      "slug": "duelist-maa-sable-edge-bleed",
+      "nameEn": "Dual Sable Edge Bleed Master at Arms",
+      "nameCn": "武器大师双玄锋血魔流血",
+      "nameTw": "武器大師雙玄鋒血魔流血",
+      "classCode": "Duelist",
+      "ascendancyEn": "Master at Arms",
+      "ascendancyCn": "武器大师",
+      "ascendancyTw": "武器大師",
+      "mainSkill": "Perforate",
+      "playstyleTags": [
+        "melee",
+        "sword",
+        "physical",
+        "bleed",
+        "weapon-swap",
+        "speed"
+      ],
+      "damageTypes": [
+        "physical"
+      ],
+      "defenceLayers": [
+        "armour",
+        "life",
+        "leech"
+      ],
+      "summaryEn": "1.0 tri-weapon-set Giant's Blood Bleed Master at Arms (verified Lv 95 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ, 173% MS): dual-wields two Sable Edge two-hand swords on Set I for Perforate + Gladiator's Prowess overleech Bleed, swaps to Set II Benevolence + Crest of Ardura (50% CDR) for Tear Through Reality, and Set III dual Greentusk via Manifold Master, backed by Blood Price + The Fallen Formation banners + Iron Reflexes + Mageblood.",
+      "summaryCn": "1.0 武器大师三武器组双持「玄锋」血魔流血（收录自 poe.ninja Lv 95 实测角色 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ，173% 移速）：巨人之血双持双「玄锋」打连环突刺 + 角斗士的勇武极速流血与过量偷取；多面大师解锁三武器组，武器组 II「仁善之心 + 阿杜拉荣徽（50% 冷却）」放撕裂现实，武器组 III 双「翠绿獠牙」切招架，配血债 + 溃灭之阵双战旗 + 霸体 + 法师之血。",
+      "summaryTw": "1.0 武器大師三武器組雙持「玄鋒」血魔流血（收錄自 poe.ninja Lv 95 實測角色 Xx_Rusi0216_xX#8433 / ハードな剣士ルシ，173% 移速）：巨人之血雙持雙「玄鋒」打連環突刺 + 角鬥士的勇武極速流血與過量偷取；多面大師解鎖三武器組，武器組 II「仁善之心 + 阿杜拉榮徽（50% 冷卻）」放撕裂現實，武器組 III 雙「翠綠獠牙」切招架，配血債 + 潰滅之陣雙戰旗 + 霸體 + 法師之血。",
+      "mechanics": [
+        {
+          "en": "Giant's Blood Dual Sable Edge Bleed + Overleech: wields two Sable Edge Two-Hand Swords (+3 Melee Skills, 350% Phys, 100% faster Bleed, Life Leech not removed on full life, 25% AS while leeching) to scale Perforate, Gladiator's Prowess & Herald of Blood explosions",
+          "cn": "巨人之血双持双「玄锋」流血过量偷取：双持两把双手暗金剑玄锋（每把 +3 近战等级 / 350% 物理伤 / 流血提速 100% / 过量偷取 / 偷取 +25% 攻速），驱动连环突刺、角斗士的勇武与赤血之捷清屏",
+          "tw": "巨人之血雙持雙「玄鋒」流血過量偷取：雙持兩把雙手傳奇劍玄鋒（每把 +3 近戰等級 / 350% 物理傷 / 流血提速 100% / 過量偷取 / 偷取 +25% 攻速），驅動連環突刺、角鬥士的勇武與赤血之捷清屏"
+        },
+        {
+          "en": "Manifold Master 3-Weapon-Set Tech: Set I Dual Sable Edge (main bleed DPS) · Set II Benevolence + Crest of Ardura (+50% CDR for Tear Through Reality / Rending Dash) · Set III Dual Greentusk (Engage Parry consumption)",
+          "cn": "多面大师三武器组切换：武器组 I 双玄锋主力流血输出 · 武器组 II 仁善之心 + 阿杜拉荣徽（+50% 冷却回复）高频放撕裂现实与位移 · 武器组 III 双翠绿獠牙配合迅猛突刺永续招架增伤",
+          "tw": "多面大師三武器組切換：武器組 I 雙玄鋒主力流血輸出 · 武器組 II 仁善之心 + 阿杜拉榮徽（+50% 冷卻回復）高頻放撕裂現實與位移 · 武器組 III 雙翠綠獠牙配合迅猛突刺永續招架增傷"
+        },
+        {
+          "en": "Blood Price + The Fallen Formation + Iron Reflexes + Vaal Pact: Blood Price converts skill cost to Life and adds 17% Life Cost as flat Physical damage; The Fallen Formation grants Enduring Legacy (War + Defiance Banners); Iron Reflexes + Grip of Kulemak + Mageblood hit 10k Armour (67% DR), 75% all res & 173% MS",
+          "cn": "血债 + 溃灭之阵 + 霸体 + 瓦尔冥约：暗金头血债自带祭血术并将 17% 生命消耗转物理点伤；暗金胸溃灭之阵自带不灭传承挂战旗与抗争战旗；霸体闪避全转护甲配库勒马克之握护甲转元素减伤与法师之血达成 173% 极速移速",
+          "tw": "血債 + 潰滅之陣 + 霸體 + 瓦爾冥約：傳奇頭血債自帶祭血術並將 17% 生命消耗轉物理點傷；傳奇胸潰滅之陣自帶不滅傳承掛戰旗與抗爭戰旗；霸體閃避全轉護甲配庫勒馬克之握護甲轉元素減傷與法師之血達成 173% 極速移速"
+        }
+      ],
+      "avoidMapMods": [
+        {
+          "en": "Monsters cannot be Leeched from",
+          "cn": "怪物无法被偷取（直接影响双玄锋过量偷取与瓦尔冥约续航）",
+          "tw": "怪物無法被偷取（直接影響雙玄鋒過量偷取與瓦爾冥約續航）",
+          "regexEn": "cannot be leeched",
+          "regexTw": "無法被偷取"
+        },
+        {
+          "en": "Players have #% less Armour",
+          "cn": "玩家护甲降低",
+          "tw": "玩家護甲降低",
+          "regexEn": "less armour",
+          "regexTw": "護甲降低"
+        },
+        {
+          "en": "Monsters have +#% Physical Damage Reduction",
+          "cn": "怪物物理伤害减免提高",
+          "tw": "怪物物理傷害減免提高",
+          "regexEn": "physical damage reduction",
+          "regexTw": "物理傷害減免"
+        },
+        {
+          "en": "-#% maximum Player Resistances",
+          "cn": "玩家最大元素抗性降低",
+          "tw": "玩家最大元素抗性降低",
+          "regexEn": "maximum player",
+          "regexTw": "最大抗性"
+        }
+      ],
+      "filterHints": {
+        "baseClasses": [
+          "Two Hand Swords",
+          "One Hand Swords",
+          "Helmets",
+          "Body Armours",
+          "Gloves",
+          "Boots",
+          "Amulets",
+          "Rings"
+        ],
+        "armourDefences": [
+          "armour",
+          "armour_evasion"
+        ],
+        "uniqueNames": [
+          "Sable Edge",
+          "Benevolence",
+          "Crest of Ardura",
+          "Greentusk",
+          "Blood Price",
+          "The Fallen Formation",
+          "Grip of Kulemak",
+          "Mageblood",
+          "Cradle of Blood",
+          "Heart of the Well",
+          "Pale Sovereign's Demand"
+        ]
+      },
+      "introducedVersion": "1.0.0",
+      "sort": 25
+    },
+    {
+      "id": "shadow-infiltrator-flame-snipe",
+      "slug": "shadow-infiltrator-flame-snipe",
+      "nameEn": "Infiltrator Flame-Bow Snipe",
+      "nameCn": "潜行者希望之火完美狙击",
+      "nameTw": "潛行者希望之火完美狙擊",
+      "classCode": "Shadow",
+      "ascendancyEn": "Infiltrator",
+      "ascendancyCn": "潜行者",
+      "ascendancyTw": "潛行者",
+      "mainSkill": "Snipe",
+      "playstyleTags": [
+        "attack",
+        "bow",
+        "fire",
+        "ignite",
+        "evasion",
+        "speed"
+      ],
+      "damageTypes": [
+        "fire"
+      ],
+      "defenceLayers": [
+        "evasion",
+        "deflection",
+        "life"
+      ],
+      "summaryEn": "1.0 Infiltrator single-bow Flame of Hope + Perfect Timing Snipe build (verified Lv 96 Yucled#2544 / ゆくゆくりっど, 43k Evasion / 79% Evade & 24.5k Deflection / 87% Deflect): fires Breachlord Snipe through Blazing Vortex with Opportunity flask (+120% Perfect Timing window), Decree of Acuity reverse-Blind defence, Cadigan Remnants & Scapegoat decoy.",
+      "summaryCn": "1.0 潜行者单弓「希望之火」完美时机狙击流（收录自 poe.ninja Lv 96 实测角色 Yucled#2544 / ゆくゆくりっど，4.3 万闪避 / 79% 闪避率 + 2.45 万偏斜 / 87% 偏斜率）：单武器组持「希望之火」铺炽焰漩涡 + 火之化身狙击引爆全场点燃扩散，绑暗金药「机遇（+120% 完美时机窗口）」大幅放宽蓄力手感，配「敏锐法令」反转致盲 + 卡古兰残片 + 替罪羔羊与法师之血极高闪避生存。",
+      "summaryTw": "1.0 潛行者單弓「希望之火」完美時機狙擊流（收錄自 poe.ninja Lv 96 實測角色 Yucled#2544 / ゆくゆくりっど，4.3 萬閃避 / 79% 閃避率 + 2.45 萬偏斜 / 87% 偏斜率）：單武器組持「希望之火」鋪熾焰漩渦 + 火之化身狙擊引爆全場點燃擴散，綁傳奇藥「機遇（+120% 完美時機視窗）」大幅放寬蓄力手感，配「敏銳法令」反轉致盲 + 卡古蘭殘片 + 替罪羔羊與法師之血極高閃避生存。",
+      "mechanics": [
+        {
+          "en": "The Flame of Hope + Avatar of Fire + Breachlord Snipe: Blazing Vortex sets up fire vortexes while 6-link Snipe (Breachlord's Amalgam, Window of Opportunity II, Heavy Projectiles II, Magnified Area II, Hyrris Draw) pierces via Penetrating Quiver and proliferates accelerated Ignites",
+          "cn": "希望之火 + 火之化身 + 裂隙领主狙击：主手火弓「希望之火」铺炽焰漩涡，6 连狙击（裂隙领主的融合体 + 大好时机 II + 沉重投射物 II + 范围扩大 II + 西里之引）配穿透箭袋穿涡打出大范围加速点燃扩散",
+          "tw": "希望之火 + 火之化身 + 裂隙領主狙擊：主手火弓「希望之火」鋪熾焰漩渦，6 連狙擊（裂隙領主的融合體 + 大好時機 II + 沉重投射物 II + 範圍擴大 II + 西里之引）配穿透箭袋穿渦打出大範圍加速點燃擴散"
+        },
+        {
+          "en": "Opportunity Flask (+120% Perfect Timing Window) + CDR Stacking: Opportunity triggers automatically on Perfect Timing release and widens the timing window by 120%, paired with Temporal Mastery anoint, Chronomancy Boots & Heart of the Well CDR for fluid Snipe + Blazing Vortex + Blink cadence",
+          "cn": "「机遇」血药 +120% 完美时机窗口 + 冷却堆叠：完美时机松手自动喝「机遇」并将完美判定窗口延长 120%，配合时光掌控涂油、时序鞋与泉井之心高冷却回复，让狙击、炽焰漩涡与闪现节奏无比顺手",
+          "tw": "「機遇」血藥 +120% 完美時機視窗 + 冷卻堆疊：完美時機鬆手自動喝「機遇」並將完美判定視窗延長 120%，配合時光掌控塗油、時序鞋與泉井之心高冷卻回復，讓狙擊、熾焰漩渦與閃現節奏無比順手"
+        },
+        {
+          "en": "Decree of Acuity Reverse-Blind + 43k Evasion / 87% Deflection + Scapegoat: Decree of Acuity reverses Blind on you (synergizing with Infiltrator Stolen Sight) and converts 17% Evasion to Armour; paired with 2,400+ EV chest, Mageblood (double Stibnite) & Cadigan's Forge Remnants for 29k EHP",
+          "cn": "敏锐法令反转致盲 + 4.3 万闪避 / 87% 偏斜 + 替罪羔羊：暗金头「敏锐法令」反转自身致盲（联动潜行者被窃之视）并将 17% 闪避转护甲，配 2,400 闪避胸、双辉锑法师之血、卡古兰残片与替罪羔羊达成 79% 闪避 + 87% 偏斜",
+          "tw": "敏銳法令反轉致盲 + 4.3 萬閃避 / 87% 偏斜 + 替罪羔羊：傳奇頭「敏銳法令」反轉自身致盲（聯動潛行者被竊之視）並將 17% 閃避轉護甲，配 2,400 閃避胸、雙輝銻法師之血、卡古蘭殘片與替罪羔羊達成 79% 閃避 + 87% 偏斜"
+        }
+      ],
+      "avoidMapMods": [
+        {
+          "en": "Monsters have +#% Elemental Ailment Threshold",
+          "cn": "怪物元素异常状态阈值提高（影响点燃与扩散节奏）",
+          "tw": "怪物元素異常狀態閾值提高（影響點燃與擴散節奏）",
+          "regexEn": "ailment threshold",
+          "regexTw": "異常狀態閾值"
+        },
+        {
+          "en": "Players have #% less Evasion Rating",
+          "cn": "玩家闪避值降低（直接削弱闪避与偏斜防线）",
+          "tw": "玩家閃避值降低（直接削弱閃避與偏斜防線）",
+          "regexEn": "less evasion",
+          "regexTw": "閃避值降低"
+        },
+        {
+          "en": "Monster Damage Penetrates Elemental Resistances",
+          "cn": "怪物伤害穿透元素抗性",
+          "tw": "怪物傷害穿透元素抗性",
+          "regexEn": "penetrates",
+          "regexTw": "穿透"
+        },
+        {
+          "en": "-#% maximum Player Resistances",
+          "cn": "玩家最大元素抗性降低",
+          "tw": "玩家最大元素抗性降低",
+          "regexEn": "maximum player",
+          "regexTw": "最大抗性"
+        }
+      ],
+      "filterHints": {
+        "baseClasses": [
+          "Bows",
+          "Quivers",
+          "Helmets",
+          "Body Armours",
+          "Gloves",
+          "Boots",
+          "Amulets",
+          "Rings"
+        ],
+        "armourDefences": [
+          "evasion"
+        ],
+        "uniqueNames": [
+          "The Flame of Hope",
+          "Decree of Acuity",
+          "Opportunity",
+          "Lavianga's Spirits",
+          "Mageblood",
+          "Heart of the Well"
+        ]
+      },
+      "introducedVersion": "1.0.0",
+      "sort": 26
     }
   ],
   "standardEntries": []

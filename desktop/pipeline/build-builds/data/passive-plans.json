@@ -1451,5 +1451,124 @@
         "jewels": 4
       }
     }
+  },
+  "duelist-maa-sable-edge-bleed": {
+    "ascendancy": [
+      "Formative Years",
+      "Traditions of Combat",
+      "Defensive Styles",
+      "Manifold Master"
+    ],
+    "anoint": "Polished Iron",
+    "weaponSet1": [
+      "Lasting Trauma",
+      "Bloodletting",
+      "Overwhelm"
+    ],
+    "weaponSet2": [
+      "Blade Flurry",
+      "Cross Strike"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Heart of the Well (Extra Fire + Extra Lightning + Attack Speed + Ailment Threshold) + Pale Sovereign's Demand (Moderate Viscera Bleed Aggravate + Greater Resilience Armour-to-Chaos/Ele + Lesser Defiance All Res)",
+        "cn": "泉井之心（额外火/电伤 + 攻速 + 异常阈值）+ 苍白王谕（中级脏腑流血恶化/提速 + 高级韧性护甲转混沌/元素减伤 + 抗争全抗）",
+        "tw": "泉井之心（額外火/電傷 + 攻速 + 異常閾值）+ 蒼白王諭（中級臟腑流血惡化/提速 + 高級韌性護甲轉混沌/元素減傷 + 抗爭全抗）"
+      },
+      {
+        "en": "Time-Lost Ruby (Small Radius): Notables grant +4% Bleed Magnitude & +1 Rage on Melee Hit; Small Passives grant Attack Damage & Banner Duration",
+        "cn": "失时红玉（小范围）：范围内核心大点附带流血幅度 + 近战命中获 1 怒火，小点附带攻击伤害与战旗持续时间",
+        "tw": "失時紅玉（小範圍）：範圍內核心大點附帶流血幅度 + 近戰命中獲 1 怒火，小點附帶攻擊傷害與戰旗持續時間"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Remorseless",
+          "Blood Rush",
+          "Polished Iron",
+          "Blade Catcher",
+          "Bloodletting",
+          "Lasting Trauma"
+        ],
+        "jewels": 1
+      },
+      "endgame_budget": {
+        "targets": [
+          "Giant's Blood",
+          "Iron Reflexes",
+          "Tempered Defences",
+          "Crushing Verdict",
+          "Heavy Weaponry",
+          "Brute Strength"
+        ],
+        "jewels": 2
+      },
+      "endgame_bis": {
+        "targets": [
+          "Blood Magic",
+          "Vaal Pact",
+          "Gem Enthusiast",
+          "For Justice",
+          "For Honour"
+        ],
+        "jewels": 3
+      }
+    }
+  },
+  "shadow-infiltrator-flame-snipe": {
+    "ascendancy": [
+      "Expert Planning",
+      "Perfect Crime",
+      "Stolen Sight",
+      "Target: Cadigan's Forge"
+    ],
+    "anoint": "Temporal Mastery",
+    "weaponSet1": [],
+    "weaponSet2": [],
+    "jewelNotes": [
+      {
+        "en": "Heart of the Well (Diamond): 18% increased Cooldown Recovery Rate + Gain 13% Extra Lightning Damage + 2% Attack Speed + Recover 2% Mana on Kill",
+        "cn": "泉井之心（钻石）：18% 冷却回复速度 + 13% 额外闪电伤害 + 攻速 + 击杀恢复 2% 魔力",
+        "tw": "泉井之心（鑽石）：18% 冷卻回復速度 + 13% 額外閃電傷害 + 攻速 + 擊殺恢復 2% 魔力"
+      },
+      {
+        "en": "Budget Emerald Jewels: Attack Speed with Bows + Evasion Rating + Deflection Rating + Cooldown Recovery / Mana on Kill",
+        "cn": "过渡翡翠珠宝：弓攻速 + 闪避值 + 偏斜值 + 冷却回复 / 击杀回蓝",
+        "tw": "過渡翡翠珠寶：弓攻速 + 閃避值 + 偏斜值 + 冷卻回復 / 擊殺回藍"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Honed Instincts",
+          "Blur",
+          "Tenfold Attacks",
+          "Clean Shot",
+          "Escape Velocity"
+        ],
+        "jewels": 1
+      },
+      "endgame_budget": {
+        "targets": [
+          "Avoiding Deflection",
+          "Enduring Deflection",
+          "Careful Consideration",
+          "Agile Succession",
+          "Flow Like Water",
+          "Conservative Casting"
+        ],
+        "jewels": 2
+      },
+      "endgame_bis": {
+        "targets": [
+          "Avatar of Fire",
+          "Kite Runner",
+          "Master Fletching",
+          "Quick Fingers"
+        ],
+        "jewels": 3
+      }
+    }
   }
 }

@@ -106,6 +106,22 @@ struct BuildsTests {
         #expect(pfArcaneBis.slots.contains { $0.slot == "weapon2" && $0.baseCode == "Bow" })
         #expect(pfArcaneBis.slots.contains { $0.slot == "offhand2" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Runeseeker's Call" })
         #expect(filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "奥法箭术").contains { $0.archetypeId == "pathfinder-arcane-archery-ice-shot" })
+
+        // 武器大师双玄锋血魔流血（ハードな剣士ルシ 1.0）校验
+        let rusi = try #require(season.first { $0.archetypeId == "duelist-maa-sable-edge-bleed" })
+        let rusiBis = try #require(rusi.stages.first { $0.stageKey == "endgame_bis" })
+        #expect(rusiBis.keystones.contains("Giant's Blood"))
+        #expect(rusiBis.keystones.contains("Blood Magic"))
+        #expect(rusiBis.slots.filter { ($0.slot == "weapon1" || $0.slot == "offhand") && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Sable Edge" }.count == 2)
+        #expect(rusiBis.slots.contains { $0.slot == "offhand2" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Crest of Ardura" })
+
+        // 潜行者希望之火完美狙击（ゆくゆくりっど 1.0）校验
+        let yucled = try #require(season.first { $0.archetypeId == "shadow-infiltrator-flame-snipe" })
+        let yucledBis = try #require(yucled.stages.first { $0.stageKey == "endgame_bis" })
+        #expect(yucledBis.keystones.contains("Avatar of Fire"))
+        #expect(yucledBis.slots.contains { $0.slot == "weapon1" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "The Flame of Hope" })
+        #expect(yucledBis.slots.contains { $0.slot == "helm" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Decree of Acuity" })
+        #expect(yucledBis.slots.contains { $0.slot == "flask" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Opportunity" })
     }
 
     @Test("赛季与标准区简写、阶段排序与装备槽规范排序")
