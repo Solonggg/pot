@@ -31,7 +31,23 @@ const NODE_GRID_X_OFF: u64 = 0x348;
 const NODE_BIOME_OFF: u64 = 0x356;
 const NODE_STATUS_OFF: u64 = 0x357;
 const NODE_RECRUIT_IDX_OFF: u64 = 0x367;
+const NODE_RECRUIT_IDX_ALT_OFF: u64 = 0x369;
 const NODE_STATS_VEC_OFF: u64 = 0x388;
+
+/// PoE2 1.0 异界 3D WorldMap 相机指针链（逆向自 Map Bookmark 镜头平移函数 0x140D3A280 / 0x140DC2320 / 0x140D3FF00）：
+///   AtlasPanel(+0x318) -> WorldMapScene(+0x1988) -> CameraObj(+0x98) -> CameraState:
+///   +0x4B4 = CameraPosX (gx * 500.0), +0x4B8 = CameraPosY (gy * 500.0), +0x4B0 = Z, +0x448 = Dirty(u32 = 0)。
+const PANEL_SCENE_OFF: u64 = 0x318;
+const CONTAINER_PANEL_OFF: u64 = 0x3E8;
+const SCENE_TYPE_HOLDER_OFF: u64 = 0xA8;
+const SCENE_TYPE_ID_OFF: u64 = 0x1B4;
+const SCENE_TYPE_ATLAS: u32 = 0x23;
+const SCENE_CAM_OBJ_OFF: u64 = 0x1988;
+const CAM_OBJ_STATE_OFF: u64 = 0x98;
+const CAM_POS_Z_OFF: u64 = 0x4B0;
+const CAM_POS_X_OFF: u64 = 0x4B4;
+const CAM_DIRTY_OFF: u64 = 0x448;
+pub const GRID_TO_CAM_SCALE: f32 = 500.0;
 
 const DEFAULT_EDGES_OFF: u64 = 0x648;
 const EDGE_STRIDE: usize = 20;
@@ -48,9 +64,18 @@ const BASE_RES_Y: f32 = 1600.0;
 /// 将 PoE2 1.0 异界 45° 等距网格 (gx, gy) 投影为与游戏屏幕方向一致的世界坐标：
 /// 实机核验：+gx 朝右上、+gy 朝左上 → 屏幕向右为 (gx - gy)，屏幕向下为 -(gx + gy)。
 pub fn grid_to_world(gx: i32, gy: i32) -> (f32, f32) {
-    let x = gx as f32;
-    let y = gy as f32;
-    ((x - y) * 56.0, -(x + y) * 42.0)
+    grid_to_world_f32(gx as f32, gy as f32)
+}
+
+pub fn grid_to_world_f32(gx: f32, gy: f32) -> (f32, f32) {
+    ((gx - gy) * 56.0, -(gx + gy) * 42.0)
+}
+
+/// grid_to_world_f32 的精确逆变换：从世界坐标反算浮点网格坐标 (gx, gy)。
+pub fn world_to_grid_f32(wx: f32, wy: f32) -> (f32, f32) {
+    let u = wx / 56.0;
+    let v = -wy / 42.0;
+    ((u + v) * 0.5, (v - u) * 0.5)
 }
 
 /// PoE2 "Game States" AOB：48 39 2D ?? ?? ?? ?? 0F 85 ?? ?? ?? ?? B9 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B F8 48 89 44 24 50
@@ -204,6 +229,8 @@ pub struct AtlasScanner {
     pub recruit_table_offset: Option<u64>,
     pub hideout_table_offset: u64,
     pub camera_pan_addr: Option<u64>,
+    pub camera_dirty_addr: Option<u64>,
+    pub last_world_size: (f32, f32),
     /// 缓存静态 .text AOB 匹配到的 GameStates 全局槽位，避免登录/加载界面每轮重扫 70MB 代码段
     game_states_slots: Vec<u64>,
     aob_scanned: bool,
@@ -225,6 +252,8 @@ impl AtlasScanner {
             recruit_table_offset: None,
             hideout_table_offset: 0x400,
             camera_pan_addr: None,
+            camera_dirty_addr: None,
+            last_world_size: (1800.0, 1000.0),
             game_states_slots: Vec::new(),
             aob_scanned: false,
             name_cache: HashMap::new(),
@@ -240,6 +269,8 @@ impl AtlasScanner {
         self.recruit_idx_offset = None;
         self.recruit_table_offset = None;
         self.camera_pan_addr = None;
+        self.camera_dirty_addr = None;
+        self.last_world_size = (1800.0, 1000.0);
         self.game_states_slots.clear();
         self.aob_scanned = false;
         self.name_cache.clear();
@@ -247,52 +278,100 @@ impl AtlasScanner {
         self.last_affine = None;
     }
 
-    /// 30fps 高价值图钉锁钉采样（仅投射 watched 集合中的少数高价值节点，单次耗时 <0.4ms）：
-    /// 同步校验池化节点坐标一致 + 屏内范围 + 与仿射投影方向一致，彻底消除 3D 倾斜相机背后的误投射漂移。
-    pub fn sample_watched_pins(
-        &self,
+    /// 沿着 PoE2 1.0 官方 3D WorldMap 相机链定位实时相机坐标 (CameraPosX/Y) 与刷新脏标记 (CameraDirty)，
+    /// 附带严格金丝雀校验（坐标有界、Z 高度合理、与可见节点均值或 Atlas 场景类型码 0x23 一致）。
+    pub fn resolve_camera_addrs(
+        &mut self,
         mem: &ProcessMem,
-        rect: ClientRectScreen,
-        watched: &HashSet<(i32, i32)>,
-    ) -> Option<Vec<(i32, i32, f32, f32)>> {
-        if self.panel_addr == 0 || !is_hierarchically_visible(mem, self.panel_addr) {
+        visible_grid_hint: Option<(f32, f32)>,
+    ) -> Option<(u64, u64)> {
+        if self.panel_addr == 0 {
+            self.camera_pan_addr = None;
+            self.camera_dirty_addr = None;
             return None;
         }
-        if watched.is_empty() || self.node_handles.is_empty() {
-            return Some(Vec::new());
+        const MAX_CAM_ABS: f32 = 10_000.0 * GRID_TO_CAM_SCALE;
+        let check_cam = |pos_addr: u64, hint: Option<(f32, f32)>| -> bool {
+            let Some((cx, cy)) = mem.read_f32_pair(pos_addr) else {
+                return false;
+            };
+            if cx.abs() > MAX_CAM_ABS || cy.abs() > MAX_CAM_ABS {
+                return false;
+            }
+            if let Some((hx, hy)) = hint {
+                let gx = cx / GRID_TO_CAM_SCALE;
+                let gy = cy / GRID_TO_CAM_SCALE;
+                if (gx - hx).hypot(gy - hy) > 85.0 {
+                    return false;
+                }
+            }
+            true
+        };
+
+        if let (Some(pos), Some(dirty)) = (self.camera_pan_addr, self.camera_dirty_addr) {
+            if check_cam(pos, visible_grid_hint) {
+                return Some((pos, dirty));
+            }
+            self.camera_pan_addr = None;
+            self.camera_dirty_addr = None;
         }
-        let sw = rect.w as f32;
-        let sh = rect.h as f32;
-        let mut out = Vec::new();
-        let mut g = [0u8; 8];
-        for &(el, gx, gy, wx, wy) in &self.node_handles {
-            if !watched.contains(&(gx, gy)) {
-                continue;
+
+        // 优先直接查 AtlasPanel + 0x318，同时兼容容器子指针 +0x3E8 与父节点防御性兜底
+        let mut roots = Vec::with_capacity(3);
+        roots.push(self.panel_addr);
+        if let Some(sub) = mem.read_ptr(self.panel_addr + CONTAINER_PANEL_OFF) {
+            if sub != self.panel_addr {
+                roots.push(sub);
             }
-            if !mem.read_bytes(el + NODE_GRID_X_OFF, &mut g) {
-                continue;
+        }
+        if let Some(par) = mem.read_ptr(self.panel_addr + UI_PARENT_OFF) {
+            if par != self.panel_addr {
+                roots.push(par);
             }
-            let rgx = i32::from_le_bytes(g[0..4].try_into().unwrap());
-            let rgy = i32::from_le_bytes(g[4..8].try_into().unwrap());
-            if rgx != gx || rgy != gy {
-                continue;
-            }
-            let Some((sx, sy)) = project_ui_center(mem, el, sw, sh) else {
+        }
+
+        for root in roots {
+            let Some(scene) = mem.read_ptr(root + PANEL_SCENE_OFF) else {
                 continue;
             };
-            if sx < -40.0 || sx > sw + 40.0 || sy < -40.0 || sy > sh + 40.0 {
+            let Some(cam_obj) = mem.read_ptr(scene + SCENE_CAM_OBJ_OFF) else {
+                continue;
+            };
+            let Some(cam_state) = mem.read_ptr(cam_obj + CAM_OBJ_STATE_OFF) else {
+                continue;
+            };
+            let pos_addr = cam_state + CAM_POS_X_OFF;
+            let dirty_addr = cam_state + CAM_DIRTY_OFF;
+            let z_ok = mem
+                .read_f32(cam_state + CAM_POS_Z_OFF)
+                .map(|z| z.abs() <= 500_000.0)
+                .unwrap_or(false);
+            if !z_ok || !check_cam(pos_addr, visible_grid_hint) {
                 continue;
             }
-            // 与仿射预测偏差过大（> 半屏）视为相机背面透视翻转，直接过滤
-            if let Some(af) = self.last_affine {
-                let (px, py) = af.world_to_screen(wx, wy);
-                if (px - sx).hypot(py - sy) > sw.max(sh) * 0.48 {
+            // 无可见节点提示（例如位于纯黑空洞上方）时，额外核验 WorldMapScene 场景类型为异界 (0x23)
+            if visible_grid_hint.is_none() {
+                let atlas_scene = mem
+                    .read_ptr(scene + SCENE_TYPE_HOLDER_OFF)
+                    .and_then(|h| mem.read_u32(h + SCENE_TYPE_ID_OFF))
+                    .map(|t| t == SCENE_TYPE_ATLAS)
+                    .unwrap_or(false);
+                if !atlas_scene && root != self.panel_addr {
                     continue;
                 }
             }
-            out.push((gx, gy, sx, sy));
+            self.camera_pan_addr = Some(pos_addr);
+            self.camera_dirty_addr = Some(dirty_addr);
+            return Some((pos_addr, dirty_addr));
         }
-        Some(out)
+        None
+    }
+
+    /// 纯只读读取 PoE2 3D 异界相机的实时精确网格坐标 (gx, gy)，即使镜头悬停在无节点的黑色空洞上方也精确可用。
+    pub fn read_camera_grid(&mut self, mem: &ProcessMem) -> Option<(f32, f32)> {
+        let (pos_addr, _) = self.resolve_camera_addrs(mem, None)?;
+        let (cx, cy) = mem.read_f32_pair(pos_addr)?;
+        Some((cx / GRID_TO_CAM_SCALE, cy / GRID_TO_CAM_SCALE))
     }
 
     /// 跨区跳转专用轻量视口采样：
@@ -390,7 +469,25 @@ impl AtlasScanner {
         if let Some(af) = affine {
             self.last_affine = Some(af);
         }
-        let viewport = affine.and_then(|af| compute_viewport_from_affine(af, rect));
+        let affine_vp = affine.and_then(|af| compute_viewport_from_affine(af, rect));
+        if let Some(vp) = &affine_vp {
+            self.last_world_size = (vp.world_w, vp.world_h);
+        }
+        let hint = affine_vp.as_ref().map(|vp| world_to_grid_f32(vp.center_x, vp.center_y));
+        let _ = self.resolve_camera_addrs(mem, hint);
+        let viewport = affine_vp.or_else(|| {
+            let (cgx, cgy) = self.read_camera_grid(mem)?;
+            let (cx, cy) = grid_to_world_f32(cgx, cgy);
+            Some(ViewportInfo {
+                center_x: cx,
+                center_y: cy,
+                world_w: self.last_world_size.0,
+                world_h: self.last_world_size.1,
+                screen_w: rect.w,
+                screen_h: rect.h,
+                affine: self.last_affine,
+            })
+        });
         FastViewportSample {
             atlas_open: true,
             viewport,
@@ -430,6 +527,10 @@ impl AtlasScanner {
 
         if !cached_ok {
             if let Some((panel, off)) = find_atlas_panel(mem, self.ui_root, self.edges_offset, &mut self.name_cache) {
+                if self.panel_addr != panel {
+                    self.camera_pan_addr = None;
+                    self.camera_dirty_addr = None;
+                }
                 self.panel_addr = panel;
                 self.edges_offset = off;
                 self.name_cache.clear();
@@ -504,7 +605,29 @@ impl AtlasScanner {
         if let Some(af) = affine {
             self.last_affine = Some(af);
         }
-        let viewport = affine.and_then(|af| compute_viewport_from_affine(af, rect));
+        let affine_vp = affine.and_then(|af| compute_viewport_from_affine(af, rect));
+        if let Some(vp) = &affine_vp {
+            self.last_world_size = (vp.world_w, vp.world_h);
+        }
+        // 同步解析 3D WorldMap 相机坐标，无可见节点（悬停黑色空洞）时依然精准驱动小地图视口框
+        let visible_grid_hint = affine_vp
+            .as_ref()
+            .map(|vp| world_to_grid_f32(vp.center_x, vp.center_y))
+            .or_else(|| mean_visible_grid(&nodes, rect.w as f32, rect.h as f32));
+        let _ = self.resolve_camera_addrs(mem, visible_grid_hint);
+        let viewport = affine_vp.or_else(|| {
+            let (cgx, cgy) = self.read_camera_grid(mem)?;
+            let (cx, cy) = grid_to_world_f32(cgx, cgy);
+            Some(ViewportInfo {
+                center_x: cx,
+                center_y: cy,
+                world_w: self.last_world_size.0,
+                world_h: self.last_world_size.1,
+                screen_w: rect.w,
+                screen_h: rect.h,
+                affine: self.last_affine,
+            })
+        });
 
         self.last_status = format!("atlas={} nodes / {} edges", nodes.len(), edges.len());
         AtlasFrame {
@@ -1113,6 +1236,7 @@ fn populate_recruits(
     let chosen = cached_idx_off
         .and_then(|o| test_offset(o).map(|(v, _)| (o, v)))
         .or_else(|| test_offset(NODE_RECRUIT_IDX_OFF).map(|(v, _)| (NODE_RECRUIT_IDX_OFF, v)))
+        .or_else(|| test_offset(NODE_RECRUIT_IDX_ALT_OFF).map(|(v, _)| (NODE_RECRUIT_IDX_ALT_OFF, v)))
         .or_else(|| {
             let mut best: Option<(u64, Vec<i32>, usize)> = None;
             for off in 0x358u64..0x560 {
@@ -1225,6 +1349,27 @@ fn compute_viewport_from_affine(af: Affine2D, rect: ClientRectScreen) -> Option<
     })
 }
 
+fn mean_visible_grid(nodes: &[LiveNode], sw: f32, sh: f32) -> Option<(f32, f32)> {
+    let mut sx_sum = 0.0f32;
+    let mut sy_sum = 0.0f32;
+    let mut n = 0usize;
+    for node in nodes {
+        let (Some(sx), Some(sy)) = (node.screen_x, node.screen_y) else {
+            continue;
+        };
+        if sx >= sw * 0.1 && sx <= sw * 0.9 && sy >= sh * 0.1 && sy <= sh * 0.9 {
+            sx_sum += node.grid_x as f32;
+            sy_sum += node.grid_y as f32;
+            n += 1;
+        }
+    }
+    if n >= 2 {
+        Some((sx_sum / n as f32, sy_sum / n as f32))
+    } else {
+        None
+    }
+}
+
 /// 用屏幕核心区可见节点做最小二乘 2D 仿射拟合（并剔除外点重拟合一次），抗 12.15 远处投影翻转干扰。
 pub fn fit_world_to_screen(nodes: &[LiveNode], sw: f32, sh: f32) -> Option<Affine2D> {
     let mut pairs: Vec<(f32, f32, f32, f32)> = Vec::new();
@@ -1327,4 +1472,19 @@ fn mul3(m: &[[f64; 3]; 3], v: &[f64; 3]) -> [f64; 3] {
         m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2],
         m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2],
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grid_world_roundtrip_matches_poe2_origin_and_far_islands() {
+        for &(gx, gy) in &[(8.0f32, 7.0f32), (-90.0, 343.0), (145.5, -210.25), (0.0, 0.0)] {
+            let (wx, wy) = grid_to_world_f32(gx, gy);
+            let (rx, ry) = world_to_grid_f32(wx, wy);
+            assert!((rx - gx).abs() < 1e-4, "gx mismatch: {gx} vs {rx}");
+            assert!((ry - gy).abs() < 1e-4, "gy mismatch: {gy} vs {ry}");
+        }
+    }
 }

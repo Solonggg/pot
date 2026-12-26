@@ -10,8 +10,10 @@ import {
   applyConquerorsBeams,
   collectConquerorsBeamSources,
   CONQ_BEAM_SPECS,
+  CONQ_PIN_HIGHLIGHT_EPK,
   highlightHideoutRewardsDat,
-  highlightTroopTypesDat
+  highlightTroopTypesDat,
+  NAMELESS_HIGHLIGHT_AO
 } from '@main/atlas/conquerors-patch'
 import { decodeUtf16, encodeUtf16Bom } from '@main/fx/transforms'
 import { parseDat, readCellString, readForeignRowId } from '@main/l10n/datc64'
@@ -116,25 +118,21 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(readForeignRowId(nextEgm, 1, 132)).toBe(0)
     expect(readForeignRowId(nextEgm, 2, 132)).toBe(1)
 
-    // PlayerAtlasHideout → 保留原硬币图钉并挂接静默常亮红色过滤器掉落光柱（彻底移除城塞闪电）
+    // PlayerAtlasHideout → 直接替换 FixedMesh 为 4474 高度绯红纯净垂直光柱（保留原硬币颜色，彻底无城塞闪电与音效）
     const hideoutAo = out.additions.find((a) => a.path.endsWith('pot_hideout_hideout_idle.ao'))
     expect(hideoutAo).toBeDefined()
     const hideoutText = decodeUtf16(hideoutAo!.data)
     expect(hideoutText).toContain('MapCoin01_Blue.mat:0')
-    expect(hideoutText).toContain(CONQ_BEAM_SPECS.hideout.aoPath)
-    expect(hideoutText).toContain('attached_object_scale')
-    expect(hideoutText).not.toContain('FarudinCitadelMap_pin_01.fmt')
+    expect(hideoutText).toContain('FarudinCitadelMap_pin_01.fmt')
+    expect(hideoutText).toContain('pot_conq_hideout_lightbeam.mat:0')
+    expect(hideoutText).not.toContain('farudin_midline')
+    expect(hideoutText).not.toContain('SoundEvents')
 
-    const hideoutDrop = out.additions.find((a) => a.path === CONQ_BEAM_SPECS.hideout.aoPath.toLowerCase())
-    expect(hideoutDrop).toBeDefined()
-    const hideoutDropText = decodeUtf16(hideoutDrop!.data)
-    expect(hideoutDropText).toContain('extends "Metadata/Parent"')
-    expect(hideoutDropText).toContain('RedItemdrop.sm')
-    expect(hideoutDropText).toContain('default_animation = "idle"')
-    expect(hideoutDropText).not.toContain('SoundEvents')
-    expect(hideoutDropText).not.toContain('farudin_midline')
+    const hideoutMat = out.additions.find((a) => a.path.endsWith('pot_conq_hideout_lightbeam.mat'))
+    expect(hideoutMat).toBeDefined()
+    expect(decodeUtf16(hideoutMat!.data)).toContain('"Color Look Up RGB"')
 
-    // Conquerors_Endgame_Recruit → 保留原旗帜并追加挂接静默蓝色过滤器掉落光柱（索引顺序不变）
+    // Conquerors_Endgame_Recruit → 保留原旗帜并追加挂接天青纯净垂直光柱（索引顺序不变、无闪电）
     const recruitAo = out.additions.find((a) => a.path.endsWith('pot_recruit_recruit_idle.ao'))
     expect(recruitAo).toBeDefined()
     const recruitText = decodeUtf16(recruitAo!.data)
@@ -142,9 +140,74 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(recruitText).toContain(CONQ_BEAM_SPECS.recruit.aoPath)
     expect(recruitText.indexOf('Metadata/Banner.ao')).toBeLessThan(recruitText.indexOf(CONQ_BEAM_SPECS.recruit.aoPath))
 
-    const recruitDrop = out.additions.find((a) => a.path === CONQ_BEAM_SPECS.recruit.aoPath.toLowerCase())
-    expect(recruitDrop).toBeDefined()
-    expect(decodeUtf16(recruitDrop!.data)).toContain('BlueItemdrop.sm')
+    const recruitBeam = out.additions.find((a) => a.path === CONQ_BEAM_SPECS.recruit.aoPath.toLowerCase())
+    expect(recruitBeam).toBeDefined()
+    expect(decodeUtf16(recruitBeam!.data)).toContain('pot_conq_recruit_lightbeam.mat:0')
+    expect(decodeUtf16(recruitBeam!.data)).not.toContain('farudin_midline')
+  })
+
+  it('开启原生高亮时自动升级 EndgameMapPins +0x58 HighlightEPK 为官方 WorldMap 3D 光柱且不铺满普通招募点', () => {
+    const PINS_WITH_HL = buildDat(
+      2,
+      200,
+      [
+        { offset: 0, values: ['PlayerAtlasHideout', 'Conquerors_Recruit'] },
+        {
+          offset: 0x58,
+          values: [
+            'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/epk/pin_highlight_small.epk',
+            'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/epk/pin_highlight_small.epk'
+          ]
+        }
+      ],
+      [
+        { offset: 8, values: [0, 2] },
+        { offset: 24, values: [0, 2] },
+        { offset: 40, values: [0, 2] },
+        { offset: 56, values: [0, 2] },
+        { offset: 72, values: [1, 3] }
+      ]
+    )
+    const cfg = {
+      hideoutBeam: true,
+      recruitBeam: false,
+      highlightRewards: false,
+      highlightTroops: true,
+      starredTroops: ['Vampire/ExecratusSpear'],
+      watchRewardIds: [],
+      muteRewardIds: []
+    }
+    const src = collectConquerorsBeamSources(EGM, WA_EN, PINS_WITH_HL, MISC, cfg)
+    expect(src.byKind.hideout).toEqual([0])
+    expect(src.byKind.recruit).toBeUndefined()
+
+    const out = applyConquerorsBeams({
+      pinsBuf: PINS_WITH_HL,
+      miscBuf: MISC,
+      egmLocBuf: EGM,
+      egmEnBuf: null,
+      waEnBuf: WA_EN,
+      byKind: src.byKind,
+      readAsset: (p) => (p.endsWith('.mat') ? MAT : AO_COIN),
+      enableHighlightEpk: true
+    })
+
+    const nextPins = parseDat(out.pins)
+    const nextEgm = parseDat(out.egmLoc)
+    // 仅藏身处追加常驻绯红柱图钉行（row 2），招募据点（egm row 2）绝不被铺满常驻光柱
+    expect(nextPins.rowCount).toBe(3)
+    expect(readForeignRowId(nextEgm, 1, 60)).toBe(2)
+    expect(readForeignRowId(nextEgm, 2, 60)).toBe(1)
+
+    // HighlightEPK (+0x58) 全部升级为官方 WorldMap 3D 光柱 EPK
+    const hlCol = { name: 'HighlightEPK', offset: 0x58 }
+    expect(readCellString(nextPins, 0, hlCol)).toBe(CONQ_PIN_HIGHLIGHT_EPK)
+    expect(readCellString(nextPins, 2, hlCol)).toBe(CONQ_PIN_HIGHLIGHT_EPK)
+    expect(readCellString(nextPins, 1, hlCol)).toBe(CONQ_PIN_HIGHLIGHT_EPK)
+
+    const hlEpk = out.additions.find((a) => a.path === CONQ_PIN_HIGHLIGHT_EPK.toLowerCase())
+    expect(hlEpk).toBeDefined()
+    expect(decodeUtf16(hlEpk!.data)).toContain(NAMELESS_HIGHLIGHT_AO)
   })
 
   it('高价值藏身处奖励按 T0/T1/自定义关注/屏蔽正确着色且幂等', () => {

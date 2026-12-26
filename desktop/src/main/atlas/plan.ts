@@ -101,6 +101,7 @@ export async function buildAtlasPlan(
   const conq = normalizeConquerorsPatch(config.conquerors)
   const doConq = conquerorsPatchEnabled(conq)
   const doConqBeams = conq.hideoutBeam || conq.recruitBeam
+  const doConqHighlight = doConqBeams || conq.highlightTroops
 
   if (marks.length === 0 && !doRumours && !doMaps && !doExp && !doConq) {
     return { plan: { replacements, additions }, warnings }
@@ -126,7 +127,7 @@ export async function buildAtlasPlan(
   const paths: string[] = []
   if (marks.length) paths.push(CSD_PATHS.tablet, CSD_PATHS.map, CSD_PATHS.global)
   if (doRumours) paths.push(rt.egmLoc, rt.waEn, rt.waLoc)
-  if (doMaps || doConqBeams) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
+  if (doMaps || doConqHighlight) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
   if (conq.highlightRewards) paths.push(ct.rewardsEn, ct.rewardsLoc)
   if (conq.highlightTroops) paths.push(ct.troopsEn, ct.troopsLoc)
   if (doExpCsd) paths.push(EXPEDITION_CSD_PATHS.main, EXPEDITION_CSD_PATHS.special)
@@ -248,20 +249,23 @@ export async function buildAtlasPlan(
     }
   }
 
-  // ---- 征服者 1.0 零内存兜底：玩家藏身处（锻金）与招募据点（天青）静态 3D 光柱 ----
-  if (doConqBeams) {
+  // ---- 征服者 1.0 游戏原生 3D 垂直光柱（玩家藏身处实机验证绯红柱 + HighlightEPK 官方 WorldMap 高亮柱） ----
+  if (doConqHighlight) {
     try {
       const read = (p: string): Buffer => {
         if (!extracted[p]) throw new Error(`游戏文件缺失 ${p}`)
         return io.readFile(extracted[p])
       }
-      const curPins = pinsOut ?? read(mt.pins)
-      const curMisc = miscOut ?? read(mt.misc)
-      const curEgmEn = egmEnBuf ?? read(mt.egmEn)
-      const waEn = read(mt.waEn)
-      const src = collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, conq, io.datSchema)
-      if (src.extractPaths.length > 0) {
-        const assets = await io.extract(src.extractPaths)
+      const hasPinTables = Boolean(extracted[mt.pins] && extracted[mt.misc] && extracted[mt.egmEn] && extracted[mt.waEn])
+      if (hasPinTables) {
+        const curPins = pinsOut ?? read(mt.pins)
+        const curMisc = miscOut ?? read(mt.misc)
+        const curEgmEn = egmEnBuf ?? read(mt.egmEn)
+        const waEn = read(mt.waEn)
+        const src = doConqBeams
+          ? collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, conq, io.datSchema)
+          : { byKind: {}, extractPaths: [] }
+        const assets = src.extractPaths.length > 0 ? await io.extract(src.extractPaths) : {}
         const readAsset = (p: string): Buffer => {
           if (!assets[p]) throw new Error(`游戏文件缺失 ${p}`)
           return io.readFile(assets[p])
@@ -274,17 +278,21 @@ export async function buildAtlasPlan(
           waEnBuf: waEn,
           byKind: src.byKind,
           readAsset,
+          enableHighlightEpk: doConqHighlight,
           schema: io.datSchema
         })
-        pinsOut = out.pins
-        miscOut = out.misc
-        egmLoc = out.egmLoc
-        if (out.egmEn) egmEnBuf = out.egmEn
-        for (const x of out.additions) {
-          additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'conq.ao', x.data) })
+        if (out.additions.length > 0) {
+          const baseEgmLoc = egmLoc ?? read(mt.egmLoc)
+          if (Buffer.compare(out.pins, curPins) !== 0) pinsOut = out.pins
+          if (Buffer.compare(out.misc, curMisc) !== 0) miscOut = out.misc
+          if (Buffer.compare(out.egmLoc, baseEgmLoc) !== 0) egmLoc = out.egmLoc
+          if (out.egmEn && Buffer.compare(out.egmEn, curEgmEn) !== 0) egmEnBuf = out.egmEn
+          for (const x of out.additions) {
+            additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'conq.ao', x.data) })
+          }
         }
-        // 玩法区覆盖图钉置空，确保藏身处/招募据点的原生 3D 光柱在攻防/玩法区内不被覆盖
-        if (!clearedLeagueAtlas && extracted[mt.atlas]) {
+        // 玩法区覆盖图钉置空，确保藏身处的原生 3D 垂直光柱在攻防/玩法区内不被覆盖
+        if (doConqBeams && !clearedLeagueAtlas && extracted[mt.atlas]) {
           const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins), io.datSchema)
           if (atlas) {
             replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
@@ -293,7 +301,7 @@ export async function buildAtlasPlan(
         }
       }
     } catch (e) {
-      warnings.push(`已跳过征服者静态光柱：${e instanceof Error ? e.message : String(e)}`)
+      warnings.push(`已跳过征服者原生 3D 光柱：${e instanceof Error ? e.message : String(e)}`)
     }
   }
 

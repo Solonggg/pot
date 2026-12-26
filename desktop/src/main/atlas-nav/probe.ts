@@ -13,7 +13,6 @@ import {
   type AtlasJumpMode,
   type AtlasJumpState,
   type AtlasNodeRecord,
-  type AtlasPinStreamFrame,
   type AtlasViewport
 } from '@shared/atlas-nav'
 
@@ -49,7 +48,6 @@ export interface ProbeJumpEvent {
 export interface AtlasProbeCallbacks {
   onStatus(ev: ProbeStatusEvent): void
   onFrame(ev: ProbeFrameEvent): void
-  onPins(ev: AtlasPinStreamFrame): void
   onJump(ev: ProbeJumpEvent): void
   onExit(err: string | null): void
 }
@@ -186,10 +184,6 @@ export class AtlasProbeClient {
     this.send({ cmd: 'abort_jump' })
   }
 
-  sendWatchPins(grids: [number, number][]): void {
-    this.send({ cmd: 'watch_pins', grids })
-  }
-
   private send(payload: Record<string, unknown>): void {
     if (!this.child || this.child.killed) return
     try {
@@ -228,21 +222,6 @@ export class AtlasProbeClient {
         state,
         message: typeof obj.message === 'string' ? obj.message : ''
       })
-      return
-    }
-    if (type === 'pins') {
-      const sw = Number(obj.sw) || 0
-      const sh = Number(obj.sh) || 0
-      const raw = Array.isArray(obj.pins) ? (obj.pins as unknown[]) : []
-      const pins: Record<string, [number, number]> = {}
-      for (const item of raw) {
-        if (!Array.isArray(item) || item.length !== 4) continue
-        const [gx, gy, sx, sy] = item.map(Number)
-        if ([gx, gy, sx, sy].every(Number.isFinite)) {
-          pins[gridKey(gx, gy)] = [sx, sy]
-        }
-      }
-      if (sw > 0 && sh > 0) this.cb.onPins({ sw, sh, pins })
       return
     }
     if (type === 'frame') {

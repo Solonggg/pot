@@ -123,11 +123,11 @@ describe('AtlasMarksView', () => {
 
     // 切到小地图与跳转分段并切换跳转模式显示风险提示
     fireEvent.click(screen.getByRole('button', { name: '小地图与跳转' }))
-    fireEvent.click(screen.getByRole('button', { name: '极速直写相机' }))
+    fireEvent.click(screen.getByRole('button', { name: '标签式镜头直跳' }))
     expect(onSave).toHaveBeenCalled()
     expect(onSave.mock.calls.at(-1)?.[0].atlasNav?.jumpMode).toBe('camera-write')
 
-    // 切到原生光柱与着色并开启藏身处掉落光柱，确认同步写入 atlasMarks.conquerors 且不给全部招募点加静态光柱
+    // 切到原生光柱与着色并开启藏身处掉落光柱，确认同步写入 atlasMarks.conquerors 且不渲染 2D 贴图光柱开关
     fireEvent.click(screen.getByRole('button', { name: '原生光柱与着色' }))
     const sw = screen.getByRole('switch', { name: /玩家藏身处.*原生 3D 掉落光柱/ })
     fireEvent.click(sw)
@@ -135,6 +135,7 @@ describe('AtlasMarksView', () => {
     expect(lastSaved?.atlasNav?.staticFallback.hideoutBeam).toBe(true)
     expect(lastSaved?.atlasMarks?.conquerors?.hideoutBeam).toBe(true)
     expect(lastSaved?.atlasMarks?.conquerors?.recruitBeam).toBe(false)
-    expect(screen.getByRole('switch', { name: /仅高价值目标.*锁钉掉落光柱/ })).toBeTruthy()
+    expect(screen.queryByRole('switch', { name: /锁钉掉落光柱/ })).toBeNull()
+    expect(screen.getByRole('switch', { name: /已关注招募兵种着色/ })).toBeTruthy()
   })
 })

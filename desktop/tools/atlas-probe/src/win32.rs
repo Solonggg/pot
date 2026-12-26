@@ -35,8 +35,9 @@ const SM_YVIRTUALSCREEN: i32 = 77;
 const SM_CXVIRTUALSCREEN: i32 = 78;
 const SM_CYVIRTUALSCREEN: i32 = 79;
 
-pub const VK_ESCAPE: i32 = 0x1B;
+pub const VK_LBUTTON: i32 = 0x01;
 pub const VK_RBUTTON: i32 = 0x02;
+pub const VK_ESCAPE: i32 = 0x1B;
 
 #[repr(C)]
 struct ProcessEntry32W {
@@ -263,6 +264,42 @@ impl ProcessMem {
         }
     }
 
+    pub fn read_u32(&self, addr: u64) -> Option<u32> {
+        let mut b = [0u8; 4];
+        if self.read_bytes(addr, &mut b) {
+            Some(u32::from_le_bytes(b))
+        } else {
+            None
+        }
+    }
+
+    pub fn read_f32(&self, addr: u64) -> Option<f32> {
+        let mut b = [0u8; 4];
+        if !self.read_bytes(addr, &mut b) {
+            return None;
+        }
+        let v = f32::from_le_bytes(b);
+        if v.is_finite() { Some(v) } else { None }
+    }
+
+    pub fn write_u32(&self, addr: u64, val: u32) -> bool {
+        if !self.allow_write || addr < 0x10000 {
+            return false;
+        }
+        let b = val.to_le_bytes();
+        let mut wrote: usize = 0;
+        let ok = unsafe {
+            WriteProcessMemory(
+                self.handle,
+                addr as *mut c_void,
+                b.as_ptr() as *const c_void,
+                b.len(),
+                &mut wrote,
+            )
+        };
+        ok != 0 && wrote == b.len()
+    }
+
     pub fn write_f32_pair(&self, addr: u64, x: f32, y: f32) -> bool {
         if !self.allow_write || !x.is_finite() || !y.is_finite() || addr < 0x10000 {
             return false;
@@ -477,6 +514,21 @@ pub fn is_window_foreground(hwnd: Hwnd) -> bool {
     unsafe { GetForegroundWindow() == hwnd }
 }
 
+pub fn is_left_mouse_down() -> bool {
+    unsafe { (GetAsyncKeyState(VK_LBUTTON) as u16 & 0x8000) != 0 }
+}
+
+/// 等待用户松开物理鼠标左键（防止点击 HUD 按钮的抬键事件渗入游戏窗口或打断拖拽）。
+pub fn wait_left_mouse_up(max_ms: u64) {
+    let rounds = (max_ms / 10).max(1);
+    for _ in 0..rounds {
+        if !is_left_mouse_down() {
+            return;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+}
+
 pub fn is_escape_down() -> bool {
     unsafe { (GetAsyncKeyState(VK_ESCAPE) as u16 & 0x8000) != 0 }
 }
@@ -525,17 +577,17 @@ fn send_mouse(sx: i32, sy: i32, flags: u32) {
 /// 在游戏中央安全区执行单段平滑左键拖拽（从 (x0, y0) 拖到 (x1, y1)）。
 /// 任何一步检测到 Esc、右键或用户手动抢移鼠标即立刻抬起左键并返回 false。
 pub fn drag_stroke(x0: i32, y0: i32, x1: i32, y1: i32, steps: usize) -> bool {
-    let n = steps.clamp(5, 16);
+    let n = steps.clamp(10, 18);
     if is_escape_down() || is_right_mouse_down() {
         return false;
     }
     send_mouse(x0, y0, MOUSEEVENTF_MOVE);
-    thread::sleep(Duration::from_millis(12));
+    thread::sleep(Duration::from_millis(16));
     if is_escape_down() || is_right_mouse_down() {
         return false;
     }
     send_mouse(x0, y0, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTDOWN);
-    thread::sleep(Duration::from_millis(14));
+    thread::sleep(Duration::from_millis(24));
     let mut last_x = x0;
     let mut last_y = y0;
     for i in 1..=n {
@@ -558,10 +610,10 @@ pub fn drag_stroke(x0: i32, y0: i32, x1: i32, y1: i32, steps: usize) -> bool {
         send_mouse(cx, cy, MOUSEEVENTF_MOVE);
         last_x = cx;
         last_y = cy;
-        thread::sleep(Duration::from_millis(6));
+        thread::sleep(Duration::from_millis(10));
     }
-    thread::sleep(Duration::from_millis(8));
+    thread::sleep(Duration::from_millis(22));
     send_mouse(x1, y1, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
-    thread::sleep(Duration::from_millis(24));
+    thread::sleep(Duration::from_millis(45));
     true
 }

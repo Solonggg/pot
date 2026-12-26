@@ -58,7 +58,7 @@ function syncNavAndMarks(
       conquerors: {
         ...curConq,
         hideoutBeam: nextNav.staticFallback.hideoutBeam,
-        // 方案 1：招募前哨仅对已关注/搜索命中的高价值点加锁钉光柱，绝不给全部 677 个招募点加静态特效
+        // 绝不给全部 677 个普通招募据点挂常驻静态光柱，仅升级招募图钉的原生 3D HighlightEPK
         recruitBeam: false,
         highlightRewards: nextNav.staticFallback.highlightRewards,
         highlightTroops: nextNav.staticFallback.highlightTroops,
@@ -504,11 +504,6 @@ export function AtlasNavPanel({
             checked={config.staticFallback.hideoutBeam}
             onChange={(v) => updateFallback({ hideoutBeam: v, recruitBeam: false })}
             label={t('atlasNav.fallback.hideoutBeam')}
-          />
-          <Switch
-            checked={config.showBeams}
-            onChange={(v) => updateNav({ showBeams: v })}
-            label={t('atlasNav.fallback.highValuePins')}
           />
           <Switch
             checked={config.staticFallback.highlightRewards}

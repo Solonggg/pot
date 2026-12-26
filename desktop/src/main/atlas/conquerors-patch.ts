@@ -1,13 +1,15 @@
 /**
- * PoE2 1.0 征服者异界原生 3D 掉落光柱与文本着色补丁（方案 1 + A · 过滤器掉落光柱）：
- *   1. 为 PlayerAtlasHideout（全异界仅 ~3 个玩家藏身处）挂接游戏原生红色过滤器掉落光柱
- *      （RedItemdrop.sm + red/loop_mid.pet，去音效、常亮 idle 循环，彻底移除城塞闪电）；
- *      若显式启用 recruitBeam 则挂接蓝色掉落光柱（BlueItemdrop.sm + blue/loop_mid.pet）；
- *      通过复用 endgamemappins / miscanimated 追加独立光柱图钉行（保留原图钉底座，完成态自动消失）。
- *   2. 在客户端语言版 endgameplayerhideoutrewards.datc64 给 T0/T1 高价值奖励注入 <rgb(...)> 醒目前缀；
- *   3. 在客户端语言版 conquerorstrooptypes.datc64 给收藏兵种（基础/老兵/精英全品级）注入 <rgb(...)> 醒目前缀。
+ * PoE2 1.0 征服者异界游戏原生 3D 光柱与文本着色补丁（100% 实机验证 FixedMesh 光柱 + 官方 WorldMap HighlightEPK）：
+ *   1. PlayerAtlasHideout（全异界仅 ~1–5 个玩家藏身处）：
+ *      直接替换图钉 FixedMesh 为 WorldMap 原生 4474 高度垂直光柱网格（FarudinCitadelMap_pin_01.fmt，保留原硬币各状态材质），
+ *      复用 maps.ts 实机验证的 tintBeamMat 渲染绯红 HDR 垂直光柱（[1.0, 0.12, 0.24]，彻底剥离城塞闪电 farudin_midline.ao 与音效），
+ *      未到达/可到达/选中/失败全状态清晰可见，完成后自动恢复普通完成硬币。
+ *   2. EndgameMapPins +0x58（HighlightEPK）：
+ *      升级 PlayerAtlasHideout 与 Conquerors_Recruit 的原生 3D 搜索高亮 EPK，挂载 PoE2 官方 WorldMap 垂直光柱
+ *      RiteOfTheNamelessNodeHighlight_small.ao（Scale 5.17 + Camera Distance Bias 650，绝不铺满 677 个普通招募据点）。
+ *   3. 客户端语言版 endgameplayerhideoutrewards.datc64：T0/T1 高价值奖励注入 <rgb(...)> 醒目前缀；
+ *   4. 客户端语言版 conquerorstrooptypes.datc64：收藏兵种（基础/老兵/精英全品级）注入 <rgb(...)> 醒目前缀。
  *
- * 所有列偏移与 3D 掉落光柱资产均基于 PoE2 1.0 实机 Bundles2 验证，改写前做行宽与金丝雀校验。
  * author: wangjie
  */
 import type { ConquerorsStaticPatchConfig } from '@shared/atlas-marks'
@@ -27,7 +29,7 @@ import {
 } from '../l10n/datc64'
 import { assertDatTableCanary, schemaColOffset } from '../l10n/dat-schema'
 import { decodeUtf16, encodeUtf16Bom } from '../fx/transforms'
-import { EGM_CORRUPTED_PIN, EGM_MAP_PIN } from './maps'
+import { BEAM_MATS, EGM_CORRUPTED_PIN, EGM_MAP_PIN, tintBeamMat } from './maps'
 import { EGM_AREA_OFFSET, WA_ID_COL } from './rumours'
 
 export const CONQ_HIDEOUT_AREA_ID = 'PlayerAtlasHideout'
@@ -55,33 +57,49 @@ export const DEFAULT_T1_HIDEOUT_IDS = new Set([
   'Ingenuity'
 ])
 
-const DROP_RIG_AMD = 'Art/Models/Effects/enviro_effects/misc/item_filter_drop/rig.amd'
-const DROP_RIG_AST = 'Art/Models/Effects/enviro_effects/misc/item_filter_drop/rig.ast'
+const TEX = 'Art/Models/Terrain/WorldMap/Maps/Textures/'
+const BEAM_MESH = 'Art/Models/Terrain/WorldMap/Maps/Decorations/CitadelPins/FarudinCitadelMap_pin_01.fmt'
+const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
+
+/** 官方 WorldMap 3D 高亮光柱（RiteOfTheNamelessNodeHighlight_small.ao + 原生高亮底圈，零自造着色器风险）。 */
+const HIGHLIGHT_SMALL_MAT =
+  'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/mat/world_map_pin_highlight_small.mat'
+export const NAMELESS_HIGHLIGHT_AO =
+  'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/RiteOfTheNamelessNodeHighlight_small.ao'
+export const CONQ_PIN_HIGHLIGHT_EPK =
+  'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/epk/pot_conq_pin_highlight.epk'
 
 export const CONQ_BEAM_SPECS = {
   hideout: {
     areaId: CONQ_HIDEOUT_AREA_ID,
+    pinIdMatch: 'PlayerAtlasHideout',
     prefix: 'PotConqHideout',
-    aoPath: 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_conq_hideout_dropbeam.ao',
-    // 方案 A · 游戏原生红色过滤器掉落光柱（细长锐利 + 底部涟漪环，无城塞闪电、无音效）
-    skin: 'Art/Models/Effects/enviro_effects/misc/item_filter_drop/RedItemdrop.sm',
-    pet: 'Metadata/Particles/enviro_effects/misc/itemFilter_drop/red/loop_mid.pet',
-    scale: '1.35 1.35 1.6'
+    aoPath: 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_conq_hideout_beam.ao',
+    // T0 绯红垂直 3D 光柱（实机验证 HDR 亮度，无城塞闪电、无音效）
+    color: [1.0, 0.12, 0.24] as [number, number, number],
+    mats: [
+      { source: BEAM_MATS[0].source, target: `${TEX}pot_conq_hideout_lightbeam.mat` },
+      { source: BEAM_MATS[1].source, target: `${TEX}pot_conq_hideout_lightbeam_secondary.mat` }
+    ]
   },
   recruit: {
     areaId: CONQ_RECRUIT_AREA_ID,
+    pinIdMatch: 'Conquerors_Recruit',
     prefix: 'PotConqRecruit',
-    aoPath: 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_conq_recruit_dropbeam.ao',
-    // 方案 A · 游戏原生蓝色过滤器掉落光柱（细长天青光柱，无城塞闪电、无音效）
-    skin: 'Art/Models/Effects/enviro_effects/misc/item_filter_drop/BlueItemdrop.sm',
-    pet: 'Metadata/Particles/enviro_effects/misc/itemFilter_drop/blue/loop_mid.pet',
-    scale: '1.25 1.25 1.45'
+    aoPath: 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_conq_recruit_beam.ao',
+    // 天青垂直 3D 光柱（仅当显式启用 recruitBeam 时使用；UI 默认关闭绝不铺满 677 个普通据点）
+    color: [0.16, 0.78, 1.0] as [number, number, number],
+    mats: [
+      { source: BEAM_MATS[0].source, target: `${TEX}pot_conq_recruit_lightbeam.mat` },
+      { source: BEAM_MATS[1].source, target: `${TEX}pot_conq_recruit_lightbeam_secondary.mat` }
+    ]
   }
 } as const
 
 export type ConquerorsBeamKind = keyof typeof CONQ_BEAM_SPECS
 
 const PIN_ID_COL: StringColumn = { name: 'Id', offset: 0 }
+const PIN_HIGHLIGHT_EPK_COL: StringColumn = { name: 'HighlightEPK', offset: 0x58 }
 const MISC_ID_COL: StringColumn = { name: 'Id', offset: 0 }
 const MISC_AO_COL: StringColumn = { name: 'AOFile', offset: 8 }
 const MISC_HASH = 40
@@ -110,58 +128,27 @@ export function conquerorsTablePaths(clientLang: string): {
   }
 }
 
-/**
- * 构造游戏原生过滤器掉落光柱 .ao（Style A）：
- * - 基于 PoE2 1.0 官方 ItemFilterDrop 骨架与材质（RedItemdrop.sm / BlueItemdrop.sm + loop_mid.pet）；
- * - 设置 default_animation = "idle" 常亮循环，剥离全部 SoundEvents（零掉落音效）；
- * - 继承 Metadata/Parent 并带 AnimationController，兼容任意静态/动态父图钉绝不空指针闪退。
- */
-export function conquerorsBeamAo(kind: ConquerorsBeamKind): Buffer {
+/** 构造无城塞闪电、无音效的纯净 3D 垂直光柱图钉 .ao（保留原硬币各状态颜色）。 */
+function cleanPillarPinAo(kind: ConquerorsBeamKind, coinMat: string, hideBase = false): Buffer {
   const spec = CONQ_BEAM_SPECS[kind]
+  const meshLines = [
+    `\t\tfixed_mesh = "${BEAM_MESH}"`,
+    `\t\tloftedSurfaceShape9 = "${spec.mats[0].target}:0"`,
+    `\t\tloftedSurfaceShape8 = "${spec.mats[1].target}:0"`,
+    `\t\tloftedSurfaceShape7 = "${spec.mats[0].target}:0"`,
+    `\t\tEGM_MapPin01Shape = "${coinMat}"`
+  ]
+  if (hideBase) meshLines.push(`\t\tMapPinBase07_04Shape = "${TRANSPARENT_MAT}"`)
   return encodeUtf16Bom(
     [
       'version 3',
-      'extends "Metadata/Parent"',
-      '',
-      'AnimationController',
-      '{',
-      `\tmetadata = "${DROP_RIG_AMD}"`,
-      '\tdefault_animation = "idle"',
-      '}',
+      'extends "Metadata/FmtParent"',
       '',
       'client',
       '{',
-      '\tClientAnimationController',
+      '\tFixedMesh',
       '\t{',
-      `\t\tskeleton = "${DROP_RIG_AST}"`,
-      '\t}',
-      '',
-      '\tSkinMesh',
-      '\t{',
-      `\t\tskin = "${spec.skin}"`,
-      '\t}',
-      '',
-      '\tBoneGroups',
-      '\t{',
-      '\t\tbone_group = "mid false mid mid_up"',
-      '\t\tbone_group = "cyl false cyl_01 cyl_02"',
-      '\t}',
-      '',
-      '\tParticleEffects',
-      '\t{',
-      "\t\tanimations = '[",
-      '\t\t\t{',
-      '\t\t\t\t"name": "idle",',
-      '\t\t\t\t"events": [',
-      '\t\t\t\t\t{',
-      '\t\t\t\t\t\t"type": "ParticleEffectEventType",',
-      '\t\t\t\t\t\t"time": 0.0,',
-      `\t\t\t\t\t\t"filename": "${spec.pet}",`,
-      '\t\t\t\t\t\t"bone_group": "mid"',
-      '\t\t\t\t\t}',
-      '\t\t\t\t]',
-      '\t\t\t}',
-      "\t\t]'",
+      ...meshLines,
       '\t}',
       '}',
       ''
@@ -169,16 +156,51 @@ export function conquerorsBeamAo(kind: ConquerorsBeamKind): Buffer {
   )
 }
 
-/**
- * 为图钉 .ao 挂接游戏原生 3D 过滤器掉落光柱：
- * 100% 保留原地图币 / 旗帜图钉模型，在 <root> 追加静默常亮掉落光柱并按世界地图比例缩放。
- */
-export function buildConquerorsPinAo(ao: Buffer, kind: ConquerorsBeamKind): Buffer {
-  const spec = CONQ_BEAM_SPECS[kind]
-  return attachCustomBeacon(ao, spec.aoPath, spec.scale)
+/** 纯垂直光柱附件模型（硬币与底座透明，供无硬币图钉挂接使用；无闪电、无音效）。 */
+export function conquerorsBeamAo(kind: ConquerorsBeamKind): Buffer {
+  return cleanPillarPinAo(kind, TRANSPARENT_MAT, true)
 }
 
-/** 把指定路径的自定义光柱模型追加挂进目标图钉 .ao（幂等，保留原挂件索引顺序与缩进属性）。 */
+/**
+ * 构造升级版 HighlightEPK（EndgameMapPins +0x58）：
+ * 复用官方 world_map_pin_highlight_small.mat 底圈与官方 WorldMap 3D 垂直光柱
+ * RiteOfTheNamelessNodeHighlight_small.ao（原生 3D 引擎直接渲染，零自造着色器风险）。
+ */
+export function conquerorsHighlightEpk(): { path: string; data: Buffer } {
+  const epkText = [
+    'RenderPasses ',
+    '{',
+    '    "passes": [',
+    '        {',
+    '            "is_main": false,',
+    '            "type": "StandAlone",',
+    `            "filename": "${HIGHLIGHT_SMALL_MAT}"`,
+    '        }',
+    '    ]',
+    '}',
+    `AttachedObject "<root>" "${NAMELESS_HIGHLIGHT_AO}"`,
+    ''
+  ].join('\r\n')
+  return {
+    path: CONQ_PIN_HIGHLIGHT_EPK.toLowerCase(),
+    data: encodeUtf16Bom(epkText)
+  }
+}
+
+/**
+ * 为图钉 .ao 施加纯净 3D 垂直光柱：
+ * - 带标准硬币材质（MapCoin01_*）的图钉（如 PlayerAtlasHideout 四态）：直接改写为实机验证的
+ *   4474 高度 FixedMesh 垂直光柱（保留原硬币各状态颜色，彻底无城塞闪电、无音效）；
+ * - 无标准硬币的图钉（如征服者旗帜）：保留原模型，在 <root> 追加纯净光柱模型。
+ */
+export function buildConquerorsPinAo(ao: Buffer, kind: ConquerorsBeamKind): Buffer {
+  const text = decodeUtf16(ao)
+  const coin = text.match(/MapCoin01[^"'\s]*/)
+  if (coin) return cleanPillarPinAo(kind, coin[0])
+  return attachCustomBeacon(ao, CONQ_BEAM_SPECS[kind].aoPath)
+}
+
+/** 把指定路径的自定义光柱模型追加挂进目标图钉 .ao（幂等，保留原挂件索引顺序）。 */
 export function attachCustomBeacon(ao: Buffer, beamAoPath: string, scale?: string): Buffer {
   const text = decodeUtf16(ao)
   if (text.includes(beamAoPath)) return ao
@@ -264,6 +286,9 @@ export function collectConquerorsBeamSources(
     }
     if (pinSet.size > 0) {
       byKind[kind] = [...pinSet]
+      for (const mat of CONQ_BEAM_SPECS[kind].mats) {
+        extractPaths.add(mat.source.toLowerCase())
+      }
       for (const pin of pinSet) {
         for (const col of o.pinStateCols) {
           const src = readForeignRowId(p, pin, col)
@@ -278,7 +303,8 @@ export function collectConquerorsBeamSources(
 }
 
 /**
- * 为藏身处/招募据点追加独立颜色光柱图钉，并改写 endgamemaps（支持与重点地图光柱串联叠加）。
+ * 为藏身处/招募据点追加独立颜色 3D 垂直光柱图钉，并升级 EndgameMapPins +0x58（HighlightEPK），
+ * 改写 endgamemaps（支持与重点地图光柱串联叠加；recruitBeam 关闭时绝不点亮普通招募据点，仅升级其高亮 EPK）。
  */
 export function applyConquerorsBeams(params: {
   pinsBuf: Buffer
@@ -288,6 +314,7 @@ export function applyConquerorsBeams(params: {
   waEnBuf: Buffer
   byKind: Partial<Record<ConquerorsBeamKind, number[]>>
   readAsset: (pathLower: string) => Buffer
+  enableHighlightEpk?: boolean
   schema?: DatSchemaFile | null
 }): {
   pins: Buffer
@@ -307,14 +334,24 @@ export function applyConquerorsBeams(params: {
   for (let r = 0; r < m.rowCount; r++) hashes.add(m.buffer.readUInt32LE(m.fixedStart + r * m.rowLen + o.miscHash))
 
   const additions: { path: string; data: Buffer }[] = []
+  const addedPaths = new Set<string>()
+  const pushAddition = (path: string, data: Buffer): void => {
+    const k = path.toLowerCase()
+    if (addedPaths.has(k)) return
+    addedPaths.add(k)
+    additions.push({ path: k, data })
+  }
   const areaPinRemap = new Map<string, Map<number, number>>()
 
   for (const kind of Object.keys(params.byKind) as ConquerorsBeamKind[]) {
     const sourcePins = params.byKind[kind] ?? []
     if (!sourcePins.length) continue
     const spec = CONQ_BEAM_SPECS[kind]
-    additions.push({ path: spec.aoPath.toLowerCase(), data: conquerorsBeamAo(kind) })
+    for (const mat of spec.mats) {
+      pushAddition(mat.target, tintBeamMat(params.readAsset(mat.source.toLowerCase()), spec.color))
+    }
 
+    let needBeamAo = false
     const newMisc = new Map<number, number>()
     const pinMap = new Map<number, number>()
     const cloneMisc = (src: number): number => {
@@ -323,10 +360,9 @@ export function applyConquerorsBeams(params: {
       const srcAo = readCellString(m, src, o.miscAoCol)
       const file = srcAo.split('/').pop() ?? ''
       const newAo = `${srcAo.slice(0, srcAo.length - file.length)}pot_${kind}_${file}`
-      additions.push({
-        path: newAo.toLowerCase(),
-        data: buildConquerorsPinAo(params.readAsset(srcAo.toLowerCase()), kind)
-      })
+      const built = buildConquerorsPinAo(params.readAsset(srcAo.toLowerCase()), kind)
+      if (decodeUtf16(built).includes(spec.aoPath)) needBeamAo = true
+      pushAddition(newAo, built)
       const id = `${spec.prefix}${readCellString(m, src, o.miscIdCol)}`
       let hash = fnv1a(id)
       while (hashes.has(hash)) hash = (hash + 1) >>> 0
@@ -358,7 +394,30 @@ export function applyConquerorsBeams(params: {
       )
       pinMap.set(pin, target)
     }
+    if (needBeamAo) pushAddition(spec.aoPath, conquerorsBeamAo(kind))
     areaPinRemap.set(spec.areaId, pinMap)
+  }
+
+  // 升级 EndgameMapPins +0x58（HighlightEPK）为官方 WorldMap 3D 垂直光柱高亮（金丝雀校验行宽与 .epk 后缀）
+  if (params.enableHighlightEpk && p.rowLen >= PIN_HIGHLIGHT_EPK_COL.offset + 8) {
+    const hlEdits: CellEdit[] = []
+    for (let r = 0; r < p.rowCount; r++) {
+      const id = readCellString(p, r, o.pinIdCol)
+      const isTarget =
+        id === CONQ_BEAM_SPECS.hideout.pinIdMatch ||
+        id.startsWith(CONQ_BEAM_SPECS.hideout.prefix) ||
+        id === CONQ_BEAM_SPECS.recruit.pinIdMatch ||
+        id.startsWith(CONQ_BEAM_SPECS.recruit.prefix)
+      if (!isTarget) continue
+      const curEpk = readCellString(p, r, PIN_HIGHLIGHT_EPK_COL)
+      if (!curEpk.toLowerCase().endsWith('.epk')) continue
+      hlEdits.push({ row: r, col: PIN_HIGHLIGHT_EPK_COL, newValue: CONQ_PIN_HIGHLIGHT_EPK })
+    }
+    if (hlEdits.length > 0) {
+      p = parseDat(rewriteCells(p, hlEdits))
+      const epk = conquerorsHighlightEpk()
+      pushAddition(epk.path, epk.data)
+    }
   }
 
   const patchEgm = (buf: Buffer): Buffer => {

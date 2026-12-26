@@ -88,8 +88,7 @@ export const IPC = {
   atlasNavClearCache: 'atlasNav:clearCache',
   atlasNavSetDemoMode: 'atlasNav:setDemoMode',
   atlasNavSetInteractive: 'atlasNav:setInteractive',
-  atlasNavState: 'atlasNav:state',
-  atlasNavPins: 'atlasNav:pins'
+  atlasNavState: 'atlasNav:state'
 } as const
 
 /** 图内开荒导航 HUD 状态快照（main 推送给主窗口与 HUD 浮窗）。 */
@@ -196,7 +195,6 @@ import type { TradeQueryRequest } from './craft-solver/workshop/trade-query'
 import type {
   AtlasJumpRequest,
   AtlasNavSnapshot,
-  AtlasPinStreamFrame,
   AtlasSearchMode
 } from './atlas-nav'
 import type {
@@ -355,7 +353,5 @@ export interface PotApi {
     /** 仅游戏内 HUD 调用：鼠标进入/离开交互控件时切换点击穿透 */
     setInteractive(interactive: boolean): void
     onState(cb: (state: AtlasNavSnapshot) => void): () => void
-    /** 30fps 高价值图钉物理像素坐标流（专供方案 1 仅高价值目标锁钉光柱） */
-    onPins(cb: (frame: AtlasPinStreamFrame) => void): () => void
   }
 }

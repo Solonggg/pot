@@ -303,6 +303,7 @@ html.hud-root #root {
 }
 
 .ahud-radar-panel.pos-tl {
+  top: 84px;
   right: auto;
   left: 16px;
 }
@@ -489,7 +490,7 @@ html.hud-root #root {
 .ahud-minimap-dock.corner-br { right: 16px; bottom: 16px; }
 .ahud-minimap-dock.corner-bl { left: 16px; bottom: 16px; }
 .ahud-minimap-dock.corner-tr { right: 16px; top: 14px; }
-.ahud-minimap-dock.corner-tl { left: 16px; top: 14px; }
+.ahud-minimap-dock.corner-tl { left: 16px; top: 84px; }
 
 .an-map-wrap {
   position: relative;
