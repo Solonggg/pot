@@ -2266,6 +2266,124 @@
       },
       "introducedVersion": "1.0.0",
       "sort": 22
+    },
+    {
+      "id": "invoker-temporalis-eviscerate",
+      "slug": "invoker-temporalis-eviscerate",
+      "nameEn": "Invoker Temporalis Eviscerate (AquaMiko)",
+      "nameCn": "唤雷师时空剔骨",
+      "nameTw": "喚雷師時空剔骨",
+      "classCode": "Monk",
+      "ascendancyEn": "Invoker",
+      "ascendancyCn": "唤雷师",
+      "ascendancyTw": "喚雷師",
+      "mainSkill": "Eviscerate",
+      "playstyleTags": [
+        "melee",
+        "attack",
+        "sword",
+        "crit",
+        "trigger",
+        "block",
+        "cooldown",
+        "speed",
+        "pinnacle"
+      ],
+      "damageTypes": [
+        "lightning",
+        "physical",
+        "fire",
+        "cold"
+      ],
+      "defenceLayers": [
+        "es",
+        "block",
+        "recoup",
+        "leech",
+        "curse"
+      ],
+      "summaryEn": "AquaMiko PoE2 1.0 dual-weapon-set Invoker Eviscerate: Set I equips Greentusk + Benevolence so Sandblast + Frenzied Riposte & Sniper's Mark generate infinite Frenzy Charges, while Set II wields a Giant's Blood Greatsword + Svalinn (75% Lucky Block) alongside Temporalis (-2s CD Blink/Dash), 8.4k ES, and Lv 30 Elemental Expression.",
+      "summaryCn": "AquaMiko 1.0 双武器组「时空巨血剔骨」唤雷师：武器组 I 持翠绿獠牙 + 仁善之心，靠流沙冲击（狂怒反击）与狙击印记无限白嫖狂怒球与荣耀；武器组 II 点巨人之血单持高伤双手巨剑 + 斯瓦林（75% 幸运格挡与格挡时施放），搭配时空之肌 -2 秒冷却无 CD 闪现、8,400+ 护盾与 30 级元素表现，速刷与攻坚双拉满。",
+      "summaryTw": "AquaMiko 1.0 雙武器組「時空巨血剔骨」喚雷師：武器組 I 持綠獠牙 + 仁，靠沙暴衝擊（狂亂反擊）與狙擊者印記無限白嫖狂怒球與榮耀；武器組 II 點巨人之血單持高傷宏偉巨劍 + 史瓦林（75% 幸運格擋與格擋時施放），搭配時空之物 -2 秒冷卻無 CD 閃現、8,400+ 護盾與 30 級元素表現，速刷與攻堅雙拉滿。",
+      "mechanics": [
+        {
+          "en": "Set I Greentusk Frenzy Engine: Greentusk makes all main-hand hits count as consuming Parried without removing it, turning Sandblast (Frenzied Riposte + Charge Profusion II + Lunar Bombardment) and Sniper's Mark (50% Glory Helmet mod) into an endless Frenzy Charge generator for Eviscerate",
+          "cn": "武器组 I 翠绿獠牙永动引擎：主手翠绿獠牙让所有击中视作消耗招架且不移除，流沙冲击连狂怒反击 + 能量球激增 II + 月华轰击高频白嫖狂怒球，狙击印记触发头盔 50% 荣耀词缀循环续杯，供给剔骨 10+ 攻速连闪",
+          "tw": "武器組 I 綠獠牙永動引擎：主手綠獠牙讓所有擊中視作消耗招架且不移除，沙暴衝擊連狂亂反擊 + 充能滿盈 II + 月影轟擊高頻白嫖狂怒球，狙擊者印記觸發頭盔 50% 榮耀詞綴循環續杯，供給剔骨 10+ 攻速連閃"
+        },
+        {
+          "en": "Set II Giant's Blood Greatsword + Svalinn: wields a high-DPS Two-Handed Greatsword (socketed 40% Requirements to Int) in one hand with Svalinn (75% Lucky Block + Cast on Block Enfeeble/Firestorm), feeding Lay Siege (+75% damage) while Invoker Sunder my Enemies ignores non-negative elemental resistances on crit",
+          "cn": "武器组 II 巨人之血巨剑 + 斯瓦林：双手巨剑镶嵌 40% 需求转智慧大幅缓解巨人之血三倍属性压力，副手斯瓦林叠满 75% 幸运格挡（吃重重围困 +75% 增伤）并自动格挡时施放衰弱/烈炎风暴，配合唤雷师「所向披靡」暴击无视非负元素抗性",
+          "tw": "武器組 II 巨人之血巨劍 + 史瓦林：宏偉巨劍鑲嵌 40% 需求轉智慧大幅緩解巨人之血三倍屬性壓力，副手史瓦林疊滿 75% 幸運格擋（吃圍城 +75% 增傷）並自動格擋時施放衰弱/烈炎風暴，配合喚雷師「所向披靡」暴擊無視非負元素抗性"
+        },
+        {
+          "en": "Temporalis Zero-CD + Lv 30 Elemental Expression Loop: Temporalis (-2.00s cooldown) removes cooldown on Blink & Rending Dash; +Projectile Skills on Gloves/Amulet push triggered Elemental Expression to Lv 30, which in turn keeps Pursuit III (+35% more Melee Damage) permanently active on Eviscerate",
+          "cn": "时空之肌零冷却 + 30 级元素表现闭环：时空之肌 -2 秒冷却让闪现/撕裂冲刺/印记近乎零 CD，手套与项链堆投射物技能等级将近战暴击触发的元素表现推至 30 级，同时持续触发剔骨上迫近追逐 III 的 35% 额外近战增伤",
+          "tw": "時空之物零冷卻 + 30 級元素表現閉環：時空之物 -2 秒冷卻讓閃現/風切突刺/印記近乎零 CD，手套與項鍊堆投射物技能等級將近戰暴擊觸發的元素表現推至 30 級，同時持續觸發剔骨上追擊 III 的 35% 額外近戰增傷"
+        }
+      ],
+      "avoidMapMods": [
+        {
+          "en": "Monsters take #% reduced Extra Damage from Critical Hits",
+          "cn": "怪物承受的暴击额外伤害降低（直接压低 690% 暴伤与元素表现收益）",
+          "tw": "怪物承受的暴擊額外傷害降低（直接壓低 690% 暴傷與元素表現收益）",
+          "regexEn": "reduced extra damage from critical",
+          "regexTw": "暴擊額外傷害降低"
+        },
+        {
+          "en": "Players have #% less Cooldown Recovery Rate",
+          "cn": "玩家冷却回复率降低（影响闪现、撕裂冲刺与狙击印记手感）",
+          "tw": "玩家冷卻恢復速度降低（影響閃現、風切突刺與狙擊者印記手感）",
+          "regexEn": "less cooldown recovery",
+          "regexTw": "冷卻恢復"
+        },
+        {
+          "en": "Players have #% less Recovery Rate of Life and Energy Shield",
+          "cn": "玩家生命与能量护盾回复率降低",
+          "tw": "玩家生命與能量護盾回復率降低",
+          "regexEn": "less recovery rate",
+          "regexTw": "回復率"
+        },
+        {
+          "en": "Monster Damage Penetrates Elemental Resistances",
+          "cn": "怪物伤害穿透元素抗性",
+          "tw": "怪物傷害穿透元素抗性",
+          "regexEn": "penetrates",
+          "regexTw": "穿透"
+        }
+      ],
+      "filterHints": {
+        "baseClasses": [
+          "Two Hand Swords",
+          "One Hand Swords",
+          "Tower Shields",
+          "Helmets",
+          "Body Armours",
+          "Gloves",
+          "Boots",
+          "Amulets",
+          "Rings"
+        ],
+        "armourDefences": [
+          "es",
+          "armour_es"
+        ],
+        "uniqueNames": [
+          "Greentusk",
+          "Benevolence",
+          "Svalinn",
+          "Temporalis",
+          "Grip of Kulemak",
+          "Kalandra's Touch",
+          "Mageblood",
+          "Split Personality",
+          "Heart of the Well",
+          "Pale Sovereign's Demand",
+          "Undying Hate"
+        ]
+      },
+      "introducedVersion": "1.0.0",
+      "sort": 23
     }
   ],
   "standardEntries": []

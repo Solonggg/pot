@@ -26715,6 +26715,1934 @@
       ],
       "updatedAt": "2026-12-24",
       "sort": 22
+    },
+    {
+      "id": "s10-invoker-temporalis-eviscerate",
+      "archetypeId": "invoker-temporalis-eviscerate",
+      "status": "active",
+      "stageScope": "endgame",
+      "transitionType": "pivot",
+      "ratings": {
+        "starter": 2,
+        "clear": 5,
+        "boss": 5,
+        "tank": 5
+      },
+      "ninjaStats": {
+        "sharePct": 0.1,
+        "charCount": 86,
+        "snapshot": "week2_plus",
+        "verifiedAt": "2026-12-26",
+        "hcViable": false,
+        "ssfViable": false,
+        "leagueSlug": "conquerorsofwraeclast",
+        "classFilter": "Invoker",
+        "skillsFilter": [
+          "Eviscerate"
+        ]
+      },
+      "patchDelta": {
+        "fromVersion": "0.4.0",
+        "summaryEn": "PoE2 1.0 introduces Sword skills (Eviscerate, Sandblast, Rending Dash), Greentusk + Benevolence, and Lineage supports — enabling AquaMiko's dual-weapon-set Giant's Blood Temporalis Invoker.",
+        "summaryCn": "PoE2 1.0 全新剑类技能体系（剔骨、流沙冲击、撕裂冲刺）、翠绿獠牙/仁善之心与血脉辅助宝石共同催生了 AquaMiko 这套双武器组时空巨血唤雷师。",
+        "summaryTw": "PoE2 1.0 全新劍類技能體系（剔骨、沙暴衝擊、風切突刺）、綠獠牙/仁與血脈輔助寶石共同催生了 AquaMiko 這套雙武器組時空巨血喚雷師。",
+        "changes": [
+          {
+            "kind": "new_gem",
+            "en": "New 1.0 Sword skills Eviscerate, Sandblast & Rending Dash plus Frenzied Riposte, Pursuit III and Lineage supports (Uhtred's Rite / Rigwald's Ferocity / Dialla's Desire / Atziri's Communion / Khatal's Rejuvenation)",
+            "cn": "1.0 新增剑技剔骨、流沙冲击与撕裂冲刺，配合狂怒反击、迫近追逐 III 及多颗血脉辅助（乌崔德仪式/瑞佛的凶猛/达拉的渴望/阿兹里的圣礼/卡哈塔的复苏）",
+            "tw": "1.0 新增劍技剔骨、沙暴衝擊與風切突刺，配合狂亂反擊、追擊 III 及多顆血脈輔助（烏特雷的儀式/瑞佛的狂暴/達拉的渴望/阿茲里的共融/卡塔爾的恢復）"
+          },
+          {
+            "kind": "new_item",
+            "en": "Greentusk (Set I main-hand Parried consume engine) + Benevolence paired with Giant's Blood Greatsword + Svalinn (Set II 75% Lucky Block) & Temporalis (-2s CD)",
+            "cn": "武器组 I 翠绿獠牙（主手无限触发消耗招架）+ 仁善之心，联动武器组 II 巨人之血巨剑 + 斯瓦林（75% 幸运格挡）与时空之肌 -2 秒冷却",
+            "tw": "武器組 I 綠獠牙（主手無限觸發消耗招架）+ 仁，連動武器組 II 巨人之血巨劍 + 史瓦林（75% 幸運格擋）與時空之物 -2 秒冷卻"
+          },
+          {
+            "kind": "buff",
+            "en": "Invoker Sunder my Enemies (crits ignore non-negative elemental resistances) + Lv 30 Elemental Expression + Unbound Avatar scale tri-elemental Eviscerate to 4.2M+ DPS",
+            "cn": "唤雷师「所向披靡」暴击无视非负元素抗性，叠加 30 级元素表现与不羁化身，将三元素剔骨输出推上 420 万+ DPS",
+            "tw": "喚雷師「所向披靡」暴擊無視非負元素抗性，疊加 30 級元素表現與無縛化身，將三元素剔骨輸出推上 420 萬+ DPS"
+          }
+        ]
+      },
+      "transitionNoteEn": "Level Monk via Ice Strike or 2H Sword Eviscerate → buy Greentusk + Svalinn + 40%-Req-to-Int Greatsword for Giant's Blood pivot → scale into Temporalis, Grip of Kulemak + Kalandra's Touch, Mageblood & Split Personality.",
+      "transitionNoteCn": "武僧前期可用幽寒打或双手剑剔骨过渡 → 凑齐翠绿獠牙 + 斯瓦林 + 40% 需求转智慧巨剑转巨人之血形态 → 巅峰补齐时空之肌、库勒马克之握 + 卡兰德之触、法师之血与人格分裂。",
+      "transitionNoteTw": "武僧前期可用幽寒打或雙手劍剔骨過渡 → 湊齊綠獠牙 + 史瓦林 + 40% 需求轉智慧巨劍轉巨人之血形態 → 巔峰補齊時空之物、骷髏馬克的掌握 + 卡蘭德之觸、魔血與人格分裂。",
+      "stages": [
+        {
+          "stageKey": "starter",
+          "titleEn": "Early Maps (Pre-Giant's Blood)",
+          "titleCn": "异界初期（巨血前过渡）",
+          "titleTw": "異界初期（巨血前過渡）",
+          "levelRange": "Lv 65–83",
+          "ascendancyOrder": [
+            "I am the Thunder...",
+            "Sunder my Enemies..."
+          ],
+          "keystones": [],
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Eviscerate (Set II Main DPS)",
+              "labelCn": "剔骨（武器组 II 主输出）",
+              "labelTw": "剔骨（武器組 II 主輸出）",
+              "active": "Eviscerate",
+              "supports": [
+                "Elemental Armament II",
+                "Rapid Attacks II",
+                "Execute II",
+                "Elemental Focus"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Sandblast (Set I Frenzy Engine)",
+              "labelCn": "流沙冲击（武器组 I 产狂怒球）",
+              "labelTw": "沙暴衝擊（武器組 I 產狂怒球）",
+              "active": "Sandblast",
+              "supports": [
+                "Frenzied Riposte",
+                "Charge Profusion II",
+                "Expanse",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Rending Dash (Travel & Cull)",
+              "labelCn": "撕裂冲刺（位移斩杀与闪电支配）",
+              "labelTw": "風切突刺（位移斬殺與亢奮）",
+              "active": "Rending Dash",
+              "supports": [
+                "Cooldown Recovery II",
+                "Rapid Attacks II",
+                "Innervate",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Sniper's Mark (Crit Frenzy)",
+              "labelCn": "狙击印记（暴击产球与感电地面）",
+              "labelTw": "狙擊者印記（暴擊產球與感電地面）",
+              "active": "Sniper's Mark",
+              "supports": [
+                "Charge Profusion II",
+                "Cooldown Recovery II",
+                "Efficiency II",
+                "Eternal Mark"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Sword Slash (Rage & Leech)",
+              "labelCn": "剑挥砍（叠怒火与偷取）",
+              "labelTw": "劍刃斬（疊盛怒與偷取）",
+              "active": "Sword Slash",
+              "supports": [
+                "Pure Brutality",
+                "Rage III",
+                "Life Leech I",
+                "Execute II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ice (30 Spirit)",
+              "labelCn": "寒冰之捷（30 精魂清群）",
+              "labelTw": "冰霜之捷（30 精魂清群）",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Elemental Armament II",
+                "Longshot II",
+                "Embitter"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mana Remnants (30 Spirit)",
+              "labelCn": "魔力残片（30 精魂续航）",
+              "labelTw": "魔力痕跡（30 精魂續航）",
+              "active": "Mana Remnants",
+              "supports": [
+                "Abundant Remnants II",
+                "Harmonic Remnants II",
+                "Remnant Potency"
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "Greentusk",
+              "isRequired": false,
+              "noteEn": "Weapon Set I Main Hand (buy ASAP) — makes Sandblast + Frenzied Riposte consume Parried without removing it for instant Frenzy Charges; before buying, feed Eviscerate with Sniper's Mark + Parry",
+              "noteCn": "武器组 I 主手「翠绿獠牙」（尽早入手）· 让流沙冲击 + 狂怒反击每次击中都视作消耗招架产狂怒球；入手前先靠狙击印记与招架供球",
+              "noteTw": "武器組 I 主手「綠獠牙」（儘早入手）· 讓沙暴衝擊 + 狂亂反擊每次擊中都視作消耗招架產狂怒球；入手前先靠狙擊者印記與招架供球"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Two Hand Sword",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3336890334",
+                  "statId": "explicit.stat_3336890334",
+                  "family": "LightningDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Lightning Damage",
+                  "labelCn": "附加 # - # 闪电伤害",
+                  "labelTw": "附加#至#閃電傷害"
+                },
+                {
+                  "modKey": "explicit.stat_2375316951",
+                  "statId": "explicit.stat_2375316951",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_210067635",
+                  "statId": "explicit.stat_210067635",
+                  "family": "IncreasedAttackSpeed",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
+                }
+              ],
+              "noteEn": "Weapon Set II Two-Handed Sword (wielded 2H before Giant's Blood) · High %Phys + Flat Elemental + Crit Chance + Attack Speed",
+              "noteCn": "武器组 II 双手剑（未点巨人之血前先双手持用）· 优先物理%、闪电/火焰点伤、暴击率与攻速",
+              "noteTw": "武器組 II 雙手劍（未點巨人之血前先雙手持用）· 優先物理%、閃電/火焰點傷、暴擊率與攻速"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "itemLevel": 75,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_587431675",
+                  "statId": "explicit.stat_587431675",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_4220027924",
+                  "statId": "explicit.stat_4220027924",
+                  "family": "ColdResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Cold Resistance",
+                  "labelCn": "冰霜抗性 +#%",
+                  "labelTw": "+#%冰冷抗性"
+                }
+              ],
+              "noteEn": "Base: Pure ES Circlet / Tiara · Flat/% Energy Shield, Critical Hit Chance & Resistances",
+              "noteCn": "基底：纯护盾头冠 · 优先生命/高能量护盾、暴击率与补齐抗性",
+              "noteTw": "基底：純護盾頭冠 · 優先高能量護盾、暴擊率與補齊抗性"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "itemLevel": 75,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_3981240776",
+                  "statId": "explicit.stat_3981240776",
+                  "family": "BaseSpirit",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to Spirit",
+                  "labelCn": "+# 精魂",
+                  "labelTw": "+#精魂"
+                },
+                {
+                  "modKey": "explicit.stat_1671376347",
+                  "statId": "explicit.stat_1671376347",
+                  "family": "LightningResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Lightning Resistance",
+                  "labelCn": "闪电抗性 +#%",
+                  "labelTw": "+#%閃電抗性"
+                }
+              ],
+              "noteEn": "Base: Pure ES Robe (or Ghostwrithe budget swap) · High ES + Spirit (to run Herald of Ice + Mana Remnants + Trinity) + Resistances",
+              "noteCn": "基底：纯护盾法袍（低配过渡亦可用暗金「代笔人」）· 优先高护盾、精魂与元素抗性",
+              "noteTw": "基底：純護盾法袍（低配過渡亦可用傳奇「鬧鬼」）· 優先高護盾、精魂與元素抗性"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "itemLevel": 75,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_587431675",
+                  "statId": "explicit.stat_587431675",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_681332047",
+                  "statId": "explicit.stat_681332047",
+                  "family": "IncreasedAttackSpeed",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "#% increased Attack Speed",
+                  "labelCn": "攻击速度提高 #%",
+                  "labelTw": "增加#%攻擊速度"
+                }
+              ],
+              "noteEn": "Base: Pure ES Gloves · Flat/% ES, Critical Hit Chance, Attack Speed or +Melee Skills",
+              "noteCn": "基底：纯护盾手套 · 护盾、暴击率、攻击速度或 +近战技能等级",
+              "noteTw": "基底：純護盾手套 · 護盾、暴擊率、攻擊速度或 +近戰技能等級"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "itemLevel": 75,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_2250533757",
+                  "statId": "explicit.stat_2250533757",
+                  "family": "MovementVelocity",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Movement Speed",
+                  "labelCn": "移动速度提高 #%",
+                  "labelTw": "#% 增加移動速度"
+                },
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_3372524247",
+                  "statId": "explicit.stat_3372524247",
+                  "family": "FireResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Fire Resistance",
+                  "labelCn": "火焰抗性 +#%",
+                  "labelTw": "+#%火焰抗性"
+                }
+              ],
+              "noteEn": "Base: Pure ES Sandals · 25–30% Movement Speed (mandatory before Temporalis Blink) + ES + Resistances",
+              "noteCn": "基底：纯护盾便鞋 · 未穿时空之肌前必带 25–30% 移速 + 护盾 + 抗性",
+              "noteTw": "基底：純護盾便鞋 · 未穿時空之物前必帶 25–30% 移速 + 護盾 + 抗性"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3981240776",
+                  "statId": "explicit.stat_3981240776",
+                  "family": "BaseSpirit",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to Spirit",
+                  "labelCn": "+# 精魂",
+                  "labelTw": "+#精魂"
+                },
+                {
+                  "modKey": "explicit.stat_2482852589",
+                  "statId": "explicit.stat_2482852589",
+                  "family": "EnergyShieldPercent",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "#% increased maximum Energy Shield",
+                  "labelCn": "能量护盾上限提高 #%",
+                  "labelTw": "增加#%最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_9187492",
+                  "statId": "explicit.stat_9187492",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+# to Level of all Melee Skills",
+                  "labelCn": "所有近战技能等级 +#",
+                  "labelTw": "+#全部近戰技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_1379411836",
+                  "statId": "explicit.stat_1379411836",
+                  "family": "AllAttributes",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+# to all Attributes",
+                  "labelCn": "+# 全属性",
+                  "labelTw": "+#點全部能力值"
+                }
+              ],
+              "noteEn": "Base: Solar Amulet (Anoint: Unfettered) · Spirit, %ES, +Melee Skills & All Attributes to cover Sword Str/Dex requirements",
+              "noteCn": "基底：日曜项链（涂油推荐：无拘无束）· 补精魂、护盾%、+近战技能与全属性满足剑类力敏需求",
+              "noteTw": "基底：日耀項鍊（塗油推薦：無束）· 補精魂、護盾%、+近戰技能與全屬性滿足劍類力敏需求"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_1754445556",
+                  "statId": "explicit.stat_1754445556",
+                  "family": "LightningDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Lightning damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础闪电伤害",
+                  "labelTw": "攻擊附加#至#閃電傷害"
+                },
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_4080418644",
+                  "statId": "explicit.stat_4080418644",
+                  "family": "Strength",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+# to Strength",
+                  "labelCn": "+# 力量",
+                  "labelTw": "+#力量"
+                },
+                {
+                  "modKey": "explicit.stat_1671376347",
+                  "statId": "explicit.stat_1671376347",
+                  "family": "LightningResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Lightning Resistance",
+                  "labelCn": "闪电抗性 +#%",
+                  "labelTw": "+#%閃電抗性"
+                }
+              ],
+              "noteEn": "Base: Prismatic / Breach Ring · Flat Lightning + Cold to Attacks, Strength/Dexterity & Elemental Resistances",
+              "noteCn": "基底：三相/裂隙戒指 · 附加闪电与冰霜点伤、补力量/敏捷与元素抗性",
+              "noteTw": "基底：三相/裂痕戒指 · 附加閃電與冰冷點傷、補力量/敏捷與元素抗性"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_1573130764",
+                  "statId": "explicit.stat_1573130764",
+                  "family": "FireDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Fire damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础火焰伤害",
+                  "labelTw": "攻擊附加#至#火焰傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3032590688",
+                  "statId": "explicit.stat_3032590688",
+                  "family": "PhysicalDamage",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "Adds # to # Physical Damage to Attacks",
+                  "labelCn": "攻击附加 # - # 物理伤害",
+                  "labelTw": "攻擊附加#至#物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                },
+                {
+                  "modKey": "explicit.stat_1379411836",
+                  "statId": "explicit.stat_1379411836",
+                  "family": "AllAttributes",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+# to all Attributes",
+                  "labelCn": "+# 全属性",
+                  "labelTw": "+#點全部能力值"
+                }
+              ],
+              "noteEn": "Base: Amethyst / Prismatic Ring · Flat Fire/Phys to Attacks, Chaos Resistance & All Attributes",
+              "noteCn": "基底：紫晶/三相戒指 · 补火焰/物理攻击点伤、混沌抗性与全属性",
+              "noteTw": "基底：紫晶/三相戒指 · 補火焰/物理攻擊點傷、混沌抗性與全屬性"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 75,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 3,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_4080418644",
+                  "statId": "explicit.stat_4080418644",
+                  "family": "Strength",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+# to Strength",
+                  "labelCn": "+# 力量",
+                  "labelTw": "+#力量"
+                },
+                {
+                  "modKey": "explicit.stat_3372524247",
+                  "statId": "explicit.stat_3372524247",
+                  "family": "FireResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Fire Resistance",
+                  "labelCn": "火焰抗性 +#%",
+                  "labelTw": "+#%火焰抗性"
+                },
+                {
+                  "modKey": "explicit.stat_4220027924",
+                  "statId": "explicit.stat_4220027924",
+                  "family": "ColdResistance",
+                  "gen": "suffix",
+                  "tier": 3,
+                  "labelEn": "+#% to Cold Resistance",
+                  "labelCn": "冰霜抗性 +#%",
+                  "labelTw": "+#%冰冷抗性"
+                }
+              ],
+              "noteEn": "Base: Utility / Heavy Belt · Life, Strength & Resistances before Mageblood",
+              "noteCn": "基底：万用/重革腰带 · 补生命、力量与元素抗性，后期升法师之血",
+              "noteTw": "基底：實用/重革腰帶 · 補生命、力量與元素抗性，後期升魔血"
+            }
+          ],
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "movement speed",
+              "energy shield",
+              "critical hit chance",
+              "spirit",
+              "all attributes"
+            ],
+            "labelEn": "Early ES / Sword / Spirit Vendor Regex",
+            "labelCn": "开荒护盾 / 精魂 / 暴击淘货正则",
+            "labelTw": "開荒護盾 / 精魂 / 暴擊淘貨正則"
+          },
+          "notesEn": "Level Monk smoothly through campaign (Ice Strike or early Sword skills), then swap to Eviscerate once you pick up Greentusk and a decent crit Two-Handed Sword. Prioritize 100% elemental resistance cap, ~3k+ ES, and enough Spirit for Herald of Ice + Mana Remnants before pivoting into Giant's Blood + Svalinn.",
+          "notesCn": "剧情阶段可用武僧幽寒打或常规剑技丝滑升级，进异界拿到「翠绿獠牙」与一把高暴击双手剑后即可转剔骨。先补满抗性、堆到 3,000+ 护盾并确保精魂足够开寒冰之捷 + 魔力残片，攒齐斯瓦林与高属性后转巨人之血形态。",
+          "notesTw": "劇情階段可用武僧幽寒打或常規劍技絲滑升級，進異界拿到「綠獠牙」與一把高暴擊雙手劍後即可轉剔骨。先補滿抗性、堆到 3,000+ 護盾並確保精魂足夠開冰霜之捷 + 魔力痕跡，攢齊史瓦林與高屬性後轉巨人之血形態。"
+        },
+        {
+          "stageKey": "endgame_budget",
+          "titleEn": "T15 Endgame (Giant's Blood + Svalinn)",
+          "titleCn": "T15 异界成型（巨血 + 斯瓦林）",
+          "titleTw": "T15 異界成型（巨血 + 史瓦林）",
+          "levelRange": "Lv 84–92",
+          "ascendancyOrder": [
+            "I am the Thunder...",
+            "Sunder my Enemies...",
+            "...and Scatter Them to the Winds"
+          ],
+          "keystones": [
+            "Giant's Blood"
+          ],
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Eviscerate (Set II Main DPS)",
+              "labelCn": "剔骨（武器组 II 主输出）",
+              "labelTw": "剔骨（武器組 II 主輸出）",
+              "active": "Eviscerate",
+              "supports": [
+                "Execute III",
+                "Elemental Focus",
+                "Rapid Attacks II",
+                "Elemental Armament II",
+                "Pursuit III"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Elemental Expression (Ascendancy Trigger)",
+              "labelCn": "元素表现（近战暴击触发，激活迫近追逐）",
+              "labelTw": "元素表現（近戰暴擊觸發，激活追擊）",
+              "active": "Elemental Expression",
+              "supports": [
+                "Efficiency II",
+                "Elemental Armament II",
+                "Execute III",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Sandblast (Set I Frenzy Engine)",
+              "labelCn": "流沙冲击（武器组 I 翠绿獠牙产球）",
+              "labelTw": "沙暴衝擊（武器組 I 綠獠牙產球）",
+              "active": "Sandblast",
+              "supports": [
+                "Lunar Bombardment",
+                "Expanse",
+                "Frenzied Riposte",
+                "Charge Profusion II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Rending Dash (Travel & Innervate)",
+              "labelCn": "撕裂冲刺（位移斩杀 + 活体闪电）",
+              "labelTw": "風切突刺（位移斬殺 + 活體閃電）",
+              "active": "Rending Dash",
+              "supports": [
+                "Cooldown Recovery II",
+                "Rapid Attacks II",
+                "Innervate",
+                "Living Lightning II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Sniper's Mark (Frenzy + Shocked Ground)",
+              "labelCn": "狙击印记（暴击产球 + 感电地面）",
+              "labelTw": "狙擊者印記（暴擊產球 + 感電地面）",
+              "active": "Sniper's Mark",
+              "supports": [
+                "Charge Profusion II",
+                "Cooldown Recovery II",
+                "Efficiency II",
+                "Charged Mark",
+                "Eternal Mark"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cast on Block (Svalinn Trigger)",
+              "labelCn": "格挡时施放（斯瓦林自带：衰弱 + 烈炎风暴）",
+              "labelTw": "格擋時施放（史瓦林自帶：衰弱 + 烈炎風暴）",
+              "active": "Cast on Block",
+              "supports": [
+                "Enfeeble",
+                "Boundless Energy I",
+                "Firestorm",
+                "Energy Retention"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ice (30 Spirit)",
+              "labelCn": "寒冰之捷（30 精魂连锁碎冰）",
+              "labelTw": "冰霜之捷（30 精魂連鎖碎冰）",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Elemental Armament II",
+                "Execute III",
+                "Longshot II",
+                "Embitter"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Trinity (100 Spirit)",
+              "labelCn": "三位一体（100 精魂三元素增伤）",
+              "labelTw": "三相（100 精魂三元素增傷）",
+              "active": "Trinity",
+              "supports": [
+                "Uhtred's Omen",
+                "Atziri's Communion"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mana Remnants (30 Spirit)",
+              "labelCn": "魔力残片（30 精魂高频回蓝）",
+              "labelTw": "魔力痕跡（30 精魂高頻回藍）",
+              "active": "Mana Remnants",
+              "supports": [
+                "Abundant Remnants II",
+                "Harmonic Remnants II",
+                "Remnant Potency"
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "Greentusk",
+              "isRequired": true,
+              "noteEn": "Weapon Set I Main Hand (Mandatory) — All Hits count as Consuming Parried without removing it; drives Sandblast + Frenzied Riposte infinite Frenzy generation",
+              "noteCn": "武器组 I 必带主手「翠绿獠牙」· 配合流沙冲击 + 狂怒反击实现高频无限狂怒球循环",
+              "noteTw": "武器組 I 必帶主手「綠獠牙」· 配合沙暴衝擊 + 狂亂反擊實現高頻無限狂怒球循環"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "unique",
+              "uniqueName": "Benevolence",
+              "isRequired": false,
+              "noteEn": "Weapon Set I Off-hand (socket Soul Core of Zantipi: Convert 40% Requirements to Int) — massive Crit Chance + Tear Through Reality; rare high-crit One-Hand Sword works before Benevolence",
+              "noteCn": "武器组 I 副手「仁善之心」（镶嵌 40% 需求转智慧灵魂核心）· 高基础暴击与撕裂现实，入手前可用高暴黄单手剑过渡",
+              "noteTw": "武器組 I 副手「仁」（鑲嵌 40% 需求轉智慧靈魂核心）· 高基礎暴擊與撕裂現實，入手前可用高暴黃單手劍過渡"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Two Hand Sword",
+              "itemLevel": 81,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_709508406",
+                  "statId": "explicit.stat_709508406",
+                  "family": "FireDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Fire Damage",
+                  "labelCn": "附加 # - # 火焰伤害",
+                  "labelTw": "附加#至#火焰傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3336890334",
+                  "statId": "explicit.stat_3336890334",
+                  "family": "LightningDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Lightning Damage",
+                  "labelCn": "附加 # - # 闪电伤害",
+                  "labelTw": "附加#至#閃電傷害"
+                },
+                {
+                  "modKey": "explicit.stat_2375316951",
+                  "statId": "explicit.stat_2375316951",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_2694482655",
+                  "statId": "explicit.stat_2694482655",
+                  "family": "CriticalStrikeMultiplier",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Critical Damage Bonus",
+                  "labelCn": "+#% 暴击伤害加成",
+                  "labelTw": "+#%暴擊傷害加成"
+                },
+                {
+                  "modKey": "explicit.stat_9187492",
+                  "statId": "explicit.stat_9187492",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+# to Level of all Melee Skills",
+                  "labelCn": "所有近战技能等级 +#",
+                  "labelTw": "+#全部近戰技能等級"
+                }
+              ],
+              "noteEn": "Base: Greatsword (Weapon Set II, 1-handed via Giant's Blood) · Socket \"Convert 40% of Requirements to Intelligence\" to tame Giant's Blood triple Str/Dex demand + %Phys/Fire/Lightning + Crit + +Melee/Attack Skills",
+              "noteCn": "基底：双手巨剑（武器组 II，点巨人之血单持）· 必插「40% 需求转智慧」符文化解三倍力敏需求，词缀找高物理%+火电点伤+双暴+技能等级",
+              "noteTw": "基底：宏偉巨劍（武器組 II，點巨人之血單持）· 必插「40% 需求轉智慧」符文化解三倍力敏需求，詞綴找高物理%+火電點傷+雙暴+技能等級"
+            },
+            {
+              "slot": "offhand2",
+              "itemKind": "unique",
+              "uniqueName": "Svalinn",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Core Shield (socket 30% increased Block chance rune) — Lucky Block pushes effective block to 75% (synergizes with Lay Siege +75% damage) + Lv 18 Cast on Block Enfeeble/Firestorm",
+              "noteCn": "武器组 II 核心塔盾「斯瓦林」（插 30% 格挡率符文）· 幸运格挡拉满 75% 格挡（吃重重围困 +75% 伤害）并自动触发 18 级格挡时施放衰弱/烈炎风暴",
+              "noteTw": "武器組 II 核心塔盾「史瓦林」（插 30% 格擋率符文）· 幸運格擋拉滿 75% 格擋（吃圍城 +75% 傷害）並自動觸發 18 級格擋時施放衰弱/烈炎風暴"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "itemLevel": 82,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_587431675",
+                  "statId": "explicit.stat_587431675",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                }
+              ],
+              "noteEn": "Base: Ancestral Tiara · 400+ ES, Critical Hit Chance, Cold/Chaos Res (look for Mark Activates -> 50% Glory endgame mod when upgrading)",
+              "noteCn": "基底：先祖冠冕 · 400+ 护盾、暴击率与冰/混抗（进阶追「印记激活时为荣耀技能生成 50% 最大荣耀」词缀）",
+              "noteTw": "基底：先祖頭冠 · 400+ 護盾、暴擊率與冰/混抗（進階追「印記激活時為榮耀技能生成 50% 最大榮耀」詞綴）"
+            },
+            {
+              "slot": "body",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Body Armour",
+              "itemLevel": 82,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_3981240776",
+                  "statId": "explicit.stat_3981240776",
+                  "family": "BaseSpirit",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to Spirit",
+                  "labelCn": "+# 精魂",
+                  "labelTw": "+#精魂"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                }
+              ],
+              "noteEn": "Base: Pure ES Vile Robe / Silk Robe · High ES + Spirit + Chaos/Ele Res before upgrading to Temporalis",
+              "noteCn": "基底：纯护盾高底材法袍 · 穿时空之肌前用高护盾 + 精魂 + 抗性黄胸甲稳住 6,000+ 护盾与精魂开销",
+              "noteTw": "基底：純護盾高底材法袍 · 穿時空之物前用高護盾 + 精魂 + 抗性黃胸甲穩住 6,000+ 護盾與精魂開銷"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "itemLevel": 82,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_587431675",
+                  "statId": "explicit.stat_587431675",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_9187492",
+                  "statId": "explicit.stat_9187492",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+# to Level of all Melee Skills",
+                  "labelCn": "所有近战技能等级 +#",
+                  "labelTw": "+#全部近戰技能等級"
+                }
+              ],
+              "noteEn": "Base: Vaal Gloves · High ES, Crit Chance, +2 Melee Skills (or Marksman +2 Projectile Skills for Elemental Expression) + Glory generation rune",
+              "noteCn": "基底：瓦尔手套 · 高护盾、暴击率、+2 近战技能（后期可转射手池洗 +2 投射物抬元素表现等级）并插 80% 荣耀生成符文",
+              "noteTw": "基底：瓦爾手套 · 高護盾、暴擊率、+2 近戰技能（後期可轉射手池洗 +2 投射物抬元素表現等級）並插 80% 榮耀生成符文"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "itemLevel": 81,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_2250533757",
+                  "statId": "explicit.stat_2250533757",
+                  "family": "MovementVelocity",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Movement Speed",
+                  "labelCn": "移动速度提高 #%",
+                  "labelTw": "#% 增加移動速度"
+                },
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                }
+              ],
+              "noteEn": "Base: Sekhema Sandals · 30–35% Movement Speed + High ES + Fire/Chaos Resistance",
+              "noteCn": "基底：丝克玛便鞋 · 30–35% 移速 + 高能量护盾 + 火/混抗（穿时空之肌用闪现跑图后可改堆冷却回复率）",
+              "noteTw": "基底：絲克瑪便鞋 · 30–35% 移速 + 高能量護盾 + 火/混抗（穿時空之物用閃現跑圖後可改堆冷卻恢復速度）"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 81,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3981240776",
+                  "statId": "explicit.stat_3981240776",
+                  "family": "BaseSpirit",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to Spirit",
+                  "labelCn": "+# 精魂",
+                  "labelTw": "+#精魂"
+                },
+                {
+                  "modKey": "explicit.stat_2482852589",
+                  "statId": "explicit.stat_2482852589",
+                  "family": "EnergyShieldPercent",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased maximum Energy Shield",
+                  "labelCn": "能量护盾上限提高 #%",
+                  "labelTw": "增加#%最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 +#",
+                  "labelTw": "+#全部投射物技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_587431675",
+                  "statId": "explicit.stat_587431675",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_1379411836",
+                  "statId": "explicit.stat_1379411836",
+                  "family": "AllAttributes",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+# to all Attributes",
+                  "labelCn": "+# 全属性",
+                  "labelTw": "+#點全部能力值"
+                }
+              ],
+              "noteEn": "Base: Solar Amulet (Anoint: Unfettered) · 45+ Spirit, %ES, +3 Projectile (or Melee) Skills, Crit Chance & All Attributes",
+              "noteCn": "基底：日曜项链（涂油：无拘无束）· 45+ 精魂、护盾%、+3 投射物（或近战）技能、暴击率与全属性",
+              "noteTw": "基底：日耀項鍊（塗油：無束）· 45+ 精魂、護盾%、+3 投射物（或近戰）技能、暴擊率與全屬性"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "unique",
+              "uniqueName": "Grip of Kulemak",
+              "isRequired": false,
+              "noteEn": "Massive %ES + Extra Lightning/Cold Damage + Crit Chance + %Dex/%Int + Abyssal Wasting on Hit; rare ele-damage/attribute ring before buying",
+              "noteCn": "高性价比核心暗金戒「库勒马克之握」· 集 40% 护盾、额外冰电伤、暴击率与敏智%于一身，入手前用黄点伤属性戒过渡",
+              "noteTw": "高性價比核心傳奇戒「骷髏馬克的掌握」· 集 40% 護盾、額外冰電傷、暴擊率與敏智%於一身，入手前用黃點傷屬性戒過渡"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_1754445556",
+                  "statId": "explicit.stat_1754445556",
+                  "family": "LightningDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Lightning damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础闪电伤害",
+                  "labelTw": "攻擊附加#至#閃電傷害"
+                },
+                {
+                  "modKey": "explicit.stat_4067062424",
+                  "statId": "explicit.stat_4067062424",
+                  "family": "ColdDamage",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "Adds # to # Cold damage to Attacks",
+                  "labelCn": "攻击附加 # - # 基础冰霜伤害",
+                  "labelTw": "攻擊附加#至#冰冷傷害"
+                },
+                {
+                  "modKey": "explicit.stat_1379411836",
+                  "statId": "explicit.stat_1379411836",
+                  "family": "AllAttributes",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+# to all Attributes",
+                  "labelCn": "+# 全属性",
+                  "labelTw": "+#點全部能力值"
+                },
+                {
+                  "modKey": "explicit.stat_2901986750",
+                  "statId": "explicit.stat_2901986750",
+                  "family": "AllResistances",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to all Elemental Resistances",
+                  "labelCn": "所有元素抗性 +#%",
+                  "labelTw": "+#%全部元素抗性"
+                }
+              ],
+              "noteEn": "Base: Prismatic / Amethyst Ring · Flat Lightning/Cold, All Attributes & Resistances (upgrades to Kalandra's Touch mirroring Grip of Kulemak)",
+              "noteCn": "基底：三相/紫晶戒指 · 闪电/冰霜点伤、全属性与抗性（毕业换卡兰德之触复制库勒马克之握）",
+              "noteTw": "基底：三相/紫晶戒指 · 閃電/冰冷點傷、全屬性與抗性（畢業換卡蘭德之觸複製骷髏馬克的掌握）"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Belt",
+              "itemLevel": 82,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3299347043",
+                  "statId": "explicit.stat_3299347043",
+                  "family": "IncreasedLife",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "+# to maximum Life",
+                  "labelCn": "+# 生命上限",
+                  "labelTw": "+#最大生命"
+                },
+                {
+                  "modKey": "explicit.stat_1389754388",
+                  "statId": "explicit.stat_1389754388",
+                  "family": "BeltCharmDuration",
+                  "gen": "prefix",
+                  "tier": 2,
+                  "labelEn": "#% increased Charm Effect Duration",
+                  "labelCn": "咒符效果的持续时间延长 #%",
+                  "labelTw": "增加#%護符效果持續時間"
+                },
+                {
+                  "modKey": "explicit.stat_4080418644",
+                  "statId": "explicit.stat_4080418644",
+                  "family": "Strength",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+# to Strength",
+                  "labelCn": "+# 力量",
+                  "labelTw": "+#力量"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                }
+              ],
+              "noteEn": "Base: Utility Belt (2 Charm Slots) · Strength (for Giant's Blood), Chaos/Ele Res & Charm Duration before Mageblood",
+              "noteCn": "基底：万用腰带（2 咒符槽）· 补力量满足巨人之血、堆混抗与咒符时长，毕业升级法师之血",
+              "noteTw": "基底：實用腰帶（2 護符槽）· 補力量滿足巨人之血、堆混抗與護符時長，畢業升級魔血"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Nascent Hope",
+              "isRequired": false,
+              "noteEn": "Thawing Charm — Freeze immunity + instantly starts Energy Shield Recharge on use; pair with Poison Antidote Charm + Rite of Passage",
+              "noteCn": "融冰咒符「新生希望」· 免疫冰冻并在触发时立即启动能量护盾充能，搭配解毒咒符与仪式通道",
+              "noteTw": "解凍護符「萌芽希望」· 免疫冰凍並在觸發時立即啟動能量護盾充能，搭配解毒護符與儀式通道"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Split Personality",
+              "isRequired": false,
+              "noteEn": "Corrupted Ruby (\"Can Allocate Passive Skills from the Warrior's starting point\") — saves ~25 travel points to reach Giant's Blood, Unwavering Stance & Sword/Block clusters",
+              "noteCn": "瓦尔红玉「人格分裂」（可从战士起点分配天赋）· 省下大量跨区过路点，直接联动巨人之血、烈士意志与重剑格挡圈",
+              "noteTw": "瓦爾紅玉「人格分裂」（可從戰士起點分配天賦）· 省下大量跨區過路點，直接連動巨人之血、烈士意志與重劍格擋圈"
+            }
+          ],
+          "notesEn": "Mid-endgame Giant's Blood + Svalinn pivot: allocate Giant's Blood once your Greatsword has a \"Convert 40% of Requirements to Intelligence\" rune and ~200 Str/180 Dex/180 Int. Keep Set I on Greentusk + Sandblast/Sniper's Mark to feed Frenzy Charges, and Set II on Greatsword + Svalinn (75% Lucky Block) for Eviscerate DPS and Cast on Block safety.",
+          "notesCn": "中后期巨血斯瓦林成型态：给双手巨剑打上「40% 需求转智慧」符文并将三围凑至约 200 力 / 180 敏 / 180 智即可点出巨人之血单持巨剑 + 斯瓦林。武器组 I 翠绿獠牙 + 流沙冲击持续供狂怒球，武器组 II 巨剑 + 75% 幸运格挡主输出剔骨并触发格挡时施放。",
+          "notesTw": "中後期巨血史瓦林成型態：給宏偉巨劍打上「40% 需求轉智慧」符文並將三圍湊至約 200 力 / 180 敏 / 180 智即可點出巨人之血單持巨劍 + 史瓦林。武器組 I 綠獠牙 + 沙暴衝擊持續供狂怒球，武器組 II 巨劍 + 75% 幸運格擋主輸出剔骨並觸發格擋時施放。"
+        },
+        {
+          "stageKey": "endgame_bis",
+          "titleEn": "Uber Endgame (AquaMiko Temporalis)",
+          "titleCn": "巅峰毕业（AquaMiko 时空完全体）",
+          "titleTw": "巔峰畢業（AquaMiko 時空完全體）",
+          "levelRange": "Lv 93–100",
+          "ascendancyOrder": [
+            "I am the Thunder...",
+            "Sunder my Enemies...",
+            "...and Scatter Them to the Winds",
+            "...and I Shall Rage"
+          ],
+          "keystones": [
+            "Giant's Blood",
+            "Unwavering Stance"
+          ],
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Eviscerate (Set II Main DPS · 4.2M)",
+              "labelCn": "剔骨（武器组 II 主输出 · 420 万 DPS）",
+              "labelTw": "剔骨（武器組 II 主輸出 · 420 萬 DPS）",
+              "active": "Eviscerate",
+              "supports": [
+                "Execute III",
+                "Elemental Focus",
+                "Rapid Attacks II",
+                "Elemental Armament II",
+                "Pursuit III"
+              ],
+              "noteEn": "Lv 25/21q · 10.35/s attack rate, 49% crit / 690% crit multi; Pursuit III (+35% more Melee Damage) stays permanently up via Lv 30 Elemental Expression",
+              "noteCn": "25 级 21 品 · 10.35 次/秒攻速，49% 暴击 / 690% 暴伤；30 级元素表现持续触发迫近追逐 III 35% 额外近战增伤",
+              "noteTw": "25 級 21 品 · 10.35 次/秒攻速，49% 暴擊 / 690% 暴傷；30 級元素表現持續觸發追擊 III 35% 額外近戰增傷"
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Elemental Expression (Lv 30 Trigger · 702k)",
+              "labelCn": "元素表现（30 级暴击触发 · 70 万 DPS）",
+              "labelTw": "元素表現（30 級暴擊觸發 · 70 萬 DPS）",
+              "active": "Elemental Expression",
+              "supports": [
+                "Efficiency II",
+                "Uhtred's Rite",
+                "Elemental Armament II",
+                "Rigwald's Ferocity",
+                "Execute III"
+              ],
+              "noteEn": "Invoker ascendancy melee-crit trigger scaled to Lv 30 by +2 Gloves & +4 Amulet Projectile Skills; triggers Pursuit III on Eviscerate",
+              "noteCn": "唤雷师升华近战暴击触发，吃手套 +2 与项链 +4 投射物技能堆至 30 级，同时给剔骨稳定续迫近追逐 III",
+              "noteTw": "喚雷師昇華近戰暴擊觸發，吃手套 +2 與項鍊 +4 投射物技能堆至 30 級，同時給剔骨穩定續追擊 III"
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Sandblast (Set I Infinite Frenzy)",
+              "labelCn": "流沙冲击（武器组 I 无限狂怒球引擎）",
+              "labelTw": "沙暴衝擊（武器組 I 無限狂怒球引擎）",
+              "active": "Sandblast",
+              "supports": [
+                "Lunar Bombardment",
+                "Expanse",
+                "Frenzied Riposte",
+                "Charge Profusion II",
+                "Prolonged Duration II"
+              ],
+              "noteEn": "6.7 hits/s × 17.6s duration on Set I (Authority + Tides of Change) — every hit with Greentusk consumes Parried via Frenzied Riposte for non-stop Frenzy Charges",
+              "noteCn": "吃武器组 I 权威 + 激变浪潮长达 17.6 秒、每秒 6.7 跳，配翠绿獠牙 + 狂怒反击高频永动产狂怒球并触发月华轰击",
+              "noteTw": "吃武器組 I 權威 + 變革浪潮長達 17.6 秒、每秒 6.7 跳，配綠獠牙 + 狂亂反擊高頻永動產狂怒球並觸發月影轟擊"
+            },
+            {
+              "role": "movement",
+              "labelEn": "Blink (Temporalis Zero-CD Travel)",
+              "labelCn": "闪现（60 精魂 · 时空之肌零冷却瞬移）",
+              "labelTw": "閃現（60 精魂 · 時空之物零冷卻瞬移）",
+              "active": "Blink",
+              "supports": [
+                "Cooldown Recovery II",
+                "Dialla's Desire",
+                "Uhtred's Augury"
+              ],
+              "noteEn": "Lv 24/25q — Temporalis -2.00s cooldown + Boots CDR eliminates travel downtime across maps",
+              "noteCn": "24 级 25 品 · 时空之肌 -2 秒冷却叠加鞋子冷却回复，实现全图零 CD 极速闪现跑图",
+              "noteTw": "24 級 25 品 · 時空之物 -2 秒冷卻疊加鞋子冷卻恢復，實現全圖零 CD 極速閃現跑圖"
+            },
+            {
+              "role": "movement",
+              "labelEn": "Rending Dash (Cull & Innervate)",
+              "labelCn": "撕裂冲刺（位移斩杀 + 闪电支配）",
+              "labelTw": "風切突刺（位移斬殺 + 亢奮）",
+              "active": "Rending Dash",
+              "supports": [
+                "Cooldown Recovery II",
+                "Rapid Attacks II",
+                "Innervate",
+                "Living Lightning II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Sniper's Mark (Frenzy + 50% Glory)",
+              "labelCn": "狙击印记（暴击产球 + 触发头盔 50% 荣耀）",
+              "labelTw": "狙擊者印記（暴擊產球 + 觸發頭盔 50% 榮耀）",
+              "active": "Sniper's Mark",
+              "supports": [
+                "Charge Profusion II",
+                "Cooldown Recovery II",
+                "Efficiency II",
+                "Charged Mark",
+                "Eternal Mark"
+              ],
+              "noteEn": "Eternal Mark lets each Mark activate twice, triggering Helmet 50% Glory generation to keep Sandblast always capped + Shocked Ground",
+              "noteCn": "永恒印记让单次印记触发两次，瞬间吃满头盔 50% 荣耀生成续杯流沙冲击，并铺感电地面",
+              "noteTw": "永恆印記讓單次印記觸發兩次，瞬間吃滿頭盔 50% 榮耀生成續杯沙暴衝擊，並鋪感電地面"
+            },
+            {
+              "role": "utility",
+              "labelEn": "Unbound Avatar (Ascendancy Burst)",
+              "labelCn": "不羁化身（升华爆发 +50% 额外元素伤）",
+              "labelTw": "無縛化身（昇華爆發 +50% 額外元素傷）",
+              "active": "Unbound Avatar",
+              "supports": [
+                "Prolonged Duration II",
+                "Cooldown Recovery II",
+                "Fire Mastery",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cast on Block (Svalinn Lv 18)",
+              "labelCn": "格挡时施放（斯瓦林 18 级：衰弱 + 烈炎风暴）",
+              "labelTw": "格擋時施放（史瓦林 18 級：衰弱 + 烈炎風暴）",
+              "active": "Cast on Block",
+              "supports": [
+                "Enfeeble",
+                "Boundless Energy I",
+                "Firestorm",
+                "Energy Retention"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Sword Slash (Set II Rage & Leech)",
+              "labelCn": "剑挥砍（怒火叠层与偷取 · 双武器组各配一组）",
+              "labelTw": "劍刃斬（盛怒疊層與偷取 · 雙武器組各配一組）",
+              "active": "Sword Slash",
+              "supports": [
+                "Pure Brutality",
+                "Rage III",
+                "Life Leech II",
+                "Behead I",
+                "Execute II"
+              ],
+              "noteEn": "Set I Sword Slash swaps Behead/Execute for Defy II + Inner Rage; Set I Parry uses Heavy Swing/Stun II/Retaliate II/Brink II/Steadfast II; Set II Raise Shield uses Stun II/Retaliate II/Vanguard II/Stoicism II/Pure Brutality",
+              "noteCn": "武器组 I 剑挥砍改连顽抗 II + 怒火中烧；武器组 I 招架连沉重挥舞/晕眩 II/反击 II/崩溃边缘 II/坚定 II；武器组 II 架盾连晕眩 II/反击 II/先锋 II/坚忍 II/纯粹残暴",
+              "noteTw": "武器組 I 劍刃斬改連違抗 II + 壓抑怒火；武器組 I 招架連沉重揮擊/暈眩 II/報復 II/邊緣 II/穩若泰山 II；武器組 II 舉盾連暈眩 II/報復 II/無懼先鋒 II/堅忍 II/純粹殘暴"
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ice (30 Spirit)",
+              "labelCn": "寒冰之捷（30 精魂大范围碎冰爆破）",
+              "labelTw": "冰霜之捷（30 精魂大範圍碎冰爆破）",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Elemental Armament II",
+                "Execute III",
+                "Longshot II",
+                "Embitter"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Trinity (100 Spirit)",
+              "labelCn": "三位一体（100 精魂 · 双血脉辅助增效）",
+              "labelTw": "三相（100 精魂 · 雙血脈輔助增效）",
+              "active": "Trinity",
+              "supports": [
+                "Uhtred's Omen",
+                "Atziri's Communion"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mana Remnants (30 Spirit)",
+              "labelCn": "魔力残片（30 精魂 · 卡哈塔的复苏续航）",
+              "labelTw": "魔力痕跡（30 精魂 · 卡塔爾的恢復續航）",
+              "active": "Mana Remnants",
+              "supports": [
+                "Khatal's Rejuvenation",
+                "Abundant Remnants II",
+                "Harmonic Remnants II",
+                "Remnant Potency"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Regulation (30 Spirit)",
+              "labelCn": "能量球调节（30 精魂 · 常驻三球转化攻速/暴击/护盾）",
+              "labelTw": "充能調節（30 精魂 · 常駐三球轉化攻速/暴擊/護盾）",
+              "active": "Charge Regulation",
+              "supports": []
+            }
+          ],
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "Greentusk",
+              "isRequired": true,
+              "noteEn": "Weapon Set I Main Hand (Sanctuary Sword) — \"Hits do not remove Parried\" & \"All Hits count as Consuming Parried\" while in Main Hand, powering infinite Frenzy Charges on Sandblast",
+              "noteCn": "武器组 I 主手「翠绿獠牙」（庇护之剑）· 主手击中不移除招架且全部视作消耗招架，驱动流沙冲击无限白嫖狂怒球",
+              "noteTw": "武器組 I 主手「綠獠牙」（聖域之劍）· 主手擊中不移除招架且全部視作消耗招架，驅動沙暴衝擊無限白嫖狂怒球"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "unique",
+              "uniqueName": "Benevolence",
+              "isRequired": true,
+              "noteEn": "Weapon Set I Off-hand (Commander Sword, Corrupted + Soul Core of Zantipi: Convert 40% Requirements to Int) — 19.7% local Crit, Chaos Incarnate & Lv 18 Tear Through Reality",
+              "noteCn": "武器组 I 副手「仁善之心」（统帅利剑，镶嵌 40% 需求转智慧灵魂核心）· 近 20% 本地高暴击、混沌化身并附带 18 级撕裂现实",
+              "noteTw": "武器組 I 副手「仁」（指揮官劍，鑲嵌 40% 需求轉智慧靈魂核心）· 近 20% 本地高暴擊、混沌化身並附帶 18 級撕裂現實"
+            },
+            {
+              "slot": "weapon2",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Two Hand Sword",
+              "itemLevel": 81,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_1509134228",
+                  "statId": "explicit.stat_1509134228",
+                  "family": "LocalPhysicalDamagePercent",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Physical Damage",
+                  "labelCn": "物理伤害提高 #%",
+                  "labelTw": "增加#%物理傷害"
+                },
+                {
+                  "modKey": "explicit.stat_709508406",
+                  "statId": "explicit.stat_709508406",
+                  "family": "FireDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Fire Damage",
+                  "labelCn": "附加 # - # 火焰伤害",
+                  "labelTw": "附加#至#火焰傷害"
+                },
+                {
+                  "modKey": "explicit.stat_3336890334",
+                  "statId": "explicit.stat_3336890334",
+                  "family": "LightningDamage",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "Adds # to # Lightning Damage",
+                  "labelCn": "附加 # - # 闪电伤害",
+                  "labelTw": "附加#至#閃電傷害"
+                },
+                {
+                  "modKey": "explicit.stat_2375316951",
+                  "statId": "explicit.stat_2375316951",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_2694482655",
+                  "statId": "explicit.stat_2694482655",
+                  "family": "CriticalStrikeMultiplier",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+#% to Critical Damage Bonus",
+                  "labelCn": "+#% 暴击伤害加成",
+                  "labelTw": "+#%暴擊傷害加成"
+                },
+                {
+                  "modKey": "explicit.stat_9187492",
+                  "statId": "explicit.stat_9187492",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+# to Level of all Melee Skills",
+                  "labelCn": "所有近战技能等级 +#",
+                  "labelTw": "+#全部近戰技能等級"
+                }
+              ],
+              "noteEn": "Base: Sanctified Greatsword (Weapon Set II, 811 DPS, 12.45% Crit, 1-handed via Giant's Blood) · Runes: Gain 5% Extra all Elements + 40% Elemental Attack + Convert 40% Requirements to Int; Sanctified rolls +4 to all Attack Skills",
+              "noteCn": "基底：圣化双手巨剑（武器组 II，巨人之血单持，811 DPS / 12.45% 暴率）· 符文插全元素额外 5%、40% 攻击元素伤与 40% 需求转智慧；圣化毕业后缀可出 +4 所有攻击技能",
+              "noteTw": "基底：聖化宏偉巨劍（武器組 II，巨人之血單持，811 DPS / 12.45% 暴率）· 符文插全元素額外 5%、40% 攻擊元素傷與 40% 需求轉智慧；聖化畢業後綴可出 +4 全部攻擊技能"
+            },
+            {
+              "slot": "offhand2",
+              "itemKind": "unique",
+              "uniqueName": "Svalinn",
+              "isRequired": true,
+              "noteEn": "Weapon Set II Off-hand (Crucible Tower Shield, Corrupted +75 Runic Ward + 30% Block Rune) — 75% Lucky Block (scales Lay Siege +75% damage) + Lv 18 Cast on Block (Enfeeble + Firestorm)",
+              "noteCn": "武器组 II 副手「斯瓦林」（熔铸塔盾，瓦尔符文结界 + 30% 格挡符文）· 75% 幸运格挡吃满重重围困增伤，并自动触发 18 级格挡时施放衰弱/烈炎风暴",
+              "noteTw": "武器組 II 副手「史瓦林」（磨煉塔盾，瓦爾符文結界 + 30% 格擋符文）· 75% 幸運格擋吃滿圍城增傷，並自動觸發 18 級格擋時施放衰弱/烈炎風暴"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Helmet",
+              "itemLevel": 82,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_587431675",
+                  "statId": "explicit.stat_587431675",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_4220027924",
+                  "statId": "explicit.stat_4220027924",
+                  "family": "ColdResistance",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Cold Resistance",
+                  "labelCn": "冰霜抗性 +#%",
+                  "labelTw": "+#%冰冷抗性"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                }
+              ],
+              "noteEn": "Base: Ancestral Tiara (524 ES) · Triple ES prefixes + Crit Chance + Cold/Chaos Res + endgame \"+50 All Attributes\" & \"Mark Activates -> 50% Glory\" mod",
+              "noteCn": "基底：先祖冠冕（524 护盾）· 满阶护盾前缀 + 暴击率 + 冰/混抗，毕业必配「+50 全属性」与「印记激活生成 50% 最大荣耀」词缀无缝续流沙冲击",
+              "noteTw": "基底：先祖頭冠（524 護盾）· 滿階護盾前綴 + 暴擊率 + 冰/混抗，畢業必配「+50 全屬性」與「印記激活生成 50% 最大榮耀」詞綴無縫續沙暴衝擊"
+            },
+            {
+              "slot": "body",
+              "itemKind": "unique",
+              "uniqueName": "Temporalis",
+              "isRequired": true,
+              "noteEn": "Core Uber Body Armour (Silk Robe, -2.00s Skill Cooldown + 26% Life/Mana Recoup) · Socket Lightning Res + Corrupted Life runes; turns Blink & Rending Dash into zero-CD engines",
+              "noteCn": "巅峰核心胸甲「时空之肌」（丝质之袍，技能冷却 -2.00 秒 + 26% 生命/魔力吸纳）· 插闪电抗性与瓦尔生命符文，让闪现与撕裂冲刺近乎零冷却",
+              "noteTw": "巔峰核心胸甲「時空之物」（絲質之袍，技能冷卻 -2.00 秒 + 26% 生命/魔力回收）· 插閃電抗性與瓦爾生命符文，讓閃現與風切突刺近乎零冷卻"
+            },
+            {
+              "slot": "gloves",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Gloves",
+              "itemLevel": 82,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_587431675",
+                  "statId": "explicit.stat_587431675",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_9187492",
+                  "statId": "explicit.stat_9187492",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+# to Level of all Melee Skills",
+                  "labelCn": "所有近战技能等级 +#",
+                  "labelTw": "+#全部近戰技能等級"
+                }
+              ],
+              "noteEn": "Base: Sanctified Vaal Gloves (272 ES) · Socket \"80% Glory generation\" + Marksman augment to roll +2 Projectile Skills (pushes Elemental Expression to Lv 30) + 60% Augment Effect + T1 Crit",
+              "noteCn": "基底：圣化瓦尔手套（272 护盾）· 插「80% 荣耀生成」与射手修饰物洗出 +2 投射物技能（配合项链拉满 30 级元素表现）+ 60% 镶嵌效果 + T1 暴击率",
+              "noteTw": "基底：聖化瓦爾手套（272 護盾）· 插「80% 榮耀生成」與射手修飾物洗出 +2 投射物技能（配合項鍊拉滿 30 級元素表現）+ 60% 鑲嵌效果 + T1 暴擊率"
+            },
+            {
+              "slot": "boots",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Boots",
+              "itemLevel": 81,
+              "armourCat": "int",
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_4052037485",
+                  "statId": "explicit.stat_4052037485",
+                  "family": "BaseLocalDefences",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "+# to maximum Energy Shield",
+                  "labelCn": "+# 能量护盾上限",
+                  "labelTw": "+#最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_4015621042",
+                  "statId": "explicit.stat_4015621042",
+                  "family": "DefencesPercent",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased Energy Shield",
+                  "labelCn": "能量护盾提高 #%",
+                  "labelTw": "增加#%能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_3372524247",
+                  "statId": "explicit.stat_3372524247",
+                  "family": "FireResistance",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Fire Resistance",
+                  "labelCn": "火焰抗性 +#%",
+                  "labelTw": "+#%火焰抗性"
+                },
+                {
+                  "modKey": "explicit.stat_2923486259",
+                  "statId": "explicit.stat_2923486259",
+                  "family": "ChaosResistance",
+                  "gen": "suffix",
+                  "tier": 2,
+                  "labelEn": "+#% to Chaos Resistance",
+                  "labelCn": "混沌抗性 +#%",
+                  "labelTw": "+#%混沌抗性"
+                }
+              ],
+              "noteEn": "Base: Sekhema Sandals (410 ES) · Triple ES prefixes + Chronomancy augment for T1 29% Cooldown Recovery Rate (replaces Movement Speed since Temporalis Blink handles mobility) + Fire/Chaos Res & Lightning Res rune",
+              "noteCn": "基底：丝克玛便鞋（410 护盾）· 三前纯护盾 + 时空修饰物洗 T1 29% 冷却回复率（零 CD 闪现代替走步，省掉移速前缀）+ 火/混抗与电抗符文",
+              "noteTw": "基底：絲克瑪便鞋（410 護盾）· 三前純護盾 + 時空修飾物洗 T1 29% 冷卻恢復速度（零 CD 閃現代替走步，省掉移速前綴）+ 火/混抗與電抗符文"
+            },
+            {
+              "slot": "amulet",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Amulet",
+              "itemLevel": 81,
+              "craftTargets": [
+                {
+                  "modKey": "explicit.stat_3981240776",
+                  "statId": "explicit.stat_3981240776",
+                  "family": "BaseSpirit",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "+# to Spirit",
+                  "labelCn": "+# 精魂",
+                  "labelTw": "+#精魂"
+                },
+                {
+                  "modKey": "explicit.stat_2482852589",
+                  "statId": "explicit.stat_2482852589",
+                  "family": "EnergyShieldPercent",
+                  "gen": "prefix",
+                  "tier": 1,
+                  "labelEn": "#% increased maximum Energy Shield",
+                  "labelCn": "能量护盾上限提高 #%",
+                  "labelTw": "增加#%最大能量護盾"
+                },
+                {
+                  "modKey": "explicit.stat_1202301673",
+                  "statId": "explicit.stat_1202301673",
+                  "family": "IncreaseSocketedGemLevel",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+# to Level of all Projectile Skills",
+                  "labelCn": "所有投射物技能等级 +#",
+                  "labelTw": "+#全部投射物技能等級"
+                },
+                {
+                  "modKey": "explicit.stat_587431675",
+                  "statId": "explicit.stat_587431675",
+                  "family": "CriticalStrikeChanceIncrease",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "#% increased Critical Hit Chance",
+                  "labelCn": "暴击率提高 #%",
+                  "labelTw": "增加#%暴擊率"
+                },
+                {
+                  "modKey": "explicit.stat_1379411836",
+                  "statId": "explicit.stat_1379411836",
+                  "family": "AllAttributes",
+                  "gen": "suffix",
+                  "tier": 1,
+                  "labelEn": "+# to all Attributes",
+                  "labelCn": "+# 全属性",
+                  "labelTw": "+#點全部能力值"
+                }
+              ],
+              "noteEn": "Base: Sanctified Solar Amulet (20% Defence Quality, Anoint: Unfettered) · +59 total Spirit, 69% ES, +4 Projectile Skills (Lv 30 Elemental Expression), 32% Crit & +25 All Attributes",
+              "noteCn": "基底：圣化日曜项链（20% 防御品质，涂油：无拘无束）· 合计 +59 精魂、69% 最大护盾、圣化 +4 投射物技能（推满 30 级元素表现）、32% 暴击率与 +25 全属性",
+              "noteTw": "基底：聖化日耀項鍊（20% 防禦品質，塗油：無束）· 合計 +59 精魂、69% 最大護盾、聖化 +4 投射物技能（推滿 30 級元素表現）、32% 暴擊率與 +25 全屬性"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "unique",
+              "uniqueName": "Grip of Kulemak",
+              "isRequired": true,
+              "noteEn": "Corrupted Abyssal Signet (20% Defence Quality) — 40% maximum ES, Gain 12% Extra Lightning & 11% Extra Cold, 38% Crit Chance, %Dex & %Int, 26% faster ES Recharge start & Abyssal Wasting on Hit",
+              "noteCn": "核心暗金戒「库勒马克之握」（20% 防御品质）· 40% 最大护盾、额外 12% 闪电 + 11% 冰霜伤、38% 暴击率、敏智%与击中深渊凋零",
+              "noteTw": "核心傳奇戒「骷髏馬克的掌握」（20% 防禦品質）· 40% 最大護盾、額外 12% 閃電 + 11% 冰冷傷、38% 暴擊率、敏智%與擊中深淵凋零"
+            },
+            {
+              "slot": "ring2",
+              "itemKind": "unique",
+              "uniqueName": "Kalandra's Touch",
+              "isRequired": true,
+              "noteEn": "Mirrors Grip of Kulemak — doubles +40% ES, Extra Cold/Lightning damage, Crit Chance & %Attributes for 8,445 ES & tri-elemental Trinity scaling",
+              "noteCn": "毕业镜像戒「卡兰德之触」· 完美复制库勒马克之握，双倍吃满 80% 护盾上限、双额外冰电伤、高暴击率与敏智%",
+              "noteTw": "畢業鏡像戒「卡蘭德之觸」· 完美複製骷髏馬克的掌握，雙倍吃滿 80% 護盾上限、雙額外冰電傷、高暴擊率與敏智%"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "unique",
+              "uniqueName": "Mageblood",
+              "isRequired": false,
+              "noteEn": "Utility Belt — Legacy of Silver + Legacy of Diamond + 2x Legacy of Bismuth (+44% Legacy effect per duplicate) for permanent Onslaught, Crit & capped Resistances",
+              "noteCn": "巅峰毕业腰带「法师之血」· 选真银 + 宝钻 + 双紫晶传承（重复传承享 44% 增效），常驻猛攻、暴击与全元素抗性上限",
+              "noteTw": "巔峰畢業腰帶「魔血」· 選白銀 + 寶鑽 + 雙紫晶傳承（重複傳承享 44% 增效），常駐猛攻、暴擊與全元素抗性上限"
+            },
+            {
+              "slot": "flask",
+              "itemKind": "unique",
+              "uniqueName": "Nascent Hope",
+              "isRequired": false,
+              "noteEn": "3-Charm setup (Act 2 Sun Clan Relic +1 Charm): Nascent Hope (Freeze immunity + ES Recharge start) + Rite of Passage (Spirit of the Stag) + Poison Antidote Charm; Ultimate Life/Mana Flasks",
+              "noteCn": "三咒符配置（第二章太阳氏族遗物 +1 槽）：新生希望（免冰冻并启动护盾充能）+ 仪式通道（牡鹿之灵）+ 解毒咒符，配终极红蓝药",
+              "noteTw": "三護符配置（第二章太陽氏族遺物 +1 槽）：萌芽希望（免冰凍並啟動護盾充能）+ 儀式通道（雄鹿之靈）+ 解毒護符，配終極紅藍藥"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Split Personality",
+              "isRequired": true,
+              "noteEn": "Corrupted Ruby — \"Can Allocate Passive Skills from the Warrior's starting point\" to grab Giant's Blood, Unwavering Stance & Sword/Block/Rage nodes directly",
+              "noteCn": "核心珠宝「人格分裂」（瓦尔红玉）· 允许从战士起点直接点出巨人之血、烈士意志与剑类/格挡/怒火集群",
+              "noteTw": "核心珠寶「人格分裂」（瓦爾紅玉）· 允許從戰士起點直接點出巨人之血、烈士意志與劍類/格擋/盛怒集群"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Heart of the Well",
+              "isRequired": false,
+              "noteEn": "Gain 13% Extra Fire Damage (completes Fire/Cold/Lightning Trinity balance) + Crit Damage Bonus + Attack Speed + 16% Cooldown Recovery Rate",
+              "noteCn": "泉井之心 · 额外火焰伤害（补齐三位一体三元素均衡）+ 暴击伤害加成 + 攻速 + 16% 冷却回复率",
+              "noteTw": "水井之心 · 額外火焰傷害（補齊三相三元素均衡）+ 暴擊傷害加成 + 攻速 + 16% 冷卻恢復速度"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Pale Sovereign's Demand",
+              "isRequired": false,
+              "noteEn": "Lesser + Greater Menace Affinity (Crit Chance/Multi + Culling Strike on Crit) + Moderate Bastion Affinity (Block, +1% Max Block, Attack Speed)",
+              "noteCn": "苍白王谕 · 双威胁亲和（暴率/暴伤/暴击终结）+ 中阶壁垒亲和（格挡率/+1% 最大格挡/攻速）",
+              "noteTw": "蒼白君主的號令 · 雙威脅親和（暴率/暴傷/暴擊撲殺）+ 中階壁壘親和（格擋率/+1% 最大格擋/攻速）"
+            },
+            {
+              "slot": "jewel",
+              "itemKind": "unique",
+              "uniqueName": "Undying Hate",
+              "isRequired": false,
+              "noteEn": "Timeless Jewel (Ulaman, 3626 souls: Conquered Attribute nodes +2 All Attrs, Small nodes +5% Ele Damage); remaining 5 sockets: From Nothing (Withering Disintegration), Megalomaniac (Spiral into Mania / Wide Barrier / Ripping Blade), Voices (+2 sockets) & 2x 45% ES + Crit Multi Sapphires",
+              "noteCn": "不朽之恨（乌拉曼 3626 魂：征服属性点 +2 全属性、小点 +5% 元素伤）；其余 5 孔放从无到有（枯萎瓦解范围）、妄想症（狂热螺旋/宽阔屏障/撕裂之刃）、天神之音（+2 珠宝孔）与 2 颗 45% 护盾+暴伤蓝玉",
+              "noteTw": "不朽恨意（烏拉曼 3626 魂：征服屬性點 +2 全屬性、小點 +5% 元素傷）；其餘 5 孔放從無到有（枯萎瓦解範圍）、妄想症（狂熱螺旋/寬廣屏障/撕裂之刃）、嗓音（+2 珠寶孔）與 2 顆 45% 護盾+暴傷藍玉"
+            }
+          ],
+          "notesEn": "AquaMiko Lv 96 Invoker snapshot (51k EHP, 8,445 ES, 75% Lucky Block, 4.2M Eviscerate DPS, 702k Lv 30 Elemental Expression): Set I Greentusk + Benevolence runs Sandblast (17.6s duration / 6.7 hits/s) & Sniper's Mark (50% Glory Helmet) for infinite Frenzy Charges; Set II Giant's Blood Greatsword + Svalinn deletes bosses while Temporalis (-2s CD) turns Blink into zero-CD map clear. Quest choices: Sun Clan Relic (+1 Charm), Venom Draught of the Veil, Kaom's Lesson (30% Defences), Lightning/Cold/Fire Tattoos, Goddess of Justice.",
+          "notesCn": "AquaMiko 96 级唤雷师实测配置（51k 有效血池 / 8,445 护盾 / 75% 幸运格挡 / 剔骨 420 万 DPS / 30 级元素表现 70 万）：武器组 I 翠绿獠牙 + 仁善之心靠流沙冲击与狙击印记（配 50% 荣耀头盔）永动供狂怒球；武器组 II 巨人之血双手巨剑 + 斯瓦林爆发攻坚，时空之肌 -2 秒冷却实现零 CD 闪现速刷。剧情奖励选太阳氏族遗物（+1 咒符）、帷幕毒药、卡姆的教诲（30% 防御）、火冰电纹身与正义女神。",
+          "notesTw": "AquaMiko 96 級喚雷師實測配置（51k 有效血池 / 8,445 護盾 / 75% 幸運格擋 / 剔骨 420 萬 DPS / 30 級元素表現 70 萬）：武器組 I 綠獠牙 + 仁靠沙暴衝擊與狙擊者印記（配 50% 榮耀頭盔）永動供狂怒球；武器組 II 巨人之血宏偉巨劍 + 史瓦林爆發攻堅，時空之物 -2 秒冷卻實現零 CD 閃現速刷。劇情獎勵選太陽氏族遺物（+1 護符）、帷幕毒藥、卡姆的教誨（30% 防禦）、火冰電紋身與正義女神。"
+        }
+      ],
+      "updatedAt": "2026-12-26",
+      "sort": 23
     }
   ]
 }

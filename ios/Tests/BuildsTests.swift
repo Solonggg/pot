@@ -87,6 +87,15 @@ struct BuildsTests {
         #expect(fireIceBis.slots.contains { $0.slot == "weapon1" && $0.baseCode == "Bow" })
         #expect(fireIceBis.slots.contains { $0.slot == "offhand" && $0.baseCode == "Quiver" })
         #expect(fireIceBis.slots.contains { $0.slot == "weapon2" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "The Flame of Hope" })
+
+        // 唤雷师时空剔骨（AquaMiko 1.0）双武器组校验：翠绿獠牙 + 仁善之心 + 巨血双手剑 + 斯瓦林 + 时空之肌
+        let aquaMiko = try #require(season.first { $0.archetypeId == "invoker-temporalis-eviscerate" })
+        let aquaMikoBis = try #require(aquaMiko.stages.first { $0.stageKey == "endgame_bis" })
+        #expect(aquaMikoBis.slots.contains { $0.slot == "weapon1" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Greentusk" })
+        #expect(aquaMikoBis.slots.contains { $0.slot == "offhand" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Benevolence" })
+        #expect(aquaMikoBis.slots.contains { $0.slot == "weapon2" && $0.baseCode == "Two Hand Sword" })
+        #expect(aquaMikoBis.slots.contains { $0.slot == "offhand2" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Svalinn" })
+        #expect(aquaMikoBis.slots.contains { $0.slot == "body" && $0.itemKind == "unique" && cat.uniques[$0.itemId ?? -1]?.nameEn == "Temporalis" })
     }
 
     @Test("赛季与标准区简写、阶段排序与装备槽规范排序")

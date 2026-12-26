@@ -1312,5 +1312,71 @@
         ]
       }
     }
+  },
+  "invoker-temporalis-eviscerate": {
+    "ascendancy": [
+      "I am the Thunder...",
+      "Sunder my Enemies...",
+      "...and Scatter Them to the Winds",
+      "...and I Shall Rage"
+    ],
+    "anoint": "Unfettered",
+    "weaponSet1": [
+      "Authority",
+      "Tides of Change"
+    ],
+    "weaponSet2": [
+      "Crushing Verdict",
+      "Heavy Blade",
+      "Lay Siege",
+      "Overwhelming Strike"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Core Uniques: Split Personality (Ruby, allocate from Warrior start for Giant's Blood / Unwavering Stance), From Nothing (Withering Disintegration radius for Patient Barrier / Unbothering Cold / Ingenuity), Undying Hate (Ulaman 3626: +All Attrs & +5% Ele Damage)",
+        "cn": "核心暗金珠宝：人格分裂（瓦尔红玉，从战士起点直连巨人之血与烈士意志）、从无到有（枯萎瓦解范围，白嫖上方坚忍屏障/无扰冰霜/奇思妙想）、不朽之恨（乌拉曼 3626：全属性与小点 5% 元素伤）",
+        "tw": "核心傳奇珠寶：人格分裂（瓦爾紅玉，從戰士起點直連巨人之血與烈士意志）、從無到有（枯萎瓦解範圍，白嫖上方堅忍屏障/無礙嚴寒/獨創）、不朽恨意（烏拉曼 3626：全屬性與小點 5% 元素傷）"
+      },
+      {
+        "en": "Endgame Scaling: Heart of the Well (Extra Fire, Crit Multi, Attack Speed, CDR), Pale Sovereign's Demand (Lesser/Greater Menace + Moderate Bastion), Megalomaniac (Spiral into Mania / Wide Barrier / Ripping Blade), Voices (+2 sockets) & 2x 20% Quality Sapphires (~45% max ES + Attack Damage + Crit Multi + Prefix Effect)",
+        "cn": "巅峰提伤珠宝：泉井之心（额外火伤/暴伤/攻速/冷却回复）、苍白王谕（双威胁 + 壁垒亲和）、妄想症（狂热螺旋/宽阔屏障/撕裂之刃）、天神之音（+2 孔）与 2 颗 20 品蓝玉（双护盾% + 攻击伤 + 暴伤 + 前缀增效）",
+        "tw": "巔峰提傷珠寶：水井之心（額外火傷/暴傷/攻速/冷卻恢復）、蒼白君主的號令（雙威脅 + 壁壘親和）、妄想症（狂熱螺旋/寬廣屏障/撕裂之刃）、嗓音（+2 孔）與 2 顆 20 品藍玉（雙護盾% + 攻擊傷 + 暴傷 + 前綴增效）"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Mindful Awareness",
+          "Crashing Wave",
+          "Conservative Casting",
+          "Patient Barrier",
+          "Unbothering Cold",
+          "Ingenuity"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Giant's Blood",
+          "Greatsword",
+          "Beef",
+          "Sudden Infuriation",
+          "Battle Dance",
+          "Champion of Theopolis",
+          "Crystallised Immunities",
+          "Jack of all Trades"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Unwavering Stance",
+          "Steadfast Resolve",
+          "Perpetual Motion",
+          "Favourable Odds",
+          "Tactical Retreat",
+          "Inspiring Leader"
+        ]
+      }
+    }
   }
 }

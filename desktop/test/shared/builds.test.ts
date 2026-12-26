@@ -144,6 +144,18 @@ describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
     expect(fireIceBis.slots.some((sl) => sl.slot === 'offhand' && sl.baseCode === 'Quiver')).toBe(true)
     expect(fireIceBis.slots.some((sl) => sl.slot === 'weapon2' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'The Flame of Hope')).toBe(true)
 
+    // 新增唤雷师时空剔骨（AquaMiko 1.0）双武器组完整入库：武器组 I 翠绿獠牙 + 仁善之心、武器组 II 巨血双手剑 + 斯瓦林、时空之肌
+    const aquaMiko = season.find((e) => e.archetypeId === 'invoker-temporalis-eviscerate')
+    expect(aquaMiko).toBeDefined()
+    const aquaMikoBis = aquaMiko!.stages.find((s) => s.stageKey === 'endgame_bis')!
+    expect(aquaMikoBis.slots.some((sl) => sl.slot === 'weapon1' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'Greentusk')).toBe(true)
+    expect(aquaMikoBis.slots.some((sl) => sl.slot === 'offhand' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'Benevolence')).toBe(true)
+    expect(aquaMikoBis.slots.some((sl) => sl.slot === 'weapon2' && sl.baseCode === 'Two Hand Sword')).toBe(true)
+    expect(aquaMikoBis.slots.some((sl) => sl.slot === 'offhand2' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'Svalinn')).toBe(true)
+    expect(aquaMikoBis.slots.some((sl) => sl.slot === 'body' && sl.itemKind === 'unique' && uniques[sl.itemId!]?.nameEn === 'Temporalis')).toBe(true)
+    expect(aquaMikoBis.keystones).toContain("Giant's Blood")
+    expect(aquaMikoBis.keystones).toContain('Unwavering Stance')
+
     // 全部流派的职业与升华官方立绘均存在于 shared/assets/class-icons/
     for (const arch of archetypes) {
       const clsIcon = buildClassIconPath(arch.classCode)

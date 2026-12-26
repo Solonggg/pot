@@ -2,13 +2,13 @@
   "manifestVersion": 1,
   "repo": "Solonggg/pot",
   "branch": "main",
-  "generatedAt": "2026-12-24T14:30:42.872Z",
+  "generatedAt": "2026-12-26T03:04:24.834Z",
   "gameVersion": "1.0.0",
-  "dataRev": "20261224.1",
+  "dataRev": "20261226.1",
   "schemaVersion": 8,
   "db": {
     "path": "shared/data/game.db",
-    "sha256": "d941ace08183bbda2dd353f7c32bf9f4eb0c85157d1dc2f766339a6049ef29cf",
+    "sha256": "a20c5cf05eed277a0158013f45b30e474e2feda35afecad2fc550db75c8e9dbc",
     "size": 42065920
   },
   "datSchema": {
@@ -23,7 +23,7 @@
   },
   "assets": {
     "indexPath": "shared/data/assets-manifest.json",
-    "sha256": "311986ba06a269b286f93cee3130bb23d16b7f57708e74c9fe01f0f01994d556",
+    "sha256": "6d761e6ed463507f6d4152ca10a18875c227903faa6320621d16be6f048e0b6e",
     "size": 180286,
     "count": 2994
   },
@@ -35,7 +35,7 @@
     "modifier": 8551,
     "atlas_map": 131,
     "league": 4,
-    "build_archetype": 23,
-    "build_entry": 23
+    "build_archetype": 24,
+    "build_entry": 24
   }
 }
