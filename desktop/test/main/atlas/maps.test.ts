@@ -163,7 +163,7 @@ describe('光柱图钉', () => {
     expect(clearLeaguePins(buildDat(1, 120, [], [{ offset: 104, values: [3] }]), pins)).toBeNull()
   })
 
-  it('attachBeacon：没有挂件块时在 extends 后新建，已有时加进原块', () => {
+  it('attachBeacon：没有挂件块时在 extends 后新建，已有时追加到块尾保留原索引', () => {
     const fresh = decodeUtf16(attachBeacon(encodeUtf16Bom('version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n}\r\n')))
     expect(fresh).toContain(
       `extends "Metadata/FmtParent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> ${BEAM_AO}"`
@@ -173,8 +173,9 @@ describe('光柱图钉', () => {
     )
     const merged = decodeUtf16(attachBeacon(withBlock))
     expect(merged.match(/AttachedAnimatedObject/g)).toHaveLength(1)
-    expect(merged).toContain(`{\r\n\tattached_object = "<root> ${BEAM_AO}"`)
     expect(merged).toContain('attached_object = "<root> a.ao"')
+    expect(merged).toContain(`\tattached_object = "<root> ${BEAM_AO}"\r\n}`)
+    expect(merged.indexOf('a.ao')).toBeLessThan(merged.indexOf(BEAM_AO))
   })
 })
 

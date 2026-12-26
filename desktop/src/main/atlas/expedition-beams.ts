@@ -9,13 +9,17 @@
 import { decodeUtf16, encodeUtf16Bom } from '../fx/transforms'
 import { BEAM_MATS, tintBeamMat } from './maps'
 
-/** 探险特殊遗物独立光柱模型路径（小写入 index，原文保大小写供 .ao 引用）。 */
+/** 探险特殊遗物光柱外壳 .ao（extends Metadata/Parent，含 AnimationController，防止父物件同步子挂件动画时空指针崩溃）。 */
 export const EXPEDITION_BEAM_AO = 'Metadata/Terrain/Doodads/Leagues/Expedition/pot_exp_beam.ao'
+/** 探险特殊遗物实际 3D 城塞光柱网格 .ao（挂在外壳下，独立于父物件动画同步循环）。 */
+export const EXPEDITION_BEAM_MESH_AO = 'Metadata/Terrain/Doodads/Leagues/Expedition/pot_exp_beam_mesh.ao'
 
 const TEX = 'Art/Models/Terrain/WorldMap/Maps/Textures/'
 const CITADEL_MESH = 'Art/Models/Terrain/WorldMap/Maps/Decorations/CitadelPins/FarudinCitadelMap_pin_01.fmt'
 const CITADEL_FX = 'Metadata/Effects/Environment/EndGame_World_Map/Citadel_Themes/Farudin/farudin_midline.ao'
 const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
+const FX_RIG_AMD = 'Art/particles/FXRIGs/fx_start/fxRIG.amd'
+const FX_RIG_AST = 'Art/particles/FXRIGs/fx_start/fxRIG.ast'
 
 /** 锻金色（归一化 RGB，对应 #F8C838）。 */
 export const EXPEDITION_BEAM_COLOR: [number, number, number] = [248 / 255, 200 / 255, 56 / 255]
@@ -47,8 +51,47 @@ export const EXPEDITION_SPECIAL_REMNANT_AOS: readonly string[] = [
   'metadata/terrain/doodads/leagues/expedition/mapspecificremnants/tropicalkaruiremnant.ao'
 ]
 
-/** 探险专用锻金光柱模型 .ao（硬币面透明，仅保留锻金光柱面与闪烁粒子）。 */
+/**
+ * 探险专用锻金光柱外壳 .ao：
+ * 实机崩溃分析（PathOfExileSteam.exe+0x23a9497）：阔牧辽原 EzomyteWispTrap 等带 AnimationController 的父物件
+ * 会遍历所有直属 AttachedAnimatedObject 并直接解引用子物件的 Animated 组件，若直属子物件 extends "Metadata/FmtParent"
+ * （无 AnimationController）会触发 0xc0000005 空指针闪退。因此外层使用 Metadata/Parent + fxRIG.amd/ast，
+ * 再将静态 3D 城塞光柱网格挂在其下（引擎同步动画仅遍历直属子挂件，不递归孙节点）。
+ */
 export function expeditionBeamAo(): Buffer {
+  return encodeUtf16Bom(
+    [
+      'version 3',
+      'extends "Metadata/Parent"',
+      '',
+      'AnimationController',
+      '{',
+      `\tmetadata = "${FX_RIG_AMD}"`,
+      '\tview_of = "animationPreSet"',
+      '\t\tview_name = "animate"',
+      '\t\tview_looping = true',
+      '\tdefault_animation = "animate"',
+      '}',
+      '',
+      'AttachedAnimatedObject',
+      '{',
+      `\tattached_object = "<root> ${EXPEDITION_BEAM_MESH_AO}"`,
+      '}',
+      '',
+      'client',
+      '{',
+      '\tClientAnimationController',
+      '\t{',
+      `\t\tskeleton = "${FX_RIG_AST}"`,
+      '\t}',
+      '}',
+      ''
+    ].join('\r\n')
+  )
+}
+
+/** 探险专用锻金光柱 3D 网格 .ao（硬币面透明，仅保留锻金光柱面与闪电粒子）。 */
+export function expeditionBeamMeshAo(): Buffer {
   return encodeUtf16Bom(
     [
       'version 3',
@@ -75,10 +118,11 @@ export function expeditionBeamAo(): Buffer {
   )
 }
 
-/** 构造锻金光柱新增文件清单（1 个 .ao + 2 个着色 .mat）。 */
+/** 构造锻金光柱新增文件清单（外壳 .ao + 光柱网格 .ao + 2 个着色 .mat）。 */
 export function buildExpeditionBeamAssets(readMat: (pathLower: string) => Buffer): { path: string; data: Buffer }[] {
   return [
     { path: EXPEDITION_BEAM_AO.toLowerCase(), data: expeditionBeamAo() },
+    { path: EXPEDITION_BEAM_MESH_AO.toLowerCase(), data: expeditionBeamMeshAo() },
     ...EXPEDITION_BEAM_MATS.map((m) => ({
       path: m.target.toLowerCase(),
       data: tintBeamMat(readMat(m.source.toLowerCase()), EXPEDITION_BEAM_COLOR)
@@ -87,17 +131,17 @@ export function buildExpeditionBeamAssets(readMat: (pathLower: string) => Buffer
 }
 
 /**
- * 给单个特殊遗物 .ao 挂上锻金光柱（幂等：已挂过则原样返回）。
+ * 给单个特殊遗物 .ao 挂上锻金光柱（幂等；若已有 AttachedAnimatedObject 块则追加到末尾以保留原挂件索引顺序）。
  */
 export function attachExpeditionBeam(ao: Buffer): Buffer {
   const text = decodeUtf16(ao)
   if (text.includes(EXPEDITION_BEAM_AO)) return ao
   const nl = text.includes('\r\n') ? '\r\n' : '\n'
   const line = `\tattached_object = "<root> ${EXPEDITION_BEAM_AO}"`
-  const block = text.match(/^AttachedAnimatedObject\r?\n\{\r?\n/m)
+  const block = text.match(/^AttachedAnimatedObject\r?\n\{[\s\S]*?\r?\n\}/m)
   if (block && block.index !== undefined) {
-    const at = block.index + block[0].length
-    return encodeUtf16Bom(text.slice(0, at) + line + nl + text.slice(at))
+    const closeAt = block.index + block[0].length - 1
+    return encodeUtf16Bom(text.slice(0, closeAt) + line + nl + text.slice(closeAt))
   }
   const ext = text.match(/^extends "[^"]*"\r?\n/m)
   if (!ext || ext.index === undefined) throw new Error('探险遗物 .ao 缺少 extends 行')

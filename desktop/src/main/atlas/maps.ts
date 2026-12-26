@@ -320,16 +320,16 @@ export function beaconAoSources(
 }
 
 /**
- * 在图钉 .ao 里挂上光柱模型：已有 AttachedAnimatedObject 块时加进块里，否则在 extends 行后新建一块。
+ * 在图钉 .ao 里挂上光柱模型：已有 AttachedAnimatedObject 块时追加到块尾（保留原挂件索引顺序），否则在 extends 行后新建一块。
  */
 export function attachBeacon(ao: Buffer): Buffer {
   const text = decodeUtf16(ao)
   const nl = text.includes('\r\n') ? '\r\n' : '\n'
   const lines = [`\tattached_object = "<root> ${BEAM_AO}"`]
-  const block = text.match(/^AttachedAnimatedObject\r?\n\{\r?\n/m)
+  const block = text.match(/^AttachedAnimatedObject\r?\n\{[\s\S]*?\r?\n\}/m)
   if (block && block.index !== undefined) {
-    const at = block.index + block[0].length
-    return encodeUtf16Bom(text.slice(0, at) + lines.join(nl) + nl + text.slice(at))
+    const closeAt = block.index + block[0].length - 1
+    return encodeUtf16Bom(text.slice(0, closeAt) + lines.join(nl) + nl + text.slice(closeAt))
   }
   const ext = text.match(/^extends "[^"]*"\r?\n/m)
   if (!ext || ext.index === undefined) throw new Error('图钉 .ao 里找不到 extends 行')

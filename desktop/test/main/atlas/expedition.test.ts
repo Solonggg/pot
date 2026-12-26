@@ -54,6 +54,7 @@ import {
   buildExpeditionBeamAssets,
   EXPEDITION_BEAM_AO,
   EXPEDITION_BEAM_MATS,
+  EXPEDITION_BEAM_MESH_AO,
   EXPEDITION_SPECIAL_REMNANT_AOS
 } from '../../../src/main/atlas/expedition-beams'
 import { buildAtlasPlan } from '../../../src/main/atlas/plan'
@@ -457,25 +458,37 @@ describe('探险小地图图标、特殊遗物 3D 光柱与 buildAtlasPlan 全�
     expect(EXPEDITION_MINIMAP_ICON_IDS.has('ExpeditionSpecialRemnant')).toBe(true)
   })
 
-  it('attachExpeditionBeam 支持新建与复用 AttachedAnimatedObject 块并保持幂等', () => {
+  it('attachExpeditionBeam 追加至 AttachedAnimatedObject 末尾并保持幂等，光柱外壳自带 AnimationController 防闪退', () => {
     const plainAo = encodeUtf16Bom('version 3\r\nextends "Metadata/Parent"\r\n\r\nclient\r\n{\r\n}\r\n')
     const out1 = attachExpeditionBeam(plainAo)
     expect(decodeUtf16(out1)).toContain(EXPEDITION_BEAM_AO)
     expect(attachExpeditionBeam(out1)).toEqual(out1)
 
     const withBlock = encodeUtf16Bom(
-      'version 3\r\nextends "Metadata/Parent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> foo.ao"\r\n}\r\n'
+      'version 3\r\nextends "Metadata/Parent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "aux_mid foo.ao"\r\n}\r\n'
     )
     const out2 = attachExpeditionBeam(withBlock)
     const text2 = decodeUtf16(out2)
     expect(text2).toContain('foo.ao')
     expect(text2).toContain(EXPEDITION_BEAM_AO)
+    // 原挂件必须保留在索引 0，光柱追加在其后
+    expect(text2.indexOf('foo.ao')).toBeLessThan(text2.indexOf(EXPEDITION_BEAM_AO))
 
     const assets = buildExpeditionBeamAssets(() => makeFakeMat())
     expect(assets.map((a) => a.path)).toEqual([
       EXPEDITION_BEAM_AO.toLowerCase(),
+      EXPEDITION_BEAM_MESH_AO.toLowerCase(),
       ...EXPEDITION_BEAM_MATS.map((m) => m.target.toLowerCase())
     ])
+    // 外壳必须 extends Metadata/Parent 且含 AnimationController，网格挂在其下
+    const wrapper = decodeUtf16(assets[0].data)
+    expect(wrapper).toContain('extends "Metadata/Parent"')
+    expect(wrapper).toContain('AnimationController')
+    expect(wrapper).toContain('ClientAnimationController')
+    expect(wrapper).toContain(EXPEDITION_BEAM_MESH_AO)
+    const mesh = decodeUtf16(assets[1].data)
+    expect(mesh).toContain('extends "Metadata/FmtParent"')
+    expect(mesh).toContain('FarudinCitadelMap_pin_01.fmt')
   })
 
   it('buildAtlasPlan 集成全套探险原生套件（大字贴图 + 方案 1~4 + 未發現 + 光柱）且与 fx overlay 无冲突', async () => {

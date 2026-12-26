@@ -192,6 +192,9 @@ pub struct AtlasScanner {
     pub recruit_table_offset: Option<u64>,
     pub hideout_table_offset: u64,
     pub camera_pan_addr: Option<u64>,
+    /// 缓存静态 .text AOB 匹配到的 GameStates 全局槽位，避免登录/加载界面每轮重扫 70MB 代码段
+    game_states_slots: Vec<u64>,
+    aob_scanned: bool,
     name_cache: HashMap<u64, Option<(String, String)>>,
     /// 缓存轻量节点句柄 (element, gx, gy, wx, wy)，供跨区跳转期间 <5ms 高速采样视口与目标屏坐标
     node_handles: Vec<(u64, i32, i32, f32, f32)>,
@@ -208,6 +211,8 @@ impl AtlasScanner {
             recruit_table_offset: None,
             hideout_table_offset: 0x400,
             camera_pan_addr: None,
+            game_states_slots: Vec::new(),
+            aob_scanned: false,
             name_cache: HashMap::new(),
             node_handles: Vec::new(),
             last_status: "waiting".to_string(),
@@ -220,6 +225,8 @@ impl AtlasScanner {
         self.recruit_idx_offset = None;
         self.recruit_table_offset = None;
         self.camera_pan_addr = None;
+        self.game_states_slots.clear();
+        self.aob_scanned = false;
         self.name_cache.clear();
         self.node_handles.clear();
     }
@@ -323,7 +330,11 @@ impl AtlasScanner {
 
     pub fn scan(&mut self, mem: &ProcessMem, rect: ClientRectScreen) -> AtlasFrame {
         if self.ui_root == 0 {
-            match locate_ui_root(mem) {
+            if !self.aob_scanned {
+                self.game_states_slots = scan_game_states_slots(mem);
+                self.aob_scanned = !self.game_states_slots.is_empty();
+            }
+            match resolve_ui_root_from_slots(mem, &self.game_states_slots) {
                 Some(root) => {
                     self.ui_root = root;
                     self.last_status = format!("ui_root=0x{:X}", root);
@@ -434,20 +445,21 @@ impl AtlasScanner {
     }
 }
 
-fn locate_ui_root(mem: &ProcessMem) -> Option<u64> {
+fn scan_game_states_slots(mem: &ProcessMem) -> Vec<u64> {
+    let mut candidates = Vec::new();
     if mem.module_base == 0 || mem.module_size < 0x2000 {
-        return None;
+        return candidates;
     }
     let mut hdr = [0u8; 0x1000];
     if !mem.read_bytes(mem.module_base, &mut hdr) {
-        return None;
+        return candidates;
     }
-    let pe_off = u32::from_le_bytes(hdr[0x3C..0x40].try_into().ok()?) as usize;
+    let pe_off = u32::from_le_bytes(hdr[0x3C..0x40].try_into().unwrap()) as usize;
     if pe_off + 0x20 > hdr.len() || &hdr[pe_off..pe_off + 4] != b"PE\0\0" {
-        return None;
+        return candidates;
     }
-    let nsec = u16::from_le_bytes(hdr[pe_off + 6..pe_off + 8].try_into().ok()?) as usize;
-    let opt_sz = u16::from_le_bytes(hdr[pe_off + 20..pe_off + 22].try_into().ok()?) as usize;
+    let nsec = u16::from_le_bytes(hdr[pe_off + 6..pe_off + 8].try_into().unwrap()) as usize;
+    let opt_sz = u16::from_le_bytes(hdr[pe_off + 20..pe_off + 22].try_into().unwrap()) as usize;
     let sh_off = pe_off + 24 + opt_sz;
 
     let mut text_rva = 0u64;
@@ -457,23 +469,22 @@ fn locate_ui_root(mem: &ProcessMem) -> Option<u64> {
         if o + 40 > hdr.len() {
             break;
         }
-        let chars = u32::from_le_bytes(hdr[o + 36..o + 40].try_into().ok()?);
+        let chars = u32::from_le_bytes(hdr[o + 36..o + 40].try_into().unwrap());
         if (chars & 0x2000_0000) != 0 {
-            text_size = u32::from_le_bytes(hdr[o + 8..o + 12].try_into().ok()?) as usize;
-            text_rva = u32::from_le_bytes(hdr[o + 12..o + 16].try_into().ok()?) as u64;
+            text_size = u32::from_le_bytes(hdr[o + 8..o + 12].try_into().unwrap()) as usize;
+            text_rva = u32::from_le_bytes(hdr[o + 12..o + 16].try_into().unwrap()) as u64;
             break;
         }
     }
     if text_size == 0 || text_size > 160 * 1024 * 1024 {
-        return None;
+        return candidates;
     }
 
-    // 分块 4MB 扫 .text 匹配 GameStates AOB
+    // 分块 4MB 扫 .text 匹配 GameStates AOB（每个游戏进程仅执行一次）
     const CHUNK: usize = 4 * 1024 * 1024;
     let pat_len = GAME_STATES_AOB.len();
     let mut buf = vec![0u8; CHUNK + pat_len];
     let mut off = 0usize;
-    let mut candidates = Vec::new();
     while off < text_size {
         let to_read = (text_size - off).min(CHUNK + pat_len);
         if mem.read_bytes(mem.module_base + text_rva + off as u64, &mut buf[..to_read]) {
@@ -492,7 +503,7 @@ fn locate_ui_root(mem: &ProcessMem) -> Option<u64> {
                     }
                 }
                 if ok {
-                    let disp = i32::from_le_bytes(buf[i + 3..i + 7].try_into().ok()?);
+                    let disp = i32::from_le_bytes(buf[i + 3..i + 7].try_into().unwrap());
                     let next_rip = (mem.module_base + text_rva + (off + i) as u64 + 7) as i64;
                     let slot = (next_rip + disp as i64) as u64;
                     candidates.push(slot);
@@ -501,9 +512,12 @@ fn locate_ui_root(mem: &ProcessMem) -> Option<u64> {
         }
         off += CHUNK;
     }
+    candidates
+}
 
+fn resolve_ui_root_from_slots(mem: &ProcessMem, candidates: &[u64]) -> Option<u64> {
     // 校验候选 GameStates 根 → 遍历 13 个 state 槽，找到含合法 UiRoot（Self==Addr 且有子元素）的 InGameState
-    for slot in candidates {
+    for &slot in candidates {
         let gs = match mem.read_ptr(slot) {
             Some(p) => p,
             None => continue,

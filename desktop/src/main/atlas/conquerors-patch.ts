@@ -157,16 +157,16 @@ export function buildConquerorsPinAo(ao: Buffer, kind: ConquerorsBeamKind): Buff
   return coin ? conquerorsCitadelBeamAo(kind, coin[1]) : attachCustomBeacon(ao, CONQ_BEAM_SPECS[kind].aoPath)
 }
 
-/** 把指定路径的自定义光柱模型挂进目标图钉 .ao（幂等）。 */
+/** 把指定路径的自定义光柱模型追加挂进目标图钉 .ao（幂等，保留原挂件索引顺序与缩进属性）。 */
 export function attachCustomBeacon(ao: Buffer, beamAoPath: string): Buffer {
   const text = decodeUtf16(ao)
   if (text.includes(beamAoPath)) return ao
   const nl = text.includes('\r\n') ? '\r\n' : '\n'
   const line = `\tattached_object = "<root> ${beamAoPath}"`
-  const block = text.match(/^AttachedAnimatedObject\r?\n\{\r?\n/m)
+  const block = text.match(/^AttachedAnimatedObject\r?\n\{[\s\S]*?\r?\n\}/m)
   if (block && block.index !== undefined) {
-    const at = block.index + block[0].length
-    return encodeUtf16Bom(text.slice(0, at) + line + nl + text.slice(at))
+    const closeAt = block.index + block[0].length - 1
+    return encodeUtf16Bom(text.slice(0, closeAt) + line + nl + text.slice(closeAt))
   }
   const ext = text.match(/^extends "[^"]*"\r?\n/m)
   if (!ext || ext.index === undefined) throw new Error('图钉 .ao 缺少 extends 行')
