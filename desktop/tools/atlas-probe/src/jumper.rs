@@ -36,6 +36,13 @@ pub struct JumpRequest {
     pub target_grid: Option<(i32, i32)>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum JumpOutcome {
+    Arrived,
+    Aborted,
+    Error,
+}
+
 pub fn execute_jump<F>(
     req: &JumpRequest,
     mem: &ProcessMem,
@@ -43,8 +50,26 @@ pub fn execute_jump<F>(
     rect: ClientRectScreen,
     scanner: &mut AtlasScanner,
     abort: &Arc<AtomicBool>,
+    emit: F,
+) -> JumpOutcome
+where
+    F: FnMut(&str, &str),
+{
+    execute_jump_with_opts(req, mem, hwnd, rect, scanner, abort, true, emit)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn execute_jump_with_opts<F>(
+    req: &JumpRequest,
+    mem: &ProcessMem,
+    hwnd: Hwnd,
+    rect: ClientRectScreen,
+    scanner: &mut AtlasScanner,
+    abort: &Arc<AtomicBool>,
+    restore_cursor: bool,
     mut emit: F,
-) where
+) -> JumpOutcome
+where
     F: FnMut(&str, &str),
 {
     let (target_gx, target_gy) = match req.target_grid {
@@ -66,7 +91,7 @@ pub fn execute_jump<F>(
     thread::sleep(Duration::from_millis(60));
 
     if req.mode == "camera-write" {
-        execute_bookmark_pan(
+        return execute_bookmark_pan(
             mem,
             rect,
             scanner,
@@ -74,9 +99,9 @@ pub fn execute_jump<F>(
             target_gx,
             target_gy,
             req.target_grid,
+            restore_cursor,
             &mut emit,
         );
-        return;
     }
 
     execute_safe_drag(
@@ -90,7 +115,7 @@ pub fn execute_jump<F>(
         target_wx,
         target_wy,
         &mut emit,
-    );
+    )
 }
 
 /// 复刻 PoE2 1.0 原生地图标签（`favourite_pins` → `0x140D12020 PanToGrid` → `0x140DC2320`）的平滑镜头平移。
@@ -103,8 +128,10 @@ fn execute_bookmark_pan<F>(
     target_gx: f32,
     target_gy: f32,
     target_grid: Option<(i32, i32)>,
+    restore_cursor: bool,
     emit: &mut F,
-) where
+) -> JumpOutcome
+where
     F: FnMut(&str, &str),
 {
     if !mem.allow_write {
@@ -112,7 +139,7 @@ fn execute_bookmark_pan<F>(
             "error",
             "未获得相机写入权限（请确认跳转模式已切换为「标签式镜头直跳」；若游戏以管理员运行请同样以管理员启动 Pot）",
         );
-        return;
+        return JumpOutcome::Error;
     }
 
     let addrs = scanner.resolve_camera_addrs(mem, None).or_else(|| {
@@ -121,15 +148,15 @@ fn execute_bookmark_pan<F>(
     });
     let Some(addrs) = addrs else {
         emit("error", "未定位到 PoE2 3D 异界相机（请确认游戏已打开异界图谱界面）");
-        return;
+        return JumpOutcome::Error;
     };
 
     let Some((start_x, start_y)) = mem.read_f32_pair(addrs.pos_addr) else {
         emit("error", "无法读取当前异界相机坐标");
-        return;
+        return JumpOutcome::Error;
     };
     let start_z = mem.read_f32(addrs.z_addr).unwrap_or(0.0);
-    let saved_cursor = get_cursor_pos();
+    let saved_cursor = if restore_cursor { get_cursor_pos() } else { None };
 
     let write_cam = |x: f32, y: f32| -> bool {
         if !mem.write_f32_pair(addrs.pos_addr, x, y) {
@@ -151,7 +178,7 @@ fn execute_bookmark_pan<F>(
     for step in 1..=steps {
         if abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
             emit("aborted", "已停止跳转");
-            return;
+            return JumpOutcome::Aborted;
         }
         let t = (step as f32) / (steps as f32);
         let eased = if t < 0.5 {
@@ -167,7 +194,7 @@ fn execute_bookmark_pan<F>(
                 "error",
                 "写入 PoE2 异界相机坐标失败（请尝试以管理员身份启动 Pot）",
             );
-            return;
+            return JumpOutcome::Error;
         }
         if step < steps {
             thread::sleep(Duration::from_millis(18));
@@ -237,7 +264,7 @@ fn execute_bookmark_pan<F>(
     // 等待目标孤岛图钉流式落地并再次锁死精准中心（避免微扰后游戏帧异步覆盖）
     for _ in 0..4 {
         if abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
-            break;
+            return JumpOutcome::Aborted;
         }
         thread::sleep(Duration::from_millis(55));
         if let Some((gx, gy)) = scanner.read_camera_grid(mem) {
@@ -270,10 +297,11 @@ fn execute_bookmark_pan<F>(
                     "镜头已移至目标坐标（手柄模式下轻推右摇杆即可加载地形）",
                 );
             }
-            return;
+            return JumpOutcome::Arrived;
         }
     }
     emit("error", "镜头位置被游戏重置，请确认异界界面处于开启状态后重试");
+    JumpOutcome::Error
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -288,7 +316,8 @@ fn execute_safe_drag<F>(
     target_wx: f32,
     target_wy: f32,
     emit: &mut F,
-) where
+) -> JumpOutcome
+where
     F: FnMut(&str, &str),
 {
     let started = Instant::now();
@@ -309,17 +338,17 @@ fn execute_safe_drag<F>(
     for _step in 0..120 {
         if abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
             emit("aborted", "已停止跳转");
-            return;
+            return JumpOutcome::Aborted;
         }
         if started.elapsed() > max_duration {
             emit("aborted", "跳转超时，已停止（可再次点击继续逼近）");
-            return;
+            return JumpOutcome::Aborted;
         }
 
         let sample = scanner.scan_fast_viewport(mem, rect, req.target_grid);
         if !sample.atlas_open {
             emit("aborted", "异界界面已关闭");
-            return;
+            return JumpOutcome::Aborted;
         }
 
         if let Some(vp) = &sample.viewport {
@@ -345,7 +374,7 @@ fn execute_safe_drag<F>(
             void_steps += 1;
             if void_steps > 24 {
                 emit("aborted", "长时间未检测到区块节点（可能触达异界边界），已停止");
-                return;
+                return JumpOutcome::Aborted;
             }
         }
 
@@ -353,7 +382,7 @@ fn execute_safe_drag<F>(
             Some(c) => c,
             None => {
                 emit("error", "未检测到当前镜头位置，请先在异界拖动一下视图后再跳转");
-                return;
+                return JumpOutcome::Error;
             }
         };
 
@@ -390,12 +419,12 @@ fn execute_safe_drag<F>(
                 let err = err_x.hypot(err_y);
                 if err <= 24.0 {
                     emit("arrived", "已精准定位到目标坐标");
-                    return;
+                    return JumpOutcome::Arrived;
                 }
                 emit("centering", "目标已进入视野，正在居中镜头…");
                 let Some((moved_x, moved_y)) = drag_by_screen_delta(rect, err_x * 0.85, err_y * 0.85) else {
                     emit("aborted", "检测到手动操作，已停止跳转");
-                    return;
+                    return JumpOutcome::Aborted;
                 };
                 if let Some((cgx0, cgy0)) = live_cam_grid {
                     if let Some((cgx1, cgy1)) = scanner.read_camera_grid(mem) {
@@ -406,7 +435,7 @@ fn execute_safe_drag<F>(
                                     "error",
                                     "鼠标拖拽未移动镜头（手柄模式会忽略鼠标拖拽，或游戏为管理员权限；请在小地图设置切换为「标签式镜头直跳」）",
                                 );
-                                return;
+                                return JumpOutcome::Error;
                             }
                         } else {
                             zero_move_streak = 0;
@@ -426,11 +455,11 @@ fn execute_safe_drag<F>(
         // 基于精确 3D 相机坐标判定是否已精准到达（不再在远距离虚报“附近”）
         if live_cam_grid.is_some() && dist_cells <= 0.6 {
             emit("arrived", "已精准定位到目标坐标");
-            return;
+            return JumpOutcome::Arrived;
         }
         if req.target_grid.is_none() && dist <= last_world_w.min(last_world_h) * 0.08 {
             emit("arrived", "已抵达目标坐标");
-            return;
+            return JumpOutcome::Arrived;
         }
 
         if locked_now {
@@ -439,13 +468,13 @@ fn execute_safe_drag<F>(
                 if stall_ticks >= 4 {
                     if dist_cells <= 1.2 {
                         emit("arrived", "已定位到目标坐标");
-                    } else {
-                        emit(
-                            "error",
-                            "拖拽未能继续移动镜头（若使用手柄模式或管理员权限运行游戏，请在小地图设置切为「标签式镜头直跳」）",
-                        );
+                        return JumpOutcome::Arrived;
                     }
-                    return;
+                    emit(
+                        "error",
+                        "拖拽未能继续移动镜头（若使用手柄模式或管理员权限运行游戏，请在小地图设置切为「标签式镜头直跳」）",
+                    );
+                    return JumpOutcome::Error;
                 }
             } else {
                 last_locked_dist = dist;
@@ -469,7 +498,7 @@ fn execute_safe_drag<F>(
 
         let Some((moved_x, moved_y)) = drag_by_screen_delta(rect, want_dx, want_dy) else {
             emit("aborted", "检测到手动操作，已停止跳转");
-            return;
+            return JumpOutcome::Aborted;
         };
 
         let predicted_delta = last_af.and_then(|af| af.screen_delta_to_world(-moved_x, -moved_y));
@@ -489,7 +518,7 @@ fn execute_safe_drag<F>(
                             "error",
                             "鼠标拖拽未移动镜头（手柄模式会忽略鼠标拖拽，或游戏为管理员权限；请在「异界导航 → 小地图与跳转」切换为「标签式镜头直跳」）",
                         );
-                        return;
+                        return JumpOutcome::Error;
                     }
                 } else {
                     zero_move_streak = 0;
@@ -513,6 +542,7 @@ fn execute_safe_drag<F>(
     }
 
     emit("aborted", "距离过远，已停止跳转（可再次点击继续逼近）");
+    JumpOutcome::Aborted
 }
 
 /// 在游戏中央安全区执行单次限幅拖拽（避开顶部搜索栏、右侧小地图与底部快捷栏）。

@@ -237,6 +237,50 @@ pub fn parse_str_str_pairs(line: &str, key: &str) -> Vec<(String, String)> {
     out
 }
 
+/// 解析 `key:[[wx,wy,gx,gy,"label"],...]` 形式的书签目标数组。
+pub fn parse_bookmark_targets(line: &str, key: &str) -> Vec<(f32, f32, i32, i32, String)> {
+    fn take_num<'a>(s: &'a str) -> Option<(f64, &'a str)> {
+        let s = s.trim_start();
+        let end = s
+            .find(|c: char| !(c.is_ascii_digit() || c == '-' || c == '+' || c == '.' || c == 'e' || c == 'E'))
+            .unwrap_or(s.len());
+        let val = s[..end].parse::<f64>().ok()?;
+        Some((val, &s[end..]))
+    }
+
+    let mut out = Vec::new();
+    let Some(mut rest) = find_array_body(line, key) else {
+        return out;
+    };
+    loop {
+        rest = rest.trim_start();
+        if rest.is_empty() || rest.starts_with(']') {
+            break;
+        }
+        let Some(s0) = rest.strip_prefix('[') else {
+            break;
+        };
+        let Some((wx, r1)) = take_num(s0) else { break };
+        let Some(r1) = r1.trim_start().strip_prefix(',') else { break };
+        let Some((wy, r2)) = take_num(r1) else { break };
+        let Some(r2) = r2.trim_start().strip_prefix(',') else { break };
+        let Some((gx, r3)) = take_num(r2) else { break };
+        let Some(r3) = r3.trim_start().strip_prefix(',') else { break };
+        let Some((gy, r4)) = take_num(r3) else { break };
+        let Some(r4) = r4.trim_start().strip_prefix(',') else { break };
+        let Some((label, r5)) = take_json_str(r4) else { break };
+        let Some(after_close) = r5.trim_start().strip_prefix(']') else { break };
+        out.push((wx as f32, wy as f32, gx.round() as i32, gy.round() as i32, label));
+        rest = after_close.trim_start();
+        if let Some(next) = rest.strip_prefix(',') {
+            rest = next;
+        } else {
+            break;
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -270,6 +314,15 @@ mod tests {
             ]
         );
         assert!(parse_str_str_pairs(r#"{"cmd":"search_tags","rewards":[]}"#, "rewards").is_empty());
+    }
+
+    #[test]
+    fn parses_bookmark_targets_array() {
+        let line = r#"{"cmd":"bookmark","mode":"camera-write","targets":[[3510.5,760.25,44,-27,"魔血 ~185D"],[-120,400,-90,343,"戟兵[老兵]"]]}"#;
+        let targets = parse_bookmark_targets(line, "targets");
+        assert_eq!(targets.len(), 2);
+        assert_eq!(targets[0], (3510.5, 760.25, 44, -27, "魔血 ~185D".to_string()));
+        assert_eq!(targets[1], (-120.0, 400.0, -90, 343, "戟兵[老兵]".to_string()));
     }
 
     #[test]

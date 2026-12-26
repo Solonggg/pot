@@ -25,6 +25,24 @@ const UI_SIZE_OFF: u64 = 0x270;
 
 const FLAG_SHOULD_MODIFY_POS: u32 = 1 << 10;
 const FLAG_IS_VISIBLE: u32 = 1 << 11;
+const FLAG_IS_ENABLED: u32 = 1 << 13;
+
+/// PoE2 1.0 原生书签编辑器（WorldScreen + 0x588 → MapPinEditor）与实时书签向量偏移（实机验证）：
+///   AtlasPanel 沿父链 (+0xB8) 2 级到达 WorldScreen，+0x588 = MapPinEditor:
+///     +0x2D0 TextBox, +0x2D8 IconCombo, +0x2E8 SaveBtn, +0x2F0 DeleteBtn,
+///     +0x2F8 AtlasData → +0x1B0 PlayerAtlasData → +0x41E0..+0x41E8 实时书签数组（步长 0x30，官方上限 16 个）。
+const WS_PIN_EDITOR_OFF: u64 = 0x588;
+const EDITOR_TEXTBOX_OFF: u64 = 0x2D0;
+const EDITOR_ICON_COMBO_OFF: u64 = 0x2D8;
+const EDITOR_SAVE_BTN_OFF: u64 = 0x2E8;
+const EDITOR_DEL_BTN_OFF: u64 = 0x2F0;
+const EDITOR_ATLAS_DATA_OFF: u64 = 0x2F8;
+const EDITOR_TARGET_PIN_OFF: u64 = 0x300;
+const EDITOR_AT_LIMIT_OFF: u64 = 0x309;
+const ATLAS_DATA_PLAYER_OFF: u64 = 0x1B0;
+const PLAYER_ATLAS_BOOKMARKS_OFF: u64 = 0x41E0;
+const BOOKMARK_STRIDE: usize = 0x30;
+pub const MAX_POE2_BOOKMARKS: usize = 16;
 
 const NODE_SEARCH_TEXT_OFF: u64 = 0x2D0;
 const NODE_SEARCH_SIZE_OFF: u64 = 0x2E0;
@@ -214,6 +232,34 @@ pub struct ViewportInfo {
 }
 
 #[derive(Clone, Debug)]
+pub struct LiveBookmark {
+    pub gx: i32,
+    pub gy: i32,
+    pub label: String,
+    pub icon: u32,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct PinEditorAddrs {
+    pub editor: u64,
+    pub textbox: u64,
+    #[allow(dead_code)]
+    pub icon_combo: u64,
+    pub save_btn: u64,
+    #[allow(dead_code)]
+    pub del_btn: u64,
+    pub atlas_data: u64,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct PinEditorState {
+    pub visible: bool,
+    pub at_limit: bool,
+    pub save_enabled: bool,
+    pub target_pin: u64,
+}
+
+#[derive(Clone, Debug)]
 pub struct AtlasFrame {
     pub atlas_open: bool,
     #[allow(dead_code)]
@@ -223,6 +269,7 @@ pub struct AtlasFrame {
     pub viewport: Option<ViewportInfo>,
     pub nodes: Vec<LiveNode>,
     pub edges: Vec<LiveEdge>,
+    pub bookmarks: Vec<LiveBookmark>,
 }
 
 #[derive(Clone, Copy)]
@@ -262,6 +309,7 @@ pub struct AtlasScanner {
     pub recruit_table_offset: Option<u64>,
     pub hideout_table_offset: u64,
     pub camera_addrs: Option<CameraAddrs>,
+    pub pin_editor: Option<PinEditorAddrs>,
     pub last_world_size: (f32, f32),
     /// 缓存静态 .text AOB 匹配到的 GameStates 全局槽位，避免登录/加载界面每轮重扫 70MB 代码段
     game_states_slots: Vec<u64>,
@@ -290,6 +338,7 @@ impl AtlasScanner {
             recruit_table_offset: None,
             hideout_table_offset: 0x400,
             camera_addrs: None,
+            pin_editor: None,
             last_world_size: (1800.0, 1000.0),
             game_states_slots: Vec::new(),
             aob_scanned: false,
@@ -314,6 +363,7 @@ impl AtlasScanner {
         self.recruit_idx_offset = None;
         self.recruit_table_offset = None;
         self.camera_addrs = None;
+        self.pin_editor = None;
         self.last_world_size = (1800.0, 1000.0);
         self.game_states_slots.clear();
         self.aob_scanned = false;
@@ -423,6 +473,194 @@ impl AtlasScanner {
         let addrs = self.resolve_camera_addrs(mem, None)?;
         let (cx, cy) = mem.read_f32_pair(addrs.pos_addr)?;
         Some((cx / GRID_TO_CAM_SCALE, cy / GRID_TO_CAM_SCALE))
+    }
+
+    /// 沿 AtlasPanel 父链 (+0xB8) 定位 WorldScreen + 0x588 的原生 MapPinEditor 及其子控件与 PlayerAtlasData。
+    pub fn resolve_pin_editor(&mut self, mem: &ProcessMem) -> Option<PinEditorAddrs> {
+        if self.panel_addr == 0 {
+            self.pin_editor = None;
+            return None;
+        }
+        let validate = |ed: u64| -> Option<PinEditorAddrs> {
+            if mem.read_ptr(ed + UI_SELF_OFF) != Some(ed) {
+                return None;
+            }
+            let textbox = mem.read_ptr(ed + EDITOR_TEXTBOX_OFF)?;
+            let icon_combo = mem.read_ptr(ed + EDITOR_ICON_COMBO_OFF)?;
+            let save_btn = mem.read_ptr(ed + EDITOR_SAVE_BTN_OFF)?;
+            let del_btn = mem.read_ptr(ed + EDITOR_DEL_BTN_OFF)?;
+            let atlas_data = mem.read_ptr(ed + EDITOR_ATLAS_DATA_OFF)?;
+            if mem.read_ptr(textbox + UI_SELF_OFF) != Some(textbox)
+                || mem.read_ptr(icon_combo + UI_SELF_OFF) != Some(icon_combo)
+                || mem.read_ptr(save_btn + UI_SELF_OFF) != Some(save_btn)
+                || mem.read_ptr(del_btn + UI_SELF_OFF) != Some(del_btn)
+            {
+                return None;
+            }
+            // 金丝雀校验：AtlasData + 0x1B0 必须指向有效的 PlayerAtlasData
+            let _player_atlas = mem.read_ptr(atlas_data + ATLAS_DATA_PLAYER_OFF)?;
+            Some(PinEditorAddrs {
+                editor: ed,
+                textbox,
+                icon_combo,
+                save_btn,
+                del_btn,
+                atlas_data,
+            })
+        };
+
+        if let Some(cached) = self.pin_editor {
+            if validate(cached.editor).is_some() {
+                return Some(cached);
+            }
+            self.pin_editor = None;
+        }
+
+        let mut cur = self.panel_addr;
+        let mut seen = HashSet::new();
+        for _ in 0..7 {
+            if cur == 0 || !seen.insert(cur) {
+                break;
+            }
+            if let Some(ed) = mem.read_ptr(cur + WS_PIN_EDITOR_OFF) {
+                if let Some(addrs) = validate(ed) {
+                    self.pin_editor = Some(addrs);
+                    return Some(addrs);
+                }
+            }
+            let Some(next) = mem.read_ptr(cur + UI_PARENT_OFF) else {
+                break;
+            };
+            cur = next;
+        }
+        None
+    }
+
+    /// 读取 MapPinEditor 的实时显隐、上限标记、保存按钮可用态与当前绑定的目标图钉地址。
+    pub fn read_pin_editor_state(
+        &mut self,
+        mem: &ProcessMem,
+    ) -> Option<(PinEditorAddrs, PinEditorState)> {
+        let addrs = self.resolve_pin_editor(mem)?;
+        let ed_flags = mem.read_u32(addrs.editor + UI_FLAGS_OFF)?;
+        let save_flags = mem.read_u32(addrs.save_btn + UI_FLAGS_OFF).unwrap_or(0);
+        let target_pin = mem.read_u64(addrs.editor + EDITOR_TARGET_PIN_OFF).unwrap_or(0);
+        let mut lim = [0u8; 1];
+        let at_limit = mem.read_bytes(addrs.editor + EDITOR_AT_LIMIT_OFF, &mut lim) && lim[0] != 0;
+        let visible = (ed_flags & FLAG_IS_VISIBLE) != 0 && is_hierarchically_visible(mem, addrs.editor);
+        Some((
+            addrs,
+            PinEditorState {
+                visible,
+                at_limit,
+                save_enabled: (save_flags & FLAG_IS_ENABLED) != 0,
+                target_pin,
+            },
+        ))
+    }
+
+    /// 纯只读读取玩家在 PoE2 客户端内当前已保存的全部异界书签（官方上限 16 个）。
+    pub fn read_bookmarks(&mut self, mem: &ProcessMem) -> Option<Vec<LiveBookmark>> {
+        let addrs = self.resolve_pin_editor(mem)?;
+        let player_atlas = mem.read_ptr(addrs.atlas_data + ATLAS_DATA_PLAYER_OFF)?;
+        let mut vec_hdr = [0u8; 16];
+        if !mem.read_bytes(player_atlas + PLAYER_ATLAS_BOOKMARKS_OFF, &mut vec_hdr) {
+            return None;
+        }
+        let first = u64::from_le_bytes(vec_hdr[0..8].try_into().ok()?);
+        let last = u64::from_le_bytes(vec_hdr[8..16].try_into().ok()?);
+        if first == last {
+            return Some(Vec::new());
+        }
+        if first <= 0x10000 || last < first || last >= 0x7FFF_FFFF_0000 {
+            return None;
+        }
+        let bytes = (last - first) as usize;
+        if bytes % BOOKMARK_STRIDE != 0 {
+            return None;
+        }
+        let count = bytes / BOOKMARK_STRIDE;
+        if count > 64 {
+            return None;
+        }
+        let mut buf = vec![0u8; bytes];
+        if !mem.read_bytes(first, &mut buf) {
+            return None;
+        }
+        let mut out = Vec::with_capacity(count);
+        for i in 0..count {
+            let base = i * BOOKMARK_STRIDE;
+            let gx = i32::from_le_bytes(buf[base..base + 4].try_into().unwrap());
+            let gy = i32::from_le_bytes(buf[base + 4..base + 8].try_into().unwrap());
+            if !in_grid(gx) || !in_grid(gy) {
+                continue;
+            }
+            let mut raw_wstr = [0u8; 32];
+            raw_wstr.copy_from_slice(&buf[base + 8..base + 40]);
+            let label = read_msvc_wstring_from_raw(mem, &raw_wstr).unwrap_or_default();
+            let icon = u32::from_le_bytes(buf[base + 40..base + 44].try_into().unwrap());
+            out.push(LiveBookmark { gx, gy, label, icon });
+        }
+        Some(out)
+    }
+
+    /// 根据整数网格坐标查找实时已加载的 EndgameMapPin 及其客户端屏幕中心像素坐标。
+    pub fn find_pin_screen_by_grid(
+        &mut self,
+        mem: &ProcessMem,
+        rect: ClientRectScreen,
+        gx: i32,
+        gy: i32,
+    ) -> Option<(u64, f32, f32)> {
+        if self.panel_addr == 0 || !is_hierarchically_visible(mem, self.panel_addr) {
+            return None;
+        }
+        let sw = rect.w as f32;
+        let sh = rect.h as f32;
+        let check_handles = |handles: &[(u64, i32, i32, f32, f32)]| -> Option<(u64, f32, f32)> {
+            for &(el, hx, hy, _, _) in handles {
+                if hx != gx || hy != gy {
+                    continue;
+                }
+                let mut g = [0u8; 8];
+                if mem.read_bytes(el + NODE_GRID_X_OFF, &mut g) {
+                    let rgx = i32::from_le_bytes(g[0..4].try_into().unwrap());
+                    let rgy = i32::from_le_bytes(g[4..8].try_into().unwrap());
+                    if rgx == gx && rgy == gy {
+                        if let Some((sx, sy)) = project_ui_center(mem, el, sw, sh) {
+                            return Some((el, sx, sy));
+                        }
+                    }
+                }
+            }
+            None
+        };
+
+        if let Some(hit) = check_handles(&self.node_handles) {
+            return Some(hit);
+        }
+
+        // 未在缓存句柄中命中（例如刚跨孤岛流式加载进来），轻量刷新全部子元素 Grid
+        let children = read_children(mem, self.panel_addr, 60_000);
+        let mut refreshed = Vec::with_capacity(children.len());
+        let mut gbuf = [0u8; 8];
+        for el in children {
+            if !mem.read_bytes(el + NODE_GRID_X_OFF, &mut gbuf) {
+                continue;
+            }
+            let cx = i32::from_le_bytes(gbuf[0..4].try_into().unwrap());
+            let cy = i32::from_le_bytes(gbuf[4..8].try_into().unwrap());
+            if !in_grid(cx) || !in_grid(cy) || mem.read_ptr(el + NODE_NAME_ROW_OFF).is_none() {
+                continue;
+            }
+            let (wx, wy) = grid_to_world(cx, cy);
+            refreshed.push((el, cx, cy, wx, wy));
+        }
+        if !refreshed.is_empty() {
+            self.node_handles = refreshed;
+            return check_handles(&self.node_handles);
+        }
+        None
     }
 
     /// 跨区跳转专用轻量视口采样：
@@ -566,6 +804,7 @@ impl AtlasScanner {
                         viewport: None,
                         nodes: Vec::new(),
                         edges: Vec::new(),
+                        bookmarks: Vec::new(),
                     };
                 }
             }
@@ -580,6 +819,7 @@ impl AtlasScanner {
             if let Some((panel, off)) = find_atlas_panel(mem, self.ui_root, self.edges_offset, &mut self.name_cache) {
                 if self.panel_addr != panel {
                     self.camera_addrs = None;
+                    self.pin_editor = None;
                 }
                 self.panel_addr = panel;
                 self.edges_offset = off;
@@ -597,6 +837,7 @@ impl AtlasScanner {
                     viewport: None,
                     nodes: Vec::new(),
                     edges: Vec::new(),
+                    bookmarks: Vec::new(),
                 };
             }
         }
@@ -611,6 +852,7 @@ impl AtlasScanner {
                 viewport: None,
                 nodes: Vec::new(),
                 edges: Vec::new(),
+                bookmarks: Vec::new(),
             };
         }
 
@@ -633,6 +875,7 @@ impl AtlasScanner {
                 viewport: None,
                 nodes,
                 edges: Vec::new(),
+                bookmarks: Vec::new(),
             };
         }
 
@@ -683,6 +926,8 @@ impl AtlasScanner {
             })
         });
 
+        let bookmarks = self.read_bookmarks(mem).unwrap_or_default();
+
         self.last_status = format!("atlas={} nodes / {} edges", nodes.len(), edges.len());
         AtlasFrame {
             atlas_open: true,
@@ -691,6 +936,7 @@ impl AtlasScanner {
             viewport,
             nodes,
             edges,
+            bookmarks,
         }
     }
 }
@@ -890,6 +1136,15 @@ fn scale_value(idx: u8, mul: f32, cw: f32, ch: f32) -> (f32, f32) {
         3 => (mul * v1, mul * v2),
         _ => (mul, mul),
     }
+}
+
+/// 供自动加书签模块读取任意 UiElement（TextBox / SaveBtn / Pin）的客户端屏幕中心坐标。
+pub fn project_ui_element_center(
+    mem: &ProcessMem,
+    elem: u64,
+    rect: ClientRectScreen,
+) -> Option<(f32, f32)> {
+    project_ui_center(mem, elem, rect.w as f32, rect.h as f32)
 }
 
 /// 沿父链投影 UI 节点中心点到客户端窗口屏幕像素坐标（同 UiFinder 算法）。
@@ -1545,6 +1800,34 @@ fn is_valid_msvc_wstring_header(raw: &[u8; 32]) -> bool {
         let ptr = u64::from_le_bytes(raw[0..8].try_into().unwrap());
         (0x10000..=0x7FFF_FFFF_0000).contains(&ptr)
     }
+}
+
+fn read_msvc_wstring_from_raw(mem: &ProcessMem, raw: &[u8; 32]) -> Option<String> {
+    if !is_valid_msvc_wstring_header(raw) {
+        return None;
+    }
+    let size = u64::from_le_bytes(raw[16..24].try_into().unwrap()) as usize;
+    let cap = u64::from_le_bytes(raw[24..32].try_into().unwrap());
+    if size == 0 {
+        return Some(String::new());
+    }
+    let len = size.min(256);
+    let mut units = Vec::with_capacity(len);
+    if cap == WSTRING_SSO_CAP {
+        for i in 0..len {
+            units.push(u16::from_le_bytes([raw[i * 2], raw[i * 2 + 1]]));
+        }
+    } else {
+        let ptr = u64::from_le_bytes(raw[0..8].try_into().unwrap());
+        let mut bytes = vec![0u8; len * 2];
+        if !mem.read_bytes(ptr, &mut bytes) {
+            return None;
+        }
+        for ch in bytes.chunks_exact(2) {
+            units.push(u16::from_le_bytes([ch[0], ch[1]]));
+        }
+    }
+    String::from_utf16(&units).ok()
 }
 
 /// 帧级结构金丝雀：要求 ≥98% 实时图钉的 +0x2D0..+0x2EF 满足 MSVC std::wstring 不变量，

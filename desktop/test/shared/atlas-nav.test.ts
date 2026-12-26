@@ -13,6 +13,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import initSqlJs from 'sql.js'
 import { loadGameData } from '@shared/gamedb/load'
 import {
+  ATLAS_BOOKMARK_LIMIT,
+  buildAtlasBookmarkLabel,
   buildAtlasMatches,
   buildDemoAtlasGraph,
   buildInGameSearchTags,
@@ -30,7 +32,9 @@ import {
   reconstructBfsRoute,
   resolveAtlasOrigin,
   resolveSearchTagLang,
+  selectBatchBookmarkTargets,
   worldToGrid,
+  type AtlasBookmarkEntry,
   type AtlasNavCatalog,
   type AtlasNodeRecord
 } from '@shared/atlas-nav'
@@ -323,5 +327,66 @@ describe('atlas-nav 领域算法', () => {
     expect(en.recruitByTroopId['Vampire/ExecratusSpear']).toMatch(/^#[A-Za-z0-9]{1,6}$/)
     expect(en.rewardById['Mageblood']).toBe('#Magebl')
     expect(en.rewardById['Abyssus']).toBe('Abyssus')
+  })
+
+  it('批量自动加书签正确生成短标签、跳过已有书签与起点、并严格遵守 16 书签上限', () => {
+    const demo = buildDemoAtlasGraph(catalog)
+    const idx = indexAtlasCatalog(catalog)
+    const { clusters, clusterByNode } = computeAtlasClusters(demo.nodes, demo.edges, 'cn')
+    const prices = { mageblood: 185, headhunter: 78, 'mirror of kalandra': 920 }
+    const { highValueHideouts, starredRecruits, searchMatches } = buildAtlasMatches({
+      nodes: demo.nodes,
+      clusters,
+      clusterByNode,
+      bfsTree: new Map(),
+      catalogIndex: idx,
+      prices,
+      config: DEFAULT_ATLAS_NAV_CONFIG,
+      query: '',
+      mode: 'all',
+      lang: 'cn'
+    })
+    const origin = resolveAtlasOrigin(demo.nodes, 'cn')
+
+    // 空搜索：按 T0 → T1 → 收藏招募顺序挑目标，并自动跳过 demo.bookmarks 中已有的 2 个
+    const batch = selectBatchBookmarkTargets({
+      searchQuery: '',
+      searchMatches,
+      highValueHideouts,
+      starredRecruits,
+      bookmarks: demo.bookmarks,
+      origin,
+      lang: 'cn'
+    })
+    expect(batch.length).toBeGreaterThan(0)
+    expect(batch.some((b) => b.nodeKey === '44,-27')).toBe(false)
+    expect(batch.some((b) => b.nodeKey === '46,-34')).toBe(false)
+    expect(batch.every((b) => b.label.length >= 1 && b.label.length <= 22)).toBe(true)
+    // 高价值隐藏点排在最前且带神圣石估值
+    expect(batch[0].label).toContain('D')
+
+    // 接近 16 上限时严格截断到剩余配额
+    const nearFull: AtlasBookmarkEntry[] = Array.from({ length: ATLAS_BOOKMARK_LIMIT - 2 }, (_, i) => ({
+      gridX: 100 + i,
+      gridY: 100 + i,
+      nodeKey: gridKey(100 + i, 100 + i),
+      label: `BM${i}`,
+      icon: 0
+    }))
+    const capped = selectBatchBookmarkTargets({
+      searchQuery: '',
+      searchMatches,
+      highValueHideouts,
+      starredRecruits,
+      bookmarks: nearFull,
+      origin,
+      lang: 'cn'
+    })
+    expect(capped.length).toBe(2)
+
+    // 单个招募标签格式简洁且 ≤22 字符
+    const recLabel = buildAtlasBookmarkLabel(starredRecruits[0], 'tw')
+    expect(recLabel.length).toBeLessThanOrEqual(22)
+    expect(recLabel).toContain('[')
   })
 })

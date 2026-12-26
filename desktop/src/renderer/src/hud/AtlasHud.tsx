@@ -9,7 +9,11 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ATLAS_BOOKMARK_LIMIT,
+  buildAtlasBookmarkLabel,
   formatOriginCoord,
+  selectBatchBookmarkTargets,
+  type AtlasBookmarkTarget,
   type AtlasJumpRequest,
   type AtlasNavSnapshot,
   type AtlasSearchMatch,
@@ -30,6 +34,10 @@ interface HudCopy {
   clustersNodes: (c: number, n: number) => string
   jump: string
   abort: string
+  bookmark: string
+  bookmarked: string
+  batchBookmark: (n: number) => string
+  bookmarkCount: (cur: number, max: number) => string
   fullscreen: string
   home: string
   close: string
@@ -53,6 +61,10 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     clustersNodes: (c, n) => `${c} 区块 · ${n} 节点`,
     jump: '跳转',
     abort: '停止',
+    bookmark: '书签',
+    bookmarked: '已标',
+    batchBookmark: (n) => (n > 0 ? `加书签 ${n}` : '加书签'),
+    bookmarkCount: (cur, max) => `书签 ${cur}/${max}`,
     fullscreen: '全屏小地图 (M)',
     home: '高地神塔庇护所 (0,0) (H)',
     close: '关闭悬浮层',
@@ -74,6 +86,10 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     clustersNodes: (c, n) => `${c} 區塊 · ${n} 節點`,
     jump: '跳轉',
     abort: '停止',
+    bookmark: '書籤',
+    bookmarked: '已標',
+    batchBookmark: (n) => (n > 0 ? `加書籤 ${n}` : '加書籤'),
+    bookmarkCount: (cur, max) => `書籤 ${cur}/${max}`,
     fullscreen: '全螢幕小地圖 (M)',
     home: '高地神塔庇護所 (0,0) (H)',
     close: '關閉懸浮層',
@@ -95,6 +111,10 @@ const COPY: Record<'cn' | 'tw' | 'en', HudCopy> = {
     clustersNodes: (c, n) => `${c} Clusters · ${n} Nodes`,
     jump: 'Jump',
     abort: 'Stop',
+    bookmark: 'Pin',
+    bookmarked: 'Pinned',
+    batchBookmark: (n) => (n > 0 ? `Bookmark ${n}` : 'Bookmark'),
+    bookmarkCount: (cur, max) => `Pins ${cur}/${max}`,
     fullscreen: 'Fullscreen Map (M)',
     home: 'Ziggurat Refuge (0,0) (H)',
     close: 'Close HUD',
@@ -380,7 +400,10 @@ export function AtlasHud(): JSX.Element {
       }
       if (e.key === 'Escape') {
         if (fullscreenMap) setFullscreenMap(false)
-        else void window.pot?.atlasNav?.abortJump()
+        else {
+          void window.pot?.atlasNav?.abortJump()
+          void window.pot?.atlasNav?.abortBookmark()
+        }
         return
       }
       if (inInput) return
@@ -423,9 +446,55 @@ export function AtlasHud(): JSX.Element {
     void window.pot?.atlasNav?.jump(req)
   }
 
+  /** 由用户主动点击触发 PoE2 原生书签自动添加，自动收起搜索下拉免遮挡图钉 */
+  const onBookmarkTargets = (targets: AtlasBookmarkTarget[]): void => {
+    if (targets.length === 0) return
+    setMatchesOpen(false)
+    void window.pot?.atlasNav?.bookmark(targets)
+  }
+
+  const onBookmarkMatch = (m: AtlasSearchMatch): void => {
+    onBookmarkTargets([
+      {
+        worldX: m.worldX,
+        worldY: m.worldY,
+        gridX: m.gridX,
+        gridY: m.gridY,
+        nodeKey: m.nodeKey,
+        label: buildAtlasBookmarkLabel(m, lang)
+      }
+    ])
+  }
+
+  const onBookmarkJumpReq = (req: AtlasJumpRequest): void => {
+    if (req.gridX == null || req.gridY == null) return
+    const clean = (req.label ?? '').replace(/\s*\(-?\d+,\s*-?\d+\)\s*$/, '').trim() || 'Pot'
+    onBookmarkTargets([
+      {
+        worldX: req.worldX,
+        worldY: req.worldY,
+        gridX: req.gridX,
+        gridY: req.gridY,
+        nodeKey: req.nodeKey,
+        label: clean.slice(0, 22)
+      }
+    ])
+  }
+
   const activeMatch = useMemo(() => {
     if (!snap) return null
     return snap.searchMatches[snap.activeMatchIndex] ?? snap.highValueHideouts[0] ?? null
+  }, [snap])
+
+  const bookmarkedKeys = useMemo(() => {
+    const s = new Set<string>()
+    for (const b of snap?.bookmarks ?? []) s.add(b.nodeKey)
+    return s
+  }, [snap?.bookmarks])
+
+  const batchBookmarkTargets = useMemo(() => {
+    if (!snap) return []
+    return selectBatchBookmarkTargets(snap)
   }, [snap])
 
   const jumpTarget = useMemo<AtlasJumpRequest | null>(() => {
@@ -450,6 +519,18 @@ export function AtlasHud(): JSX.Element {
   const miniW = Math.round(320 * (snap.config.minimapScale || 1))
   const miniH = Math.round(218 * (snap.config.minimapScale || 1))
   const jumping = snap.jumpState === 'flying' || snap.jumpState === 'centering'
+  const bookmarking = snap.bookmarkState === 'running'
+  const busy = jumping || bookmarking
+  const bmCount = snap.bookmarks.length
+  const bmLimit = snap.bookmarkLimit || ATLAS_BOOKMARK_LIMIT
+  const bmFull = bmCount >= bmLimit
+  const statusMsg = snap.bookmarkMessage || snap.jumpMessage
+  const statusErr =
+    (snap.bookmarkMessage && snap.bookmarkState === 'error') ||
+    (!snap.bookmarkMessage && snap.jumpState === 'error')
+  const statusOk = !!snap.bookmarkMessage && snap.bookmarkState === 'done'
+  const isOriginKey = (key?: string, gx?: number, gy?: number): boolean =>
+    key === snap.origin.nodeKey || (gx === 8 && gy === 7)
 
   return (
     <div className="ahud-shell">
@@ -548,10 +629,29 @@ export function AtlasHud(): JSX.Element {
                 <button
                   type="button"
                   className="ahud-act-btn primary"
-                  disabled={!jumpTarget}
+                  disabled={!jumpTarget || bookmarking}
                   onClick={() => jumpTarget && onManualJump(jumpTarget)}
                 >
                   {copy.jump}
+                </button>
+              )}
+
+              {bookmarking ? (
+                <button
+                  type="button"
+                  className="ahud-act-btn danger"
+                  onClick={() => void window.pot?.atlasNav?.abortBookmark()}
+                >
+                  {copy.abort}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="ahud-act-btn secondary"
+                  disabled={busy || bmFull || batchBookmarkTargets.length === 0}
+                  onClick={() => onBookmarkTargets(batchBookmarkTargets)}
+                >
+                  {copy.batchBookmark(batchBookmarkTargets.length)}
                 </button>
               )}
             </div>
@@ -567,8 +667,15 @@ export function AtlasHud(): JSX.Element {
                   {chip}
                 </button>
               ))}
+              <span className={`ahud-bm-badge${bmFull ? ' full' : ''}`}>
+                {copy.bookmarkCount(bmCount, bmLimit)}
+              </span>
               {snap.demoMode && <span className="ahud-demo-badge">{copy.demoTag}</span>}
-              {snap.jumpMessage && <span className="ahud-jump-msg">{snap.jumpMessage}</span>}
+              {statusMsg && (
+                <span className={`ahud-jump-msg${statusErr ? ' err' : statusOk ? ' ok' : ''}`}>
+                  {statusMsg}
+                </span>
+              )}
               {snap.searchMatches.length > 0 && (
                 <button
                   type="button"
@@ -592,6 +699,8 @@ export function AtlasHud(): JSX.Element {
                     label: `${m.title} ${formatOriginCoord(m.gridX, m.gridY, snap.origin)}`
                   }
                   const isSel = pinnedTarget ? pinnedTarget.nodeKey === m.nodeKey : idx === snap.activeMatchIndex
+                  const isPinned = bookmarkedKeys.has(m.nodeKey)
+                  const cantPin = busy || isPinned || bmFull || isOriginKey(m.nodeKey, m.gridX, m.gridY)
                   return (
                     <div
                       key={`${m.matchKind}:${m.nodeKey}`}
@@ -604,7 +713,19 @@ export function AtlasHud(): JSX.Element {
                       {m.divineValue != null && <span className="ahud-div-tag">{m.divineValue}D</span>}
                       <button
                         type="button"
+                        className={`ahud-row-bm${isPinned ? ' done' : ''}`}
+                        disabled={cantPin}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onBookmarkMatch(m)
+                        }}
+                      >
+                        {isPinned ? copy.bookmarked : copy.bookmark}
+                      </button>
+                      <button
+                        type="button"
                         className="ahud-row-jump"
+                        disabled={busy}
                         onClick={(e) => {
                           e.stopPropagation()
                           onManualJump(req)
@@ -677,7 +798,19 @@ export function AtlasHud(): JSX.Element {
                       {h.divineValue != null && <span className="ahud-div-tag">{h.divineValue}D</span>}
                       <button
                         type="button"
+                        className={`ahud-row-bm${bookmarkedKeys.has(h.nodeKey) ? ' done' : ''}`}
+                        disabled={busy || bookmarkedKeys.has(h.nodeKey) || bmFull || isOriginKey(h.nodeKey, h.gridX, h.gridY)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onBookmarkMatch(h)
+                        }}
+                      >
+                        {bookmarkedKeys.has(h.nodeKey) ? copy.bookmarked : copy.bookmark}
+                      </button>
+                      <button
+                        type="button"
                         className="ahud-row-jump"
+                        disabled={busy}
                         onClick={(e) => {
                           e.stopPropagation()
                           onManualJump(req)
@@ -742,6 +875,7 @@ export function AtlasHud(): JSX.Element {
                 highValueHideouts={snap.highValueHideouts}
                 starredRecruits={snap.starredRecruits}
                 searchMatches={snap.searchMatches}
+                bookmarks={snap.bookmarks}
                 activeMatchKey={activeMatch?.nodeKey ?? null}
                 selectedPoint={pinnedTarget}
                 origin={snap.origin}
@@ -753,13 +887,28 @@ export function AtlasHud(): JSX.Element {
               {pinnedTarget && (
                 <div className="ahud-mini-foot">
                   <span className="ahud-mini-target">{pinnedTarget.label}</span>
-                  <button
-                    type="button"
-                    className="ahud-row-jump primary"
-                    onClick={() => onManualJump(pinnedTarget)}
-                  >
-                    {copy.jump}
-                  </button>
+                  <div className="ahud-mini-acts">
+                    {pinnedTarget.gridX != null &&
+                      pinnedTarget.gridY != null &&
+                      !isOriginKey(pinnedTarget.nodeKey, pinnedTarget.gridX, pinnedTarget.gridY) && (
+                        <button
+                          type="button"
+                          className={`ahud-row-bm${pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey) ? ' done' : ''}`}
+                          disabled={busy || bmFull || !!(pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey))}
+                          onClick={() => onBookmarkJumpReq(pinnedTarget)}
+                        >
+                          {pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey) ? copy.bookmarked : copy.bookmark}
+                        </button>
+                      )}
+                    <button
+                      type="button"
+                      className="ahud-row-jump primary"
+                      disabled={busy}
+                      onClick={() => onManualJump(pinnedTarget)}
+                    >
+                      {copy.jump}
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -782,9 +931,25 @@ export function AtlasHud(): JSX.Element {
                     {pinnedTarget && (
                       <>
                         <span className="ahud-mini-target">{pinnedTarget.label}</span>
+                        {pinnedTarget.gridX != null &&
+                          pinnedTarget.gridY != null &&
+                          !isOriginKey(pinnedTarget.nodeKey, pinnedTarget.gridX, pinnedTarget.gridY) && (
+                            <button
+                              type="button"
+                              className="ahud-act-btn secondary"
+                              disabled={busy || bmFull || !!(pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey))}
+                              onClick={() => {
+                                onBookmarkJumpReq(pinnedTarget)
+                                setFullscreenMap(false)
+                              }}
+                            >
+                              {pinnedTarget.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey) ? copy.bookmarked : copy.bookmark}
+                            </button>
+                          )}
                         <button
                           type="button"
                           className="ahud-act-btn primary"
+                          disabled={busy}
                           onClick={() => {
                             onManualJump(pinnedTarget)
                             setFullscreenMap(false)
@@ -811,6 +976,7 @@ export function AtlasHud(): JSX.Element {
                   highValueHideouts={snap.highValueHideouts}
                   starredRecruits={snap.starredRecruits}
                   searchMatches={snap.searchMatches}
+                  bookmarks={snap.bookmarks}
                   activeMatchKey={activeMatch?.nodeKey ?? null}
                   selectedPoint={pinnedTarget}
                   origin={snap.origin}

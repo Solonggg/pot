@@ -10,6 +10,9 @@ import { join } from 'path'
 import {
   classifyNodeKind,
   gridKey,
+  type AtlasBookmarkEntry,
+  type AtlasBookmarkState,
+  type AtlasBookmarkTarget,
   type AtlasJumpMode,
   type AtlasJumpState,
   type AtlasNodeRecord,
@@ -39,6 +42,7 @@ export interface ProbeFrameEvent {
   viewport: AtlasViewport | null
   nodes: AtlasNodeRecord[]
   edges: [string, string][]
+  bookmarks: AtlasBookmarkEntry[]
 }
 
 export interface ProbeJumpEvent {
@@ -46,10 +50,16 @@ export interface ProbeJumpEvent {
   message: string
 }
 
+export interface ProbeBookmarkEvent {
+  state: AtlasBookmarkState
+  message: string
+}
+
 export interface AtlasProbeCallbacks {
   onStatus(ev: ProbeStatusEvent): void
   onFrame(ev: ProbeFrameEvent): void
   onJump(ev: ProbeJumpEvent): void
+  onBookmark(ev: ProbeBookmarkEvent): void
   onExit(err: string | null): void
 }
 
@@ -192,6 +202,15 @@ export class AtlasProbeClient {
     this.send({ cmd: 'abort_jump' })
   }
 
+  sendBookmark(mode: AtlasJumpMode, targets: AtlasBookmarkTarget[]): void {
+    const packed = targets.map((t) => [t.worldX, t.worldY, Math.round(t.gridX), Math.round(t.gridY), t.label])
+    this.send({ cmd: 'bookmark', mode, targets: packed })
+  }
+
+  abortBookmark(): void {
+    this.send({ cmd: 'abort_bookmark' })
+  }
+
   private send(payload: Record<string, unknown>): void {
     if (!this.child || this.child.killed) return
     try {
@@ -227,6 +246,16 @@ export class AtlasProbeClient {
           ? st
           : 'idle'
       this.cb.onJump({
+        state,
+        message: typeof obj.message === 'string' ? obj.message : ''
+      })
+      return
+    }
+    if (type === 'bookmark') {
+      const st = obj.state
+      const state: AtlasBookmarkState =
+        st === 'running' || st === 'done' || st === 'aborted' || st === 'error' ? st : 'idle'
+      this.cb.onBookmark({
         state,
         message: typeof obj.message === 'string' ? obj.message : ''
       })
@@ -279,11 +308,28 @@ export class AtlasProbeClient {
             gameRect: parseRect(rawVp.gameRect) ?? undefined
           }
         : null
+      const rawBookmarks = Array.isArray(obj.bookmarks) ? (obj.bookmarks as unknown[][]) : []
+      const bookmarks: AtlasBookmarkEntry[] = []
+      for (const b of rawBookmarks) {
+        if (Array.isArray(b) && b.length >= 3) {
+          const gx = Number(b[0])
+          const gy = Number(b[1])
+          if (!Number.isFinite(gx) || !Number.isFinite(gy)) continue
+          bookmarks.push({
+            gridX: Math.round(gx),
+            gridY: Math.round(gy),
+            nodeKey: gridKey(Math.round(gx), Math.round(gy)),
+            label: typeof b[2] === 'string' ? b[2] : '',
+            icon: Number(b[3]) || 0
+          })
+        }
+      }
       this.cb.onFrame({
         atlasOpen: !!obj.atlasOpen,
         viewport,
         nodes,
-        edges
+        edges,
+        bookmarks
       })
     }
   }

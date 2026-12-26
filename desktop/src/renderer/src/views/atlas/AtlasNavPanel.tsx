@@ -11,10 +11,13 @@ import {
   type AtlasMarksConfig
 } from '@shared/atlas-marks'
 import {
+  ATLAS_BOOKMARK_LIMIT,
   baseTroopId,
+  buildAtlasBookmarkLabel,
   formatOriginCoord,
   normalizeAtlasNavConfig,
   resolveAtlasOrigin,
+  selectBatchBookmarkTargets,
   type AtlasJumpMode,
   type AtlasJumpRequest,
   type AtlasNavConfig,
@@ -104,6 +107,10 @@ export function useAtlasNavState(config: AtlasNavConfig, lang: DisplayLang): {
       probeError: null,
       jumpState: 'idle',
       jumpMessage: null,
+      bookmarks: [],
+      bookmarkLimit: ATLAS_BOOKMARK_LIMIT,
+      bookmarkState: 'idle',
+      bookmarkMessage: null,
       origin: resolveAtlasOrigin([], lang),
       viewport: null,
       nodes: [],
@@ -656,6 +663,10 @@ export function AtlasNavSide({
   const previewList = snap.searchQuery.trim()
     ? snap.searchMatches
     : [...snap.highValueHideouts, ...snap.starredRecruits]
+  const bookmarkedKeys = useMemo(() => new Set(snap.bookmarks.map((b) => b.nodeKey)), [snap.bookmarks])
+  const batchTargets = useMemo(() => selectBatchBookmarkTargets(snap), [snap])
+  const bookmarking = snap.bookmarkState === 'running'
+  const bmFull = snap.bookmarks.length >= (snap.bookmarkLimit || ATLAS_BOOKMARK_LIMIT)
 
   return (
     <>
@@ -694,6 +705,7 @@ export function AtlasNavSide({
               highValueHideouts={snap.highValueHideouts}
               starredRecruits={snap.starredRecruits}
               searchMatches={snap.searchMatches}
+              bookmarks={snap.bookmarks}
               activeMatchKey={activeMatch?.nodeKey ?? null}
               selectedPoint={selected}
               origin={snap.origin}
@@ -712,6 +724,9 @@ export function AtlasNavSide({
             <span>{t('atlasNav.metric.nodes', { n: snap.nodes.length })}</span>
             <span className="t0">{t('atlasNav.metric.hideouts', { n: snap.highValueHideouts.length })}</span>
             <span className="rec">{t('atlasNav.metric.recruits', { n: snap.starredRecruits.length })}</span>
+            <span className="bm">
+              {t('atlasNav.metric.bookmarks', { cur: snap.bookmarks.length, max: snap.bookmarkLimit || ATLAS_BOOKMARK_LIMIT })}
+            </span>
           </div>
         </div>
         {selected && (
@@ -735,35 +750,55 @@ export function AtlasNavSide({
       <section className="regex-panel">
         <div className="atlas-panel-head">
           <h4>{t('atlasNav.side.quickJump')}</h4>
-          {snap.searchMatches.length > 0 && (
-            <div className="an-stepper">
+          <div className="an-head-tools">
+            {bookmarking ? (
+              <button
+                type="button"
+                className="btn sm danger"
+                onClick={() => void window.pot?.atlasNav?.abortBookmark()}
+              >
+                {t('atlasNav.side.stopBtn')}
+              </button>
+            ) : (
               <button
                 type="button"
                 className="btn sm ghost"
-                aria-label={t('atlasNav.step.prev')}
-                onClick={() => {
-                  setSelected(null)
-                  void window.pot?.atlasNav?.stepMatch(-1, false)
-                }}
+                disabled={bmFull || batchTargets.length === 0}
+                onClick={() => void window.pot?.atlasNav?.bookmark(batchTargets)}
               >
-                ‹
+                {t('atlasNav.side.batchBookmark', { n: batchTargets.length })}
               </button>
-              <span className="an-step-num">
-                {snap.activeMatchIndex + 1}/{snap.searchMatches.length}
-              </span>
-              <button
-                type="button"
-                className="btn sm ghost"
-                aria-label={t('atlasNav.step.next')}
-                onClick={() => {
-                  setSelected(null)
-                  void window.pot?.atlasNav?.stepMatch(1, false)
-                }}
-              >
-                ›
-              </button>
-            </div>
-          )}
+            )}
+            {snap.searchMatches.length > 0 && (
+              <div className="an-stepper">
+                <button
+                  type="button"
+                  className="btn sm ghost"
+                  aria-label={t('atlasNav.step.prev')}
+                  onClick={() => {
+                    setSelected(null)
+                    void window.pot?.atlasNav?.stepMatch(-1, false)
+                  }}
+                >
+                  ‹
+                </button>
+                <span className="an-step-num">
+                  {snap.activeMatchIndex + 1}/{snap.searchMatches.length}
+                </span>
+                <button
+                  type="button"
+                  className="btn sm ghost"
+                  aria-label={t('atlasNav.step.next')}
+                  onClick={() => {
+                    setSelected(null)
+                    void window.pot?.atlasNav?.stepMatch(1, false)
+                  }}
+                >
+                  ›
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <input
@@ -800,6 +835,27 @@ export function AtlasNavSide({
                 <button
                   type="button"
                   className="btn sm ghost"
+                  disabled={bookmarking || bmFull || bookmarkedKeys.has(m.nodeKey) || m.nodeKey === snap.origin.nodeKey}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    void window.pot?.atlasNav?.bookmark([
+                      {
+                        worldX: m.worldX,
+                        worldY: m.worldY,
+                        gridX: m.gridX,
+                        gridY: m.gridY,
+                        nodeKey: m.nodeKey,
+                        label: buildAtlasBookmarkLabel(m, snap.lang)
+                      }
+                    ])
+                  }}
+                >
+                  {bookmarkedKeys.has(m.nodeKey) ? t('atlasNav.side.bookmarkedBtn') : t('atlasNav.side.bookmarkBtn')}
+                </button>
+                <button
+                  type="button"
+                  className="btn sm ghost"
+                  disabled={bookmarking}
                   onClick={(e) => {
                     e.stopPropagation()
                     onManualJump(req)

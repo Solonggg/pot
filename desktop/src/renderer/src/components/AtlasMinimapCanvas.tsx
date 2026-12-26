@@ -12,6 +12,7 @@ import {
   gridToWorld,
   resolveAtlasOrigin,
   worldToGrid,
+  type AtlasBookmarkEntry,
   type AtlasCluster,
   type AtlasJumpRequest,
   type AtlasNodeRecord,
@@ -133,6 +134,7 @@ export interface AtlasMinimapCanvasProps {
   highValueHideouts: AtlasSearchMatch[]
   starredRecruits: AtlasSearchMatch[]
   searchMatches: AtlasSearchMatch[]
+  bookmarks?: AtlasBookmarkEntry[]
   activeMatchKey: string | null
   selectedPoint?: { worldX: number; worldY: number } | null
   /** 以高地神塔庇护所为 (0, 0) 的零点坐标锚点 */
@@ -153,6 +155,7 @@ export function AtlasMinimapCanvas({
   highValueHideouts,
   starredRecruits,
   searchMatches,
+  bookmarks = [],
   activeMatchKey,
   selectedPoint,
   origin,
@@ -409,6 +412,23 @@ export function AtlasMinimapCanvas({
     for (const m of searchMatches) drawMarker(m)
     for (const m of highValueHideouts) drawMarker(m)
 
+    // 已加入游戏原生书签的节点：叠画青绿外环以便一眼分辨
+    if (bookmarks.length > 0) {
+      const bmR = width > 500 ? 7.6 : 5.4
+      ctx.save()
+      ctx.strokeStyle = '#34d399'
+      ctx.lineWidth = 1.6
+      for (const bm of bookmarks) {
+        const n = nodeMap.get(bm.nodeKey)
+        const w = n ? { x: n.worldX, y: n.worldY } : gridToWorld(bm.gridX, bm.gridY)
+        const p = toCanvas(w.x, w.y)
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, bmR, 0, Math.PI * 2)
+        ctx.stroke()
+      }
+      ctx.restore()
+    }
+
     // 高地神塔庇护所 (0, 0) 零点菱形锚标
     const originPt = toCanvas(resolvedOrigin.worldX, resolvedOrigin.worldY)
     if (originPt.x >= -12 && originPt.x <= width + 12 && originPt.y >= -12 && originPt.y <= height + 12) {
@@ -469,7 +489,7 @@ export function AtlasMinimapCanvas({
       ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y)
       ctx.restore()
     }
-  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, searchMatches, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
+  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, searchMatches, bookmarks, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
 
   const hitTest = (clientX: number, clientY: number): { target: AtlasJumpRequest; tip: string } | null => {
     const canvas = canvasRef.current

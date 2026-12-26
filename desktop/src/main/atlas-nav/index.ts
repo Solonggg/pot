@@ -13,16 +13,21 @@ import { app, BrowserWindow, globalShortcut, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { IPC } from '@shared/ipc'
 import {
+  ATLAS_BOOKMARK_LIMIT,
   buildAtlasMatches,
   buildDemoAtlasGraph,
   buildInGameSearchTags,
   computeAtlasClusters,
   emptyAtlasGraph,
+  gridKey,
   indexAtlasCatalog,
   mergeAtlasGraph,
   normalizeAtlasNavConfig,
   resolveAtlasOrigin,
   resolveSearchTagLang,
+  type AtlasBookmarkEntry,
+  type AtlasBookmarkState,
+  type AtlasBookmarkTarget,
   type AtlasCatalogIndex,
   type AtlasJumpRequest,
   type AtlasJumpState,
@@ -60,6 +65,7 @@ let shotActive = false
 let demoNodes: AtlasNodeRecord[] = []
 let demoEdges: [string, string][] = []
 let demoViewport: AtlasViewport | null = null
+let demoBookmarks: AtlasBookmarkEntry[] = []
 
 let attached = false
 let atlasOpen = false
@@ -67,10 +73,13 @@ let gameFocused = false
 let probeStatus = ''
 let probeError: string | null = null
 let liveViewport: AtlasViewport | null = null
+let liveBookmarks: AtlasBookmarkEntry[] = []
 let lastGameRect: { x: number; y: number; w: number; h: number } | null = null
 
 let jumpState: AtlasJumpState = 'idle'
 let jumpMessage: string | null = null
+let bookmarkState: AtlasBookmarkState = 'idle'
+let bookmarkMessage: string | null = null
 let searchQuery = ''
 let searchMode: AtlasSearchMode = 'all'
 let activeMatchIndex = 0
@@ -109,6 +118,7 @@ function ensureDemoData(): void {
   demoNodes = demo.nodes
   demoEdges = demo.edges
   demoViewport = demo.viewport
+  demoBookmarks = demo.bookmarks
 }
 
 /** 演示模式下移动虚拟视口并重新计算节点屏幕投影。 */
@@ -178,6 +188,10 @@ function buildSnapshot(): AtlasNavSnapshot {
     probeError: useDemo ? null : probeError,
     jumpState,
     jumpMessage,
+    bookmarks: useDemo ? demoBookmarks : liveBookmarks,
+    bookmarkLimit: ATLAS_BOOKMARK_LIMIT,
+    bookmarkState,
+    bookmarkMessage,
     origin,
     viewport,
     nodes,
@@ -346,6 +360,7 @@ function ensureProbeClient(): AtlasProbeClient {
       onFrame(ev) {
         atlasOpen = ev.atlasOpen
         liveViewport = ev.viewport
+        liveBookmarks = ev.bookmarks
         if (ev.viewport?.gameRect) lastGameRect = ev.viewport.gameRect
         if (ev.nodes.length > 0) {
           // 收到真实 PoE2 异界帧时自动退出非截图演示模式，立刻展示真实异界数据
@@ -362,10 +377,20 @@ function ensureProbeClient(): AtlasProbeClient {
         jumpMessage = ev.message
         broadcastNow()
       },
+      onBookmark(ev) {
+        bookmarkState = ev.state
+        bookmarkMessage = ev.message
+        broadcastNow()
+      },
       onExit(err) {
         attached = false
         atlasOpen = false
         gameFocused = false
+        liveBookmarks = []
+        if (bookmarkState === 'running') {
+          bookmarkState = 'error'
+          bookmarkMessage = err ?? '探针进程已停止'
+        }
         lastSearchTagsSig = ''
         probeError = err
         probeStatus = err ?? '探针已停止'
@@ -562,6 +587,50 @@ function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
   return broadcastNow()
 }
 
+function executeBookmarkRequest(targets: AtlasBookmarkTarget[]): AtlasNavSnapshot {
+  const { config } = currentConfig()
+  const cleanTargets = Array.isArray(targets)
+    ? targets.filter((t) => Number.isFinite(t.worldX) && Number.isFinite(t.worldY) && Number.isFinite(t.gridX) && Number.isFinite(t.gridY))
+    : []
+  if (cleanTargets.length === 0) {
+    bookmarkState = 'done'
+    bookmarkMessage = '没有可加入书签的新目标'
+    return broadcastNow()
+  }
+  if (demoMode) {
+    ensureDemoData()
+    const existing = new Set(demoBookmarks.map((b) => b.nodeKey))
+    let added = 0
+    for (const t of cleanTargets) {
+      if (demoBookmarks.length >= ATLAS_BOOKMARK_LIMIT) break
+      const gx = Math.round(t.gridX)
+      const gy = Math.round(t.gridY)
+      const key = gridKey(gx, gy)
+      if (existing.has(key) || (gx === 8 && gy === 7)) continue
+      existing.add(key)
+      demoBookmarks = [...demoBookmarks, { gridX: gx, gridY: gy, nodeKey: key, label: t.label.slice(0, 22), icon: 0 }]
+      added++
+    }
+    bookmarkState = 'done'
+    bookmarkMessage = `已加入 ${added} 个书签（当前 ${demoBookmarks.length}/${ATLAS_BOOKMARK_LIMIT}）`
+    return broadcastNow()
+  }
+  if (!probe?.running || !attached) {
+    bookmarkState = 'error'
+    bookmarkMessage = '未附着 Path of Exile 2 客户端，无法自动加入书签'
+    return broadcastNow()
+  }
+  // 自动操作游戏书签弹窗期间强制鼠标穿透并交还前台焦点给 PoE2，按 Esc 可随时中止
+  if (hudWin && !hudWin.isDestroyed()) {
+    hudWin.setIgnoreMouseEvents(true, { forward: true })
+    if (hudWin.isFocused()) hudWin.blur()
+  }
+  bookmarkState = 'running'
+  bookmarkMessage = `正在自动加入 ${cleanTargets.length} 个书签（按 Esc 取消）…`
+  probe.sendBookmark(config.jumpMode, cleanTargets)
+  return broadcastNow()
+}
+
 function stepMatchAndMaybeJump(delta: 1 | -1, autoJump: boolean): AtlasNavSnapshot {
   const snap = lastSnapshot ?? buildSnapshot()
   const total = snap.searchMatches.length
@@ -648,6 +717,17 @@ export function registerAtlasNavIpc(): void {
     return broadcastNow()
   })
 
+  ipcMain.handle(IPC.atlasNavBookmark, (_e, targets: AtlasBookmarkTarget[]): AtlasNavSnapshot => {
+    return executeBookmarkRequest(targets)
+  })
+
+  ipcMain.handle(IPC.atlasNavAbortBookmark, (): AtlasNavSnapshot => {
+    probe?.abortBookmark()
+    bookmarkState = 'aborted'
+    bookmarkMessage = '已取消加书签'
+    return broadcastNow()
+  })
+
   ipcMain.handle(IPC.atlasNavClearCache, (): AtlasNavSnapshot => {
     graph = clearAtlasGraphCache(app.getPath('userData'))
     graphDirty = false
@@ -662,6 +742,8 @@ export function registerAtlasNavIpc(): void {
     }
     jumpState = 'idle'
     jumpMessage = null
+    bookmarkState = 'idle'
+    bookmarkMessage = null
     syncHudWindowState()
     return broadcastNow()
   })
@@ -672,8 +754,8 @@ export function registerAtlasNavIpc(): void {
       hudWin.setIgnoreMouseEvents(false)
       return
     }
-    // 跨区拖拽跳转进行中始终保持穿透
-    if (jumpState === 'flying' || jumpState === 'centering') {
+    // 跨区拖拽跳转或自动加书签进行中始终保持穿透，避免光标误触悬浮面板
+    if (jumpState === 'flying' || jumpState === 'centering' || bookmarkState === 'running') {
       hudWin.setIgnoreMouseEvents(true, { forward: true })
       return
     }

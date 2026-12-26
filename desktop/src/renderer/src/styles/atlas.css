@@ -379,6 +379,7 @@
 }
 .an-side-metrics .t0 { color: #fda4af; }
 .an-side-metrics .rec { color: #7dd3fc; }
+.an-side-metrics .bm { color: #6ee7b7; }
 .an-empty-shot {
   height: 224px;
   display: flex;

@@ -246,6 +246,30 @@ export interface AtlasViewport {
 
 export type AtlasJumpState = 'idle' | 'flying' | 'centering' | 'arrived' | 'aborted' | 'error'
 
+/** PoE2 1.0 官方单账号异界书签上限（0x1402A63C7 cmp rdx, 0x10） */
+export const ATLAS_BOOKMARK_LIMIT = 16
+
+/** 游戏内实时读取到的单个异界书签记录 */
+export interface AtlasBookmarkEntry {
+  gridX: number
+  gridY: number
+  nodeKey: string
+  label: string
+  icon: number
+}
+
+export type AtlasBookmarkState = 'idle' | 'running' | 'done' | 'aborted' | 'error'
+
+/** 自动加入书签的单个目标请求 */
+export interface AtlasBookmarkTarget {
+  worldX: number
+  worldY: number
+  gridX: number
+  gridY: number
+  nodeKey?: string
+  label: string
+}
+
 /** 异界原点坐标锚点（默认锚定高地神塔庇护所 G_Endgame_Town 作为 (0, 0) 零点） */
 export interface AtlasOrigin {
   gridX: number
@@ -268,6 +292,10 @@ export interface AtlasNavSnapshot {
   probeError: string | null
   jumpState: AtlasJumpState
   jumpMessage: string | null
+  bookmarks: AtlasBookmarkEntry[]
+  bookmarkLimit: number
+  bookmarkState: AtlasBookmarkState
+  bookmarkMessage: string | null
   origin: AtlasOrigin
   viewport: AtlasViewport | null
   nodes: AtlasNodeRecord[]
@@ -1246,11 +1274,72 @@ export function buildInGameSearchTags(
   return { recruitByRow, recruitByTroopId, rewardById }
 }
 
+/** 为 PoE2 原生书签生成清晰可读的短标签（≤22 字符，自动附带神圣石估值或兵种品级）。 */
+export function buildAtlasBookmarkLabel(match: AtlasSearchMatch, lang: 'cn' | 'tw' | 'en'): string {
+  const cleanTitle = match.title.replace(/[\r\n\t]+/g, ' ').trim()
+  if (match.matchKind === 'hideout') {
+    const suffix = match.divineValue != null ? ` ~${match.divineValue}D` : match.beamTier === 't0' ? ' [T0]' : ''
+    const baseMax = Math.max(4, 22 - suffix.length)
+    return `${cleanTitle.slice(0, baseMax)}${suffix}`.trim()
+  }
+  if (match.matchKind === 'recruit') {
+    const compact = cleanTitle.replace(/\s+\[/, '[')
+    if (compact.length <= 22) return compact
+    const dotIdx = Math.max(compact.lastIndexOf('．'), compact.lastIndexOf('·'))
+    if (dotIdx > 0 && dotIdx + 1 < compact.length) {
+      return compact.slice(dotIdx + 1).slice(0, 22)
+    }
+    return compact.slice(0, 22)
+  }
+  const fallback = lang === 'en' ? 'Atlas Pin' : '异界标记'
+  return (cleanTitle || fallback).slice(0, 22)
+}
+
+/**
+ * 筛选批量自动加书签的目标队列：
+ *   - 搜索框有输入时使用当前 searchMatches；空搜索时按优先级取 T0 → T1 藏身处 → 收藏兵种；
+ *   - 自动跳过已有书签、异界起点（origin 与 PoE2 固定起点 8,7）并严格截断到剩余 16 书签配额。
+ */
+export function selectBatchBookmarkTargets(
+  snap: Pick<
+    AtlasNavSnapshot,
+    'searchQuery' | 'searchMatches' | 'highValueHideouts' | 'starredRecruits' | 'bookmarks' | 'origin' | 'lang'
+  >
+): AtlasBookmarkTarget[] {
+  const limit = ATLAS_BOOKMARK_LIMIT
+  const existing = new Set(snap.bookmarks.map((b) => b.nodeKey))
+  const remaining = Math.max(0, limit - existing.size)
+  if (remaining === 0) return []
+
+  const source = snap.searchQuery.trim()
+    ? snap.searchMatches
+    : [...snap.highValueHideouts, ...snap.starredRecruits]
+
+  const out: AtlasBookmarkTarget[] = []
+  const seen = new Set<string>()
+  for (const m of source) {
+    if (out.length >= remaining) break
+    if (seen.has(m.nodeKey) || existing.has(m.nodeKey)) continue
+    if (m.nodeKey === snap.origin.nodeKey || (m.gridX === 8 && m.gridY === 7)) continue
+    seen.add(m.nodeKey)
+    out.push({
+      worldX: m.worldX,
+      worldY: m.worldY,
+      gridX: m.gridX,
+      gridY: m.gridY,
+      nodeKey: m.nodeKey,
+      label: buildAtlasBookmarkLabel(m, snap.lang)
+    })
+  }
+  return out
+}
+
 /** 构造用于 POT_SHOT 视觉验证与离线体验的 5 区块仿真异界图（真实兵种行号 + 真实藏身处奖励 ID） */
 export function buildDemoAtlasGraph(catalog: AtlasNavCatalog): {
   nodes: AtlasNodeRecord[]
   edges: [string, string][]
   viewport: AtlasViewport
+  bookmarks: AtlasBookmarkEntry[]
 } {
   const findRecruitRow = (baseId: string, tier: TroopTier): number | null => {
     const troop = catalog.troops.find((t) => baseTroopId(t.id) === baseId && t.tier === tier)
@@ -1338,9 +1427,15 @@ export function buildDemoAtlasGraph(catalog: AtlasNavCatalog): {
     ['40,30', '43,28'], ['43,28', '46,27'], ['43,28', '44,33'], ['46,27', '48,31']
   ]
 
+  const bookmarks: AtlasBookmarkEntry[] = [
+    { gridX: 44, gridY: -27, nodeKey: gridKey(44, -27), label: '魔血 ~185D', icon: 0 },
+    { gridX: 46, gridY: -34, nodeKey: gridKey(46, -34), label: '咒逐者长斧手[精英]', icon: 0 }
+  ]
+
   return {
     nodes,
     edges,
-    viewport: { centerX: 3560, centerY: 620, worldWidth: 1120, worldHeight: 680, screenW: 1440, screenH: 900 }
+    viewport: { centerX: 3560, centerY: 620, worldWidth: 1120, worldHeight: 680, screenW: 1440, screenH: 900 },
+    bookmarks
   }
 }

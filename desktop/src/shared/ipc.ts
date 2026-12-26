@@ -85,6 +85,8 @@ export const IPC = {
   atlasNavStepMatch: 'atlasNav:stepMatch',
   atlasNavJump: 'atlasNav:jump',
   atlasNavAbortJump: 'atlasNav:abortJump',
+  atlasNavBookmark: 'atlasNav:bookmark',
+  atlasNavAbortBookmark: 'atlasNav:abortBookmark',
   atlasNavClearCache: 'atlasNav:clearCache',
   atlasNavSetDemoMode: 'atlasNav:setDemoMode',
   atlasNavSetInteractive: 'atlasNav:setInteractive',
@@ -193,6 +195,7 @@ import type {
 } from './workshop'
 import type { TradeQueryRequest } from './craft-solver/workshop/trade-query'
 import type {
+  AtlasBookmarkTarget,
   AtlasJumpRequest,
   AtlasNavSnapshot,
   AtlasSearchMode
@@ -348,6 +351,8 @@ export interface PotApi {
     stepMatch(delta: 1 | -1, autoJump?: boolean): Promise<AtlasNavSnapshot>
     jump(req: AtlasJumpRequest): Promise<AtlasNavSnapshot>
     abortJump(): Promise<AtlasNavSnapshot>
+    bookmark(targets: AtlasBookmarkTarget[]): Promise<AtlasNavSnapshot>
+    abortBookmark(): Promise<AtlasNavSnapshot>
     clearCache(): Promise<AtlasNavSnapshot>
     setDemoMode(enabled: boolean): Promise<AtlasNavSnapshot>
     /** 仅游戏内 HUD 调用：鼠标进入/离开交互控件时切换点击穿透 */
