@@ -3,7 +3,7 @@
  * 为日志内高价值特殊遗物（符文石阵 +1 铭刻槽、阿兹莫里魂灵陷阱、卡鲁图腾、挖掘场灯塔、瓦尔/卡鲁圣物）
  * 挂载独立锻金色 3D 光柱模型（`pot_exp_beam.ao`），在日志大地图里远距离一眼辨识。
  *
- * 与异界重点地图的亮绿光柱（`pot_marked_beam.ao`）使用独立材质与路径，互不冲突。
+ * 与异界关键词地图的橙色光柱（`pot_marked_beam.ao`）使用独立材质与路径，互不冲突。
  * author: wangjie
  */
 import { decodeUtf16, encodeUtf16Bom } from '../fx/transforms'
@@ -24,7 +24,7 @@ const FX_RIG_AST = 'Art/particles/FXRIGs/fx_start/fxRIG.ast'
 /** 锻金色（归一化 RGB，对应 #F8C838）。 */
 export const EXPEDITION_BEAM_COLOR: [number, number, number] = [248 / 255, 200 / 255, 56 / 255]
 
-/** 探险专用光柱材质（以青铜城塞光柱材质为模板，独立文件名不与重点地图光柱冲突）。 */
+/** 探险专用光柱材质（以青铜城塞光柱材质为模板，独立文件名不与关键词地图光柱冲突）。 */
 export const EXPEDITION_BEAM_MATS = [
   { source: BEAM_MATS[0].source, target: `${TEX}pot_exp_lightbeam.mat` },
   { source: BEAM_MATS[1].source, target: `${TEX}pot_exp_lightbeam_secondary.mat` }

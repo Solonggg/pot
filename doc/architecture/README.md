@@ -48,20 +48,18 @@ IPC 通道与 renderer 可见 API 的唯一类型来源是 `desktop/src/shared/i
 
 繁中手柄实测中，图标用 `<size:24>`，分类名用 `<size:35>`，长分类名与计数仍可单行显示。计数的字号小于分类名。调整时需同时核对「阿茲里的神廟」「未切割的寶石」和三位数计数的「符文」，避免修改全局字体影响其他界面。
 
-## 异界导航与光柱
+## 异界过滤器与征服
 
-- 异界默认打开首个页签「异界导航」。招募列表按客户端品级归并，鼠标悬停或键盘聚焦头像与名称时展示 PoE2DB 资料。旧版龙蜥 ID `Vampire/Chimera` 归并到 `Vampire/ChimeraElite`，关注与光柱分别保留。
-- `desktop/src/renderer/src/views/atlas/AtlasNavPanel.tsx` 将 `atlasNav.staticFallback` 同步到 `atlasMarks.conquerors`。招募页用一个下拉菜单切换所选常亮、全部常亮与搜索光柱。`atlasNav.beamTroops` 与收藏独立，按基础兵种覆盖普通、老兵和精英品级。切换模式保留选择。
-- 新配置默认「所选兵种常亮」。`desktop/src/shared/recruit-beam.ts` 按探索缓存选出尚有可用兵力或余量未知的未完成据点，排除失败、无效和超出 ±510 格的点。补丁记录生成时的 `appliedAtlasSnapshot.recruitKeys`。选择、颜色、语言或已识别据点变化后，退出游戏重新应用补丁并启动。客户端不会热加载这些资源。
-- 112 条招募记录共用 `Conquerors_Recruit` 图钉。`desktop/src/main/atlas/recruit-beam.ts` 在图钉材质内把世界坐标依次除以 500 和 1024。BC7 表的 B 通道控制显隐，RG 通道定位兵种名。名称按 Pot 显示语言排版，随游戏内图钉渲染。关闭 HUD 不影响已生成的图钉。缺少有效坐标时跳过招募光柱，模型不匹配时跳过名牌并报告警告。
-- 「全部招募点常亮」直接给全部未完成招募点加光柱，无需缓存。两种常亮模式都无需搜索。只有选择原有搜索模式才用 `◆` 标签筛选兵种，需要探针、镜头直跳与搜索光柱，切换兵种后重新搜索。`searchBeam` 也可独立控制一般搜索高亮。
-- 常驻图钉用外晕、彩色主体与亮芯三层锥形网格，搜索命中时用原生高亮底圈的粒子事件。默认藏身处、招募、重点地图、搜索分别取物品过滤器 `TIER_STYLE` 的 S 红、A 粉、B 紫、C 橙标签底色，保留自定义取色。游戏内 HUD 仅显示交互面板。小地图默认开启，`restoreHud` 记住玩家手动开启或关闭 HUD 的选择，退出 Pot 不重置。
-- `desktop/src/renderer/src/hud/AtlasHud.tsx` 将高价值藏身处统计与搜索结果放在同一跳转栏。跳转栏、小地图、放大地图各自记忆拖动位置。单击图标或空白网格通过 `atlasNav.jump` 移动镜头，添加书签需单独操作。
-- 「城堡」页和 HUD 共享 Pot 独立标记，支持按官方编号、领主和前线筛选。展开时小地图以蓝点标示艾兹麦城堡、金点标示前线，放大后显示编号。点击列表或地图只触发 `atlasNav.jump`，不写入游戏的 16 个书签位。
-- `desktop/src/main/atlas-nav/castles.ts` 在城堡页或异界 HUD 打开期间按联盟查询 [官方城堡接口](https://www.pathofexile.com/developer/docs/reference#endgamecastles)，成功结果缓存 5 分钟，失败时标明离线并保留上次数据。只选择官方归属为 `Ezomyte` 的未毁城堡，编号使用原始 `index`。按两轴 `floor(grid / 16)` 对应官方区块，仅匹配区块内唯一的 PvP 城堡。建筑样式与领主账号均不作为定位依据。
-- `desktop/src/main/atlas-nav/` 在跳转结束或重新聚焦时，通过 `setInteractive` 上报的面板范围与当前指针位置恢复鼠标交互。异界关闭信号持续 800 毫秒后隐藏浮层，期间收到开启帧则取消隐藏。断开游戏连接时立即隐藏。
+- 异界首个页签「过滤器」提供内置 S、A、B、C 配色。高价值藏身处默认 S 红，招募兵种默认 A 粉。地图关键词匹配简中、繁中或英文地图名，任一匹配即采用 C 橙，按区域 ID 去重。桌面预览、浮窗和游戏补丁共用 `keywordAreas`。
+- 「征服」分为高价值藏身处、招募前哨和城堡。探索缓存按坐标自动收录可用藏身处和前哨，优先显示高价和关注目标。兵种按基础 ID 合并品级，悬停或聚焦可查看 PoE2DB 资料。升级时合并旧关注与光柱列表，关注同时控制兵种着色和已识别据点的光柱。
+- `desktop/src/shared/recruit-beam.ts` 从探索缓存选取兵力有余或未知的未完成据点，排除失败、无效和超出 ±510 格的点。补丁将生成时的坐标写入 `appliedAtlasSnapshot.recruitKeys`。选项及探索数据在 Pot 内实时更新。修改游戏内图钉、名称或颜色需退出游戏、重新应用补丁并启动。
+- 招募记录共用 `Conquerors_Recruit` 图钉。图钉材质的 BC7 表以 B 通道控制显隐，RG 通道定位兵种名。缺少有效坐标时跳过招募光柱。常驻图钉使用外晕、彩色主体与亮芯三层锥形网格。关闭 HUD 不影响游戏原生图钉。
+- 浮窗在游戏异界前台显示，通过 `focusable: false` 和 `showInactive` 保留游戏焦点。`Alt+Shift+M` 开关浮窗，`Alt+Shift+V` 放大或收起地图，`Alt+Shift+[` 和 `Alt+Shift+]` 顺序选择目标。大地图不绑定 Esc。浮窗开关及各面板拖动位置分别记忆。
+- 「全部」按坐标汇总可跳转的目标，藏身处、城堡、招募前哨分类打开时自动展开，可手动折叠。点击列表、地图图标或空白网格触发 `atlasNav.jump`。镜头直跳到仅有缓存的目标时，最多经两个相邻位置分段加载并复核目标节点。空白网格仍直接定位。跳转期间保留浮窗，结束后按当前光标位置恢复交互。关闭信号持续 800 毫秒后隐藏，期间收到开启帧则取消隐藏，断开游戏连接时立即隐藏。
+- `desktop/src/main/atlas-nav/castles.ts` 在城堡页或异界 HUD 打开期间按联盟查询[官方城堡接口](https://www.pathofexile.com/developer/docs/reference#endgamecastles)。成功结果缓存 5 分钟，离线保留上次数据。只保存艾兹麦未毁城堡的官方编号、区块与前线状态，首次读取旧缓存时移除城主及原始响应。按两轴 `floor(grid / 16)` 匹配区块内唯一的 PvP 城堡。
+- 探险岛屿传言与预览共用 `annotateRumourText`。按约 14 个全宽字优先显示评级、地图和岛屿特性，剩余宽度显示个人备注，编辑器保留全文。关闭所有注释后使用原文。
 
-在 `desktop/` 运行 `npm run typecheck` 与 `npm test -- atlas`，用 `POT_SHOT` 核对导航页与 HUD。实机验证应覆盖搜索框为空时的目标与非目标据点、隐藏 HUD 后的名称与光柱、缩放与跨区定位、切换兵种重新应用，以及重开浮层的位置。
+在 `desktop/` 运行 `npm run typecheck` 和 `npm test -- atlas`，用 `POT_SHOT` 核对过滤器、征服、传言和 HUD。实机核对空搜索框下的光柱、连续跨区跳转、开关大地图与焦点保持。
 
 ## 专题设计
 

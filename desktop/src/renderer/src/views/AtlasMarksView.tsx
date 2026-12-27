@@ -1,5 +1,5 @@
 /**
- * 异界 · 异界标记：换界石与各玩法碑牌高价值词缀高亮、重点地图（光柱 + 备注）、探险遗物词缀与符文增强、岛屿传言注释。
+ * 异界 · 异界标记：换界石与各玩法碑牌高价值词缀高亮、地图关键词与征服标记、探险遗物词缀与符文增强、岛屿传言注释。
  * 编辑态即改即存 settings.atlasMarks；应用与还原统一走侧栏全局补丁入口。
  * author: wangjie
  */
@@ -17,8 +17,7 @@ import { atlasMarksData } from '../modifier/atlas-marks'
 import { useT } from '../i18n'
 import { AffixMarksPanel } from './atlas/AffixMarksPanel'
 import { RumourPanel } from './atlas/RumourPanel'
-import { AffixPreview, MapPreview, RumourOptions, RumourPreview } from './atlas/AtlasSide'
-import { MapMarksPanel } from './atlas/MapMarksPanel'
+import { AffixPreview, RumourOptions, RumourPreview } from './atlas/AtlasSide'
 import { ExpeditionRemnantPanel, ExpeditionRemnantPreview } from './atlas/ExpeditionRemnantPanel'
 import { ExpeditionStonePanel, ExpeditionStonePreview } from './atlas/ExpeditionStonePanel'
 import {
@@ -124,9 +123,9 @@ export function AtlasMarksView({
           {tab === 'nav' ? (
             navSeg === 'castles'
               ? <AtlasCastles snap={navSnap} filter={castleFilter} onJump={(req) => void window.pot?.atlasNav?.jump(req)} />
-              : <AtlasNavPanel seg={navSeg} lang={lang} settings={settings} snap={navSnap} onSaveSettings={onSaveSettings} />
-          ) : tab === 'maps' ? (
-            <MapMarksPanel maps={data.maps} config={config} lang={lang} onChange={onChange} />
+              : <AtlasNavPanel key={navSeg} seg={navSeg} lang={lang} settings={settings} snap={navSnap} onSaveSettings={onSaveSettings} />
+          ) : tab === 'filter' ? (
+            <AtlasNavPanel seg="filter" lang={lang} settings={settings} snap={navSnap} onSaveSettings={onSaveSettings} />
           ) : rumourPage ? (
             <RumourPanel rumours={data.rumours} config={config} lang={lang} onChange={onChange} />
           ) : remnantPage ? (
@@ -139,9 +138,9 @@ export function AtlasMarksView({
         </div>
         <aside className="atlas-right">
           {tab === 'nav' ? (
-            <AtlasNavSide snap={navSnap} castles={showCastles ? castleFilter.rows : undefined} />
-          ) : tab === 'maps' ? (
-            <MapPreview maps={data.maps} config={config} clientLang={settings.clientLang} />
+            <AtlasNavSide key={navSeg} seg={navSeg} snap={navSnap} castles={showCastles ? castleFilter.rows : undefined} />
+          ) : tab === 'filter' ? (
+            <AtlasNavSide snap={navSnap} />
           ) : rumourPage ? (
             <>
               <RumourPreview rumours={data.rumours} config={config} clientLang={settings.clientLang} />

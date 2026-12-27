@@ -91,11 +91,7 @@ const EGM = buildDat(
     { offset: 132, values: [0, 0, 0, 1] }
   ]
 )
-const MAPS = {
-  MapRiverside: { beam: true, note: '抓猿神' },
-  MapRupture: { beam: false, note: '抓猿神' },
-  MapLostTowers: { beam: true, note: '' }
-}
+const MAPS = new Set(['MapRiverside', 'MapLostTowers'])
 
 describe('光柱图钉', () => {
   it('只处理要加光柱的地图的原图钉，异界塔自带光柱不处理', () => {
@@ -214,19 +210,19 @@ describe('markEndgameMaps', () => {
     expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, 108))).toEqual([2, 4, 2, 1])
     expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, 132))).toEqual([0, 0, 0, 1])
     expect(readCellString(t, 1, { name: 'FlavourText', offset: 32 })).toBe('奔騰的水流威脅著要改動地貌。')
-    expect(markEndgameMaps(EGM, WA_EN, { MapRupture: { beam: false, note: '抓猿神' } }, ROWS)).toBeNull()
+    expect(markEndgameMaps(EGM, WA_EN, new Set(), ROWS)).toBeNull()
   })
 })
 
 describe('markAreaNames', () => {
-  it('重点地图名改为亮绿「★地图名 备注」，没有备注只加 ★，其余不变', () => {
+  it('仅匹配的地图名加星并使用 C 档橙色', () => {
     const t = parseDat(markAreaNames(WA_TW, WA_EN, MAPS)!)
     const name = (r: number): string => readCellString(t, r, { name: 'Name', offset: 8 })
     expect([0, 1, 2, 3].map(name)).toEqual([
-      '<rgb(77,255,106)>{★河畔 抓猿神}',
-      '<rgb(77,255,106)>{★殘破 抓猿神}',
+      '<rgb(198,91,57)>{★河畔}',
+      '殘破',
       '林地',
-      '<rgb(77,255,106)>{★失落之塔}'
+      '<rgb(198,91,57)>{★失落之塔}'
     ])
   })
 })

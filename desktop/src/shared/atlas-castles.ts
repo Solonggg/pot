@@ -2,7 +2,6 @@ import type { AtlasJumpRequest, AtlasNodeRecord } from './atlas-nav'
 
 export interface CastleMark {
   index: number
-  account: string | null
   frontline: boolean
   target: Required<AtlasJumpRequest> | null
 }
@@ -28,7 +27,6 @@ export function parseEzomyteCastles(payload: unknown): CastleBlock[] {
     if (!Number.isSafeInteger(row?.index) || row.index < 0 || factions.has(row.index) ||
         !Number.isSafeInteger(row.block_x) || !Number.isSafeInteger(row.block_y) ||
         !Array.isArray(row.adjacent_castle_indices) || !row.adjacent_castle_indices.every(Number.isSafeInteger) ||
-        (row.account != null && typeof row.account !== 'string') ||
         (!row.flags?.Destroyed && typeof row.faction !== 'string')) throw new Error('Invalid castle data')
     const block = `${row.block_x},${row.block_y}`
     if (blocks.has(block)) throw new Error('Duplicate castle block')
@@ -37,7 +35,6 @@ export function parseEzomyteCastles(payload: unknown): CastleBlock[] {
   }
   return rows.filter((row) => factions.get(row.index) === 'Ezomyte').map((row) => ({
     index: row.index,
-    account: row.account ?? null,
     block: `${row.block_x},${row.block_y}`,
     frontline: row.adjacent_castle_indices.some((i: number) => factions.get(i) && factions.get(i) !== 'Ezomyte')
   })).sort((a, b) => a.index - b.index)

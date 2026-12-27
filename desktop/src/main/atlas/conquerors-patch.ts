@@ -1,10 +1,8 @@
 /**
  * 招募、玩家藏身处和游戏搜索高亮。静态图钉仅替换未完成状态，
- * 搜索光柱由游戏在命中时挂载到 HighlightEPK。
  * author: wangjie
  */
 import { DEFAULT_BEAM_COLORS, type ConquerorsStaticPatchConfig } from '@shared/atlas-marks'
-import { CONQ_SEARCH_BEAM_AO, searchBeamAssets } from './search-beam'
 import { FILTER_BEAM_MESH } from './filter-beam'
 import { addRecruitVisibility, recruitVisibilityAssets, NAME_AO, type RecruitNameAtlas } from './recruit-beam'
 import type { RecruitCell } from '@shared/recruit-beam'
@@ -54,12 +52,6 @@ export const DEFAULT_T1_HIDEOUT_IDS = new Set([
 
 const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
-/** 原生搜索框命中高亮（HighlightEPK +0x58）：叠加官方底圈与细 3D 垂直光柱，零闪电零音效。 */
-const HIGHLIGHT_SMALL_MAT =
-  'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/mat/world_map_pin_highlight_small.mat'
-export const CONQ_PIN_HIGHLIGHT_EPK =
-  'Metadata/Effects/Environment/EndGame_World_Map/pins_highlight/epk/pot_conq_pin_highlight.epk'
-
 export const CONQ_BEAM_SPECS = {
   hideout: {
     areaId: CONQ_HIDEOUT_AREA_ID,
@@ -80,7 +72,6 @@ export const CONQ_BEAM_SPECS = {
 export type ConquerorsBeamKind = keyof typeof CONQ_BEAM_SPECS
 
 const PIN_ID_COL: StringColumn = { name: 'Id', offset: 0 }
-const PIN_HIGHLIGHT_EPK_COL: StringColumn = { name: 'HighlightEPK', offset: 0x58 }
 const MISC_ID_COL: StringColumn = { name: 'Id', offset: 0 }
 const MISC_AO_COL: StringColumn = { name: 'AOFile', offset: 8 }
 const MISC_HASH = 40
@@ -140,32 +131,6 @@ function cleanPillarPinAo(kind: ConquerorsBeamKind, coinMat: string, hideBase = 
 /** 纯垂直光柱附件模型（硬币与底座透明，供无硬币图钉挂接使用；无闪电、无音效）。 */
 export function conquerorsBeamAo(kind: ConquerorsBeamKind): Buffer {
   return cleanPillarPinAo(kind, TRANSPARENT_MAT, true)
-}
-
-/**
- * 构造升级版 HighlightEPK（EndgameMapPins +0x58）：
- * 复用官方 world_map_pin_highlight_small.mat 高亮通道，并挂接 原生 3D 垂直光柱 pot_conq_search_beam.ao。
- * 随游戏内搜索框命中状态切换。
- */
-export function conquerorsHighlightEpk(): { path: string; data: Buffer } {
-  const epkText = [
-    'RenderPasses ',
-    '{',
-    '    "passes": [',
-    '        {',
-    '            "is_main": false,',
-    '            "type": "StandAlone",',
-    `            "filename": "${HIGHLIGHT_SMALL_MAT}"`,
-    '        }',
-    '    ]',
-    '}',
-    `AttachedObject "<root>" "${CONQ_SEARCH_BEAM_AO}"`,
-    ''
-  ].join('\r\n')
-  return {
-    path: CONQ_PIN_HIGHLIGHT_EPK.toLowerCase(),
-    data: encodeUtf16Bom(epkText)
-  }
 }
 
 /**
@@ -283,8 +248,8 @@ export function collectConquerorsBeamSources(
 }
 
 /**
- * 为藏身处/招募据点追加独立颜色 3D 垂直光柱图钉，并升级 EndgameMapPins +0x58（HighlightEPK），
- * 改写 endgamemaps（支持与重点地图光柱串联叠加；招募据点按全部或已识别坐标生成材质）。
+ * 为藏身处/招募据点追加独立颜色 3D 垂直光柱图钉，
+ * 改写 endgamemaps（支持与关键词地图光柱串联叠加；招募据点按全部或已识别坐标生成材质）。
  */
 export function applyConquerorsBeams(params: {
   pinsBuf: Buffer
@@ -294,7 +259,6 @@ export function applyConquerorsBeams(params: {
   waEnBuf: Buffer
   byKind: Partial<Record<ConquerorsBeamKind, number[]>>
   readAsset: (pathLower: string) => Buffer
-  enableHighlightEpk?: boolean
   recruitCells?: RecruitCell[]
   names?: RecruitNameAtlas
   colors?: typeof DEFAULT_BEAM_COLORS
@@ -386,29 +350,6 @@ export function applyConquerorsBeams(params: {
     }
     if (needBeamAo) pushAddition(spec.aoPath, conquerorsBeamAo(kind))
     areaPinRemap.set(spec.areaId, pinMap)
-  }
-
-  // 升级 EndgameMapPins +0x58（HighlightEPK）为细 3D 垂直光柱高亮（金丝雀校验行宽与 .epk 后缀）
-  if (params.enableHighlightEpk && p.rowLen >= PIN_HIGHLIGHT_EPK_COL.offset + 8) {
-    const hlEdits: CellEdit[] = []
-    for (let r = 0; r < p.rowCount; r++) {
-      const id = readCellString(p, r, o.pinIdCol)
-      const isTarget =
-        id === 'DefaultMap' || id === 'CorruptedMap' || id.startsWith('PotMarked') ||
-        id === CONQ_BEAM_SPECS.hideout.pinIdMatch ||
-        id.startsWith(CONQ_BEAM_SPECS.hideout.prefix) ||
-        id === CONQ_BEAM_SPECS.recruit.pinIdMatch ||
-        id.startsWith(CONQ_BEAM_SPECS.recruit.prefix)
-      if (!isTarget) continue
-      const curEpk = readCellString(p, r, PIN_HIGHLIGHT_EPK_COL)
-      if (!curEpk.toLowerCase().endsWith('.epk')) continue
-      hlEdits.push({ row: r, col: PIN_HIGHLIGHT_EPK_COL, newValue: CONQ_PIN_HIGHLIGHT_EPK })
-    }
-    if (!hlEdits.length) throw new Error('找不到可用的异界搜索高亮')
-    p = parseDat(rewriteCells(p, hlEdits))
-    for (const asset of searchBeamAssets(params.readAsset, colors.search)) pushAddition(asset.path, asset.data)
-    const epk = conquerorsHighlightEpk()
-    pushAddition(epk.path, epk.data)
   }
 
   const patchEgm = (buf: Buffer): Buffer => {

@@ -3,8 +3,6 @@
 
 mod json;
 #[cfg(windows)]
-mod bookmark;
-#[cfg(windows)]
 mod jumper;
 #[cfg(windows)]
 mod scanner;
@@ -18,20 +16,14 @@ use std::thread;
 use std::time::Duration;
 
 use json::{
-    json_opt_f32, json_opt_i32, json_opt_str, json_str, parse_bookmark_targets, parse_bool_field,
-    parse_f64_field, parse_i32_str_pairs, parse_str_field, parse_str_str_pairs,
+    json_opt_f32, json_opt_i32, json_opt_str, json_str, parse_bool_field,
+    parse_f64_field, parse_str_field,
 };
 
 enum ProbeCmd {
     Ping,
     Config { poll_ms: u64, allow_write: bool },
-    SearchTags {
-        recruits: Vec<(i32, String)>,
-        troops: Vec<(String, String)>,
-        rewards: Vec<(String, String)>,
-    },
-    Jump { mode: String, world_x: f32, world_y: f32, grid_x: Option<i32>, grid_y: Option<i32> },
-    Bookmark { mode: String, targets: Vec<(f32, f32, i32, i32, String)> },
+    Jump { mode: String, world_x: f32, world_y: f32, grid_x: Option<i32>, grid_y: Option<i32>, cached: bool },
     AbortJump,
     Quit,
 }
@@ -64,12 +56,6 @@ fn main() {
                     let allow_write = parse_bool_field(trimmed, "allowWrite").unwrap_or(false);
                     let _ = tx.send(ProbeCmd::Config { poll_ms, allow_write });
                 }
-                Some("search_tags") => {
-                    let recruits = parse_i32_str_pairs(trimmed, "recruits");
-                    let troops = parse_str_str_pairs(trimmed, "troops");
-                    let rewards = parse_str_str_pairs(trimmed, "rewards");
-                    let _ = tx.send(ProbeCmd::SearchTags { recruits, troops, rewards });
-                }
                 Some("jump") => {
                     abort_for_reader.store(false, Ordering::Relaxed);
                     let mode = parse_str_field(trimmed, "mode").unwrap_or_else(|| "safe-drag".to_string());
@@ -77,15 +63,10 @@ fn main() {
                     let world_y = parse_f64_field(trimmed, "worldY").unwrap_or(0.0) as f32;
                     let grid_x = parse_f64_field(trimmed, "gridX").map(|v| v.round() as i32);
                     let grid_y = parse_f64_field(trimmed, "gridY").map(|v| v.round() as i32);
-                    let _ = tx.send(ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y });
+                    let cached = parse_bool_field(trimmed, "cached").unwrap_or(false);
+                    let _ = tx.send(ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y, cached });
                 }
-                Some("bookmark") => {
-                    abort_for_reader.store(false, Ordering::Relaxed);
-                    let mode = parse_str_field(trimmed, "mode").unwrap_or_else(|| "safe-drag".to_string());
-                    let targets = parse_bookmark_targets(trimmed, "targets");
-                    let _ = tx.send(ProbeCmd::Bookmark { mode, targets });
-                }
-                Some("abort_jump") | Some("abort_bookmark") => {
+                Some("abort_jump") => {
                     abort_for_reader.store(true, Ordering::Relaxed);
                     let _ = tx.send(ProbeCmd::AbortJump);
                 }
@@ -118,34 +99,7 @@ fn main() {
 }
 
 #[cfg(windows)]
-fn build_search_tag_table(
-    recruits: Vec<(i32, String)>,
-    troops: Vec<(String, String)>,
-    rewards: Vec<(String, String)>,
-) -> scanner::SearchTagTable {
-    scanner::SearchTagTable {
-        recruit_by_row: recruits.into_iter().collect(),
-        recruit_by_troop_id: troops.into_iter().collect(),
-        reward_by_id: rewards.into_iter().collect(),
-    }
-}
-
-#[cfg(windows)]
-fn to_bookmark_targets(raw: Vec<(f32, f32, i32, i32, String)>) -> Vec<bookmark::BookmarkTarget> {
-    raw.into_iter()
-        .map(|(world_x, world_y, grid_x, grid_y, label)| bookmark::BookmarkTarget {
-            world_x,
-            world_y,
-            grid_x,
-            grid_y,
-            label,
-        })
-        .collect()
-}
-
-#[cfg(windows)]
 fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
-    use bookmark::execute_auto_bookmarks;
     use jumper::{execute_jump, JumpRequest};
     use scanner::AtlasScanner;
     use win32::{enable_dpi_awareness, find_game_window, find_poe2_pid, is_window_foreground, ProcessMem};
@@ -162,7 +116,6 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
 
     loop {
         let mut pending_jump: Option<JumpRequest> = None;
-        let mut pending_bookmark: Option<(String, Vec<bookmark::BookmarkTarget>)> = None;
         while let Ok(cmd) = rx.try_recv() {
             match cmd {
                 ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
@@ -173,19 +126,14 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                         proc_mem = None; // 权限变化时重新打开句柄
                     }
                 }
-                ProbeCmd::SearchTags { recruits, troops, rewards } => {
-                    scanner.set_search_tags(build_search_tag_table(recruits, troops, rewards));
-                }
-                ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y } => {
+                ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y, cached } => {
                     pending_jump = Some(JumpRequest {
                         mode,
                         target_wx: world_x,
                         target_wy: world_y,
                         target_grid: grid_x.zip(grid_y),
+                        cached,
                     });
-                }
-                ProbeCmd::Bookmark { mode, targets } => {
-                    pending_bookmark = Some((mode, to_bookmark_targets(targets)));
                 }
                 ProbeCmd::AbortJump => {
                     abort_jump.store(true, Ordering::Relaxed);
@@ -228,22 +176,12 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
             }
         };
 
-        // 优先处理跳转与自动加书签指令
+        // 优先处理跳转指令
         if let Some(req) = pending_jump {
             abort_jump.store(false, Ordering::Relaxed);
             execute_jump(&req, mem, hwnd, rect, &mut scanner, &abort_jump, |st, msg| {
                 emit_line(&format!(
                     r#"{{"type":"jump","state":{},"message":{}}}"#,
-                    json_str(st),
-                    json_str(msg)
-                ));
-            });
-        }
-        if let Some((bm_mode, bm_targets)) = pending_bookmark {
-            abort_jump.store(false, Ordering::Relaxed);
-            execute_auto_bookmarks(&bm_mode, &bm_targets, mem, hwnd, rect, &mut scanner, &abort_jump, |st, msg| {
-                emit_line(&format!(
-                    r#"{{"type":"bookmark","state":{},"message":{}}}"#,
                     json_str(st),
                     json_str(msg)
                 ));
@@ -274,31 +212,18 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                             proc_mem = None;
                         }
                     }
-                    ProbeCmd::SearchTags { recruits, troops, rewards } => {
-                        scanner.set_search_tags(build_search_tag_table(recruits, troops, rewards));
-                    }
-                    ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y } => {
+                    ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y, cached } => {
                         let req = JumpRequest {
                             mode,
                             target_wx: world_x,
                             target_wy: world_y,
                             target_grid: grid_x.zip(grid_y),
+                            cached,
                         };
                         abort_jump.store(false, Ordering::Relaxed);
                         execute_jump(&req, mem, hwnd, rect, &mut scanner, &abort_jump, |st, msg| {
                             emit_line(&format!(
                                 r#"{{"type":"jump","state":{},"message":{}}}"#,
-                                json_str(st),
-                                json_str(msg)
-                            ));
-                        });
-                    }
-                    ProbeCmd::Bookmark { mode, targets } => {
-                        let list = to_bookmark_targets(targets);
-                        abort_jump.store(false, Ordering::Relaxed);
-                        execute_auto_bookmarks(&mode, &list, mem, hwnd, rect, &mut scanner, &abort_jump, |st, msg| {
-                            emit_line(&format!(
-                                r#"{{"type":"bookmark","state":{},"message":{}}}"#,
                                 json_str(st),
                                 json_str(msg)
                             ));
@@ -319,16 +244,10 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                             proc_mem = None;
                         }
                     }
-                    ProbeCmd::SearchTags { recruits, troops, rewards } => {
-                        scanner.set_search_tags(build_search_tag_table(recruits, troops, rewards));
-                    }
                     ProbeCmd::AbortJump => abort_jump.store(true, Ordering::Relaxed),
                     ProbeCmd::Quit => std::process::exit(0),
                     ProbeCmd::Jump { .. } => {
                         emit_line(r#"{"type":"jump","state":"error","message":"请先打开游戏内的异界图谱再点击跳转"}"#);
-                    }
-                    ProbeCmd::Bookmark { .. } => {
-                        emit_line(r#"{"type":"bookmark","state":"error","message":"请先打开游戏内的异界图谱再添加书签"}"#);
                     }
                 }
             });
@@ -415,24 +334,9 @@ fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4]) {
     }
     edges_json.push(']');
 
-    let mut bm_json = String::with_capacity(frame.bookmarks.len() * 40 + 4);
-    bm_json.push('[');
-    for (i, b) in frame.bookmarks.iter().enumerate() {
-        if i > 0 {
-            bm_json.push(',');
-        }
-        bm_json.push_str(&format!(
-            "[{},{},{},{}]",
-            b.gx,
-            b.gy,
-            json_str(&b.label),
-            b.icon
-        ));
-    }
-    bm_json.push(']');
 
     emit_line(&format!(
-        r#"{{"type":"frame","atlasOpen":true,"viewport":{},"nodes":{},"edges":{},"bookmarks":{}}}"#,
-        vp_json, nodes_json, edges_json, bm_json
+        r#"{{"type":"frame","atlasOpen":true,"viewport":{},"nodes":{},"edges":{}}}"#,
+        vp_json, nodes_json, edges_json
     ));
 }

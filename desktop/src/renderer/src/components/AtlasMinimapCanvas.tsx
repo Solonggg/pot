@@ -13,7 +13,6 @@ import {
   gridToWorld,
   resolveAtlasOrigin,
   worldToGrid,
-  type AtlasBookmarkEntry,
   type AtlasCluster,
   type AtlasJumpRequest,
   type AtlasNodeRecord,
@@ -134,8 +133,7 @@ export interface AtlasMinimapCanvasProps {
   clusters: AtlasCluster[]
   highValueHideouts: AtlasSearchMatch[]
   starredRecruits: AtlasSearchMatch[]
-  searchMatches: AtlasSearchMatch[]
-  bookmarks?: AtlasBookmarkEntry[]
+  mapMatches: AtlasSearchMatch[]
   castles?: CastleMark[]
   activeMatchKey: string | null
   selectedPoint?: { worldX: number; worldY: number } | null
@@ -156,8 +154,7 @@ export function AtlasMinimapCanvas({
   clusters,
   highValueHideouts,
   starredRecruits,
-  searchMatches,
-  bookmarks = [],
+  mapMatches,
   castles,
   activeMatchKey,
   selectedPoint,
@@ -215,10 +212,10 @@ export function AtlasMinimapCanvas({
     const m = new Map<string, AtlasSearchMatch>()
     if (castles) return m
     for (const x of starredRecruits) m.set(x.nodeKey, x)
-    for (const x of searchMatches) m.set(x.nodeKey, x)
+    for (const x of mapMatches) m.set(x.nodeKey, x)
     for (const x of highValueHideouts) m.set(x.nodeKey, x)
     return m
-  }, [highValueHideouts, starredRecruits, searchMatches, castles])
+  }, [highValueHideouts, starredRecruits, mapMatches, castles])
 
   const toCanvas = (wx: number, wy: number): { x: number; y: number } => ({
     x: fit.offX + (wx - fit.minX) * fit.scale,
@@ -410,7 +407,7 @@ export function AtlasMinimapCanvas({
         ctx.restore()
       } else if (m.beamTier === 'map') {
         const r = big ? 3 : 2
-        ctx.fillStyle = '#34d399'
+        ctx.fillStyle = m.matchKind === 'map' ? '#c65b39' : '#34d399'
         ctx.fillRect(p.x - r, p.y - r, 2 * r, 2 * r)
       } else if (m.beamTier === 'recruit') {
         ctx.save()
@@ -427,25 +424,8 @@ export function AtlasMinimapCanvas({
 
     if (!castles) {
       for (const m of starredRecruits) drawMarker(m)
-      for (const m of searchMatches) drawMarker(m)
+      for (const m of mapMatches) drawMarker(m)
       for (const m of highValueHideouts) drawMarker(m)
-    }
-
-    // 已加入游戏原生书签的节点：叠画青绿外环以便一眼分辨
-    if (!castles && bookmarks.length > 0) {
-      const bmR = width > 500 ? 7.6 : 5.4
-      ctx.save()
-      ctx.strokeStyle = '#34d399'
-      ctx.lineWidth = 1.6
-      for (const bm of bookmarks) {
-        const n = nodeMap.get(bm.nodeKey)
-        const w = n ? { x: n.worldX, y: n.worldY } : gridToWorld(bm.gridX, bm.gridY)
-        const p = toCanvas(w.x, w.y)
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, bmR, 0, Math.PI * 2)
-        ctx.stroke()
-      }
-      ctx.restore()
     }
 
     // 高地神塔庇护所 (0, 0) 零点菱形锚标
@@ -461,21 +441,6 @@ export function AtlasMinimapCanvas({
       ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz)
       ctx.strokeRect(-sz * 0.5, -sz * 0.5, sz, sz)
       ctx.restore()
-      if (width > 260) {
-        ctx.save()
-        ctx.font = width > 500 ? '600 10.5px "Microsoft YaHei UI", sans-serif' : '600 9px "Microsoft YaHei UI", sans-serif'
-        ctx.textAlign = 'left'
-        ctx.textBaseline = 'middle'
-        const tag = '(0,0)'
-        const tw = ctx.measureText(tag).width + 6
-        const tx = Math.min(width - tw - 4, originPt.x + sz + 3)
-        const ty = Math.max(10, Math.min(height - 10, originPt.y))
-        ctx.fillStyle = 'rgba(12, 16, 24, 0.84)'
-        ctx.fillRect(tx - 2, ty - 7, tw, 14)
-        ctx.fillStyle = '#fde68a'
-        ctx.fillText(tag, tx + 1, ty)
-        ctx.restore()
-      }
     }
 
     // 城堡列表展开时显示独立标记，小图通过悬停查看编号，放大后直接标号。
@@ -533,7 +498,7 @@ export function AtlasMinimapCanvas({
       ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y)
       ctx.restore()
     }
-  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, searchMatches, bookmarks, castles, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
+  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, mapMatches, castles, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
 
   const hitTest = (clientX: number, clientY: number): { target: AtlasJumpRequest; tip: string } | null => {
     const canvas = canvasRef.current
@@ -549,13 +514,13 @@ export function AtlasMinimapCanvas({
     const big = width > 500
     let castleHit: { target: AtlasJumpRequest; tip: string } | null = null
     let closest = big ? 9.5 : 4
-    for (const { target, account } of castles ?? []) {
+    for (const { target } of castles ?? []) {
       if (!target) continue
       const p = toCanvas(target.worldX, target.worldY)
       const d = Math.hypot(p.x - cx, p.y - cy)
       if (d <= closest) {
         closest = d
-        castleHit = { target, tip: [target.label, account].filter(Boolean).join(' · ') }
+        castleHit = { target, tip: target.label }
       }
     }
     if (castleHit) return castleHit
@@ -570,7 +535,7 @@ export function AtlasMinimapCanvas({
     }
     if (homeDistance <= (big ? 5 : 4) && (!bestMatch || homeDistance < bestMatch.d)) {
       const { worldX, worldY, gridX, gridY, nodeKey, name } = resolvedOrigin
-      const label = `${name} (0, 0)`
+      const label = name
       return { target: { worldX, worldY, gridX, gridY, nodeKey, label }, tip: label }
     }
     if (bestMatch) {

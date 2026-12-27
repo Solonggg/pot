@@ -2,7 +2,7 @@
  * 异界标记补丁计划：
  *   - 换界石/碑牌词缀高亮（tablet / map 描述文件）
  *   - 探险岛屿传言注释 + 岛屿专属特性（endgamemaps）
- *   - 重点地图（光柱图钉、地图名与备注）
+ *   - 关键词地图（C 档光柱和地图名）
  *   - 探险纯原生效率套件：
  *       1. 石碑词缀防翻车/高收益 + 方案 1 符文行直接内联中文大白话效果（expedition_relic*_stat_descriptions.csd）
  *       2. 符形密典「未發現」亮金高亮（clientstrings.datc64）
@@ -18,7 +18,8 @@ import {
   conquerorsPatchEnabled,
   expeditionMarksEnabled,
   expeditionRemnantEnabled,
-  mapMarksEnabled,
+  keywordAreas,
+  filterBeamColor,
   normalizeConquerorsPatch,
   normalizeExpeditionMarks,
   resolveMarks,
@@ -31,7 +32,6 @@ import { boostMinimapIconsWithAtlas, EXPEDITION_MINIMAP_ICON_IDS, MINIMAP_ICONS_
 import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from '../qol/minimap-atlas'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
 import { beaconAoSources, beaconSourcePins, buildBeaconPins, clearLeaguePins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
-import { SEARCH_SOURCES } from './search-beam'
 import type { RecruitCell } from '@shared/recruit-beam'
 import { NAME_TEMPLATE, recruitNameLayout, recruitNameMesh, type RecruitNameAtlas, type RecruitNameLayout } from './recruit-beam'
 import { BEAM_TEMPLATE, buildFilterBeamMesh, FILTER_BEAM_MESH } from './filter-beam'
@@ -103,7 +103,8 @@ export async function buildAtlasPlan(
   let recruitKeys: string[] | undefined
   const marks = resolveMarks(data.affixes, config)
   const doRumours = rumourEnabled(config) && data.rumours.length > 0
-  const doMaps = mapMarksEnabled(config)
+  const areas = keywordAreas(data.maps, config.mapKeywords)
+  const doMaps = areas.size > 0
   const exp = normalizeExpeditionMarks(config.expedition)
   const doExp = expeditionMarksEnabled(exp)
   const conq = normalizeConquerorsPatch(config.conquerors)
@@ -113,7 +114,6 @@ export async function buildAtlasPlan(
   if (recruitCells && !recruitCells.length) warnings.push('当前探索缓存中没有符合条件的招募点')
   const recruitBeam = conq.recruitBeam || !!recruitCells?.length
   const doConqBeams = conq.hideoutBeam || recruitBeam
-  const doConqHighlight = doConqBeams || conq.searchBeam
 
   if (marks.length === 0 && !doRumours && !doMaps && !doExp && !doConq) {
     return { plan: { replacements, additions }, warnings }
@@ -139,7 +139,7 @@ export async function buildAtlasPlan(
   const paths: string[] = []
   if (marks.length) paths.push(CSD_PATHS.tablet, CSD_PATHS.map, CSD_PATHS.global)
   if (doRumours) paths.push(rt.egmLoc, rt.waEn, rt.waLoc)
-  if (doMaps || doConqHighlight) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
+  if (doMaps || doConqBeams) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
   if (conq.highlightRewards) paths.push(ct.rewardsEn, ct.rewardsLoc)
   if (conq.highlightTroops) paths.push(ct.troopsEn, ct.troopsLoc)
   if (doExpCsd) paths.push(EXPEDITION_CSD_PATHS.main, EXPEDITION_CSD_PATHS.special)
@@ -192,7 +192,7 @@ export async function buildAtlasPlan(
     }
   }
 
-  // 语言版/英文版 endgamemaps、endgamemappins、miscanimated 由重点地图与征服者静态光柱串联改写，最后一次写出
+  // 语言版/英文版 endgamemaps、endgamemappins、miscanimated 由关键词地图与征服者静态光柱串联改写，最后一次写出
   let egmLoc: Buffer | null = null
   let egmEnBuf: Buffer | null = null
   let pinsOut: Buffer | null = null
@@ -218,7 +218,7 @@ export async function buildAtlasPlan(
     }
   }
 
-  // 重点地图与征服者图钉共用一个细光柱模型，按需只写入一次。
+  // 关键词地图与征服者图钉共用一个细光柱模型，按需只写入一次。
   const ensureBeamMesh = async (): Promise<void> => {
     const path = FILTER_BEAM_MESH.toLowerCase()
     if (additions.some((a) => a.path === path)) return
@@ -235,15 +235,15 @@ export async function buildAtlasPlan(
       }
       const waEn = read(mt.waEn)
       let pinRows = new Map<number, number>()
-      const sources = beaconSourcePins(read(mt.egmEn), waEn, read(mt.pins), config.maps, io.datSchema)
+      const sources = beaconSourcePins(read(mt.egmEn), waEn, read(mt.pins), areas, io.datSchema)
       if (sources.length) {
-        // 光柱图钉的模板 .ao 要看重点地图原来用哪种图钉，第二次提取
+        // 光柱图钉的模板 .ao 要看关键词地图原来用哪种图钉，第二次提取
         const aos = await io.extract(beaconAoSources(read(mt.pins), read(mt.misc), sources, io.datSchema))
         const readAo = (p: string): Buffer => {
           if (!aos[p]) throw new Error(`游戏文件缺失 ${p}`)
           return io.readFile(aos[p])
         }
-        const pin = buildBeaconPins(read(mt.pins), read(mt.misc), sources, readAo, io.datSchema, conq.beamColors.map)
+        const pin = buildBeaconPins(read(mt.pins), read(mt.misc), sources, readAo, io.datSchema, filterBeamColor('C'))
         await ensureBeamMesh()
         pinRows = pin.rows
         pinsOut = pin.pins
@@ -258,21 +258,21 @@ export async function buildAtlasPlan(
           clearedLeagueAtlas = true
         }
       }
-      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRows, io.datSchema) ?? egmLoc
+      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, areas, pinRows, io.datSchema) ?? egmLoc
       // 非英文客户端：英文基准表也换图钉
       if (mt.egmEn !== mt.egmLoc && pinRows.size) {
-        const en = markEndgameMaps(read(mt.egmEn), waEn, config.maps, pinRows, io.datSchema)
+        const en = markEndgameMaps(read(mt.egmEn), waEn, areas, pinRows, io.datSchema)
         if (en) egmEnBuf = en
       }
-      const names = markAreaNames(read(mt.waLoc), waEn, config.maps, io.datSchema)
+      const names = markAreaNames(read(mt.waLoc), waEn, areas, io.datSchema)
       if (names) replacements.push({ path: mt.waLoc, srcFile: io.writeTemp('worldareas.datc64', names) })
     } catch (e) {
-      warnings.push(`已跳过重点地图：${e instanceof Error ? e.message : String(e)}`)
+      warnings.push(`已跳过关键词地图：${e instanceof Error ? e.message : String(e)}`)
     }
   }
 
   // ---- 招募点、藏身处与游戏搜索高亮 ----
-  if (doConqHighlight) {
+  if (doConqBeams) {
     try {
       const read = (p: string): Buffer => {
         if (!extracted[p]) throw new Error(`游戏文件缺失 ${p}`)
@@ -284,13 +284,8 @@ export async function buildAtlasPlan(
       const curMisc = miscOut ?? read(mt.misc)
       const curEgmEn = egmEnBuf ?? read(mt.egmEn)
       const waEn = read(mt.waEn)
-      const src = doConqBeams
-        ? collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, { ...conq, recruitBeam }, io.datSchema)
-        : { byKind: {}, extractPaths: [] }
+      const src = collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, { ...conq, recruitBeam }, io.datSchema)
       const needAssets = new Set(src.extractPaths)
-      if (conq.searchBeam) {
-        for (const path of SEARCH_SOURCES) needAssets.add(path)
-      }
       let names: RecruitNameAtlas | undefined
       if (recruitCells?.length && io.renderRecruitNames && 'recruit' in src.byKind) {
         try {
@@ -317,7 +312,6 @@ export async function buildAtlasPlan(
         waEnBuf: waEn,
         byKind: src.byKind,
         readAsset,
-        enableHighlightEpk: conq.searchBeam,
         recruitCells,
         names,
         colors: conq.beamColors,

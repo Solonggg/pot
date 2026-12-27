@@ -155,7 +155,7 @@ export function FilterView(): JSX.Element {
   useEffect(() => {
     if (!previewOpen) return
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') setPreviewOpen(false)
+      if (e.altKey && e.shiftKey && e.code === 'KeyV' && !e.repeat) setPreviewOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -385,7 +385,7 @@ export function FilterView(): JSX.Element {
                 >
                   {previewCopied ? t('filter.apply.copied') : t('filter.preview.copy')}
                 </button>
-                <button type="button" className="btn ghost sm" onClick={() => setPreviewOpen(false)}>
+                <button type="button" className="btn ghost sm" title="Alt+Shift+V" onClick={() => setPreviewOpen(false)}>
                   {t('filter.preview.close')}
                 </button>
               </div>

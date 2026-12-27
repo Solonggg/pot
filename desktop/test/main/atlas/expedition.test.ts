@@ -159,7 +159,7 @@ describe('shared/expedition-marks', () => {
       expedition: { ...DEFAULT_EXPEDITION_MARKS, rumourShowTraits: true }
     })
     const on = annotateRumourText('殞落群星……', '殞空荒原', 'S+', onCfg, '必刷', trait)
-    expect(on.note).toBe(`S+殞空荒原 [${trait}] 必刷`)
+    expect(on.note).toBe('S+殞空荒原 [+1銘刻槽] 必刷')
     expect(on.highlight).toBe(true)
   })
 

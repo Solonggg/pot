@@ -8,7 +8,7 @@ import type { DisplayLang } from '../../modifier/match'
 
 export type AtlasTab =
   | 'nav'
-  | 'maps'
+  | 'filter'
   | 'waystone'
   | 'irradiated'
   | 'breach'
@@ -21,9 +21,9 @@ export type AtlasTab =
 
 /** 首项为默认页签。 */
 export const ATLAS_TABS: { key: AtlasTab; icon?: string; kind: TabletKind | null }[] = [
-  { key: 'nav', icon: 'ui/atlas-maps.png', kind: null },
+  { key: 'filter', icon: 'ui/atlas-maps.png', kind: null },
+  { key: 'nav', icon: 'ui/atlas-conquest.webp', kind: null },
   { key: 'waystone', icon: 'item-icons/endgamemap1.webp', kind: null },
-  { key: 'maps', icon: 'ui/atlas-maps.png', kind: null },
   { key: 'expedition', icon: 'ui/atlas-expedition.webp', kind: 'expedition' },
   { key: 'irradiated', icon: 'ui/atlas-irradiated.webp', kind: null },
   { key: 'breach', icon: 'ui/atlas-breach.webp', kind: 'breach' },

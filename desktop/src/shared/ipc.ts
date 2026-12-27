@@ -90,14 +90,11 @@ export const IPC = {
   atlasNavOpenHud: 'atlasNav:openHud',
   atlasNavCloseHud: 'atlasNav:closeHud',
   atlasNavToggleHud: 'atlasNav:toggleHud',
-  atlasNavSetSearch: 'atlasNav:setSearch',
-  atlasNavStepMatch: 'atlasNav:stepMatch',
+  atlasNavZoom: 'atlasNav:zoom',
+  atlasNavStep: 'atlasNav:step',
   atlasNavJump: 'atlasNav:jump',
   atlasNavAbortJump: 'atlasNav:abortJump',
-  atlasNavBookmark: 'atlasNav:bookmark',
-  atlasNavAbortBookmark: 'atlasNav:abortBookmark',
   atlasNavClearCache: 'atlasNav:clearCache',
-  atlasNavSetDemoMode: 'atlasNav:setDemoMode',
   atlasNavSetInteractive: 'atlasNav:setInteractive',
   atlasNavState: 'atlasNav:state'
 } as const
@@ -204,10 +201,8 @@ import type {
 } from './workshop'
 import type { TradeQueryRequest } from './craft-solver/workshop/trade-query'
 import type {
-  AtlasBookmarkTarget,
   AtlasJumpRequest,
   AtlasNavSnapshot,
-  AtlasSearchMode
 } from './atlas-nav'
 import type {
   FilterCatalogItem,
@@ -357,14 +352,11 @@ export interface PotApi {
     openHud(): Promise<AtlasNavSnapshot>
     closeHud(): Promise<AtlasNavSnapshot>
     toggleHud(): Promise<AtlasNavSnapshot>
-    setSearch(query: string, mode?: AtlasSearchMode): Promise<AtlasNavSnapshot>
-    stepMatch(delta: 1 | -1, autoJump?: boolean): Promise<AtlasNavSnapshot>
+    onZoom(cb: () => void): () => void
+    onStep(cb: (delta: 1 | -1) => void): () => void
     jump(req: AtlasJumpRequest): Promise<AtlasNavSnapshot>
     abortJump(): Promise<AtlasNavSnapshot>
-    bookmark(targets: AtlasBookmarkTarget[]): Promise<AtlasNavSnapshot>
-    abortBookmark(): Promise<AtlasNavSnapshot>
     clearCache(): Promise<AtlasNavSnapshot>
-    setDemoMode(enabled: boolean): Promise<AtlasNavSnapshot>
     /** 仅 HUD 调用。切换穿透，或在焦点切换后按实际指针与面板位置恢复。 */
     setInteractive(interactive: boolean | AtlasHudRegion[]): void
     onState(cb: (state: AtlasNavSnapshot) => void): () => void

@@ -1,5 +1,5 @@
 /**
- * 异界 · 异界导航（全局小地图、招募兵种检索收藏、高价值玩家藏身处分档、零内存 Bundles2 兜底）。
+ * 异界过滤器与征服目录。
  * 遵循 ui-design.md：浅色工坊面板 + 右侧深色 .game-shot 小地图预览；命名自明，零冗余副文案。
  * author: wangjie
  */
@@ -7,22 +7,19 @@ import { useEffect, useMemo, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
 import {
   BEAM_TIERS,
+  keywordAreas,
+  normalizeMapKeywords,
   DEFAULT_BEAM_COLORS,
   filterBeamColor,
   normalizeAtlasMarks,
   normalizeConquerorsPatch,
-  type AtlasMarksConfig
 } from '@shared/atlas-marks'
 import {
-  ATLAS_BOOKMARK_LIMIT,
-  RECRUIT_BEAM_TOKEN,
   baseTroopId,
-  buildAtlasBookmarkLabel,
+  syncNavAndMarks,
   formatOriginCoord,
   normalizeAtlasNavConfig,
   resolveAtlasOrigin,
-  selectBatchBookmarkTargets,
-  type AtlasJumpMode,
   type AtlasJumpRequest,
   type AtlasNavConfig,
   type AtlasNavSnapshot,
@@ -35,16 +32,15 @@ import type { DisplayLang } from '../../modifier/match'
 import { atlasNavCatalog } from '../../modifier/atlas-nav'
 import { selectRecruitCells } from '@shared/recruit-beam'
 import { useT } from '../../i18n'
-import { useAppStore } from '../../store'
-import { Switch } from '../../components/Switch'
 import { Select } from '../../components/Select'
 import { AtlasMinimapCanvas } from '../../components/AtlasMinimapCanvas'
 import type { CastleMark } from '@shared/atlas-castles'
+import { atlasMarksData } from '../../modifier/atlas-marks'
+import { mapLabels } from './shared'
 import { TroopIdentity } from './TroopIdentity'
-import { tierVars } from '../filter/shared'
 
-export type AtlasNavSeg = 'hideout' | 'recruit' | 'castles' | 'minimap' | 'fallback'
-export const ATLAS_NAV_SEGS: readonly AtlasNavSeg[] = ['hideout', 'recruit', 'castles', 'minimap', 'fallback']
+export type AtlasNavSeg = 'hideout' | 'recruit' | 'castles'
+export const ATLAS_NAV_SEGS: readonly AtlasNavSeg[] = ['hideout', 'recruit', 'castles']
 
 interface TroopGroup {
   baseId: string
@@ -53,36 +49,10 @@ interface TroopGroup {
   searchKey: string
 }
 
-function syncNavAndMarks(
-  settings: AppSettings,
-  nextNav: AtlasNavConfig
-): AppSettings {
-  const curMarks: AtlasMarksConfig = normalizeAtlasMarks(settings.atlasMarks)
-  const curConq = normalizeConquerorsPatch(curMarks.conquerors)
-  return {
-    ...settings,
-    atlasNav: nextNav,
-    atlasMarks: {
-      ...curMarks,
-      conquerors: {
-        ...curConq,
-        ...nextNav.staticFallback,
-        selectedRecruitBeam: nextNav.staticFallback.selectedRecruitBeam && nextNav.beamTroops.length > 0,
-        beamTroops: nextNav.staticFallback.selectedRecruitBeam ? nextNav.beamTroops : [],
-        starredTroops: nextNav.starredTroops,
-        watchRewardIds: nextNav.hideoutWatchIds,
-        muteRewardIds: nextNav.hideoutMuteIds
-      }
-    }
-  }
-}
-
 export function useAtlasNavState(config: AtlasNavConfig, lang: DisplayLang): {
   snap: AtlasNavSnapshot
-  hasBridge: boolean
 } {
   const [liveSnap, setLiveSnap] = useState<AtlasNavSnapshot | null>(null)
-  const hasBridge = typeof window !== 'undefined' && !!window.pot?.atlasNav
 
   useEffect(() => {
     const api = window.pot?.atlasNav
@@ -111,10 +81,6 @@ export function useAtlasNavState(config: AtlasNavConfig, lang: DisplayLang): {
       probeError: null,
       jumpState: 'idle',
       jumpMessage: null,
-      bookmarks: [],
-      bookmarkLimit: ATLAS_BOOKMARK_LIMIT,
-      bookmarkState: 'idle',
-      bookmarkMessage: null,
       origin: resolveAtlasOrigin([], lang),
       viewport: null,
       nodes: [],
@@ -122,18 +88,16 @@ export function useAtlasNavState(config: AtlasNavConfig, lang: DisplayLang): {
       clusters: [],
       highValueHideouts: [],
       starredRecruits: [],
-      searchQuery: '',
-      searchMode: 'all',
-      searchMatches: [],
-      activeMatchIndex: 0,
-      activeRoute: [],
+      keywordMaps: [],
+      hideouts: [],
+      recruits: [],
       config,
       lang
     }),
     [config, lang]
   )
 
-  return { snap: liveSnap ?? emptySnap, hasBridge }
+  return { snap: liveSnap ?? emptySnap }
 }
 
 export function AtlasNavPanel({
@@ -143,7 +107,7 @@ export function AtlasNavPanel({
   snap,
   onSaveSettings
 }: {
-  seg: Exclude<AtlasNavSeg, 'castles'>
+  seg: Exclude<AtlasNavSeg, 'castles'> | 'filter'
   lang: DisplayLang
   settings: AppSettings
   snap: AtlasNavSnapshot
@@ -163,7 +127,9 @@ export function AtlasNavPanel({
     updateNav({ staticFallback: { ...config.staticFallback, ...patch } })
   }
 
-  // ---- 藏身处奖励目录状态 ----
+  // 奖励目录
+  const [recorded, setRecorded] = useState(false)
+  const [term, setTerm] = useState('')
   const [rewardQuery, setRewardQuery] = useState('')
   const [rewardFilter, setRewardFilter] = useState<'featured' | 't0' | 'scarce' | 'all'>('featured')
 
@@ -201,12 +167,6 @@ export function AtlasNavPanel({
   }, [rewardQuery, rewardFilter, config.hideoutWatchIds, config.hideoutMuteIds])
 
   // ---- 招募兵种目录（按基础兵种去重聚合 basic/veteran/elite） ----
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
-  useEffect(() => {
-    if (copyStatus === 'idle') return
-    const timer = setTimeout(() => setCopyStatus('idle'), 2400)
-    return () => clearTimeout(timer)
-  }, [copyStatus])
   const [troopQuery, setTroopQuery] = useState('')
   const [factionFilter, setFactionFilter] = useState<string>('all')
 
@@ -247,7 +207,7 @@ export function AtlasNavPanel({
     const starSet = new Set(config.starredTroops)
     return troopGroups
       .filter((g) => {
-        if (factionFilter !== 'all' && g.troop.factionId !== factionFilter) return false
+        if (factionFilter !== 'all' && (factionFilter === 'starred' ? !starSet.has(g.baseId) : g.troop.factionId !== factionFilter)) return false
         if (!q) return true
         return (
           g.searchKey.includes(q) ||
@@ -264,7 +224,7 @@ export function AtlasNavPanel({
     const set = new Set(config.starredTroops)
     if (set.has(baseId)) set.delete(baseId)
     else set.add(baseId)
-    updateNav({ starredTroops: [...set] })
+    updateNav({ starredTroops: [...set], beamTroops: [...set] })
   }
 
   const toggleWatchReward = (id: string): void => {
@@ -289,6 +249,28 @@ export function AtlasNavPanel({
     updateNav({ hideoutWatchIds: [...watch], hideoutMuteIds: [...mute] })
   }
 
+  const records = seg === 'recruit' ? snap.recruits : snap.hideouts
+  const recordButton = <button className="chip" aria-pressed={recorded} onClick={() => setRecorded(!recorded)}>
+    {t('atlasNav.recorded', { n: records.length })}
+  </button>
+  if (recorded && seg !== 'filter') {
+    return <section className="regex-panel">
+      <div className="atlas-panel-head">
+        <h4>{t('atlasNav.seg.' + seg)} · {records.length}</h4>
+        <button className="btn sm" onClick={() => setRecorded(false)}>{t('atlasNav.directory')}</button>
+      </div>
+      {records.length ? <table className="mark-table"><tbody>
+        {records.map((m) => <tr key={m.nodeKey}>
+          <td>{m.title}</td>
+          <td>{m.subtitle}</td>
+          <td className="num">{formatOriginCoord(m.gridX, m.gridY, snap.origin)}</td>
+          <td className="num"><button className="btn sm" disabled={!snap.attached || !snap.atlasOpen ||
+            snap.jumpState === 'flying' || snap.jumpState === 'centering'}
+            onClick={() => void window.pot?.atlasNav?.jump({ ...m, label: m.title })}>{t('atlasNav.side.jumpBtn')}</button></td>
+        </tr>)}
+      </tbody></table> : <div className="mark-empty">{t('atlasNav.side.waitingLive')}</div>}
+    </section>
+  }
   if (seg === 'hideout') {
     const watchSet = new Set(config.hideoutWatchIds)
     const muteSet = new Set(config.hideoutMuteIds)
@@ -319,6 +301,7 @@ export function AtlasNavPanel({
           </div>
         </div>
         <div className="an-chip-bar">
+          {recordButton}
           {(['featured', 't0', 'scarce', 'all'] as const).map((k) => (
             <button
               key={k}
@@ -414,21 +397,6 @@ export function AtlasNavPanel({
       ((allPosts || activeSelection) && config.staticFallback.beamColors.recruit !== applied.beamColors.recruit) ||
       (activeSelection && (applied.beamTroops.length !== beams.size || applied.beamTroops.some((id) => !beams.has(id)) ||
         cells.some(({ gridX, gridY }) => !appliedKeys.has(`${gridX},${gridY}`))))
-    const toggleBeam = (id: string): void => {
-      setCopyStatus('idle')
-      const enable = !beams.has(id)
-      if (enable) beams.add(id)
-      else beams.delete(id)
-      updateNav({
-        beamTroops: [...beams],
-        staticFallback: enable && !selected ? { ...config.staticFallback, searchBeam: true } : config.staticFallback
-      })
-    }
-    const requirement = !config.staticFallback.searchBeam || !settings.appliedAtlasMarks?.conquerors?.searchBeam
-      ? t('atlasNav.recruit.applyBeam')
-      : config.jumpMode !== 'camera-write' || !config.probeEnabled
-        ? t('atlasNav.recruit.beamMode')
-        : t('atlasNav.recruit.refreshBeam')
     const starSet = new Set(config.starredTroops)
     return (
       <section className="regex-panel">
@@ -455,6 +423,7 @@ export function AtlasNavPanel({
           </div>
         </div>
         <div className="an-chip-bar">
+          {recordButton}
           <button
             type="button"
             className={`chip${factionFilter === 'all' ? ' active' : ''}`}
@@ -462,6 +431,9 @@ export function AtlasNavPanel({
             onClick={() => setFactionFilter('all')}
           >
             {t('atlasNav.recruit.allFactions')}
+          </button>
+          <button type="button" className="chip" aria-pressed={factionFilter === 'starred'} onClick={() => setFactionFilter('starred')}>
+            {t('atlasNav.recruit.starred')} {starSet.size}
           </button>
           {factions.map(([fid, label]) => (
             <button
@@ -475,49 +447,10 @@ export function AtlasNavPanel({
             </button>
           ))}
         </div>
-        <div className="an-inline-switches an-beam-tools">
-          <div className="an-head-tools">
-            <Select
-              ariaLabel={t('atlasNav.recruit.mode')}
-              value={allPosts ? 'all' : selected ? 'selected' : 'search'}
-              options={[
-                { value: 'selected', label: t('atlasNav.recruit.selectedOn') },
-                { value: 'all', label: t('atlasNav.recruit.alwaysOn') },
-                { value: 'search', label: t('atlasNav.recruit.th.beam') }
-              ]}
-              onChange={(mode) => updateFallback({
-                recruitBeam: mode === 'all',
-                selectedRecruitBeam: mode === 'selected',
-                ...(mode === 'search' && beams.size ? { searchBeam: true } : {})
-              })}
-            />
-            {selected && <span className="atlas-tag">{t('atlasNav.recruit.count', { n: beams.size })}</span>}
-            {activeSelection && !snap.demoMode && (
-              <span className="atlas-tag">{!cells.length && !snap.nodes.length
-                ? t('atlasNav.recruit.needMap') : t('atlasNav.recruit.known', { n: cells.length })}</span>
-            )}
-          </div>
-          {postsPending && <span className="atlas-tag" role="status">{t('atlasNav.recruit.applyPosts')}</span>}
-          {!allPosts && !selected && <div className="an-head-tools">
-            {(beams.size > 0 || (snap.atlasOpen && config.staticFallback.searchBeam)) && (
-              <span className="atlas-tag" role="status">{requirement}</span>
-            )}
-            <button
-              type="button"
-              className="btn sm ghost"
-              disabled={!beams.size}
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(RECRUIT_BEAM_TOKEN)
-                  setCopyStatus('copied')
-                } catch { setCopyStatus('failed') }
-              }}
-            >
-              {copyStatus === 'idle'
-                ? t('atlasNav.recruit.copyBeam', { token: RECRUIT_BEAM_TOKEN, n: beams.size })
-                : t(`atlasNav.recruit.${copyStatus}`, { token: RECRUIT_BEAM_TOKEN })}
-            </button>
-          </div>}
+        <div className="an-chip-bar">
+          <span className="atlas-tag">{t('atlasNav.recruit.count', { n: beams.size })}</span>
+          <span className="atlas-tag">{t('atlasNav.recruit.known', { n: cells.length })}</span>
+          {postsPending && <span className="atlas-tag preset" role="status">{t('atlasNav.recruit.applyPosts')}</span>}
         </div>
         <table className="mark-table">
           <thead>
@@ -526,7 +459,6 @@ export function AtlasNavPanel({
               <th className="num">{t('atlasNav.recruit.th.faction')}</th>
               <th className="num">{t('atlasNav.recruit.th.tiers')}</th>
               <th className="num">{t('atlasNav.recruit.th.star')}</th>
-              {!allPosts && <th className="num">{t(selected ? 'atlasMarks.maps.th.beam' : 'atlasNav.recruit.th.beam')}</th>}
             </tr>
           </thead>
           <tbody>
@@ -559,19 +491,12 @@ export function AtlasNavPanel({
                       {starred ? t('atlasNav.recruit.starred') : t('atlasNav.recruit.star')}
                     </button>
                   </td>
-                  {!allPosts && <td className="num an-beam-cell">
-                    <Switch
-                      label={t(selected ? 'atlasNav.recruit.selectedTitle' : 'atlasNav.recruit.beamTitle', { name: g.troop.name[lang] || g.troop.name.en })}
-                      checked={beams.has(g.baseId)}
-                      onChange={() => toggleBeam(g.baseId)}
-                    />
-                  </td>}
                 </tr>
               )
             })}
             {filteredTroops.length === 0 && (
               <tr>
-                <td colSpan={allPosts ? 4 : 5} className="mark-empty">
+                <td colSpan={4} className="mark-empty">
                   {t('atlasNav.emptySearch')}
                 </td>
               </tr>
@@ -582,432 +507,113 @@ export function AtlasNavPanel({
     )
   }
 
-  if (seg === 'fallback') {
-    const { beamColors } = config.staticFallback
-    const colorInputs = (['recruit', 'hideout', 'search', 'map'] as const).map((kind) => {
-      const key = `${kind}Beam` as const
-      const label = key === 'recruitBeam' ? t('atlasNav.recruit.mode') : t(`atlasNav.fallback.${key}`)
-      const enabled = key === 'mapBeam' || key === 'recruitBeam' || config.staticFallback[key]
-      const tier = BEAM_TIERS.find((v) => filterBeamColor(v) === beamColors[kind])
-      const setColor = (value: string) => updateFallback({ beamColors: { ...beamColors, [kind]: value } })
-      return (
-        <div className="an-beam-row" key={kind}>
-          {key === 'mapBeam' || key === 'recruitBeam' ? (
-            <strong>{label}</strong>
-          ) : (
-            <Switch label={label} checked={enabled} onChange={(v) => updateFallback({ [key]: v })} />
-          )}
-          <div className="an-beam-color">
-            {enabled && <Select
-              ariaLabel={t('atlasNav.fallback.palette', { label })}
-              className={tier ? 'flt-tier' : 'flt-tier flt-tier-off'}
-              style={tier ? tierVars(tier) : undefined}
-              value={beamColors[kind]}
-              options={[
-                ...BEAM_TIERS.map((v) => ({ value: filterBeamColor(v), label: v + ' · ' + t(`atlasNav.fallback.${v}`) })),
-                ...(!tier ? [{ value: beamColors[kind], label: t('atlasNav.fallback.custom') }] : [])
-              ]}
-              onChange={setColor}
-            />}
-            <input
-              type="color"
-              aria-label={t('atlasNav.fallback.color', { label })}
-              disabled={!enabled}
-              value={beamColors[kind]}
-              onChange={(e) => setColor(e.target.value)}
-            />
-            <span>{beamColors[kind].toUpperCase()}</span>
-          </div>
-        </div>
-      )
-    })
-
-    return (
-      <section className="regex-panel">
-        <div className="atlas-panel-head">
-          <h4>{t('atlasNav.fallback.title')}</h4>
-          <button
-            type="button"
-            className="btn sm ghost"
-            disabled={Object.entries(DEFAULT_BEAM_COLORS).every(([k, v]) => beamColors[k as keyof typeof beamColors] === v)}
-            onClick={() => updateFallback({ beamColors: DEFAULT_BEAM_COLORS })}
-          >
-            {t('atlasNav.fallback.resetColors')}
-          </button>
-        </div>
-        <div className="exp-switches">{colorInputs}</div>
-        <details className="exp-rune-ref">
-          <summary className="exp-rune-ref-summary">{t('atlasNav.advanced')}</summary>
-          <div className="an-section-block exp-switches">
-            <Switch
-              checked={config.staticFallback.highlightRewards}
-              onChange={(v) => updateFallback({ highlightRewards: v })}
-              label={t('atlasNav.fallback.highlightRewards')}
-            />
-            <Switch
-              checked={config.staticFallback.highlightTroops}
-              onChange={(v) => updateFallback({ highlightTroops: v })}
-              label={t('atlasNav.fallback.highlightTroops')}
-            />
-          </div>
-        </details>
-        <div className="an-fallback-summary">
-          <div className="an-summary-row">
-            <span>{t('atlasNav.fallback.starredCount')}</span>
-            <strong>{config.starredTroops.length}</strong>
-          </div>
-          <div className="an-summary-row">
-            <span>{t('atlasNav.fallback.watchCount')}</span>
-            <strong>{config.hideoutWatchIds.length}</strong>
-          </div>
-        </div>
-      </section>
-    )
+  const { beamColors } = config.staticFallback
+  const maps = atlasMarksData.maps
+  const labels = mapLabels(maps, lang)
+  const marks = normalizeAtlasMarks(settings.atlasMarks)
+  const keywords = marks.mapKeywords
+  const combined = normalizeMapKeywords([...keywords, term])
+  const matches = keywordAreas(maps, combined)
+  const saveKeywords = (values: string[]): void => {
+    onSaveSettings(syncNavAndMarks({ ...settings, atlasMarks: { ...marks, mapKeywords: values } }, config))
+    setTerm('')
   }
-
-  // seg === 'minimap'
-  return (
-    <section className="regex-panel">
-      <div className="atlas-panel-head">
-        <h4>{t('atlasNav.minimap.title')}</h4>
-        <div className="an-head-tools">
-          <span className={`an-status-pill${snap.attached && !snap.demoMode ? ' on' : ''}`}>
-            <i className="state-dot" />
-            {snap.probeError
-              ? snap.probeError
-              : snap.attached && !snap.demoMode
-                ? t('atlasNav.status.attached', { c: snap.clusters.length, n: snap.nodes.length })
-                : config.probeEnabled
-                  ? t('atlasNav.status.waiting')
-                  : t('atlasNav.status.off')}
-          </span>
-        </div>
-      </div>
-
-      <div className="exp-switches">
-        <Switch
-          checked={config.showMinimap}
-          onChange={(v) => updateNav({ showMinimap: v })}
-          label={t('atlasNav.minimap.showMinimap')}
-        />
-      </div>
-
-      <div className="an-section-block">
-        <div className="an-field-row">
-          <span className="an-field-label">{t('atlasNav.minimap.jumpMode')}</span>
-          <div className="seg-group" role="radiogroup" aria-label={t('atlasNav.minimap.jumpMode')}>
-            {(['safe-drag', 'camera-write'] as AtlasJumpMode[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                className={`seg-btn${config.jumpMode === m ? ' active' : ''}`}
-                aria-pressed={config.jumpMode === m}
-                onClick={() => updateNav({ jumpMode: m })}
-              >
-                {t(`atlasNav.jumpMode.${m}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-        {config.jumpMode === 'camera-write' && (
-          <div className="an-risk-banner" role="alert">
-            {t('atlasNav.jumpMode.writeWarn')}
-          </div>
-        )}
-      </div>
-      <details className="exp-rune-ref">
-        <summary className="exp-rune-ref-summary">{t('atlasNav.advanced')}</summary>
-        <div className="an-section-block exp-switches">
-          <Switch
-            checked={config.probeEnabled || snap.probeRunning}
-            onChange={(v) => updateNav({ probeEnabled: v })}
-            label={t('atlasNav.minimap.probeEnabled')}
-          />
-          <Switch
-            checked={config.hideoutAlertSound}
-            onChange={(v) => updateNav({ hideoutAlertSound: v })}
-            label={t('atlasNav.minimap.alertSound')}
-          />
-          <Switch
-            checked={config.hideEmptyRecruits}
-            onChange={(v) => updateNav({ hideEmptyRecruits: v })}
-            label={t('atlasNav.recruit.hideEmpty')}
-          />
-          <div className="an-field-row">
-            <span className="an-field-label">{t('atlasNav.minimap.corner')}</span>
-            <Select
-              ariaLabel={t('atlasNav.minimap.corner')}
-              value={config.minimapCorner}
-              options={[
-                { value: 'br', label: t('atlasNav.corner.br') },
-                { value: 'bl', label: t('atlasNav.corner.bl') },
-                { value: 'tr', label: t('atlasNav.corner.tr') },
-                { value: 'tl', label: t('atlasNav.corner.tl') }
-              ]}
-              onChange={(v) => updateNav({ minimapCorner: v as AtlasNavConfig['minimapCorner'] })}
-            />
-          </div>
-          <div className="an-head-tools">
-            <button
-              type="button"
-              className="btn sm ghost"
-              onClick={() => void window.pot?.atlasNav?.clearCache()}
-            >
-              {t('atlasNav.minimap.clearCache')}
-            </button>
-          </div>
-        </div>
-      </details>
-
-      <div className="an-hotkeys">
-        <span><kbd>Alt+Shift+M</kbd> {t('atlasNav.hk.toggleHud')}</span>
-        <span><kbd>Alt+Shift+[</kbd> / <kbd>]</kbd> {t('atlasNav.hk.step')}</span>
-        <span><kbd>M</kbd> {t('atlasNav.hk.fullscreen')}</span>
-        <span><kbd>Esc</kbd> {t('atlasNav.hk.abort')}</span>
-      </div>
-    </section>
-  )
-}
-
-export function AtlasNavSide({
-  snap, castles
-}: {
-  snap: AtlasNavSnapshot
-  castles?: CastleMark[]
-}): JSX.Element {
-  const t = useT()
-  const [query, setQuery] = useState(snap.searchQuery)
-  const [selected, setSelected] = useState<AtlasJumpRequest | null>(null)
-
-  useEffect(() => {
-    setQuery(snap.searchQuery)
-  }, [snap.searchQuery])
-
-  const submitSearch = (val: string): void => {
-    setQuery(val)
-    setSelected(null)
-    void window.pot?.atlasNav?.setSearch(val, 'all')
-  }
-
-  const onManualJump = (req: AtlasJumpRequest): void => {
-    setSelected(req)
-    void window.pot?.atlasNav?.jump(req)
-  }
-
-  const activeMatch = snap.searchMatches[snap.activeMatchIndex] ?? snap.highValueHideouts[0] ?? null
-  const previewList = snap.searchQuery.trim()
-    ? snap.searchMatches
-    : [...snap.highValueHideouts, ...snap.starredRecruits]
-  const bookmarkedKeys = useMemo(() => new Set(snap.bookmarks.map((b) => b.nodeKey)), [snap.bookmarks])
-  const batchTargets = useMemo(() => selectBatchBookmarkTargets(snap), [snap])
-  const bookmarking = snap.bookmarkState === 'running'
-  const busy = bookmarking || snap.jumpState === 'flying' || snap.jumpState === 'centering'
-  const canLocate = snap.demoMode || (snap.attached && snap.atlasOpen)
-  const bmFull = snap.bookmarks.length >= (snap.bookmarkLimit || ATLAS_BOOKMARK_LIMIT)
 
   return (
     <>
       <section className="regex-panel">
         <div className="atlas-panel-head">
-          <h4>{t('atlasNav.side.preview')}</h4>
-          <div className="an-head-tools">
-            <button
-              type="button"
-              className={`btn sm${snap.demoMode ? ' primary' : ' ghost'}`}
-              aria-pressed={snap.demoMode}
-              onClick={() => void window.pot?.atlasNav?.setDemoMode(!snap.demoMode)}
-            >
-              {t('atlasNav.side.demo')}
-            </button>
-            <button
-              type="button"
-              className="btn sm primary"
-              onClick={() => {
-                void window.pot?.atlasNav?.toggleHud().then(() => {
-                  void useAppStore.getState().reloadSettings()
-                })
-              }}
-            >
-              {snap.hudOpen ? t('atlasNav.side.closeHud') : t('atlasNav.side.openHud')}
-            </button>
-          </div>
+          <h4>{t('atlasNav.fallback.title')}</h4>
+          <button className="btn sm ghost" disabled={beamColors.hideout === DEFAULT_BEAM_COLORS.hideout &&
+            beamColors.recruit === DEFAULT_BEAM_COLORS.recruit}
+            onClick={() => updateFallback({ beamColors: DEFAULT_BEAM_COLORS })}>
+            {t('atlasNav.fallback.resetColors')}
+          </button>
         </div>
-
-        <div className="game-shot an-side-shot">
-          {snap.nodes.length > 0 ? (
-            <AtlasMinimapCanvas
-              nodes={snap.nodes}
-              edges={snap.edges}
-              clusters={snap.clusters}
-              highValueHideouts={snap.highValueHideouts}
-              starredRecruits={snap.starredRecruits}
-              searchMatches={snap.searchMatches}
-              bookmarks={snap.bookmarks}
-              castles={castles}
-              activeMatchKey={activeMatch?.nodeKey ?? null}
-              selectedPoint={selected}
-              origin={snap.origin}
-              viewport={snap.viewport}
-              width={334}
-              height={224}
-              disabled={busy}
-              onSelect={canLocate ? onManualJump : setSelected}
-            />
-          ) : (
-            <div className="an-empty-shot">
-              <span>{snap.probeError || t('atlasNav.side.waitingLive')}</span>
+        {(['hideout', 'recruit'] as const).map((kind) => {
+          const label = t(`atlasNav.fallback.${kind}Beam`)
+          return <div key={kind} className="an-beam-row">
+            <strong>{label}</strong>
+            <div className="an-palette" role="group" aria-label={label}>
+              {BEAM_TIERS.map((tier) => {
+                const color = filterBeamColor(tier)
+                return <button key={tier} className="an-swatch" type="button"
+                  aria-label={label + ' ' + tier} aria-pressed={beamColors[kind] === color}
+                  style={{ backgroundColor: color }}
+                  onClick={() => updateFallback({ beamColors: { ...beamColors, [kind]: color } })}>
+                  {tier} · {t('atlasNav.fallback.' + tier)}
+                </button>
+              })}
             </div>
-          )}
-          <div className="an-side-metrics">
-            <span>{t('atlasNav.metric.clusters', { n: snap.clusters.length })}</span>
-            <span>{t('atlasNav.metric.nodes', { n: snap.nodes.length })}</span>
-            <span className="t0">{t('atlasNav.metric.hideouts', { n: snap.highValueHideouts.length })}</span>
-            <span className="rec">{t('atlasNav.metric.recruits', { n: snap.starredRecruits.length })}</span>
-            <span className="bm">
-              {t('atlasNav.metric.bookmarks', { cur: snap.bookmarks.length, max: snap.bookmarkLimit || ATLAS_BOOKMARK_LIMIT })}
-            </span>
           </div>
-        </div>
-        {selected && (
-          <div className="an-selected-bar">
-            <span>{selected.label}</span>
-            <button type="button" className="btn sm primary" disabled={!canLocate || busy} onClick={() => onManualJump(selected)}>
-              {t('atlasNav.side.jumpBtn')}
-            </button>
-          </div>
-        )}
-        {snap.hudOpen && !snap.demoMode && (
-          <div className={`an-hud-live-bar${snap.atlasOpen ? ' active' : ''}`}>
-            <i className="state-dot" />
-            <span>
-              {snap.atlasOpen ? t('atlasNav.hudState.showing') : t('atlasNav.hudState.armed')}
-            </span>
-          </div>
-        )}
+        })}
       </section>
-
-      {!castles && <section className="regex-panel">
+      <section className="regex-panel">
         <div className="atlas-panel-head">
-          <h4>{t('atlasNav.side.quickJump')}</h4>
-          <div className="an-head-tools">
-            {bookmarking ? (
-              <button
-                type="button"
-                className="btn sm danger"
-                onClick={() => void window.pot?.atlasNav?.abortBookmark()}
-              >
-                {t('atlasNav.side.stopBtn')}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn sm ghost"
-                disabled={bmFull || batchTargets.length === 0}
-                onClick={() => void window.pot?.atlasNav?.bookmark(batchTargets)}
-              >
-                {t('atlasNav.side.batchBookmark', { n: batchTargets.length })}
-              </button>
-            )}
-            {snap.searchMatches.length > 0 && (
-              <div className="an-stepper">
-                <button
-                  type="button"
-                  className="btn sm ghost"
-                  aria-label={t('atlasNav.step.prev')}
-                  onClick={() => {
-                    setSelected(null)
-                    void window.pot?.atlasNav?.stepMatch(-1, false)
-                  }}
-                >
-                  ‹
-                </button>
-                <span className="an-step-num">
-                  {snap.activeMatchIndex + 1}/{snap.searchMatches.length}
-                </span>
-                <button
-                  type="button"
-                  className="btn sm ghost"
-                  aria-label={t('atlasNav.step.next')}
-                  onClick={() => {
-                    setSelected(null)
-                    void window.pot?.atlasNav?.stepMatch(1, false)
-                  }}
-                >
-                  ›
-                </button>
-              </div>
-            )}
-          </div>
+          <h4>{t('atlasNav.keys.title')}</h4>
+          <span className="an-swatch" style={{ backgroundColor: filterBeamColor('C') }}>C · {t('atlasNav.fallback.C')}</span>
         </div>
-
-        <input
-          type="search"
-          className="input an-side-search"
-          value={query}
-          onChange={(e) => submitSearch(e.target.value)}
-          placeholder={t('atlasNav.side.searchPlaceholder')}
-        />
-
-        <div className="an-match-list">
-          {previewList.slice(0, 6).map((m) => {
-            const req: AtlasJumpRequest = {
-              worldX: m.worldX,
-              worldY: m.worldY,
-              gridX: m.gridX,
-              gridY: m.gridY,
-              nodeKey: m.nodeKey,
-              label: `${m.title} ${formatOriginCoord(m.gridX, m.gridY, snap.origin)}`
-            }
-            const isActive = selected ? selected.nodeKey === m.nodeKey : activeMatch?.nodeKey === m.nodeKey
-            return (
-              <div
-                key={`${m.matchKind}:${m.nodeKey}`}
-                className={`an-match-item${isActive ? ' active' : ''}`}
-                onClick={() => setSelected(req)}
-              >
-                <span className={`an-tier-dot ${m.beamTier}`} />
-                <span className="an-match-main">
-                  <strong>{m.title}</strong>
-                  <span>{m.subtitle}</span>
-                </span>
-                {m.divineValue != null && <span className="an-div-pill">{m.divineValue}D</span>}
-                <button
-                  type="button"
-                  className="btn sm ghost"
-                  disabled={bookmarking || bmFull || bookmarkedKeys.has(m.nodeKey) || m.nodeKey === snap.origin.nodeKey}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    void window.pot?.atlasNav?.bookmark([
-                      {
-                        worldX: m.worldX,
-                        worldY: m.worldY,
-                        gridX: m.gridX,
-                        gridY: m.gridY,
-                        nodeKey: m.nodeKey,
-                        label: buildAtlasBookmarkLabel(m, snap.lang)
-                      }
-                    ])
-                  }}
-                >
-                  {bookmarkedKeys.has(m.nodeKey) ? t('atlasNav.side.bookmarkedBtn') : t('atlasNav.side.bookmarkBtn')}
-                </button>
-                <button
-                  type="button"
-                  className="btn sm ghost"
-                  disabled={bookmarking}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onManualJump(req)
-                  }}
-                >
-                  {t('atlasNav.side.jumpBtn')}
-                </button>
-              </div>
-            )
-          })}
-          {previewList.length === 0 && <div className="mark-empty">{t('atlasNav.emptySearch')}</div>}
+        <form className="an-term" onSubmit={(e) => {
+          e.preventDefault()
+          if (combined.length > keywords.length) saveKeywords(combined)
+        }}>
+          <input type="text" className="input" value={term} onChange={(e) => setTerm(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && e.nativeEvent.isComposing) e.preventDefault() }}
+            aria-label={t('atlasNav.keys.title')} placeholder={t('atlasNav.keys.placeholder')} />
+          <button className="btn primary" disabled={combined.length <= keywords.length}>{t('atlasNav.keys.add')}</button>
+        </form>
+        {keywords.length > 0 && <div className="an-term-list">
+          {keywords.map((word) => <button className="chip active" key={word}
+            aria-label={t('atlasNav.keys.remove', { word })}
+            onClick={() => saveKeywords(keywords.filter((s) => s !== word))}>{word} ×</button>)}
+        </div>}
+        <div className="an-term-list" aria-live="polite">
+          <strong>{t('atlasNav.keys.matches', { n: matches.size })}</strong>
+          {Array.from(matches, (id) => <span key={id} className="atlas-tag">{labels.get(id)}</span>)}
         </div>
-      </section>}
+      </section>
     </>
+  )
+}
+
+export function AtlasNavSide({ snap, castles, seg }: {
+  snap: AtlasNavSnapshot
+  castles?: CastleMark[]
+  seg?: AtlasNavSeg
+}): JSX.Element {
+  const t = useT()
+  const [selected, setSelected] = useState<AtlasJumpRequest | null>(null)
+  const busy = snap.jumpState === 'flying' || snap.jumpState === 'centering'
+  const jump = (req: AtlasJumpRequest): void => {
+    setSelected(req)
+    if (snap.atlasOpen && snap.attached && !busy) void window.pot?.atlasNav?.jump(req)
+  }
+  return (
+    <section className="regex-panel">
+      <div className="atlas-panel-head">
+        <h4>{t('atlasNav.side.preview')}</h4>
+        <span className="atlas-tag">{t('atlasNav.metric.nodes', { n: snap.nodes.length })}</span>
+      </div>
+      {snap.nodes.length ? <div className="game-shot an-side-shot">
+        <AtlasMinimapCanvas nodes={snap.nodes} edges={snap.edges} clusters={snap.clusters}
+          highValueHideouts={seg === 'hideout' ? snap.hideouts : seg === 'recruit' ? [] : snap.highValueHideouts}
+          starredRecruits={seg === 'hideout' ? [] : snap.starredRecruits}
+          mapMatches={seg ? [] : snap.keywordMaps}
+          castles={castles} activeMatchKey={null} selectedPoint={selected} origin={snap.origin}
+          viewport={snap.viewport} width={332} height={230} onSelect={jump} disabled={busy} />
+        <div className="an-side-metrics">
+          {selected ? <span>{selected.label}</span> : <>
+            <span>{t('atlasNav.metric.hideouts', { n: snap.hideouts.length })}</span>
+            <span>{t('atlasNav.metric.recruits', { n: snap.recruits.length })}</span>
+          </>}
+        </div>
+      </div> : <div className="mark-empty">{t('atlasNav.side.waitingLive')}</div>}
+      {snap.probeError && <div className="an-risk-banner" role="alert">{snap.probeError}</div>}
+      {snap.jumpState === 'error' && <div className="an-risk-banner" role="alert">{snap.jumpMessage}</div>}
+      {!seg && <div className="an-hotkeys">
+        <span><kbd>Alt+Shift+M</kbd> {t('atlasNav.hk.toggleHud')}</span>
+        <span><kbd>Alt+Shift+V</kbd> {t('atlasNav.hk.fullscreen')}</span>
+      </div>}
+    </section>
   )
 }

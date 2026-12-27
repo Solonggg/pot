@@ -101,7 +101,7 @@ export interface ExpeditionRumour {
   sort: number
 }
 
-/** 异界地图页可标记的普通地图（game.db atlas_map）。 */
+/** 异界过滤器可匹配的地图（game.db atlas_map）。 */
 export interface AtlasMap {
   /** 区域 Id（worldareas.Id，如 MapRiverside）。 */
   areaId: string
@@ -125,12 +125,10 @@ export function filterBeamColor(tier: typeof BEAM_TIERS[number]): string {
 export const DEFAULT_BEAM_COLORS = {
   hideout: filterBeamColor('S'),
   recruit: filterBeamColor('A'),
-  search: filterBeamColor('C'),
-  map: filterBeamColor('B')
 }
 
 export function normalizeBeamColor(value: unknown, fallback: string): string {
-  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) && value !== '#000000'
+  return typeof value === 'string' && BEAM_TIERS.some((tier) => filterBeamColor(tier) === value.toLowerCase())
     ? value.toLowerCase()
     : fallback
 }
@@ -142,7 +140,6 @@ export interface AtlasNavStaticPatchConfig {
   recruitBeam: boolean
   /** 仅在上次识别并选中的兵种据点常亮。与全部据点互斥。 */
   selectedRecruitBeam: boolean
-  searchBeam: boolean
   beamColors: typeof DEFAULT_BEAM_COLORS
   /** 为 endgameplayerhideoutrewards.datc64 中的 T0/T1 高价值奖励加亮色前缀 */
   highlightRewards: boolean
@@ -157,13 +154,9 @@ export function normalizeAtlasStaticPatch(raw?: Partial<AtlasNavStaticPatchConfi
     hideoutBeam: !!r.hideoutBeam,
     recruitBeam: !!r.recruitBeam,
     selectedRecruitBeam: !r.recruitBeam && !!r.selectedRecruitBeam,
-    // 旧版任一开关都会附带搜索光柱。新配置中允许独立关闭。
-    searchBeam: r.searchBeam ?? !!(r.hideoutBeam || r.recruitBeam || r.highlightRewards || r.highlightTroops),
     beamColors: {
       hideout: normalizeBeamColor(colors?.hideout, DEFAULT_BEAM_COLORS.hideout),
       recruit: normalizeBeamColor(colors?.recruit, DEFAULT_BEAM_COLORS.recruit),
-      search: normalizeBeamColor(colors?.search, DEFAULT_BEAM_COLORS.search),
-      map: normalizeBeamColor(colors?.map, DEFAULT_BEAM_COLORS.map)
     },
     highlightRewards: !!r.highlightRewards,
     highlightTroops: !!r.highlightTroops
@@ -203,7 +196,7 @@ export function normalizeConquerorsPatch(
 
 export function conquerorsPatchEnabled(cfg: Partial<ConquerorsStaticPatchConfig> | null | undefined): boolean {
   if (!cfg) return false
-  return !!cfg.hideoutBeam || !!cfg.recruitBeam || !!cfg.selectedRecruitBeam || !!cfg.searchBeam || !!cfg.highlightRewards || !!cfg.highlightTroops
+  return !!cfg.hideoutBeam || !!cfg.recruitBeam || !!cfg.selectedRecruitBeam || !!cfg.highlightRewards || !!cfg.highlightTroops
 }
 
 /** 玩家的异界标记配置（settings.atlasMarks）。 */
@@ -230,20 +223,39 @@ export interface AtlasMarksConfig {
     /** 高价值词缀句末追加【高價】标签。 */
     withLabel: boolean
   }
-  /** 重点地图（区域 Id → 标记）：未完成时加光柱，提示框标题变色并显示备注。 */
-  maps: Record<string, MapMark>
+  mapKeywords: string[]
   /** 探险纯原生提效补丁配置（石碑词缀/符文角标与未發現高亮/小地图与光柱/岛屿特性）。 */
   expedition?: ExpeditionMarksConfig
   /** 征服者 1.0 零内存纯 Bundles2 静态兜底补丁（藏身处/招募静态光柱与奖励/兵种文本着色）。 */
   conquerors?: ConquerorsStaticPatchConfig
 }
 
-/** 一张重点地图的标记。 */
-export interface MapMark {
-  /** 未完成时显示光柱。 */
-  beam: boolean
-  /** 接在地图名后的备注（「★地图名 备注」）；空串 = 不加。 */
-  note: string
+export function normalizeMapKeywords(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return []
+  const unique = new Map<string, string>()
+  for (const term of raw) {
+    if (typeof term !== 'string') continue
+    for (const part of term.split(/[,，、;；|\r\n]+/)) {
+      const value = part.trim()
+      const key = value.normalize('NFKC').toLowerCase()
+      if (key && !unique.has(key)) unique.set(key, value)
+    }
+  }
+  return [...unique.values()]
+}
+
+/** 桌面预览、HUD 和原生图钉使用同一份地图目录与同一组区域 ID。 */
+export function keywordAreas(maps: AtlasMap[], keywords: string[]): Set<string> {
+  const terms = normalizeMapKeywords(keywords).map((v) => v.normalize('NFKC').toLowerCase())
+  const ids = new Set<string>()
+  if (!terms.length) return ids
+  for (const m of maps) {
+    if (Object.values(m.name).some((v) => {
+      const name = v.normalize('NFKC').toLowerCase()
+      return terms.some((term) => name.includes(term))
+    })) ids.add(m.areaId)
+  }
+  return ids
 }
 
 export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
@@ -252,7 +264,7 @@ export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
   custom: {},
   rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'A', notes: {} },
   style: { withLabel: true },
-  maps: {},
+  mapKeywords: [],
   expedition: DEFAULT_EXPEDITION_MARKS,
   conquerors: DEFAULT_CONQUERORS_PATCH
 }
@@ -266,7 +278,7 @@ export function normalizeAtlasMarks(raw: Partial<AtlasMarksConfig> | null | unde
     custom: r.custom ?? {},
     rumour: { ...DEFAULT_ATLAS_MARKS.rumour, ...(r.rumour ?? {}) },
     style: { ...DEFAULT_ATLAS_MARKS.style, ...(r.style ?? {}) },
-    maps: r.maps ?? {},
+    mapKeywords: normalizeMapKeywords(r.mapKeywords),
     expedition: normalizeExpeditionMarks(r.expedition),
     conquerors: normalizeConquerorsPatch(r.conquerors)
   }
@@ -319,10 +331,22 @@ export function gradeReaches(grade: RumourGrade, from: RumourColorFrom | null): 
   return rank(grade) <= rank(from)
 }
 
-/**
- * 传言注释文本（界面预览与游戏补丁共用）：原文后追加「评级地图名 备注」，如「殞落群星…… S+殞空荒原 boss戰」；
- * note 为追加部分，highlight = 达到变色档位（只给 note 变色，传言原文不变）。
- */
+// 游戏选项只容纳约 14 个全宽字。先保留评级、地图和特性，最后排个人备注。
+function rumourWidth(str: string): number {
+  return str.replace(/[^\x00-\x7f]/gu, 'xx').length
+}
+
+function fitRumour(value: string, budget: number): string {
+  if (rumourWidth(value) <= budget) return value
+  let result = ''
+  for (const c of value) {
+    budget -= rumourWidth(c)
+    if (budget < 2) break
+    result += c
+  }
+  return result ? result + '…' : ''
+}
+
 export function annotateRumourText(
   text: string,
   mapName: string,
@@ -331,11 +355,23 @@ export function annotateRumourText(
   remark = '',
   trait = ''
 ): { text: string; note: string; highlight: boolean } {
-  const head = (config.rumour.showGrade ? grade : '') + (config.rumour.showMap ? mapName : '')
-  const traitTag = config.expedition?.rumourShowTraits && trait.trim() ? `[${trait.trim()}]` : ''
-  const note = [head, traitTag, remark.trim()].filter(Boolean).join(' ')
+  const name = config.rumour.showMap ? mapName : ''
+  const gradeText = config.rumour.showGrade ? grade : ''
+  const detail = config.expedition?.rumourShowTraits ? trait.trim() : ''
+  const budget = 28
+  const head = fitRumour(gradeText + name, detail ? budget - 9 : budget)
+  const room = budget - rumourWidth(head) - (head ? 3 : 2)
+  const compact = rumourWidth(detail) > room
+    ? detail.replace(/(?:符文石[陣阵]|[（(].+[）)]| Boss$)/g, '').replace(/硫酸石[筍笋]·卡[魯鲁]/, '硫酸·')
+    : detail
+  const tag = fitRumour(compact, room)
+  const core = [head, tag && '[' + tag + ']'].filter(Boolean).join(' ')
+  const extra = fitRumour(remark.trim(), budget - rumourWidth(core) - (core ? 1 : 0))
+  const note = [core, extra].filter(Boolean).join(' ')
+  // 未显示地图名时保留传言以区分同档岛屿。
+  const original = !name && note ? fitRumour(text, budget - rumourWidth(note) - 1) : ''
   return {
-    text: note ? `${text} ${note}` : text,
+    text: note ? [note, original].filter(Boolean).join(' ') : text,
     note,
     highlight: note !== '' && gradeReaches(grade, config.rumour.colorFrom)
   }
@@ -353,9 +389,9 @@ export function rumourEnabled(config: AtlasMarksConfig): boolean {
   )
 }
 
-/** 是否有需要写入游戏的重点地图。 */
+/** 是否设置了地图关键词。 */
 export function mapMarksEnabled(config: AtlasMarksConfig): boolean {
-  return Object.keys(config.maps).length > 0
+  return config.mapKeywords.length > 0
 }
 
 /** 配置里是否有任何需要写入游戏的改动。 */
@@ -398,7 +434,7 @@ export function countPendingChanges(
   applied: AtlasMarksConfig | null,
   snapshot?: AppliedAtlasSnapshot | null
 ): number {
-  const base = applied ?? null
+  const base = applied ? normalizeAtlasMarks(applied) : null
   const cur = new Map(resolveMarks(data.affixes, current).map((m) => [m.key, markSig(m)]))
   const prevMarks = base ? (snapshot?.marks ?? resolveMarks(data.affixes, base)) : []
   const prev = new Map(prevMarks.map((m) => [m.key, markSig(m)]))
@@ -420,26 +456,26 @@ export function countPendingChanges(
     if (current.rumour.colorFrom !== prevRumour.colorFrom) n++
   }
   if (base && current.style.withLabel !== base.style.withLabel && cur.size > 0) n++
-  // 重点地图：新增、移除、光柱或备注变化各算一项
-  const prevMaps = base?.maps ?? {}
-  for (const id of new Set([...Object.keys(current.maps), ...Object.keys(prevMaps)])) {
-    if (JSON.stringify(current.maps[id] ?? null) !== JSON.stringify(prevMaps[id] ?? null)) n++
-  }
   n += countExpeditionPendingChanges(
     normalizeExpeditionMarks(current.expedition),
     base ? normalizeExpeditionMarks(base.expedition) : null
   )
+  // 同一张地图由多个关键词命中时只计算一次。
+  const prevAreas = keywordAreas(data.maps, base?.mapKeywords ?? [])
+  const nextAreas = keywordAreas(data.maps, current.mapKeywords)
+  for (const id of new Set([...prevAreas, ...nextAreas])) {
+    if (prevAreas.has(id) !== nextAreas.has(id)) n++
+  }
+  // 旧补丁含有已移除的资源，下一次应用应从基线清掉它们。
+  if (applied && !Array.isArray(applied.mapKeywords)) n++
   const curConq = normalizeConquerorsPatch(current.conquerors)
   const prevConq = base ? normalizeConquerorsPatch(base.conquerors) : DEFAULT_CONQUERORS_PATCH
   // 招募模式互斥。从全部切到指定兵种只计一项。
   if (curConq.recruitBeam !== prevConq.recruitBeam || curConq.selectedRecruitBeam !== prevConq.selectedRecruitBeam ||
       ((curConq.recruitBeam || curConq.selectedRecruitBeam) && curConq.beamColors.recruit !== prevConq.beamColors.recruit) ||
       JSON.stringify([...curConq.beamTroops].sort()) !== JSON.stringify([...prevConq.beamTroops].sort())) n++
-  for (const kind of ['hideout', 'search'] as const) {
-    const key = `${kind}Beam` as const
-    if (curConq[key] !== prevConq[key] || (curConq[key] && curConq.beamColors[kind] !== prevConq.beamColors[kind])) n++
-  }
-  if (Object.values(current.maps).some((mark) => mark.beam) && curConq.beamColors.map !== prevConq.beamColors.map) n++
+  if (curConq.hideoutBeam !== prevConq.hideoutBeam ||
+      (curConq.hideoutBeam && curConq.beamColors.hideout !== prevConq.beamColors.hideout)) n++
   if (curConq.highlightRewards !== prevConq.highlightRewards) n++
   if (curConq.highlightTroops !== prevConq.highlightTroops) n++
   if (

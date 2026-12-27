@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   conquerorsPatchEnabled,
+  keywordAreas,
   countPendingChanges,
   expeditionMarksEnabled,
   normalizeAtlasMarks,
@@ -56,7 +57,7 @@ export interface PatchModulesSummary {
 /** 计算三个客户端补丁页的未应用改动数。 */
 export function computePatchPending(settings: AppSettings, patched: boolean): PatchPendingCounts {
   const atlasCfg = normalizeAtlasMarks(settings.atlasMarks)
-  const appliedAtlas = settings.appliedAtlasMarks ? normalizeAtlasMarks(settings.appliedAtlasMarks) : null
+  const appliedAtlas = settings.appliedAtlasMarks ?? null
   const atlasRaw =
     atlasMarksData.affixes.length > 0
       ? countPendingChanges(atlasMarksData, atlasCfg, appliedAtlas, settings.appliedAtlasSnapshot)
@@ -97,7 +98,7 @@ function collectAtlasTags(cfg: AtlasMarksConfig | null): PatchModuleTag[] {
   if (tabletCount > 0) {
     tags.push({ domain: 'atlas', id: 'tablet', i18nKey: 'gamefiles.dock.mod.tablet' })
   }
-  const mapCount = Object.values(cfg.maps).filter((m) => m.beam || m.note.trim()).length
+  const mapCount = keywordAreas(atlasMarksData.maps, cfg.mapKeywords).size
   if (mapCount > 0) {
     tags.push({ domain: 'atlas', id: 'maps', i18nKey: 'gamefiles.dock.mod.maps', vars: { n: mapCount } })
   }

@@ -627,7 +627,7 @@ describe('异界标记域（atlas）', () => {
     custom: {},
     rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' as const, notes: {} },
     style: { withLabel: true },
-    maps: {}
+    mapKeywords: []
   }
 
   it('atlas 域应用：取请求配置，其余域沿用 applied，异界 plan 并入同一次写回', async () => {
@@ -679,7 +679,7 @@ describe('全局一键应用域（all）与跨页未应用计数', () => {
     custom: {},
     rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' as const, notes: {} },
     style: { withLabel: true },
-    maps: {}
+    mapKeywords: []
   }
 
   it('all 域一次提交同时写入 l10n + atlas + fxSkills，并保留历史 fx 大类', async () => {

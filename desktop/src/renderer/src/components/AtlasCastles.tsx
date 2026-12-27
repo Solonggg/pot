@@ -16,8 +16,7 @@ export function useCastleFilter(snap?: AtlasNavSnapshot | null) {
   const [front, setFront] = useState(false)
   const needle = query.trim().toLowerCase()
   const rows = (snap?.castles?.marks ?? []).filter((m) => (!front || m.frontline) &&
-    (!needle || t('atlasNav.castle.label', snap?.lang ?? 'cn', { n: m.index }).toLowerCase().includes(needle) ||
-      m.account?.toLowerCase().includes(needle)))
+    (!needle || t('atlasNav.castle.label', snap?.lang ?? 'cn', { n: m.index }).toLowerCase().includes(needle)))
   return { query, setQuery, front, setFront, rows }
 }
 
@@ -39,7 +38,7 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
     : loading ? txt('loading') : offline && !castles.updatedAt ? txt('error') : t('atlasNav.emptySearch', lang)
   const time = castles?.updatedAt ? new Date(castles.updatedAt) : null
   const closed = !snap.attached || !snap.atlasOpen
-  const busy = snap.jumpState === 'flying' || snap.jumpState === 'centering' || snap.bookmarkState === 'running'
+  const busy = snap.jumpState === 'flying' || snap.jumpState === 'centering'
   const title = `${txt('faction')} · ${marks.length}`
   const tools = (
     <>
@@ -47,8 +46,8 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
         aria-pressed={front} onClick={() => setFront(!front)}>
         {txt('front')} {marks.filter((m) => m.frontline).length}
       </button>
-      <input type="search" className={hud ? 'ahud-search-input' : 'input an-search-inp'}
-        aria-label={txt('search')} placeholder={txt('search')} value={query} onChange={(e) => setQuery(e.target.value)} />
+      {!hud && <input type="search" className="input an-search-inp"
+        aria-label={txt('search')} placeholder={txt('search')} value={query} onChange={(e) => setQuery(e.target.value)} />}
       {time && (
         <span className={hud ? 'ahud-row-sub' : 'atlas-tag'} title={time.toLocaleString()}>
           {offline ? txt('offline') + ' ' : loading ? txt('loading') : ''}
@@ -57,10 +56,10 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
       )}
     </>
   )
-  const entries = rows.map(({ index, target, account, frontline }) => {
+  const entries = rows.map(({ index, target, frontline }) => {
     const label = t('atlasNav.castle.label', lang, { n: index })
     const coord = target ? formatOriginCoord(target.gridX, target.gridY, snap.origin) : txt('unknown')
-    const hint = [label, account, frontline && txt('front'), coord, closed && txt('closed')].filter(Boolean).join(' · ')
+    const hint = [label, frontline && txt('front'), coord, closed && txt('closed')].filter(Boolean).join(' · ')
     const disabled = closed || busy || !target
     const jump = (): void => { if (target && !disabled) onJump(target) }
     if (hud) {
@@ -68,14 +67,13 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
         <button key={index} className="ahud-match-row" type="button" disabled={disabled}
           aria-label={label} title={hint} onClick={jump}>
           <strong className={frontline ? 'ahud-frontline' : undefined}>{label}</strong>
-          <span className="ahud-row-sub">{target ? account || '—' : txt('unknown')}</span>
+          <span className="ahud-row-sub">{coord}</span>
         </button>
       )
     }
     return (
       <tr key={index}>
         <td className="affix"><strong>{label}</strong>{frontline && <span className="atlas-tag">{txt('front')}</span>}</td>
-        <td>{account || '—'}</td>
         <td className="num">{coord}</td>
         <td className="num">
           <button type="button" className="btn sm" disabled={disabled} title={hint} onClick={jump}>
@@ -104,7 +102,7 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
       {entries.length ? (
         <table className="mark-table">
           <thead><tr>
-            <th>{t('atlasNav.seg.castles', lang)}</th><th>{txt('owner')}</th>
+            <th>{t('atlasNav.seg.castles', lang)}</th>
             <th className="num">{txt('position')}</th><th className="num">{t('atlasNav.side.jumpBtn', lang)}</th>
           </tr></thead>
           <tbody>{entries}</tbody>

@@ -1,6 +1,6 @@
 /**
  * pot-atlas-probe.exe 独立只读探针 Sidecar 生命周期管理器（NDJSON over stdio）。
- * 仅在用户显式启用 probeEnabled 时启动；默认纯只读权限，按需切换 camera-write 权限。
+ * 默认只读，保留现有镜头跳转模式。
  * author: wangjie
  */
 import { spawn, type ChildProcessWithoutNullStreams } from 'child_process'
@@ -10,14 +10,10 @@ import { join } from 'path'
 import {
   classifyNodeKind,
   gridKey,
-  type AtlasBookmarkEntry,
-  type AtlasBookmarkState,
-  type AtlasBookmarkTarget,
   type AtlasJumpMode,
   type AtlasJumpState,
   type AtlasNodeRecord,
   type AtlasViewport,
-  type InGameSearchTags
 } from '@shared/atlas-nav'
 
 const PROBE_BIN = process.platform === 'win32' ? 'pot-atlas-probe.exe' : 'pot-atlas-probe'
@@ -42,7 +38,6 @@ export interface ProbeFrameEvent {
   viewport: AtlasViewport | null
   nodes: AtlasNodeRecord[]
   edges: [string, string][]
-  bookmarks: AtlasBookmarkEntry[]
 }
 
 export interface ProbeJumpEvent {
@@ -50,16 +45,10 @@ export interface ProbeJumpEvent {
   message: string
 }
 
-export interface ProbeBookmarkEvent {
-  state: AtlasBookmarkState
-  message: string
-}
-
 export interface AtlasProbeCallbacks {
   onStatus(ev: ProbeStatusEvent): void
   onFrame(ev: ProbeFrameEvent): void
   onJump(ev: ProbeJumpEvent): void
-  onBookmark(ev: ProbeBookmarkEvent): void
   onExit(err: string | null): void
 }
 
@@ -181,17 +170,11 @@ export class AtlasProbeClient {
     this.send({ cmd: 'config', pollMs, allowWrite })
   }
 
-  sendSearchTags(tags: InGameSearchTags): void {
-    const recruits = Object.entries(tags.recruitByRow).map(([k, v]) => [Number(k), v])
-    const troops = Object.entries(tags.recruitByTroopId)
-    const rewards = Object.entries(tags.rewardById)
-    this.send({ cmd: 'search_tags', recruits, troops, rewards })
-  }
-
-  sendJump(mode: AtlasJumpMode, worldX: number, worldY: number, grid?: { x: number; y: number }): void {
+  sendJump(mode: AtlasJumpMode, worldX: number, worldY: number, grid?: { x: number; y: number }, cached = false): void {
     this.send({
       cmd: 'jump',
       mode,
+      cached,
       worldX,
       worldY,
       ...(grid ? { gridX: grid.x, gridY: grid.y } : {})
@@ -200,15 +183,6 @@ export class AtlasProbeClient {
 
   abortJump(): void {
     this.send({ cmd: 'abort_jump' })
-  }
-
-  sendBookmark(mode: AtlasJumpMode, targets: AtlasBookmarkTarget[]): void {
-    const packed = targets.map((t) => [t.worldX, t.worldY, Math.round(t.gridX), Math.round(t.gridY), t.label])
-    this.send({ cmd: 'bookmark', mode, targets: packed })
-  }
-
-  abortBookmark(): void {
-    this.send({ cmd: 'abort_bookmark' })
   }
 
   private send(payload: Record<string, unknown>): void {
@@ -246,16 +220,6 @@ export class AtlasProbeClient {
           ? st
           : 'idle'
       this.cb.onJump({
-        state,
-        message: typeof obj.message === 'string' ? obj.message : ''
-      })
-      return
-    }
-    if (type === 'bookmark') {
-      const st = obj.state
-      const state: AtlasBookmarkState =
-        st === 'running' || st === 'done' || st === 'aborted' || st === 'error' ? st : 'idle'
-      this.cb.onBookmark({
         state,
         message: typeof obj.message === 'string' ? obj.message : ''
       })
@@ -308,28 +272,11 @@ export class AtlasProbeClient {
             gameRect: parseRect(rawVp.gameRect) ?? undefined
           }
         : null
-      const rawBookmarks = Array.isArray(obj.bookmarks) ? (obj.bookmarks as unknown[][]) : []
-      const bookmarks: AtlasBookmarkEntry[] = []
-      for (const b of rawBookmarks) {
-        if (Array.isArray(b) && b.length >= 3) {
-          const gx = Number(b[0])
-          const gy = Number(b[1])
-          if (!Number.isFinite(gx) || !Number.isFinite(gy)) continue
-          bookmarks.push({
-            gridX: Math.round(gx),
-            gridY: Math.round(gy),
-            nodeKey: gridKey(Math.round(gx), Math.round(gy)),
-            label: typeof b[2] === 'string' ? b[2] : '',
-            icon: Number(b[3]) || 0
-          })
-        }
-      }
       this.cb.onFrame({
         atlasOpen: !!obj.atlasOpen,
         viewport,
         nodes,
         edges,
-        bookmarks
       })
     }
   }

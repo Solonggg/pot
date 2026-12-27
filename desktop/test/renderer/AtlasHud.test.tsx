@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { AtlasHud } from '@/hud/AtlasHud'
 import {
   DEFAULT_ATLAS_NAV_CONFIG, gridKey, gridToWorld, resolveAtlasOrigin,
@@ -25,18 +25,19 @@ const nodes = [node(-50, 0), node(50, 0), mark, node(12, -12)]
 const snapshot: AtlasNavSnapshot = {
   hudOpen: true, probeRunning: true, attached: true, atlasOpen: true, demoMode: false,
   probeStatus: '', probeError: null, jumpState: 'idle', jumpMessage: null,
-  bookmarks: [], bookmarkLimit: 16, bookmarkState: 'idle', bookmarkMessage: null,
   nodes, origin: resolveAtlasOrigin(nodes), viewport: null, edges: [], clusters: [],
-  highValueHideouts: [match], starredRecruits: [], searchQuery: '招募', searchMode: 'all',
-  searchMatches: [{ ...match, title: '拖网者', matchKind: 'recruit', beamTier: 'recruit' }],
-  activeMatchIndex: 0, activeRoute: [], config: DEFAULT_ATLAS_NAV_CONFIG, lang: 'cn'
+  highValueHideouts: [match], hideouts: [match], starredRecruits: [], keywordMaps: [],
+  recruits: [{ ...match, nodeKey: nodes[3].key, gridX: 12, gridY: -12, title: '拖网者', matchKind: 'recruit', beamTier: 'recruit' }],
+  config: DEFAULT_ATLAS_NAV_CONFIG, lang: 'cn'
 }
 
+let zoom: () => void
 let update: (next: AtlasNavSnapshot) => void
 const api = {
   status: async () => snapshot,
   onState: (fn: typeof update) => { update = fn; return () => {} },
-  setInteractive: vi.fn(), jump: vi.fn(), bookmark: vi.fn(), closeHud: vi.fn(), setSearch: vi.fn()
+  setInteractive: vi.fn(), jump: vi.fn(), closeHud: vi.fn(),
+  onZoom: (fn: () => void) => { zoom = fn; return () => {} }
 }
 
 function map(): HTMLCanvasElement {
@@ -54,7 +55,7 @@ beforeEach(async () => {
   vi.stubGlobal('PointerEvent', MouseEvent)
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   render(<AtlasHud />)
-  await screen.findByRole('searchbox')
+  await screen.findByRole('tab', { name: '全部 2' })
 })
 
 afterEach(() => {
@@ -66,47 +67,39 @@ afterEach(() => {
 })
 
 describe('异界悬浮层', () => {
-  it('原生书签已满时仍可筛选和跳转超出上限的城堡，地图点击也保留编号', () => {
+  it('可筛选和跳转全部城堡，地图点击也保留编号', () => {
     const target = { nodeKey: mark.key, gridX: mark.gridX, gridY: mark.gridY, worldX: mark.worldX, worldY: mark.worldY, label: '城堡#33' }
     const marks = Array.from({ length: 34 }, (_, index) => ({
-      index, account: index === 33 ? 'Test#1234' : null, frontline: index === 33, target: index === 33 ? target : null
+      index, frontline: index === 33, target: index === 33 ? target : null
     }))
-    const bookmarks = Array.from({ length: 16 }, (_, i) => ({ nodeKey: gridKey(i, i), gridX: i, gridY: i, label: 'old', icon: 0 }))
-    const state: AtlasNavSnapshot = { ...snapshot, bookmarks, castles: { league: 'test', status: 'ready', updatedAt: 1, marks } }
+    const state: AtlasNavSnapshot = { ...snapshot, castles: { league: 'test', status: 'ready', updatedAt: 1, marks } }
     act(() => update(state))
-    const chip = screen.getByRole('button', { name: '城堡 34' })
+    expect(screen.getByRole('tab', { name: '全部 2' })).toBeTruthy()
+    const chip = screen.getByRole('tab', { name: '城堡 34' })
     fireEvent.click(chip)
     expect(document.querySelectorAll('.ahud-castles button')).toHaveLength(34)
     fireEvent.click(screen.getByRole('button', { name: '城堡#0' }))
     expect(api.jump).not.toHaveBeenCalled()
-    fireEvent.change(screen.getByPlaceholderText('编号或领主'), { target: { value: 'test#' } })
+    fireEvent.click(screen.getByRole('button', { name: '前线 1' }))
     expect(document.querySelectorAll('.ahud-castles button')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: '城堡#33' }))
     expect(api.jump).toHaveBeenCalledWith(target)
-    expect(chip.getAttribute('aria-expanded')).toBe('false')
-    fireEvent.click(chip)
-    fireEvent.change(screen.getByPlaceholderText('编号或领主'), { target: { value: '' } })
-    fireEvent.click(screen.getByRole('button', { name: '前线 1' }))
-    expect(document.querySelectorAll('.ahud-castles button')).toHaveLength(1)
     fireEvent.click(map(), { clientX: 40 + 1.5 * 202, clientY: 30 + 1.5 * 109 })
     expect(api.jump).toHaveBeenNthCalledWith(2, target)
-    fireEvent.click(chip)
     act(() => update({ ...state, jumpState: 'flying' }))
     fireEvent.click(screen.getByRole('button', { name: '城堡#33' }))
     expect(api.jump).toHaveBeenCalledTimes(2)
     act(() => update(state))
-    fireEvent.click(screen.getByTitle('全屏小地图 (M)'))
+    fireEvent.click(screen.getByRole('button', { name: '放大小地图' }))
     const full = map()
     const { left, top, width, height } = full.getBoundingClientRect()
     const scale = Math.min((width - 54) / 5600, (height - 54) / 4200) / 1.16
     const pos = { clientX: left + width / 2 + mark.worldX * scale, clientY: top + height / 2 }
     fireEvent.mouseMove(full, pos)
-    expect(screen.getByText('城堡#33 · Test#1234')).toBeTruthy()
+    expect(screen.getAllByText('城堡#33')[0]).toBeTruthy()
     fireEvent.click(full, pos)
     expect(api.jump).toHaveBeenNthCalledWith(3, target)
-    expect(chip.getAttribute('aria-expanded')).toBe('true')
-    expect(api.setSearch).not.toHaveBeenCalled()
-    expect(api.bookmark).not.toHaveBeenCalled()
+    expect(chip.getAttribute('aria-selected')).toBe('true')
   })
 
   it('实机仅保留面板内的小地图，旧配置也不再绘制屏外箭头与标签', () => {
@@ -115,34 +108,34 @@ describe('异界悬浮层', () => {
     expect(document.querySelectorAll('canvas')).toHaveLength(1)
     expect(document.querySelector('.ahud-panel canvas.an-map-canvas')).toBeTruthy()
     act(() => update({ ...snapshot, demoMode: true }))
-    expect(document.querySelector('.ahud-world-canvas')).toBeTruthy()
+    expect(document.querySelector('.ahud-world-canvas')).toBeNull()
     act(() => update(snapshot))
     expect(document.querySelector('.ahud-world-canvas')).toBeNull()
   })
 
-  it('统计和搜索共用跳转栏，切换保留输入、等级、价值与关闭入口', () => {
+  it('四个页签按类别展开，可折叠，跳转后保持展开', () => {
     expect(document.querySelectorAll('.ahud-panel')).toHaveLength(2)
-    const button = screen.getByRole('button', { name: '高价值藏身处 1' })
-    const panel = within(button.closest<HTMLElement>('.ahud-search-dock')!)
-    fireEvent.click(button)
-    expect(panel.getByText('T0')).toBeTruthy()
-    expect(panel.getByText('120D')).toBeTruthy()
-    expect(panel.getByText('魔血', { selector: '.ahud-row-title' })).toBeTruthy()
-    fireEvent.focus(screen.getByRole('searchbox'))
-    expect(panel.queryByText('T0')).toBeNull()
-    expect(panel.getByText('拖网者')).toBeTruthy()
-    expect(screen.getByDisplayValue('招募')).toBeTruthy()
-    expect(api.setSearch).not.toHaveBeenCalled()
-    expect(api.jump).not.toHaveBeenCalled()
-    fireEvent.click(button)
-    fireEvent.click(within(panel.getByText('T0').parentElement!).getByText('跳转'))
-    expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ nodeKey: mark.key }))
-    expect(panel.queryByText('T0')).toBeNull()
-    act(() => update({ ...snapshot, highValueHideouts: [] }))
-    fireEvent.click(panel.getByRole('button', { name: '高价值藏身处 0' }))
-    expect(panel.getByText(/暂无 T0/)).toBeTruthy()
-    fireEvent.click(panel.getByRole('button', { name: '关闭悬浮层' }))
+    expect(screen.getAllByRole('tab').map((el) => el.textContent)).toEqual(['全部 2', '藏身处 1', '城堡 0', '招募前哨 1'])
+    expect(screen.queryByRole('searchbox')).toBeNull()
+    for (const name of ['藏身处 1', '城堡 0', '招募前哨 1']) {
+      fireEvent.click(screen.getByRole('tab', { name }))
+      fireEvent.click(screen.getByRole('button', { name: '收起列表' }))
+      fireEvent.click(screen.getByRole('button', { name: '展开列表' }))
+    }
+    fireEvent.click(screen.getByText('拖网者', { selector: '.ahud-row-title' }))
+    expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ nodeKey: nodes[3].key }))
+    expect(screen.getByRole('button', { name: '收起列表' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '关闭浮窗' }))
     expect(api.closeHud).toHaveBeenCalledOnce()
+  })
+
+  it('仅组合键开关预览，Esc 不退出', () => {
+    act(() => zoom())
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(document.querySelector('.ahud-fs-card')).toBeTruthy()
+    act(() => zoom())
+    expect(document.querySelector('.ahud-fs-card')).toBeNull()
+    expect(api.closeHud).not.toHaveBeenCalled()
   })
 
   it('连续点标记、相邻普通点、空白网格和原点，按缩放后位置直接定位', () => {
@@ -153,8 +146,11 @@ describe('异界悬浮层', () => {
     }
     expect(api.jump.mock.calls.map(([req]) => req.nodeKey)).toEqual(['10,-10', '12,-12', '14,-14', '0,0'])
     expect(api.jump.mock.calls[0][0]).toMatchObject({ gridX: 10, gridY: -10, worldX: 1120, worldY: mark.worldY })
-    expect(api.bookmark).not.toHaveBeenCalled()
     expect(canvas.isConnected).toBe(true)
+    const counter = document.querySelector('.ahud-step-count')!
+    expect(counter.textContent).toBe('2')
+    fireEvent.click(screen.getByRole('button', { name: '下一个' }))
+    expect(counter.textContent).toBe('1/2')
   })
 
   it('悬停提示按实际画布比例锚定，在上下边缘自动换向', () => {
@@ -173,7 +169,7 @@ describe('异界悬浮层', () => {
   })
 
   it('放大地图连续定位后仍展开，收起后小图可继续点击', () => {
-    fireEvent.click(screen.getByTitle('全屏小地图 (M)'))
+    fireEvent.click(screen.getByRole('button', { name: '放大小地图' }))
     const canvas = map()
     const { left, top, width, height } = canvas.getBoundingClientRect()
     for (const x of [0.4, 0.5, 0.6]) {
@@ -196,7 +192,7 @@ describe('异界悬浮层', () => {
     fireEvent.click(canvas, point)
     fireEvent.click(canvas, { ...point, button: 2 })
     fireEvent.click(canvas, { ...point, detail: 2 })
-    for (const patch of [{ jumpState: 'flying' }, { jumpState: 'centering' }, { bookmarkState: 'running' }, { nodes: [] }] as const) {
+    for (const patch of [{ jumpState: 'flying' }, { jumpState: 'centering' }, { nodes: [] }] as const) {
       act(() => update({ ...snapshot, ...patch } as AtlasNavSnapshot))
       fireEvent.click(canvas, point)
     }

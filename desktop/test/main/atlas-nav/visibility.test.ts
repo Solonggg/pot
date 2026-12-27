@@ -32,6 +32,25 @@ describe('异界浮窗可见性', () => {
     expect(closed).not.toHaveBeenCalled()
   })
 
+  it('跨区跳转期间忽略临时关闭，结束后等待真实帧，断开立即关闭', () => {
+    const closed = vi.fn()
+    const state = new AtlasVisibility(closed)
+    state.update(true, true)
+    state.update(true, false)
+    state.jumping(true)
+    state.update(true, false)
+    vi.advanceTimersByTime(4000)
+    state.jumping(false)
+    vi.advanceTimersByTime(750)
+    state.update(true, true)
+    vi.advanceTimersByTime(1000)
+    expect(closed).not.toHaveBeenCalled()
+    state.jumping(true)
+    state.update(false, false)
+    expect(closed).toHaveBeenCalledOnce()
+    expect(state.open).toBe(false)
+  })
+
   it('持续关闭的帧不延迟确认，单次通知也能关闭', () => {
     const closed = vi.fn()
     const state = new AtlasVisibility(closed)

@@ -5,6 +5,7 @@
 import { app } from 'electron'
 import { join } from 'path'
 import type { AppSettings } from '@shared/auth'
+import { syncNavAndMarks } from '@shared/atlas-nav'
 import { DEFAULT_FX_DIMS } from '@shared/gamefiles'
 import { readJson, writeJsonAtomic } from '../lib/storage'
 
@@ -24,7 +25,7 @@ const DEFAULTS: AppSettings = {
 }
 
 export function loadSettings(): AppSettings {
-  return { ...DEFAULTS, ...readJson<Partial<AppSettings>>(file(), {}) }
+  return syncNavAndMarks({ ...DEFAULTS, ...readJson<Partial<AppSettings>>(file(), {}) })
 }
 
 export function saveSettings(s: AppSettings): void {

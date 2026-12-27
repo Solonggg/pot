@@ -4,7 +4,7 @@ import type { AtlasNodeRecord } from '@shared/atlas-nav'
 import { readJson, writeJsonAtomic } from '../lib/storage'
 
 const FRESH_MS = 5 * 60_000
-interface CachedCastles { league: string; updatedAt: number; payload: unknown }
+interface CachedCastles { league: string; updatedAt: number; payload?: unknown; blocks?: ReturnType<typeof parseEzomyteCastles> }
 
 /** 主窗口与 HUD 共用请求和缓存。只传联盟名，离线仍可用上次成功拉取的编号。 */
 export class CastleService {
@@ -29,7 +29,16 @@ export class CastleService {
     if (cached?.league !== league || !Number.isSafeInteger(cached.updatedAt) ||
         cached.updatedAt <= 0 || cached.updatedAt > Date.now()) return
     try {
-      this.blocks = parseEzomyteCastles(cached.payload)
+      if (Array.isArray(cached.blocks)) {
+        this.blocks = cached.blocks.map(({ block, index, frontline }) => {
+          if (!Number.isSafeInteger(index) || index < 0 || typeof block !== 'string' ||
+              !/^-?\d+,-?\d+$/.test(block) || typeof frontline !== 'boolean') throw new Error('Invalid castle cache')
+          return { block, index, frontline }
+        })
+      } else {
+        this.blocks = parseEzomyteCastles(cached.payload)
+        writeJsonAtomic(this.file, { league, updatedAt: cached.updatedAt, blocks: this.blocks })
+      }
       this.updatedAt = cached.updatedAt
       if (Date.now() - this.updatedAt < FRESH_MS) this.status = 'ready'
     } catch { /* 无效缓存由首次同步替换。 */ }
@@ -53,7 +62,7 @@ export class CastleService {
       this.updatedAt = Date.now()
       this.status = 'ready'
       try {
-        writeJsonAtomic(this.file, { league: this.league, updatedAt: this.updatedAt, payload })
+        writeJsonAtomic(this.file, { league: this.league, updatedAt: this.updatedAt, blocks: this.blocks })
       } catch (error) {
         console.warn('[atlas] Failed to cache castles', error)
       }

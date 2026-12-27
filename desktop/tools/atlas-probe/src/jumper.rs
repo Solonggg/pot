@@ -34,6 +34,7 @@ pub struct JumpRequest {
     pub target_wx: f32,
     pub target_wy: f32,
     pub target_grid: Option<(i32, i32)>,
+    pub cached: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +44,34 @@ pub enum JumpOutcome {
     Error,
 }
 
+// 游戏从已加载区块向相邻区块扩展。对同一片区域里的历史记录，
+// 从最近的已加载边缘向目标推进半个区块。跨岛的空白间隔不做插值。
+fn approach_grid(
+    loaded: impl Iterator<Item = (i32, i32)>,
+    goal: (i32, i32),
+) -> Option<(i32, i32)> {
+    let distance = |&(x, y): &(i32, i32)| x.abs_diff(goal.0).max(y.abs_diff(goal.1));
+    let edge = loaded.min_by_key(distance)?;
+    let gap = distance(&edge);
+    if !(13..=48).contains(&gap) {
+        return None;
+    }
+    Some((
+        edge.0 + (goal.0 - edge.0).clamp(-8, 8),
+        edge.1 + (goal.1 - edge.1).clamp(-8, 8),
+    ))
+}
+
+#[test]
+fn only_bridge_nearby_unloaded_regions() {
+    let goal = (44, 83);
+    assert_eq!(approach_grid([goal].into_iter(), goal), None);
+    assert_eq!(approach_grid([(45, 79)].into_iter(), goal), None);
+    assert_eq!(approach_grid([(0, 0)].into_iter(), goal), None);
+    assert_eq!(approach_grid([(0, 0), (30, 60)].into_iter(), goal), Some((38, 68)));
+    assert_eq!(approach_grid([(30, 60)].into_iter(), (28, 33)), Some((28, 52)));
+}
+
 pub fn execute_jump<F>(
     req: &JumpRequest,
     mem: &ProcessMem,
@@ -50,23 +79,6 @@ pub fn execute_jump<F>(
     rect: ClientRectScreen,
     scanner: &mut AtlasScanner,
     abort: &Arc<AtomicBool>,
-    emit: F,
-) -> JumpOutcome
-where
-    F: FnMut(&str, &str),
-{
-    execute_jump_with_opts(req, mem, hwnd, rect, scanner, abort, true, emit)
-}
-
-#[allow(clippy::too_many_arguments)]
-pub fn execute_jump_with_opts<F>(
-    req: &JumpRequest,
-    mem: &ProcessMem,
-    hwnd: Hwnd,
-    rect: ClientRectScreen,
-    scanner: &mut AtlasScanner,
-    abort: &Arc<AtomicBool>,
-    restore_cursor: bool,
     mut emit: F,
 ) -> JumpOutcome
 where
@@ -82,6 +94,7 @@ where
     // 先等待点击 HUD「跳转」按钮或小地图的物理鼠标左键彻底松开，再切焦点进游戏
     wait_left_mouse_up(280);
     for _ in 0..6 {
+        if is_window_foreground(hwnd) { break; }
         focus_window(hwnd);
         if is_window_foreground(hwnd) {
             break;
@@ -90,18 +103,57 @@ where
     }
     thread::sleep(Duration::from_millis(60));
 
+    if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed) {
+        emit("aborted", "游戏不在前台或跳转已取消");
+        return JumpOutcome::Aborted;
+    }
+
     if req.mode == "camera-write" {
-        return execute_bookmark_pan(
-            mem,
-            rect,
-            scanner,
-            abort,
-            target_gx,
-            target_gy,
-            req.target_grid,
-            restore_cursor,
-            &mut emit,
-        );
+        let cached_goal = req.target_grid.filter(|_| req.cached);
+        let mut previous = None;
+        let mut tried_goal = false;
+        for step in 0..4 {
+            if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed)
+                || is_escape_down() || is_right_mouse_down()
+            {
+                emit("aborted", "已停止跳转");
+                return JumpOutcome::Aborted;
+            }
+            let via = cached_goal
+                .filter(|_| step < 2 && !tried_goal)
+                .and_then(|goal| approach_grid(scanner.loaded_grids(), goal))
+                .filter(|&grid| Some(grid) != previous);
+            let (x, y) = via.map(|(x, y)| (x as f32, y as f32)).unwrap_or((target_gx, target_gy));
+            // 只发送一次最终状态，避免中间区块到达后浮窗提前恢复交互。
+            let mut arrival = String::new();
+            let result = execute_camera_pan(
+                mem, hwnd, rect, scanner, abort, x, y, req.target_grid,
+                &mut |state, message| {
+                    if state == "arrived" {
+                        arrival = message.to_owned();
+                    } else {
+                        emit(state, message);
+                    }
+                },
+            );
+            if result != JumpOutcome::Arrived {
+                return result;
+            }
+            previous = via;
+            if via.is_some() {
+                continue;
+            }
+            if cached_goal.is_none_or(|goal| scanner.loaded_grids().any(|pt| pt == goal)) {
+                emit("arrived", &arrival);
+                return JumpOutcome::Arrived;
+            }
+            if tried_goal {
+                break;
+            }
+            tried_goal = true;
+        }
+        emit("error", "已定位，游戏尚未加载目标区块");
+        return JumpOutcome::Error;
     }
 
     execute_safe_drag(
@@ -120,15 +172,15 @@ where
 
 /// 复刻 PoE2 1.0 原生地图标签（`favourite_pins` → `0x140D12020 PanToGrid` → `0x140DC2320`）的平滑镜头平移。
 #[allow(clippy::too_many_arguments)]
-fn execute_bookmark_pan<F>(
+fn execute_camera_pan<F>(
     mem: &ProcessMem,
+    hwnd: Hwnd,
     rect: ClientRectScreen,
     scanner: &mut AtlasScanner,
     abort: &Arc<AtomicBool>,
     target_gx: f32,
     target_gy: f32,
     target_grid: Option<(i32, i32)>,
-    restore_cursor: bool,
     emit: &mut F,
 ) -> JumpOutcome
 where
@@ -156,7 +208,7 @@ where
         return JumpOutcome::Error;
     };
     let start_z = mem.read_f32(addrs.z_addr).unwrap_or(0.0);
-    let saved_cursor = if restore_cursor { get_cursor_pos() } else { None };
+    let saved_cursor = get_cursor_pos();
 
     let write_cam = |x: f32, y: f32| -> bool {
         if !mem.write_f32_pair(addrs.pos_addr, x, y) {
@@ -176,7 +228,7 @@ where
     // 14 步 × 18ms ≈ 250ms 二次缓入缓出平滑平移（同 0x140DC236A..0x140DC23A2）
     let steps: usize = if total_dist < 40.0 { 1 } else { 14 };
     for step in 1..=steps {
-        if abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
+        if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
             emit("aborted", "已停止跳转");
             return JumpOutcome::Aborted;
         }
@@ -263,7 +315,8 @@ where
 
     // 等待目标孤岛图钉流式落地并再次锁死精准中心（避免微扰后游戏帧异步覆盖）
     for _ in 0..4 {
-        if abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
+        if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
+            emit("aborted", "已停止跳转");
             return JumpOutcome::Aborted;
         }
         thread::sleep(Duration::from_millis(55));
@@ -274,6 +327,10 @@ where
         }
         if target_grid.is_some() {
             let sample = scanner.scan_fast_viewport(mem, rect, target_grid);
+            if !sample.atlas_open {
+                emit("aborted", "异界界面已关闭");
+                return JumpOutcome::Aborted;
+            }
             if let Some((sx, sy)) = sample.target_screen {
                 if sx >= 0.0 && sx <= rect.w as f32 && sy >= 0.0 && sy <= rect.h as f32 {
                     break;
@@ -282,7 +339,7 @@ where
         }
     }
 
-    // 复原用户鼠标指针，方便继续在悬浮搜索列表中连续点击下一条
+    // 复原用户鼠标指针，方便继续在浮窗列表中连续点击下一条
     if let Some((ox, oy)) = saved_cursor {
         move_cursor_abs(ox, oy);
     }
@@ -433,7 +490,7 @@ where
                             if zero_move_streak >= 2 {
                                 emit(
                                     "error",
-                                    "鼠标拖拽未移动镜头（手柄模式会忽略鼠标拖拽，或游戏为管理员权限；请在小地图设置切换为「标签式镜头直跳」）",
+                                    "鼠标拖拽未移动镜头，请确认游戏使用键鼠且与 Pot 权限一致",
                                 );
                                 return JumpOutcome::Error;
                             }
@@ -472,7 +529,7 @@ where
                     }
                     emit(
                         "error",
-                        "拖拽未能继续移动镜头（若使用手柄模式或管理员权限运行游戏，请在小地图设置切为「标签式镜头直跳」）",
+                        "拖拽未能继续移动镜头，请检查游戏输入模式和窗口权限",
                     );
                     return JumpOutcome::Error;
                 }
@@ -516,7 +573,7 @@ where
                     if zero_move_streak >= 2 {
                         emit(
                             "error",
-                            "鼠标拖拽未移动镜头（手柄模式会忽略鼠标拖拽，或游戏为管理员权限；请在「异界导航 → 小地图与跳转」切换为「标签式镜头直跳」）",
+                            "鼠标拖拽未移动镜头，请确认游戏使用键鼠且与 Pot 权限一致",
                         );
                         return JumpOutcome::Error;
                     }

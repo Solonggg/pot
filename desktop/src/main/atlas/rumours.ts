@@ -1,10 +1,10 @@
 /**
- * 探险日志岛屿传言注释：在「未知海域 › 島嶼傳言」的传言文本后追加真实地图名与评级，高评级整条变色。
+ * 探险日志岛屿传言注释：「未知海域 › 島嶼傳言」优先显示评级、地图名和岛屿特性，高评级整条变色。
  * 调研：doc/research/game/expedition-rumours.md
  *
  * 数据关系（以区域 Id 为键，不写死行号）：
  *   endgamemaps 偏移 227 = 传言文本；偏移 0 = worldareas 外键；worldareas 偏移 0 = 区域 Id、偏移 8 = 地图名。
- * 赛季更新可能改列偏移：只改「外键指向已知区域、且文本与已知传言原文（繁中或英文）一致」的行；
+ * 赛季更新可能改列偏移：只改「外键指向已知区域、且文本与已知传言原文（简中、繁中或英文）一致」的行；
  * 一行都对不上时抛错，由调用方跳过传言注释而不中断其他补丁。
  * author: wangjie
  */
@@ -56,7 +56,7 @@ export function annotateRumour(
   trait = ''
 ): string {
   const out = annotateRumourText(text, mapName, grade, config, remark, trait)
-  return out.highlight ? `${text} <rgb(${MARK_RGB})>{${out.note}}` : out.text
+  return out.highlight ? `<rgb(${MARK_RGB})>{${out.text}}` : out.text
 }
 
 /**
@@ -108,7 +108,7 @@ export function injectRumours(
     const areaRow = readForeignRowId(egm, row, areaOff)
     if (areaRow === null || areaRow >= waE.rowCount) continue
     const rumour = known.get(readCellString(waE, areaRow, waIdCol))
-    if (!rumour || (text !== rumour.rumour.tw && text !== rumour.rumour.en)) continue
+    if (!rumour || !Object.values(rumour.rumour).includes(text)) continue
     seen++
     const l = clientLang.trim().toLowerCase()
     const traitLang = !l || l === 'english' ? 'en' : l === 'simplified chinese' ? 'cn' : 'tw'

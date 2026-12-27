@@ -126,14 +126,19 @@ const api: PotApi = {
     openHud: () => ipcRenderer.invoke(IPC.atlasNavOpenHud),
     closeHud: () => ipcRenderer.invoke(IPC.atlasNavCloseHud),
     toggleHud: () => ipcRenderer.invoke(IPC.atlasNavToggleHud),
-    setSearch: (query, mode) => ipcRenderer.invoke(IPC.atlasNavSetSearch, query, mode),
-    stepMatch: (delta, autoJump) => ipcRenderer.invoke(IPC.atlasNavStepMatch, delta, autoJump),
+    onZoom: (cb) => {
+      const handler = (): void => cb()
+      ipcRenderer.on(IPC.atlasNavZoom, handler)
+      return () => ipcRenderer.removeListener(IPC.atlasNavZoom, handler)
+    },
+    onStep: (cb) => {
+      const handler = (_: Electron.IpcRendererEvent, delta: 1 | -1): void => cb(delta)
+      ipcRenderer.on(IPC.atlasNavStep, handler)
+      return () => ipcRenderer.removeListener(IPC.atlasNavStep, handler)
+    },
     jump: (req) => ipcRenderer.invoke(IPC.atlasNavJump, req),
     abortJump: () => ipcRenderer.invoke(IPC.atlasNavAbortJump),
-    bookmark: (targets) => ipcRenderer.invoke(IPC.atlasNavBookmark, targets),
-    abortBookmark: () => ipcRenderer.invoke(IPC.atlasNavAbortBookmark),
     clearCache: () => ipcRenderer.invoke(IPC.atlasNavClearCache),
-    setDemoMode: (enabled) => ipcRenderer.invoke(IPC.atlasNavSetDemoMode, enabled),
     setInteractive: (interactive) => ipcRenderer.send(IPC.atlasNavSetInteractive, interactive),
     onState: (cb) => {
       const handler = (_e: unknown, st: unknown): void => cb(st as never)

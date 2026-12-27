@@ -2,7 +2,7 @@
  * 异界标记页右栏：游戏内效果示意（按客户端语言）与上下文选项开关。
  * author: wangjie
  */
-import type { AtlasMap, AtlasMarkAffix, AtlasMarksConfig, ExpeditionRumour, RumourColorFrom } from '@shared/atlas-marks'
+import type { AtlasMarkAffix, AtlasMarksConfig, ExpeditionRumour, RumourColorFrom } from '@shared/atlas-marks'
 import { annotateRumourText, islandTraitText, normalizeExpeditionMarks, rumourGrade } from '@shared/atlas-marks'
 import { Switch } from '../../components/Switch'
 import { t as tr, useT } from '../../i18n'
@@ -63,33 +63,6 @@ export function AffixPreview({
   )
 }
 
-/** 游戏内效果：异界地图提示框示意（第一张重点地图，标题为「★地图名 备注」；没有重点地图时按原样显示第一张）。 */
-export function MapPreview({
-  maps,
-  config,
-  clientLang
-}: {
-  maps: AtlasMap[]
-  config: AtlasMarksConfig
-  clientLang: string
-}): JSX.Element {
-  const t = useT()
-  const en = clientIsEnglish(clientLang)
-  const map = maps.find((m) => config.maps[m.areaId]) ?? maps[0]
-  const mark = map ? config.maps[map.areaId] : undefined
-  const name = map ? (en ? map.name.en : map.name.tw) : ''
-  return (
-    <section className="regex-panel">
-      <h4>{t('atlasMarks.preview.title')}</h4>
-      <div className="game-map">
-        <div className={`gm-head${mark ? ' hi' : ''}`}>
-          {mark ? `★${[name, mark.note.trim()].filter(Boolean).join(' ')}` : name}
-        </div>
-      </div>
-    </section>
-  )
-}
-
 /** 游戏内效果：探险日志对话框示意（最高、居中、最低评级各一条）。 */
 export function RumourPreview({
   rumours,
@@ -102,9 +75,10 @@ export function RumourPreview({
 }): JSX.Element {
   const t = useT()
   const en = clientIsEnglish(clientLang)
-  const gl = en ? 'en' : 'tw'
+  const gl = en ? 'en' : clientLang.trim().toLowerCase() === 'simplified chinese' ? 'cn' : 'tw'
   const sorted = [...rumours].sort((a, b) => a.sort - b.sort)
-  const picks = [sorted[sorted.length - 1], sorted[Math.floor(sorted.length / 2)], sorted[0]].filter(Boolean)
+  const boss = sorted.find((r) => r.areaId === 'ExpeditionSubArea_MedvedBoss')
+  const picks = [...new Set([boss ?? sorted[sorted.length - 1], sorted[Math.floor(sorted.length / 2)], sorted[0]])].filter(Boolean)
   return (
     <section className="regex-panel">
       <h4>{t('atlasMarks.preview.title')}</h4>
@@ -114,8 +88,8 @@ export function RumourPreview({
           <div className="gd-opt head">{tr('atlasMarks.preview.dialogHead', gl)}</div>
           {picks.map((r) => {
             const out = annotateRumourText(
-              en ? r.rumour.en : r.rumour.tw,
-              en ? r.map.en : r.map.tw,
+              r.rumour[gl],
+              r.map[gl],
               rumourGrade(r, config),
               config,
               config.rumour.notes[r.areaId],
@@ -123,8 +97,7 @@ export function RumourPreview({
             )
             return (
               <div key={r.areaId} className="gd-opt">
-                {en ? r.rumour.en : r.rumour.tw}
-                {out.note && <span className={`gd-note${out.highlight ? ' hi' : ''}`}> {out.note}</span>}
+                <span className={out.highlight ? 'gd-note hi' : undefined}>{out.text}</span>
               </div>
             )
           })}

@@ -3,16 +3,14 @@
  * 纯 TypeScript 领域类型与算法，零 Electron / React / I/O 依赖。
  * author: wangjie
  */
-import { normalizeAtlasStaticPatch, type AtlasNavStaticPatchConfig, type TriText } from './atlas-marks'
+import { normalizeAtlasMarks, normalizeAtlasStaticPatch, type AtlasNavStaticPatchConfig, type TriText } from './atlas-marks'
 export type { AtlasNavStaticPatchConfig } from './atlas-marks'
-import { normalizeForMatch } from './modifier/normalize'
 import { baseTroopId, normalizeTroopIds } from './troop-id'
 export { baseTroopId } from './troop-id'
 
 export type TroopTier = 'basic' | 'veteran' | 'elite'
 export type AtlasJumpMode = 'safe-drag' | 'camera-write'
-export type AtlasSearchMode = 'all' | 'recruit' | 'hideout' | 'map'
-export type AtlasBeamTier = 't0' | 't1' | 'recruit' | 'map'
+export type AtlasBeamTier = 't0' | 't1' | 'recruit' | 'map' | 'castle'
 export type AtlasNodeKind = 'normal' | 'castle' | 'mission' | 'recruit' | 'hideout' | 'citadel' | 'boss' | 'unique' | 'tower'
 
 export interface TroopDetail {
@@ -69,7 +67,7 @@ export interface AtlasNavCatalog {
 
 /** 玩家异界导航配置（存 settings.atlasNav） */
 export interface AtlasNavConfig {
-  /** 启用独立只读内存探针 Sidecar（显式授权开关，默认关闭） */
+  /** 随 Pot 启动探索数据收录 */
   probeEnabled: boolean
   /** 上次主动开启浮窗后，重启 Pot 时继续随异界显示。 */
   restoreHud: boolean
@@ -77,11 +75,11 @@ export interface AtlasNavConfig {
   jumpMode: AtlasJumpMode
   /** 游戏内显示异界全局小地图 */
   showMinimap: boolean
-  /** 招募光柱的独立兵种列表，按基础 ID 匹配所有品级。 */
+  /** 与关注同步的招募光柱兵种列表，按基础 ID 匹配所有品级。 */
   beamTroops: string[]
   /** 隐藏 0 余量或已完成的招募据点 */
   hideEmptyRecruits: boolean
-  /** 招募筛选最低品级 */
+  /** 优先展示的关注兵种最低品级 */
   recruitMinTier: TroopTier
   /** 收藏的重点招募兵种基础 ID（如 Vampire/ExecratusSpear） */
   starredTroops: string[]
@@ -99,16 +97,16 @@ export interface AtlasNavConfig {
   minimapScale: number
   /** HUD 不透明度（0.6..1.0） */
   hudOpacity: number
-  /** 零内存纯 Bundles2 静态兜底补丁开关 */
+  /** 征服光柱与着色配置 */
   staticFallback: AtlasNavStaticPatchConfig
 }
 
 export const DEFAULT_ATLAS_NAV_CONFIG: AtlasNavConfig = {
-  probeEnabled: false,
-  restoreHud: false,
+  probeEnabled: true,
+  restoreHud: true,
   jumpMode: 'safe-drag',
   showMinimap: true,
-  beamTroops: [],
+  beamTroops: ['Vampire/ExecratusSpear'],
   hideEmptyRecruits: true,
   recruitMinTier: 'basic',
   starredTroops: ['Vampire/ExecratusSpear'],
@@ -119,45 +117,64 @@ export const DEFAULT_ATLAS_NAV_CONFIG: AtlasNavConfig = {
   minimapCorner: 'br',
   minimapScale: 1,
   hudOpacity: 0.94,
-  staticFallback: normalizeAtlasStaticPatch({ selectedRecruitBeam: true })
+  staticFallback: normalizeAtlasStaticPatch({ selectedRecruitBeam: true, hideoutBeam: true, highlightTroops: true, highlightRewards: true })
 }
 
 export function normalizeAtlasNavConfig(raw: Partial<AtlasNavConfig> | null | undefined): AtlasNavConfig {
   const r = raw ?? {}
+  const troops = normalizeTroopIds([
+    ...(Array.isArray(r.starredTroops) ? r.starredTroops : raw ? [] : DEFAULT_ATLAS_NAV_CONFIG.starredTroops),
+    ...(Array.isArray(r.beamTroops) ? r.beamTroops : [])
+  ])
   return {
-    probeEnabled: !!r.probeEnabled,
-    restoreHud: !!r.probeEnabled && !!r.restoreHud,
+    probeEnabled: true,
+    restoreHud: r.restoreHud ?? true,
     jumpMode: r.jumpMode === 'camera-write' ? 'camera-write' : 'safe-drag',
-    showMinimap: r.showMinimap ?? true,
-    beamTroops: Array.isArray(r.beamTroops)
-      ? normalizeTroopIds(r.beamTroops)
-      : [],
-    hideEmptyRecruits: r.hideEmptyRecruits ?? true,
+    showMinimap: true,
+    beamTroops: troops,
+    hideEmptyRecruits: true,
     recruitMinTier: r.recruitMinTier === 'elite' || r.recruitMinTier === 'veteran' ? r.recruitMinTier : 'basic',
-    starredTroops: Array.isArray(r.starredTroops) ? normalizeTroopIds(r.starredTroops) : [...DEFAULT_ATLAS_NAV_CONFIG.starredTroops],
+    starredTroops: troops,
     hideoutT1MinDivines:
       typeof r.hideoutT1MinDivines === 'number' && Number.isFinite(r.hideoutT1MinDivines) && r.hideoutT1MinDivines >= 0
         ? r.hideoutT1MinDivines
         : 3,
     hideoutWatchIds: Array.isArray(r.hideoutWatchIds) ? [...new Set(r.hideoutWatchIds)] : [],
     hideoutMuteIds: Array.isArray(r.hideoutMuteIds) ? [...new Set(r.hideoutMuteIds)] : [],
-    hideoutAlertSound: r.hideoutAlertSound ?? true,
+    hideoutAlertSound: true,
     minimapCorner: r.minimapCorner === 'bl' || r.minimapCorner === 'tr' || r.minimapCorner === 'tl' ? r.minimapCorner : 'br',
     minimapScale: typeof r.minimapScale === 'number' && Number.isFinite(r.minimapScale) ? Math.max(0.75, Math.min(1.5, r.minimapScale)) : 1,
     hudOpacity: typeof r.hudOpacity === 'number' && Number.isFinite(r.hudOpacity) ? Math.max(0.6, Math.min(1, r.hudOpacity)) : 0.94,
-    // 首次选择兵种默认常亮。已有搜索方案和全部常亮配置按旧设置保留。
     staticFallback: normalizeAtlasStaticPatch({
-      selectedRecruitBeam: !r.beamTroops?.length && !r.staticFallback?.searchBeam,
-      ...r.staticFallback
+      beamColors: r.staticFallback?.beamColors,
+      hideoutBeam: true,
+      selectedRecruitBeam: true,
+      highlightRewards: true,
+      highlightTroops: true
     })
   }
 }
 
-/** 是否有启用任何零内存纯 Bundles2 静态兜底补丁 */
-export function atlasNavStaticPatchEnabled(cfg: AtlasNavConfig | null | undefined): boolean {
-  if (!cfg?.staticFallback) return false
-  const f = cfg.staticFallback
-  return f.hideoutBeam || f.recruitBeam || (f.selectedRecruitBeam && cfg.beamTroops.length > 0) || f.searchBeam || f.highlightRewards || f.highlightTroops
+export function syncNavAndMarks(
+  settings: import('./auth').AppSettings,
+  nav = normalizeAtlasNavConfig(settings.atlasNav)
+): import('./auth').AppSettings {
+  const marks = normalizeAtlasMarks(settings.atlasMarks)
+  return {
+    ...settings,
+    atlasNav: nav,
+    atlasMarks: {
+      ...marks,
+      conquerors: {
+        ...nav.staticFallback,
+        selectedRecruitBeam: nav.beamTroops.length > 0,
+        beamTroops: nav.beamTroops,
+        starredTroops: nav.starredTroops,
+        watchRewardIds: nav.hideoutWatchIds,
+        muteRewardIds: nav.hideoutMuteIds
+      }
+    }
+  }
 }
 
 /** 节点持久化与实时视图记录 */
@@ -223,7 +240,7 @@ export interface AtlasSearchMatch {
   clusterId: string
   clusterLabel: string
   loaded: boolean
-  matchKind: 'recruit' | 'hideout' | 'map'
+  matchKind: 'recruit' | 'hideout' | 'map' | 'castle'
   title: string
   subtitle: string
   beamTier: AtlasBeamTier
@@ -247,29 +264,6 @@ export interface AtlasViewport {
 
 export type AtlasJumpState = 'idle' | 'flying' | 'centering' | 'arrived' | 'aborted' | 'error'
 
-/** PoE2 1.0 官方单账号异界书签上限（0x1402A63C7 cmp rdx, 0x10） */
-export const ATLAS_BOOKMARK_LIMIT = 16
-
-/** 游戏内实时读取到的单个异界书签记录 */
-export interface AtlasBookmarkEntry {
-  gridX: number
-  gridY: number
-  nodeKey: string
-  label: string
-  icon: number
-}
-
-export type AtlasBookmarkState = 'idle' | 'running' | 'done' | 'aborted' | 'error'
-
-/** 自动加入书签的单个目标请求 */
-export interface AtlasBookmarkTarget {
-  worldX: number
-  worldY: number
-  gridX: number
-  gridY: number
-  nodeKey?: string
-  label: string
-}
 
 /** 异界原点坐标锚点（默认锚定高地神塔庇护所 G_Endgame_Town 作为 (0, 0) 零点） */
 export interface AtlasOrigin {
@@ -294,10 +288,6 @@ export interface AtlasNavSnapshot {
   probeError: string | null
   jumpState: AtlasJumpState
   jumpMessage: string | null
-  bookmarks: AtlasBookmarkEntry[]
-  bookmarkLimit: number
-  bookmarkState: AtlasBookmarkState
-  bookmarkMessage: string | null
   origin: AtlasOrigin
   viewport: AtlasViewport | null
   nodes: AtlasNodeRecord[]
@@ -305,11 +295,9 @@ export interface AtlasNavSnapshot {
   clusters: AtlasCluster[]
   highValueHideouts: AtlasSearchMatch[]
   starredRecruits: AtlasSearchMatch[]
-  searchQuery: string
-  searchMode: AtlasSearchMode
-  searchMatches: AtlasSearchMatch[]
-  activeMatchIndex: number
-  activeRoute: string[]
+  hideouts: AtlasSearchMatch[]
+  recruits: AtlasSearchMatch[]
+  keywordMaps: AtlasSearchMatch[]
   config: AtlasNavConfig
   lang: 'cn' | 'tw' | 'en'
 }
@@ -870,7 +858,7 @@ export function resolveHideoutRewardEntry(
 }
 
 /**
- * 全异界统一检索（同时计算高价值藏身处列表、收藏兵种列表与搜索命中列表，并回填区块统计数）。
+ * 按坐标自动收录所有可用目标，估价与关注只影响优先级。
  */
 export function buildAtlasMatches(params: {
   nodes: AtlasNodeRecord[]
@@ -880,33 +868,30 @@ export function buildAtlasMatches(params: {
   catalogIndex: AtlasCatalogIndex
   prices: DivinePriceLookup
   config: AtlasNavConfig
-  query: string
-  mode: AtlasSearchMode
+  keywordAreas?: ReadonlySet<string>
   lang: 'cn' | 'tw' | 'en'
 }): {
   highValueHideouts: AtlasSearchMatch[]
   starredRecruits: AtlasSearchMatch[]
-  searchMatches: AtlasSearchMatch[]
+  hideouts: AtlasSearchMatch[]
+  recruits: AtlasSearchMatch[]
+  keywordMaps: AtlasSearchMatch[]
 } {
-  const { nodes, clusters, clusterByNode, bfsTree, catalogIndex, prices, config, query, mode, lang } = params
+  const { nodes, clusters, clusterByNode, bfsTree, catalogIndex, prices, config, lang } = params
   for (const c of clusters) {
     c.t0Count = 0
     c.t1Count = 0
     c.starredRecruitCount = 0
   }
 
-  const qRaw = query.trim()
-  const qNorm = normalizeForMatch(qRaw)
-  const qLower = qRaw.toLowerCase()
   const starredSet = new Set(normalizeTroopIds(config.starredTroops))
   const minTierRank = TIER_RANK[config.recruitMinTier]
   const highValueHideouts: AtlasSearchMatch[] = []
   const starredRecruits: AtlasSearchMatch[] = []
-  const searchMatches: AtlasSearchMatch[] = []
-
-  // 支持 ">=5d" / "≥3d" 类估值过滤语法
-  const divQueryMatch = /(?:>=|≥)\s*(\d+(?:\.\d+)?)\s*d/i.exec(qRaw)
-  const queryMinDiv = divQueryMatch ? Number(divQueryMatch[1]) : null
+  const hides = new Set(config.hideoutMuteIds)
+  const hideouts: AtlasSearchMatch[] = []
+  const recruits: AtlasSearchMatch[] = []
+  const keywordMaps: AtlasSearchMatch[] = []
 
   for (const n of nodes) {
     if (n.completed || n.failed) continue
@@ -916,11 +901,24 @@ export function buildAtlasMatches(params: {
     const route = reconstructBfsRoute(bfsTree, n.key)
     const steps = route.length > 0 ? route.length - 1 : null
 
+    if (params.keywordAreas?.has(n.areaId) && !['hideout', 'recruit', 'castle'].includes(n.kind)) {
+      keywordMaps.push({
+        ...n, screenX: n.screenX ?? null, screenY: n.screenY ?? null, nodeKey: n.key, clusterId, clusterLabel, matchKind: 'map', title: n.name,
+        subtitle: clusterLabel, beamTier: 'map', divineValue: null, steps
+      })
+    }
+
     // 1. 招募据点
     if (n.kind === 'recruit') {
       if (config.hideEmptyRecruits && n.recruitUnits === 0) continue
       const resolved = resolveRecruitTroop(n, catalogIndex)
-      if (!resolved) continue
+      if (!resolved) {
+        recruits.push({
+          ...n, screenX: n.screenX ?? null, screenY: n.screenY ?? null, nodeKey: n.key, clusterId, clusterLabel, matchKind: 'recruit', title: n.name,
+          subtitle: clusterLabel, beamTier: 'recruit', divineValue: null, steps
+        })
+        continue
+      }
       const { troop, cost } = resolved
       const tierOk = TIER_RANK[troop.tier] >= minTierRank
       const isStarred = starredSet.has(baseTroopId(troop.id, troop.tier))
@@ -933,24 +931,7 @@ export function buildAtlasMatches(params: {
             : lang === 'tw'
               ? `餘 ${n.recruitUnits} 名`
               : `余 ${n.recruitUnits} 名`
-          : lang === 'en'
-            ? 'locked'
-            : lang === 'tw'
-              ? '待解鎖'
-              : '待解锁'
-      const statusText = n.accessible
-        ? lang === 'en'
-          ? 'open now'
-          : '可立即招募'
-        : steps != null
-          ? lang === 'en'
-            ? `${steps} steps`
-            : `${steps} 步`
-          : lang === 'en'
-            ? 'locked'
-            : lang === 'tw'
-              ? '未解鎖'
-              : '未解锁'
+          : ''
       const item: AtlasSearchMatch = {
         nodeKey: n.key,
         gridX: n.gridX,
@@ -964,7 +945,7 @@ export function buildAtlasMatches(params: {
         loaded: n.loaded,
         matchKind: 'recruit',
         title: `${tName} [${tTier}]`,
-        subtitle: `${clusterLabel} · ${unitsText} · ${cost}G · ${statusText}`,
+        subtitle: [clusterLabel, cost + 'G', unitsText].filter(Boolean).join(' · '),
         beamTier: 'recruit',
         divineValue: null,
         steps,
@@ -972,20 +953,10 @@ export function buildAtlasMatches(params: {
         recruitUnits: n.recruitUnits ?? null,
         accessible: n.accessible
       }
+      recruits.push(item)
       if (isStarred && tierOk) {
         starredRecruits.push(item)
         if (cl) cl.starredRecruitCount++
-      }
-      if ((mode === 'recruit' || mode === 'all') && tierOk) {
-        const hit =
-          !qNorm ||
-          troop.searchKey.includes(qNorm) ||
-          troop.name.en.toLowerCase().includes(qLower) ||
-          troop.name.tw.toLowerCase().includes(qLower) ||
-          troop.name.cn.toLowerCase().includes(qLower) ||
-          tTier.toLowerCase().includes(qLower) ||
-          clusterLabel.toLowerCase().includes(qLower)
-        if (hit && (mode === 'recruit' || qNorm !== '')) searchMatches.push(item)
       }
       continue
     }
@@ -993,11 +964,12 @@ export function buildAtlasMatches(params: {
     // 2. 玩家藏身处
     if (n.kind === 'hideout') {
       const rw = resolveHideoutRewardEntry(n, catalogIndex)
+      if (hides.has(rw?.id ?? n.hideoutRewardId ?? '')) continue
       const val = evaluateHideoutReward(rw, n.hideoutRewardName, prices, config)
       const rName = rw ? rw.name[lang] || rw.name.en : n.hideoutRewardName || n.name
-      const divText = val.divines != null ? `~${val.divines} D` : val.tier === 't0' ? 'T0' : ''
+      const divText = val.divines != null ? `~${val.divines} D` : ''
       const stepText =
-        steps === 0
+        n.accessible || steps === 0
           ? lang === 'en'
             ? 'open now'
             : lang === 'tw'
@@ -1007,11 +979,7 @@ export function buildAtlasMatches(params: {
             ? lang === 'en'
               ? `${steps} steps`
               : `${steps} 步`
-            : lang === 'en'
-              ? 'cross-cluster'
-              : lang === 'tw'
-                ? '跨區'
-                : '跨区'
+            : ''
       const item: AtlasSearchMatch = {
         nodeKey: n.key,
         gridX: n.gridX,
@@ -1025,79 +993,19 @@ export function buildAtlasMatches(params: {
         loaded: n.loaded,
         matchKind: 'hideout',
         title: rName,
-        subtitle: `${clusterLabel} · ${divText ? `${divText} · ` : ''}${stepText}`,
+        subtitle: [clusterLabel, divText, stepText].filter(Boolean).join(' · '),
         beamTier: val.tier === 't0' ? 't0' : val.tier === 't1' ? 't1' : 'map',
         divineValue: val.divines,
         steps,
         accessible: n.accessible
       }
+      hideouts.push(item)
       if (val.tier === 't0') {
         highValueHideouts.push(item)
         if (cl) cl.t0Count++
       } else if (val.tier === 't1') {
         highValueHideouts.push(item)
         if (cl) cl.t1Count++
-      }
-      if (mode === 'hideout' || mode === 'all') {
-        let hit = false
-        if (queryMinDiv !== null) {
-          hit = val.divines !== null && val.divines >= queryMinDiv
-        } else if (!qNorm) {
-          hit = mode === 'hideout' && (val.tier === 't0' || val.tier === 't1')
-        } else {
-          hit =
-            (rw ? rw.searchKey.includes(qNorm) : false) ||
-            rName.toLowerCase().includes(qLower) ||
-            (n.hideoutRewardName ?? '').toLowerCase().includes(qLower) ||
-            'hideout'.includes(qLower) ||
-            '藏身处'.includes(qRaw) ||
-            '藏身處'.includes(qRaw) ||
-            clusterLabel.toLowerCase().includes(qLower)
-        }
-        if (hit) searchMatches.push(item)
-      }
-      continue
-    }
-
-    // 3. 普通/特殊地图搜索
-    if ((mode === 'map' || mode === 'all') && qNorm) {
-      const hay = `${n.name} ${n.areaId} ${clusterLabel}`.toLowerCase()
-      if (hay.includes(qLower)) {
-        const stepText =
-          steps === 0
-            ? lang === 'en'
-              ? 'open now'
-              : lang === 'tw'
-                ? '可進入'
-                : '可进入'
-            : steps != null
-              ? lang === 'en'
-                ? `${steps} steps`
-                : `${steps} 步`
-              : lang === 'en'
-                ? 'cross-cluster'
-                : lang === 'tw'
-                  ? '跨區'
-                  : '跨区'
-        searchMatches.push({
-          nodeKey: n.key,
-          gridX: n.gridX,
-          gridY: n.gridY,
-          worldX: n.worldX,
-          worldY: n.worldY,
-          screenX: n.screenX ?? null,
-          screenY: n.screenY ?? null,
-          clusterId,
-          clusterLabel,
-          loaded: n.loaded,
-          matchKind: 'map',
-          title: n.name || n.areaId,
-          subtitle: `${clusterLabel} · ${stepText}`,
-          beamTier: 'map',
-          divineValue: null,
-          steps,
-          accessible: n.accessible
-        })
       }
     }
   }
@@ -1123,216 +1031,11 @@ export function buildAtlasMatches(params: {
 
   highValueHideouts.sort(sortMatches)
   starredRecruits.sort(sortMatches)
-  searchMatches.sort(sortMatches)
-  return { highValueHideouts, starredRecruits, searchMatches }
-}
-
-/** 传给 pot-atlas-probe.exe 注入 EndgameMapPin 搜索缓存的 ≤7 UTF-16 字符紧凑标签表 */
-export const RECRUIT_BEAM_TOKEN = '◆'
-
-export interface InGameSearchTags {
-  recruitByRow: Record<number, string>
-  recruitByTroopId: Record<string, string>
-  rewardById: Record<string, string>
-}
-
-const SEARCH_TAG_STRIP_RE = /[\s\u3000"'`~!@#$%^&*()\-_=+[\]{}|\\;:,<>/?！？，。、；：（）【】《》]/g
-const SEARCH_TAG_QTY_RE = /^\d+x\s*/i
-
-/** 将游戏客户端语言名映射为三语键（未知时回退 displayLang）。 */
-export function resolveSearchTagLang(clientLang: string | undefined, fallback: 'cn' | 'tw' | 'en'): 'cn' | 'tw' | 'en' {
-  const s = (clientLang ?? '').trim().toLowerCase()
-  if (s === 'traditional chinese' || s === 'tw') return 'tw'
-  if (s === 'simplified chinese' || s === 'cn') return 'cn'
-  if (s === 'english' || s === 'en') return 'en'
-  return fallback
-}
-
-/**
- * 将兵种/奖励名压进指定长度（≤ maxLen UTF-16 码元），优先保留派系前缀与核心词尾：
- *   - `詛咒黎明教團．戟兵` (maxLen=5) → `詛咒黎戟兵`
- *   - `卡蘭德的魔鏡` (maxLen=5) → `卡蘭德魔鏡`
- *   - `3x 神聖石` (maxLen=5) → `神聖石`
- *   - `咒逐者长斧手` (maxLen=5) → `咒逐长斧手`
- */
-function compactSearchBody(raw: string, maxLen: number, isEn: boolean): string {
-  const noQty = raw.replace(SEARCH_TAG_QTY_RE, '').trim()
-  if (isEn) {
-    const clean = noQty.replace(/[^A-Za-z0-9]/g, '')
-    return clean.slice(0, maxLen)
-  }
-  const dotParts = noQty.split(/[．·•]/).map((p) => p.replace(SEARCH_TAG_STRIP_RE, '')).filter(Boolean)
-  if (dotParts.length >= 2) {
-    const tail = dotParts[dotParts.length - 1]
-    const head = dotParts.slice(0, -1).join('')
-    if (head.length + tail.length <= maxLen) return head + tail
-    if (tail.length >= maxLen) return tail.slice(0, maxLen)
-    return head.slice(0, maxLen - tail.length) + tail
-  }
-  let clean = noQty.replace(SEARCH_TAG_STRIP_RE, '')
-  if (clean.length <= maxLen) return clean
-  const dropped = clean.replace(/[的之]/g, '')
-  if (dropped.length > 0) clean = dropped
-  if (clean.length <= maxLen) return clean
-  if (maxLen <= 2) return clean.slice(0, maxLen)
-  const headLen = Math.min(2, maxLen - 1)
-  const tailLen = maxLen - headLen
-  return clean.slice(0, headLen) + clean.slice(clean.length - tailLen)
-}
-
-function clampSsoTag(raw: string): string {
-  // 严格保证仅含 BMP 字符且 UTF-16 长度在 1..=7，适配 MSVC std::wstring SSO 零堆分配上限
-  let out = ''
-  for (const ch of raw) {
-    if (ch.length !== 1) continue
-    if (out.length >= 7) break
-    out += ch
-  }
-  return out
-}
-
-/**
- * 为 PoE2 游戏内自带异界搜索框（「在此輸入搜尋」）生成紧凑标签表：
- *   - 收藏兵种（如 詛咒黎明教團．戟兵 / 咒逐者长斧手）→ `星詛咒黎戟兵招` / `星咒逐长斧手招`（支持搜 `戟兵`/`詛咒`/`星`/`星 招`/`招`）
- *   - 普通招募据点 → `<压缩兵种名>招`（支持搜任意兵种名或 `招`，绝不误命中 `星`）
- *   - T0/T1/自定义关注高价值藏身处 → `星神聖石藏` / `星魔血藏` / `星獵首藏`（支持搜 `神聖石`/`魔血`/`獵首`/`星`/`星 藏`）
- *   - 普通藏身处 → `<压缩奖励名>藏`（支持搜具体奖励或 `藏`，绝不误命中 `星`）
- *   - 英文客户端 → 收藏/高价值以 `#` 开头（`#Execra` / `#Magebl` / `#Divine`），普通不带 `#`。
- */
-export function buildInGameSearchTags(
-  catalog: AtlasNavCatalog,
-  config: AtlasNavConfig,
-  prices: DivinePriceLookup,
-  lang: 'cn' | 'tw' | 'en'
-): InGameSearchTags {
-  const isEn = lang === 'en'
-  const starredSet = new Set(normalizeTroopIds(config.starredTroops))
-  const { searchBeam, selectedRecruitBeam, recruitBeam } = config.staticFallback
-  const beamSet = new Set(searchBeam && !selectedRecruitBeam && !recruitBeam ? normalizeTroopIds(config.beamTroops) : [])
-  const troopByRow = new Map<number, ConquerorsTroop>()
-  for (const t of catalog.troops) troopByRow.set(t.rowIdx, t)
-
-  const formatTroopTag = (troop: ConquerorsTroop): string => {
-    const baseId = baseTroopId(troop.id, troop.tier)
-    const isStarred = starredSet.has(baseId)
-    const prefix = (beamSet.has(baseId) ? RECRUIT_BEAM_TOKEN : '') + (isStarred ? (isEn ? '#' : '星') : '')
-    const rawName = troop.name[lang] || troop.name.en || troop.id
-    if (isEn) {
-      const body = compactSearchBody(rawName, 7 - prefix.length, true)
-      return clampSsoTag(prefix + body)
-    }
-    const maxBody = 6 - prefix.length
-    let body = compactSearchBody(rawName, maxBody, false)
-    // 若简繁词形不同且能同时装进 SSO 预算（如 2 字短名），同时写入简繁提升双输入法命中率
-    const altName = lang === 'tw' ? troop.name.cn : troop.name.tw
-    if (altName && altName !== rawName) {
-      const altClean = compactSearchBody(altName, maxBody, false)
-      if (altClean && altClean !== body && body.length + altClean.length <= maxBody) {
-        body = body + altClean
-      }
-    }
-    return clampSsoTag(`${prefix}${body}招`)
-  }
-
-  const recruitByTroopId: Record<string, string> = {}
-  for (const t of catalog.troops) {
-    const tag = formatTroopTag(t)
-    if (tag) recruitByTroopId[t.id] = tag
-  }
-
-  const recruitByRow: Record<number, string> = {}
-  for (const r of catalog.recruits) {
-    const troop = troopByRow.get(r.troopRow)
-    if (!troop) continue
-    const tag = recruitByTroopId[troop.id]
-    if (tag) recruitByRow[r.rowIdx] = tag
-  }
-
-  const rewardById: Record<string, string> = {}
-  for (const rw of catalog.hideoutRewards) {
-    const evalRes = evaluateHideoutReward(rw, rw.name.en, prices, config)
-    const isHigh = evalRes.tier === 't0' || evalRes.tier === 't1'
-    const rawName = rw.name[lang] || rw.name.en || rw.id
-    let tag: string
-    if (isEn) {
-      const body = compactSearchBody(rawName, isHigh ? 6 : 7, true)
-      tag = clampSsoTag(isHigh ? `#${body}` : body)
-    } else {
-      const maxBody = isHigh ? 5 : 6
-      let body = compactSearchBody(rawName, maxBody, false)
-      const altName = lang === 'tw' ? rw.name.cn : rw.name.tw
-      if (altName && altName !== rawName) {
-        const altClean = compactSearchBody(altName, maxBody, false)
-        if (altClean && altClean !== body && body.length + altClean.length <= maxBody) {
-          body = body + altClean
-        }
-      }
-      tag = clampSsoTag(isHigh ? `星${body}藏` : `${body}藏`)
-    }
-    if (tag) rewardById[rw.id] = tag
-  }
-
-  return { recruitByRow, recruitByTroopId, rewardById }
-}
-
-/** 为 PoE2 原生书签生成清晰可读的短标签（≤22 字符，自动附带神圣石估值或兵种品级）。 */
-export function buildAtlasBookmarkLabel(match: AtlasSearchMatch, lang: 'cn' | 'tw' | 'en'): string {
-  const cleanTitle = match.title.replace(/[\r\n\t]+/g, ' ').trim()
-  if (match.matchKind === 'hideout') {
-    const suffix = match.divineValue != null ? ` ~${match.divineValue}D` : match.beamTier === 't0' ? ' [T0]' : ''
-    const baseMax = Math.max(4, 22 - suffix.length)
-    return `${cleanTitle.slice(0, baseMax)}${suffix}`.trim()
-  }
-  if (match.matchKind === 'recruit') {
-    const compact = cleanTitle.replace(/\s+\[/, '[')
-    if (compact.length <= 22) return compact
-    const dotIdx = Math.max(compact.lastIndexOf('．'), compact.lastIndexOf('·'))
-    if (dotIdx > 0 && dotIdx + 1 < compact.length) {
-      return compact.slice(dotIdx + 1).slice(0, 22)
-    }
-    return compact.slice(0, 22)
-  }
-  const fallback = lang === 'en' ? 'Atlas Pin' : '异界标记'
-  return (cleanTitle || fallback).slice(0, 22)
-}
-
-/**
- * 筛选批量自动加书签的目标队列：
- *   - 搜索框有输入时使用当前 searchMatches；空搜索时按优先级取 T0 → T1 藏身处 → 收藏兵种；
- *   - 自动跳过已有书签、异界起点（origin 与 PoE2 固定起点 8,7）并严格截断到剩余 16 书签配额。
- */
-export function selectBatchBookmarkTargets(
-  snap: Pick<
-    AtlasNavSnapshot,
-    'searchQuery' | 'searchMatches' | 'highValueHideouts' | 'starredRecruits' | 'bookmarks' | 'origin' | 'lang'
-  >
-): AtlasBookmarkTarget[] {
-  const limit = ATLAS_BOOKMARK_LIMIT
-  const existing = new Set(snap.bookmarks.map((b) => b.nodeKey))
-  const remaining = Math.max(0, limit - existing.size)
-  if (remaining === 0) return []
-
-  const source = snap.searchQuery.trim()
-    ? snap.searchMatches
-    : [...snap.highValueHideouts, ...snap.starredRecruits]
-
-  const out: AtlasBookmarkTarget[] = []
-  const seen = new Set<string>()
-  for (const m of source) {
-    if (out.length >= remaining) break
-    if (seen.has(m.nodeKey) || existing.has(m.nodeKey)) continue
-    if (m.nodeKey === snap.origin.nodeKey || (m.gridX === 8 && m.gridY === 7)) continue
-    seen.add(m.nodeKey)
-    out.push({
-      worldX: m.worldX,
-      worldY: m.worldY,
-      gridX: m.gridX,
-      gridY: m.gridY,
-      nodeKey: m.nodeKey,
-      label: buildAtlasBookmarkLabel(m, snap.lang)
-    })
-  }
-  return out
+  const stars = new Set(starredRecruits.map((m) => m.nodeKey))
+  recruits.sort((a, b) => Number(stars.has(b.nodeKey)) - Number(stars.has(a.nodeKey)) || sortMatches(a, b))
+  hideouts.sort(sortMatches)
+  keywordMaps.sort(sortMatches)
+  return { highValueHideouts, starredRecruits, hideouts, recruits, keywordMaps }
 }
 
 /** 构造用于 POT_SHOT 视觉验证与离线体验的 5 区块仿真异界图（真实兵种行号 + 真实藏身处奖励 ID） */
@@ -1340,7 +1043,6 @@ export function buildDemoAtlasGraph(catalog: AtlasNavCatalog): {
   nodes: AtlasNodeRecord[]
   edges: [string, string][]
   viewport: AtlasViewport
-  bookmarks: AtlasBookmarkEntry[]
 } {
   const findRecruitRow = (baseId: string, tier: TroopTier): number | null => {
     const troop = catalog.troops.find((t) => baseTroopId(t.id, t.tier) === baseId && t.tier === tier)
@@ -1428,15 +1130,9 @@ export function buildDemoAtlasGraph(catalog: AtlasNavCatalog): {
     ['40,30', '43,28'], ['43,28', '46,27'], ['43,28', '44,33'], ['46,27', '48,31']
   ]
 
-  const bookmarks: AtlasBookmarkEntry[] = [
-    { gridX: 44, gridY: -27, nodeKey: gridKey(44, -27), label: '魔血 ~185D', icon: 0 },
-    { gridX: 46, gridY: -34, nodeKey: gridKey(46, -34), label: '咒逐者长斧手[精英]', icon: 0 }
-  ]
-
   return {
     nodes,
     edges,
     viewport: { centerX: 3560, centerY: 620, worldWidth: 1120, worldHeight: 680, screenW: 1440, screenH: 900 },
-    bookmarks
   }
 }

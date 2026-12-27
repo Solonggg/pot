@@ -24,7 +24,7 @@ describe('Pot 艾兹麦城堡', () => {
     const result = locateCastles(blocks, [castle(-17, 47), castle(-16, 32), castle(-19, 36, 'Conquerors_Castle_Ezomyte')], 'tw')
     expect(result.map((m) => [m.index, m.target?.nodeKey, m.frontline])).toEqual([[7, '-17,47', true], [19, '-16,32', true]])
     expect(result[1].target).toEqual({ label: '城堡#19', nodeKey: '-16,32', gridX: -16, gridY: 32, worldX: -2688, worldY: -672 })
-    expect(result[0].account).toBe(result[1].account)
+    expect(JSON.stringify([blocks, result])).not.toContain('account')
   })
 
   it('未探索或同区块有多个 PvP 城堡时禁用跳转，新增节点后自动定位', () => {

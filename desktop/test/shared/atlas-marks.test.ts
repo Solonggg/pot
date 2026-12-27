@@ -11,6 +11,7 @@ import {
   DEFAULT_BEAM_COLORS,
   normalizeConquerorsPatch,
   gradeReaches,
+  keywordAreas, normalizeMapKeywords, filterBeamColor,
   normalizeAtlasMarks,
   resolveMarks,
   type AtlasMarkAffix,
@@ -73,28 +74,22 @@ describe('resolveMarks', () => {
 })
 
 describe('countPendingChanges', () => {
-  it('旧版保持搜索高亮，新版可独立关闭，非法或纯黑颜色回退默认值', () => {
-    const old = normalizeConquerorsPatch({ highlightTroops: true })
-    expect(old.searchBeam).toBe(true)
-    expect(normalizeConquerorsPatch({}).searchBeam).toBe(false)
-    const saved = normalizeConquerorsPatch({
-      ...old, searchBeam: false,
-      beamColors: { hideout: '#123ABC', search: '#000000', recruit: 'red', map: '#fff' }
-    })
-    expect(saved.searchBeam).toBe(false)
-    expect(saved.beamColors).toEqual({ ...DEFAULT_BEAM_COLORS, hideout: '#123abc' })
+  it('只接受内置配色，升级旧补丁后提醒清理旧资源', () => {
+    const saved = normalizeConquerorsPatch({ beamColors: { hideout: '#123abc', recruit: filterBeamColor('B') } })
+    expect(saved.beamColors).toEqual({ ...DEFAULT_BEAM_COLORS, recruit: filterBeamColor('B') })
+    const old = { ...cfg(), mapKeywords: undefined, maps: {} }
+    expect(countPendingChanges(DATA, cfg(), old as unknown as AtlasMarksConfig)).toBe(1)
   })
 
-  it('只计算已启用光柱的颜色变化，开启搜索不启用全部招募', () => {
-    const base = normalizeConquerorsPatch({ searchBeam: true })
-    const change = (colors: Partial<typeof DEFAULT_BEAM_COLORS>) => cfg({
-      conquerors: { ...base, beamColors: { ...base.beamColors, ...colors } }
-    })
-    expect(base.recruitBeam).toBe(false)
-    expect(countPendingChanges(DATA, change({ search: '#445566' }), change({}))).toBe(1)
-    expect(countPendingChanges(DATA, change({ recruit: '#445566', map: '#555555' }), change({}))).toBe(0)
-    const maps = { MapRiverside: { beam: true, note: '' } }
-    expect(countPendingChanges(DATA, { ...change({ map: '#445566' }), maps }, { ...change({}), maps })).toBe(1)
+  it('多语关键词按或匹配，去重后按地图统计', () => {
+    const maps = [
+      { areaId: 'r', name: { cn: '河畔', tw: '河畔', en: 'Riverside' }, sort: 1 },
+      { areaId: 'j', name: { cn: '丛林', tw: '叢林', en: 'Jungle' }, sort: 2 }
+    ]
+    const mapKeywords = normalizeMapKeywords([' 河、RIVER，叢林 | river', 'ＲＩＶＥＲ'])
+    expect(mapKeywords).toEqual(['河', 'RIVER', '叢林'])
+    expect(keywordAreas(maps, mapKeywords)).toEqual(new Set(['r', 'j']))
+    expect(countPendingChanges({ ...DATA, maps }, cfg({ mapKeywords }), cfg())).toBe(2)
   })
 
   it('从未应用：每条生效标记与开启的传言注释都算改动', () => {
@@ -129,7 +124,7 @@ describe('countPendingChanges', () => {
 describe('传言注释', () => {
   it('annotateRumourText：评级 + 地图名，达到档位高亮', () => {
     expect(annotateRumourText('荒涼又糟糕……', '白化淺灘', 'D', DEFAULT_ATLAS_MARKS)).toEqual({
-      text: '荒涼又糟糕…… D白化淺灘',
+      text: 'D白化淺灘',
       note: 'D白化淺灘',
       highlight: false
     })

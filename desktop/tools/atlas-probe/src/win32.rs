@@ -24,20 +24,13 @@ pub const PROCESS_VM_WRITE: u32 = 0x0020;
 pub const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
 
 const INPUT_MOUSE: u32 = 0;
-const INPUT_KEYBOARD: u32 = 1;
 const MOUSEEVENTF_MOVE: u32 = 0x0001;
 const MOUSEEVENTF_LEFTDOWN: u32 = 0x0002;
 const MOUSEEVENTF_LEFTUP: u32 = 0x0004;
-const MOUSEEVENTF_RIGHTDOWN: u32 = 0x0008;
-const MOUSEEVENTF_RIGHTUP: u32 = 0x0010;
 const MOUSEEVENTF_WHEEL: u32 = 0x0800;
 const MOUSEEVENTF_ABSOLUTE: u32 = 0x8000;
 const MOUSEEVENTF_VIRTUALDESK: u32 = 0x4000;
 
-const KEYEVENTF_KEYUP: u32 = 0x0002;
-
-const CF_UNICODETEXT: u32 = 13;
-const GMEM_MOVEABLE: u32 = 0x0002;
 
 const SM_XVIRTUALSCREEN: i32 = 76;
 const SM_YVIRTUALSCREEN: i32 = 77;
@@ -46,10 +39,7 @@ const SM_CYVIRTUALSCREEN: i32 = 79;
 
 pub const VK_LBUTTON: i32 = 0x01;
 pub const VK_RBUTTON: i32 = 0x02;
-pub const VK_CONTROL: u16 = 0x11;
 pub const VK_ESCAPE: i32 = 0x1B;
-pub const VK_A: u16 = 0x41;
-pub const VK_V: u16 = 0x56;
 
 #[repr(C)]
 struct ProcessEntry32W {
@@ -107,19 +97,8 @@ struct MouseInput {
 }
 
 #[repr(C)]
-#[derive(Clone, Copy)]
-struct KeybdInput {
-    w_vk: u16,
-    w_scan: u16,
-    dw_flags: u32,
-    time: u32,
-    dw_extra_info: usize,
-}
-
-#[repr(C)]
 union InputUnion {
     mi: MouseInput,
-    ki: KeybdInput,
     _pad: [u8; 32],
 }
 
@@ -154,10 +133,6 @@ extern "system" {
     fn GetCurrentThreadId() -> u32;
     fn GetModuleHandleA(name: *const u8) -> Handle;
     fn GetProcAddress(module: Handle, proc_name: *const u8) -> *const c_void;
-    fn GlobalAlloc(u_flags: u32, dw_bytes: usize) -> Handle;
-    fn GlobalLock(h_mem: Handle) -> *mut c_void;
-    fn GlobalUnlock(h_mem: Handle) -> i32;
-    fn GlobalFree(h_mem: Handle) -> Handle;
 }
 
 #[link(name = "user32")]
@@ -176,12 +151,6 @@ extern "system" {
     fn AttachThreadInput(id_attach: u32, id_attach_to: u32, attach: i32) -> i32;
     fn GetCursorPos(pt: *mut Point) -> i32;
     fn SetProcessDPIAware() -> i32;
-    fn OpenClipboard(hwnd_new_owner: Hwnd) -> i32;
-    fn CloseClipboard() -> i32;
-    fn EmptyClipboard() -> i32;
-    fn GetClipboardData(u_format: u32) -> Handle;
-    fn SetClipboardData(u_format: u32, h_mem: Handle) -> Handle;
-    fn IsClipboardFormatAvailable(format: u32) -> i32;
 }
 
 /// 启用 Per-Monitor V2 DPI 感知：确保 4K/150% 等缩放环境下 GetClientRect、GetSystemMetrics、
@@ -313,27 +282,6 @@ impl ProcessMem {
         }
         let v = f32::from_le_bytes(b);
         if v.is_finite() { Some(v) } else { None }
-    }
-
-    pub fn write_bytes(&self, addr: u64, bytes: &[u8]) -> bool {
-        if !self.allow_write || addr < 0x10000 || addr > 0x7FFF_FFFF_FFFF || bytes.is_empty() {
-            return false;
-        }
-        let mut wrote: usize = 0;
-        let ok = unsafe {
-            WriteProcessMemory(
-                self.handle,
-                addr as *mut c_void,
-                bytes.as_ptr() as *const c_void,
-                bytes.len(),
-                &mut wrote,
-            )
-        };
-        ok != 0 && wrote == bytes.len()
-    }
-
-    pub fn write_u64(&self, addr: u64, val: u64) -> bool {
-        self.write_bytes(addr, &val.to_le_bytes())
     }
 
     pub fn write_u32(&self, addr: u64, val: u32) -> bool {
@@ -648,168 +596,6 @@ fn send_mouse(sx: i32, sy: i32, flags: u32) {
 
 pub fn move_cursor_abs(sx: i32, sy: i32) {
     send_mouse(sx, sy, MOUSEEVENTF_MOVE);
-}
-
-pub fn left_click_abs(sx: i32, sy: i32) {
-    send_mouse(sx, sy, MOUSEEVENTF_MOVE);
-    thread::sleep(Duration::from_millis(28));
-    send_mouse(sx, sy, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTDOWN);
-    thread::sleep(Duration::from_millis(28));
-    send_mouse(sx, sy, MOUSEEVENTF_MOVE | MOUSEEVENTF_LEFTUP);
-    thread::sleep(Duration::from_millis(30));
-}
-
-pub fn right_click_abs(sx: i32, sy: i32) {
-    send_mouse(sx, sy, MOUSEEVENTF_MOVE);
-    thread::sleep(Duration::from_millis(65));
-    send_mouse(sx, sy, MOUSEEVENTF_MOVE | MOUSEEVENTF_RIGHTDOWN);
-    thread::sleep(Duration::from_millis(32));
-    send_mouse(sx, sy, MOUSEEVENTF_MOVE | MOUSEEVENTF_RIGHTUP);
-    thread::sleep(Duration::from_millis(40));
-}
-
-fn send_vk(vk: u16, flags: u32) {
-    let input = Input {
-        r#type: INPUT_KEYBOARD,
-        u: InputUnion {
-            ki: KeybdInput {
-                w_vk: vk,
-                w_scan: 0,
-                dw_flags: flags,
-                time: 0,
-                dw_extra_info: 0,
-            },
-        },
-    };
-    unsafe { SendInput(1, &input, size_of::<Input>() as i32) };
-}
-
-pub fn send_key_vk(vk: u16) {
-    send_vk(vk, 0);
-    thread::sleep(Duration::from_millis(22));
-    send_vk(vk, KEYEVENTF_KEYUP);
-    thread::sleep(Duration::from_millis(24));
-}
-
-pub fn send_ctrl_key(vk: u16) {
-    send_vk(VK_CONTROL, 0);
-    thread::sleep(Duration::from_millis(16));
-    send_vk(vk, 0);
-    thread::sleep(Duration::from_millis(22));
-    send_vk(vk, KEYEVENTF_KEYUP);
-    thread::sleep(Duration::from_millis(16));
-    send_vk(VK_CONTROL, KEYEVENTF_KEYUP);
-    thread::sleep(Duration::from_millis(24));
-}
-
-fn open_clipboard_retry() -> bool {
-    for _ in 0..6 {
-        if unsafe { OpenClipboard(null_mut()) } != 0 {
-            return true;
-        }
-        thread::sleep(Duration::from_millis(15));
-    }
-    false
-}
-
-/// 读取当前 Windows 剪贴板 Unicode 文本（无文本格式返回 None）。
-pub fn clipboard_get_text() -> Option<String> {
-    if unsafe { IsClipboardFormatAvailable(CF_UNICODETEXT) } == 0 {
-        return None;
-    }
-    if !open_clipboard_retry() {
-        return None;
-    }
-    let result = unsafe {
-        let h = GetClipboardData(CF_UNICODETEXT);
-        if h.is_null() {
-            None
-        } else {
-            let ptr = GlobalLock(h) as *const u16;
-            if ptr.is_null() {
-                None
-            } else {
-                let mut len = 0usize;
-                while len < 65_536 && *ptr.add(len) != 0 {
-                    len += 1;
-                }
-                let slice = std::slice::from_raw_parts(ptr, len);
-                let text = String::from_utf16_lossy(slice);
-                GlobalUnlock(h);
-                Some(text)
-            }
-        }
-    };
-    unsafe { CloseClipboard() };
-    result
-}
-
-/// 写入 UTF-16LE 文本到 Windows 剪贴板（绕过中英文输入法干扰，实现任意语种书签名一键粘贴）。
-pub fn clipboard_set_text(text: &str) -> bool {
-    let mut units: Vec<u16> = text.encode_utf16().collect();
-    units.push(0);
-    let bytes = units.len() * 2;
-    if !open_clipboard_retry() {
-        return false;
-    }
-    let ok = unsafe {
-        if EmptyClipboard() == 0 {
-            false
-        } else {
-            let h = GlobalAlloc(GMEM_MOVEABLE, bytes);
-            if h.is_null() {
-                false
-            } else {
-                let ptr = GlobalLock(h) as *mut u16;
-                if ptr.is_null() {
-                    GlobalFree(h);
-                    false
-                } else {
-                    std::ptr::copy_nonoverlapping(units.as_ptr(), ptr, units.len());
-                    GlobalUnlock(h);
-                    if SetClipboardData(CF_UNICODETEXT, h).is_null() {
-                        GlobalFree(h);
-                        false
-                    } else {
-                        true
-                    }
-                }
-            }
-        }
-    };
-    unsafe { CloseClipboard() };
-    ok
-}
-
-/// RAII 剪贴板保护：自动保存并在退出作用域时恢复用户原有剪贴板文本。
-pub struct ClipboardGuard {
-    prev: Option<String>,
-    modified: bool,
-}
-
-impl ClipboardGuard {
-    pub fn capture() -> Self {
-        Self {
-            prev: clipboard_get_text(),
-            modified: false,
-        }
-    }
-
-    pub fn set_text(&mut self, text: &str) -> bool {
-        self.modified = true;
-        clipboard_set_text(text)
-    }
-}
-
-impl Drop for ClipboardGuard {
-    fn drop(&mut self) {
-        if !self.modified {
-            return;
-        }
-        if let Some(ref prev) = self.prev {
-            let _ = clipboard_set_text(prev);
-        }
-    }
 }
 
 /// 将指针移至游戏视口安全点并发送单格滚轮事件，用于触发 PoE2 原生 `SetZoom -> PanMap -> StreamAroundCam`，

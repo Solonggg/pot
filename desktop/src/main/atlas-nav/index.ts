@@ -4,30 +4,23 @@
  *   - 计算连通分量区块聚类、BFS 最短步数路径、高价值藏身处与招募兵种匹配队列；
  *   - 管理贴合 PoE2 游戏窗口的透明置顶 HUD（?mode=atlas-hud）：
  *       * 仅在 PoE2 异界界面打开且处于前台时自动浮现，关闭异界或切窗自动隐藏，绝不遮挡刷图与其他应用；
- *       * 开启 HUD 自动拉起只读探针，绝不自动切换假演示数据（演示仅用于显式预览或 POT_SHOT 截图）；
+ *       * 开启 HUD 自动拉起只读探针，绝不自动切换假演示数据（演示仅用于 POT_SHOT 截图）；
  *       * Windows 边框高度 -1 DIP 规避 DWM 全屏透明黑屏，跨区拖拽跳转期间强制开启鼠标穿透。
- *   - 绑定全局热键（Alt+Shift+M 切换 HUD，Alt+Shift+[ / Alt+Shift+] 顺序跳转匹配点）。
+ *   - 绑定全局热键（Alt+Shift+M 切换 HUD，Alt+Shift+V 切换大地图，Alt+Shift+[ / Alt+Shift+] 顺序选择目标）。
  * author: wangjie
  */
 import { app, BrowserWindow, globalShortcut, ipcMain, net, screen } from 'electron'
 import { join } from 'path'
 import { IPC, type AtlasHudRegion } from '@shared/ipc'
 import {
-  ATLAS_BOOKMARK_LIMIT,
   buildAtlasMatches,
   buildDemoAtlasGraph,
-  buildInGameSearchTags,
   computeAtlasClusters,
   emptyAtlasGraph,
-  gridKey,
   indexAtlasCatalog,
   mergeAtlasGraph,
   normalizeAtlasNavConfig,
   resolveAtlasOrigin,
-  resolveSearchTagLang,
-  type AtlasBookmarkEntry,
-  type AtlasBookmarkState,
-  type AtlasBookmarkTarget,
   type AtlasCatalogIndex,
   type AtlasJumpRequest,
   type AtlasJumpState,
@@ -35,10 +28,10 @@ import {
   type AtlasNavConfig,
   type AtlasNavSnapshot,
   type AtlasNodeRecord,
-  type AtlasSearchMode,
   type AtlasViewport,
   type PersistedAtlasGraph
 } from '@shared/atlas-nav'
+import { keywordAreas, type AtlasMap } from '@shared/atlas-marks'
 import { ensureGameData } from '../gamedata'
 import { loadSettings, saveSettings } from '../settings/service'
 import { clearAtlasGraphCache, loadAtlasGraphCache, saveAtlasGraphCache } from './cache'
@@ -51,10 +44,10 @@ const EMPTY_CATALOG: AtlasNavCatalog = { troops: [], recruits: [], hideoutReward
 
 let hudWin: BrowserWindow | null = null
 let hudEnabled = false
-let hudFocused = false
 let hudReady = false
 let hideDebounceTimer: ReturnType<typeof setTimeout> | null = null
 let probe: AtlasProbeClient | null = null
+let maps: AtlasMap[] = []
 let catalog: AtlasNavCatalog = EMPTY_CATALOG
 let catalogIdx: AtlasCatalogIndex = indexAtlasCatalog(EMPTY_CATALOG)
 
@@ -82,7 +75,6 @@ let shotActive = false
 let demoNodes: AtlasNodeRecord[] = []
 let demoEdges: [string, string][] = []
 let demoViewport: AtlasViewport | null = null
-let demoBookmarks: AtlasBookmarkEntry[] = []
 
 let attached = false
 const visibility = new AtlasVisibility(() => {
@@ -97,42 +89,19 @@ let gameFocused = false
 let probeStatus = ''
 let probeError: string | null = null
 let liveViewport: AtlasViewport | null = null
-let liveBookmarks: AtlasBookmarkEntry[] = []
 let lastGameRect: { x: number; y: number; w: number; h: number } | null = null
 let lastAppliedOverlayBounds: { x: number; y: number; width: number; height: number } | null = null
 
 let jumpState: AtlasJumpState = 'idle'
 let jumpMessage: string | null = null
-let bookmarkState: AtlasBookmarkState = 'idle'
-let bookmarkMessage: string | null = null
-let searchQuery = ''
-let searchMode: AtlasSearchMode = 'all'
-let activeMatchIndex = 0
-let lastSnapshot: AtlasNavSnapshot | null = null
 let broadcastTimer: ReturnType<typeof setTimeout> | null = null
-let lastSearchTagsSig = ''
-
-function syncProbeSearchTags(force = false): void {
-  if (!probe?.running) return
-  if (catalog.troops.length === 0 && catalog.hideoutRewards.length === 0) return
-  const s = loadSettings()
-  const config = normalizeAtlasNavConfig(s.atlasNav)
-  if (config.jumpMode !== 'camera-write') return
-  const tagLang = resolveSearchTagLang(s.clientLang, s.displayLang)
-  const prices = buildDivinePriceLookup(false)
-  const tags = buildInGameSearchTags(catalog, config, prices, tagLang)
-  const sig = JSON.stringify(tags)
-  if (!force && sig === lastSearchTagsSig) return
-  lastSearchTagsSig = sig
-  probe.sendSearchTags(tags)
-}
-
-function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en'; league: string } {
+function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en'; league: string; keywords: string[] } {
   const s = loadSettings()
   const shotLang = process.env['POT_SHOT'] ? process.env['POT_SHOT_LANG'] : undefined
   const lang = shotLang === 'cn' || shotLang === 'tw' || shotLang === 'en' ? shotLang : s.displayLang
   return {
     config: normalizeAtlasNavConfig(s.atlasNav),
+    keywords: s.atlasMarks?.mapKeywords ?? [],
     league: s.defaultLeague?.trim() || 'Conquerors of Wraeclast',
     lang
   }
@@ -144,7 +113,6 @@ function ensureDemoData(): void {
   demoNodes = demo.nodes
   demoEdges = demo.edges
   demoViewport = demo.viewport
-  demoBookmarks = demo.bookmarks
 }
 
 /** 演示模式下移动虚拟视口并重新计算节点屏幕投影。 */
@@ -170,7 +138,7 @@ function moveDemoViewport(wx: number, wy: number): void {
 }
 
 function buildSnapshot(): AtlasNavSnapshot {
-  const { config, lang, league } = currentConfig()
+  const { config, lang, league, keywords } = currentConfig()
   const useDemo = demoMode
   if (useDemo) ensureDemoData()
 
@@ -182,7 +150,8 @@ function buildSnapshot(): AtlasNavSnapshot {
   const { clusters, clusterByNode } = computeAtlasClusters(nodes, edges, lang)
   // 不自动计算与绘制路径（尊重用户设置并大幅降低大图 CPU 占用）
   const emptyBfs = new Map<string, string>()
-  const { highValueHideouts, starredRecruits, searchMatches } = buildAtlasMatches({
+  const matches = buildAtlasMatches({
+    keywordAreas: keywordAreas(maps, keywords),
     nodes,
     clusters,
     clusterByNode,
@@ -190,17 +159,8 @@ function buildSnapshot(): AtlasNavSnapshot {
     catalogIndex: catalogIdx,
     prices,
     config,
-    query: searchQuery,
-    mode: searchMode,
     lang
   })
-
-  if (searchMatches.length === 0) {
-    activeMatchIndex = 0
-  } else if (activeMatchIndex >= searchMatches.length || activeMatchIndex < 0) {
-    activeMatchIndex = 0
-  }
-  const activeRoute: string[] = []
 
   const origin = resolveAtlasOrigin(nodes, lang)
   const snap: AtlasNavSnapshot = {
@@ -215,26 +175,15 @@ function buildSnapshot(): AtlasNavSnapshot {
     probeError: useDemo ? null : probeError,
     jumpState,
     jumpMessage,
-    bookmarks: useDemo ? demoBookmarks : liveBookmarks,
-    bookmarkLimit: ATLAS_BOOKMARK_LIMIT,
-    bookmarkState,
-    bookmarkMessage,
     origin,
     viewport,
     nodes,
     edges,
     clusters,
-    highValueHideouts,
-    starredRecruits,
-    searchQuery,
-    searchMode,
-    searchMatches,
-    activeMatchIndex,
-    activeRoute,
+    ...matches,
     config,
     lang
   }
-  lastSnapshot = snap
   return snap
 }
 
@@ -308,7 +257,7 @@ function syncHudWindowState(focusJustGained = false): void {
   }
 
   // 真实游戏叠加模式：仅当 PoE2 异界打开且游戏或本悬浮层处于前台时浮现，其余时刻完全隐藏
-  const focusedNow = gameFocused || hudFocused || hudWin.isFocused()
+  const focusedNow = gameFocused
   if (!attached || !visibility.open) {
     if (hideDebounceTimer) {
       clearTimeout(hideDebounceTimer)
@@ -318,12 +267,12 @@ function syncHudWindowState(focusJustGained = false): void {
     return
   }
   if (!focusedNow) {
-    // 切换焦点（在 PoE2 与 HUD 搜索框间点击）给 300ms 缓冲，避免瞬间闪烁隐藏
+    // 系统切换前台窗口时给 300ms 缓冲，避免瞬间闪烁隐藏
     if (!hideDebounceTimer && hudWin.isVisible()) {
       hideDebounceTimer = setTimeout(() => {
         hideDebounceTimer = null
         if (!hudWin || hudWin.isDestroyed() || demoMode) return
-        if (!gameFocused && !hudFocused && !hudWin.isFocused() && hudWin.isVisible()) {
+        if (!gameFocused && hudWin.isVisible()) {
           hudWin.hide()
         }
       }, 300)
@@ -354,11 +303,9 @@ function syncHudWindowState(focusJustGained = false): void {
     hudWin.setIgnoreMouseEvents(true, { forward: true })
     hudWin.setAlwaysOnTop(true, 'screen-saver', 1)
     hudWin.showInactive()
-    hudWin.moveTop()
   } else if (focusJustGained) {
     // 切回全屏/无边框 PoE2 时重申置顶层级，防止游戏窗口抢占 Z 序压住透明悬浮层
     hudWin.setAlwaysOnTop(true, 'screen-saver', 1)
-    hudWin.moveTop()
   }
 }
 
@@ -391,7 +338,6 @@ function ensureProbeClient(): AtlasProbeClient {
         if (!ev.atlasOpen || !attached) return
         retries = 0
         if (ev.viewport) liveViewport = ev.viewport
-        liveBookmarks = ev.bookmarks
         if (ev.viewport?.gameRect) lastGameRect = ev.viewport.gameRect
         if (ev.nodes.length > 0) {
           // 收到真实 PoE2 异界帧时自动退出非截图演示模式，立刻展示真实异界数据
@@ -405,12 +351,8 @@ function ensureProbeClient(): AtlasProbeClient {
       },
       onJump(ev) {
         jumpState = ev.state
+        visibility.jumping(ev.state === 'flying' || ev.state === 'centering')
         jumpMessage = ev.message
-        broadcastNow()
-      },
-      onBookmark(ev) {
-        bookmarkState = ev.state
-        bookmarkMessage = ev.message
         broadcastNow()
       },
       onExit(err) {
@@ -422,12 +364,6 @@ function ensureProbeClient(): AtlasProbeClient {
         }
         if (retries < 3) reconnectTimer = setTimeout(reconfigureAtlasNav, 1000 * 2 ** retries++)
         gameFocused = false
-        liveBookmarks = []
-        if (bookmarkState === 'running') {
-          bookmarkState = 'error'
-          bookmarkMessage = err ?? '探针进程已停止'
-        }
-        lastSearchTagsSig = ''
         probeError = err
         probeStatus = err ?? '探针已停止'
         syncHudWindowState()
@@ -441,25 +377,22 @@ function ensureProbeClient(): AtlasProbeClient {
 /** 按当前设置（或 HUD 启用状态）启停独立只读探针 Sidecar。 */
 export function reconfigureAtlasNav(): void {
   clearTimeout(reconnectTimer)
-  if (process.env['POT_SHOT']) return
+  if (process.env['POT_SHOT'] || process.platform !== 'win32') return
   const { config } = currentConfig()
   if (!config.probeEnabled && hudEnabled && !demoMode) closeAtlasHud()
   const wantProbe = config.probeEnabled
   if (wantProbe) {
     const client = ensureProbeClient()
-    const wasRunning = client.running
     const res = client.start(config.jumpMode === 'camera-write')
     if (!res.ok) {
       probeError = res.error ?? '探针启动失败'
       probeStatus = probeError
     } else {
       probeError = null
-      syncProbeSearchTags(!wasRunning)
     }
   } else {
     retries = 0
     probe?.stop()
-    lastSearchTagsSig = ''
     attached = false
     visibility.update(false, false)
     gameFocused = false
@@ -494,6 +427,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     height: bounds.height,
     show: false,
     frame: false,
+    focusable: false,
     transparent: !shotPath,
     backgroundColor: shotPath ? '#080A0F' : '#00000000',
     alwaysOnTop: !shotPath,
@@ -526,6 +460,30 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
       app.quit()
     })
   } else {
+    // 仅在浮窗可见时占用组合键，Esc 始终由游戏处理。
+    const registered: string[] = []
+    const bind = (key: string, run: () => void): void => {
+      const accelerator = 'Alt+Shift+' + key
+      if (globalShortcut.register(accelerator, () => {
+        if (gameFocused && !win.isDestroyed() && win.isVisible()) run()
+      })) registered.push(accelerator)
+    }
+    const release = (): void => {
+      for (const key of registered.splice(0)) globalShortcut.unregister(key)
+    }
+    win.on('show', () => {
+      if (registered.length) return
+      let lastZoom = 0
+      bind('V', () => {
+        const now = Date.now()
+        if (now - lastZoom > 400) win.webContents.send(IPC.atlasNavZoom)
+        lastZoom = now
+      })
+      bind('[', () => win.webContents.send(IPC.atlasNavStep, -1))
+      bind(']', () => win.webContents.send(IPC.atlasNavStep, 1))
+    })
+    win.on('hide', release)
+    win.on('closed', release)
     const markHudReady = (): void => {
       if (hudWin !== win || hudReady || win.isDestroyed()) return
       hudReady = true
@@ -536,21 +494,10 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     win.webContents.once('did-finish-load', markHudReady)
   }
 
-  win.on('focus', () => {
-    if (hudWin !== win) return
-    hudFocused = true
-    syncHudWindowState()
-  })
-  win.on('blur', () => {
-    if (hudWin !== win) return
-    hudFocused = false
-    syncHudWindowState()
-  })
   win.on('closed', () => {
     if (hudWin !== win) return
     hudWin = null
     hudEnabled = false
-    hudFocused = false
     hudReady = false
     lastAppliedOverlayBounds = null
     broadcastNow()
@@ -573,14 +520,11 @@ export function openAtlasHud(shotPath?: string): AtlasNavSnapshot {
     shotActive = true
     // 城堡截图使用当前配置目录的真实探索缓存，避免把官方编号标在演示地图上。
     demoMode = new URLSearchParams(process.env['POT_SHOT_ARGS']).get('navSeg') !== 'castles'
-    searchQuery = process.env['POT_SHOT_QUERY'] ?? (demoMode ? '咒逐者长斧手' : '')
-    searchMode = 'all'
-    activeMatchIndex = 0
   } else {
     // 真实开启 HUD 时自动打开并持久化只读探针，避免用户误踩未连接状态
     const cur = loadSettings()
     const nav = normalizeAtlasNavConfig(cur.atlasNav)
-    if (!nav.probeEnabled || !nav.restoreHud) {
+    if (!cur.atlasNav?.restoreHud || !cur.atlasNav.probeEnabled) {
       saveSettings({ ...cur, atlasNav: { ...nav, probeEnabled: true, restoreHud: true } })
     }
     if (demoMode) demoMode = false
@@ -603,7 +547,6 @@ export function closeAtlasHud(remember = true): AtlasNavSnapshot {
   hudEnabled = false
   if (hudWin && !hudWin.isDestroyed()) hudWin.close()
   hudWin = null
-  hudFocused = false
   hudReady = false
   return broadcastNow()
 }
@@ -614,8 +557,7 @@ export function toggleAtlasHud(): AtlasNavSnapshot {
 
 function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
   // 主窗和 HUD 可能在收到下一帧前先后发送点击。
-  if (jumpState === 'flying' || jumpState === 'centering' || bookmarkState === 'running') return buildSnapshot()
-  bookmarkMessage = null
+  if (jumpState === 'flying' || jumpState === 'centering') return buildSnapshot()
   const { config } = currentConfig()
   if (demoMode) {
     moveDemoViewport(req.worldX, req.worldY)
@@ -623,15 +565,14 @@ function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
     jumpMessage = req.label ? `已定位：${req.label}` : '已抵达目标区块'
     return broadcastNow()
   }
-  if (!probe?.running || !attached) {
+  if (!probe?.running || !attached || !visibility.open) {
     jumpState = 'error'
     jumpMessage = '未附着 Path of Exile 2 客户端，无法执行跳转'
     return broadcastNow()
   }
-  // 发起跨区块拖拽跳转前立刻开启鼠标穿透并主动释放 HUD 前台焦点，确保 PoE2 窗口可靠获得焦点并接收拖拽
+  // 发起跨区块拖拽跳转前立刻开启鼠标穿透，确保 PoE2 窗口可靠获得焦点并接收拖拽
   if (hudWin && !hudWin.isDestroyed()) {
     hudWin.setIgnoreMouseEvents(true, { forward: true })
-    if (hudWin.isFocused()) hudWin.blur()
   }
   const parsedKey = req.nodeKey ? req.nodeKey.split(',').map(Number) : null
   const gridPt =
@@ -640,79 +581,21 @@ function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
       : parsedKey && parsedKey.length === 2 && parsedKey.every(Number.isFinite)
         ? { x: parsedKey[0], y: parsedKey[1] }
         : undefined
+  visibility.jumping(true)
   jumpState = 'flying'
   jumpMessage = req.label ? `正在前往 ${req.label}…` : '正在跨区块跳转…'
-  probe.sendJump(config.jumpMode, req.worldX, req.worldY, gridPt)
+  const known = gridPt && graph.nodes[gridPt.x + ',' + gridPt.y]
+  probe.sendJump(config.jumpMode, req.worldX, req.worldY, gridPt, !!known && !known.loaded)
   return broadcastNow()
 }
 
-function executeBookmarkRequest(targets: AtlasBookmarkTarget[]): AtlasNavSnapshot {
-  const { config } = currentConfig()
-  const cleanTargets = Array.isArray(targets)
-    ? targets.filter((t) => Number.isFinite(t.worldX) && Number.isFinite(t.worldY) && Number.isFinite(t.gridX) && Number.isFinite(t.gridY))
-    : []
-  if (cleanTargets.length === 0) {
-    bookmarkState = 'done'
-    bookmarkMessage = '没有可加入书签的新目标'
-    return broadcastNow()
-  }
-  if (demoMode) {
-    ensureDemoData()
-    const existing = new Set(demoBookmarks.map((b) => b.nodeKey))
-    let added = 0
-    for (const t of cleanTargets) {
-      if (demoBookmarks.length >= ATLAS_BOOKMARK_LIMIT) break
-      const gx = Math.round(t.gridX)
-      const gy = Math.round(t.gridY)
-      const key = gridKey(gx, gy)
-      if (existing.has(key) || (gx === 8 && gy === 7)) continue
-      existing.add(key)
-      demoBookmarks = [...demoBookmarks, { gridX: gx, gridY: gy, nodeKey: key, label: t.label.slice(0, 22), icon: 0 }]
-      added++
-    }
-    bookmarkState = 'done'
-    bookmarkMessage = `已加入 ${added} 个书签（当前 ${demoBookmarks.length}/${ATLAS_BOOKMARK_LIMIT}）`
-    return broadcastNow()
-  }
-  if (!probe?.running || !attached) {
-    bookmarkState = 'error'
-    bookmarkMessage = '未附着 Path of Exile 2 客户端，无法自动加入书签'
-    return broadcastNow()
-  }
-  // 自动操作游戏书签弹窗期间强制鼠标穿透并交还前台焦点给 PoE2，按 Esc 可随时中止
-  if (hudWin && !hudWin.isDestroyed()) {
-    hudWin.setIgnoreMouseEvents(true, { forward: true })
-    if (hudWin.isFocused()) hudWin.blur()
-  }
-  bookmarkState = 'running'
-  bookmarkMessage = `正在自动加入 ${cleanTargets.length} 个书签（按 Esc 取消）…`
-  probe.sendBookmark(config.jumpMode, cleanTargets)
-  return broadcastNow()
-}
-
-function stepMatchAndMaybeJump(delta: 1 | -1, autoJump: boolean): AtlasNavSnapshot {
-  const snap = lastSnapshot ?? buildSnapshot()
-  const total = snap.searchMatches.length
-  if (total === 0) return snap
-  activeMatchIndex = (activeMatchIndex + delta + total) % total
-  const nextSnap = broadcastNow()
-  const target = nextSnap.searchMatches[activeMatchIndex]
-  if (autoJump && target) {
-    return executeJumpRequest({
-      worldX: target.worldX,
-      worldY: target.worldY,
-      nodeKey: target.nodeKey,
-      label: target.title
-    })
-  }
-  return nextSnap
-}
 
 /** 初始化目录、缓存、IPC 通道与全局热键。 */
 export function registerAtlasNavIpc(): void {
   graph = loadAtlasGraphCache(app.getPath('userData'))
   void ensureGameData()
     .then((gd) => {
+      maps = gd.atlasMarks.maps
       if (gd.atlasNav) {
         catalog = gd.atlasNav
         catalogIdx = indexAtlasCatalog(catalog)
@@ -720,7 +603,6 @@ export function registerAtlasNavIpc(): void {
           demoNodes = []
           ensureDemoData()
         }
-        syncProbeSearchTags(true)
         scheduleBroadcast(20)
       }
     })
@@ -730,7 +612,7 @@ export function registerAtlasNavIpc(): void {
   flushTimer = setInterval(flushGraphIfDirty, 2_000)
   flushTimer.unref()
 
-  if (!process.env['POT_SHOT'] && currentConfig().config.restoreHud) openAtlasHud()
+  if (process.platform === 'win32' && !process.env['POT_SHOT'] && currentConfig().config.restoreHud) openAtlasHud()
   else reconfigureAtlasNav()
 
   try {
@@ -740,13 +622,6 @@ export function registerAtlasNavIpc(): void {
       const repeated = now - lastToggle < 600
       lastToggle = now
       if (!repeated) toggleAtlasHud()
-    })
-    // 快捷键仅切换选中目标，绝不自动抢鼠标跳转；需用户手动点击「跳转」按钮才执行
-    globalShortcut.register('Alt+Shift+[', () => {
-      if (hudEnabled && hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(-1, false)
-    })
-    globalShortcut.register('Alt+Shift+]', () => {
-      if (hudEnabled && hudWin && !hudWin.isDestroyed()) stepMatchAndMaybeJump(1, false)
     })
   } catch {
     /* 忽略受限环境热键占用 */
@@ -758,18 +633,6 @@ export function registerAtlasNavIpc(): void {
   ipcMain.handle(IPC.atlasNavCloseHud, (): AtlasNavSnapshot => closeAtlasHud())
   ipcMain.handle(IPC.atlasNavToggleHud, (): AtlasNavSnapshot => toggleAtlasHud())
 
-  ipcMain.handle(IPC.atlasNavSetSearch, (_e, query: string, mode?: AtlasSearchMode): AtlasNavSnapshot => {
-    searchQuery = typeof query === 'string' ? query : ''
-    if (mode === 'all' || mode === 'recruit' || mode === 'hideout' || mode === 'map') {
-      searchMode = mode
-    }
-    activeMatchIndex = 0
-    return broadcastNow()
-  })
-
-  ipcMain.handle(IPC.atlasNavStepMatch, (_e, delta: 1 | -1, autoJump = false): AtlasNavSnapshot => {
-    return stepMatchAndMaybeJump(delta === -1 ? -1 : 1, !!autoJump)
-  })
 
   ipcMain.handle(IPC.atlasNavJump, (_e, req: AtlasJumpRequest): AtlasNavSnapshot => {
     return executeJumpRequest(req)
@@ -777,19 +640,9 @@ export function registerAtlasNavIpc(): void {
 
   ipcMain.handle(IPC.atlasNavAbortJump, (): AtlasNavSnapshot => {
     probe?.abortJump()
+    visibility.jumping(false)
     jumpState = 'aborted'
     jumpMessage = '已取消跳转'
-    return broadcastNow()
-  })
-
-  ipcMain.handle(IPC.atlasNavBookmark, (_e, targets: AtlasBookmarkTarget[]): AtlasNavSnapshot => {
-    return executeBookmarkRequest(targets)
-  })
-
-  ipcMain.handle(IPC.atlasNavAbortBookmark, (): AtlasNavSnapshot => {
-    probe?.abortBookmark()
-    bookmarkState = 'aborted'
-    bookmarkMessage = '已取消加书签'
     return broadcastNow()
   })
 
@@ -799,28 +652,14 @@ export function registerAtlasNavIpc(): void {
     return broadcastNow()
   })
 
-  ipcMain.handle(IPC.atlasNavSetDemoMode, (_e, enabled: boolean): AtlasNavSnapshot => {
-    demoMode = !!enabled
-    if (demoMode) {
-      demoNodes = []
-      ensureDemoData()
-    }
-    jumpState = 'idle'
-    jumpMessage = null
-    bookmarkState = 'idle'
-    bookmarkMessage = null
-    syncHudWindowState()
-    return broadcastNow()
-  })
-
   ipcMain.on(IPC.atlasNavSetInteractive, (event, interactive: boolean | AtlasHudRegion[]) => {
     if (!hudWin || hudWin.isDestroyed() || event.sender !== hudWin.webContents) return
     if (demoMode) {
       hudWin.setIgnoreMouseEvents(false)
       return
     }
-    // 跨区拖拽跳转或自动加书签进行中始终保持穿透，避免光标误触悬浮面板
-    if (jumpState === 'flying' || jumpState === 'centering' || bookmarkState === 'running') {
+    // 跨区拖拽跳转进行中始终保持穿透，避免光标误触悬浮面板
+    if (jumpState === 'flying' || jumpState === 'centering') {
       hudWin.setIgnoreMouseEvents(true, { forward: true })
       return
     }

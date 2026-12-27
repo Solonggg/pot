@@ -1,11 +1,11 @@
 /**
- * 异界地图重点标记：未完成时加光柱，地图名改为亮绿的「★地图名 备注」（提示框标题与放换界石窗口都显示）。
+ * 异界地图关键词标记：未完成时加光柱，地图名改为C 档橙色「★地图名」（提示框标题与放换界石窗口都显示）。
  * 调研：doc/research/game/atlas-map-beacon.md
  *
- * 光柱：按重点地图原来的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108，异界上被腐化区域里的节点用）各复制
+ * 光柱：按关键词地图原来的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108，异界上被腐化区域里的节点用）各复制
  * 一份，未完成各状态的 .ao 作为新文件加入：带标准硬币的图钉直接换成过滤器细光柱图钉（保留原硬币颜色），
  * 其余挂上只有光柱的模型 pot_marked_beam.ao。miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的
- * 图钉行（完成状态不动）；重点地图的 60、108 两列指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。
+ * 图钉行（完成状态不动）；关键词地图的 60、108 两列指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。
  * 异界塔本身未完成时就有光柱，不再处理。
  * 玩法区域（祭祀紫色区域、裂隙、深渊、迷雾、神庙）的节点由布局表 endgamemapatlas 逐格覆盖成所有地图共用的玩法图钉，
  * 不走地图自己的图钉；有光柱时把这些格子的覆盖图钉置空，节点退回地图自己的图钉（玩法主题图钉随之变成普通硬币）。
@@ -17,7 +17,7 @@
  * author: wangjie
  */
 import { FILTER_BEAM_MESH, beamRgb } from './filter-beam'
-import { DEFAULT_BEAM_COLORS, type MapMark } from '@shared/atlas-marks'
+import { filterBeamColor } from '@shared/atlas-marks'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import {
   appendRow,
@@ -34,7 +34,7 @@ import {
 } from '../l10n/datc64'
 import { assertDatTableCanary, schemaColOffset } from '../l10n/dat-schema'
 import { decodeUtf16, encodeUtf16Bom } from '../fx/transforms'
-import { MARK_RGB } from './marks-csd'
+import { TIER_STYLE } from '@shared/filter/model'
 import { EGM_AREA_OFFSET, WA_ID_COL, WA_NAME_COL } from './rumours'
 
 export const EGM_MAP_PIN = 60
@@ -258,21 +258,21 @@ function areaRows(waEn: DatTable, waIdCol: StringColumn): Map<string, number> {
   return out
 }
 
-/** endgamemaps 里重点地图的行号（按区域 Id）。 */
+/** endgamemaps 里关键词地图的行号（按区域 Id）。 */
 function markedEgmRows(
   egm: DatTable,
   waEn: DatTable,
-  maps: Record<string, MapMark>,
+  maps: ReadonlySet<string>,
   egmArea: number,
   waIdCol: StringColumn
-): Map<number, MapMark> {
+): Set<number> {
   const idByRow = new Map<number, string>()
   for (const [id, r] of areaRows(waEn, waIdCol)) idByRow.set(r, id)
-  const out = new Map<number, MapMark>()
+  const out = new Set<number>()
   for (let row = 0; row < egm.rowCount; row++) {
     const area = readForeignRowId(egm, row, egmArea)
     const id = area === null ? undefined : idByRow.get(area)
-    if (id && maps[id]) out.set(row, maps[id])
+    if (id && maps.has(id)) out.add(row)
   }
   return out
 }
@@ -282,7 +282,7 @@ export function beaconSourcePins(
   egmEn: Buffer,
   waEn: Buffer,
   pins: Buffer,
-  maps: Record<string, MapMark>,
+  maps: ReadonlySet<string>,
   schema?: DatSchemaFile | null
 ): number[] {
   const o = mapOffsets(schema)
@@ -295,8 +295,7 @@ export function beaconSourcePins(
     assertDatTableCanary('EndgameMapPins', p, schema)
   }
   const out = new Set<number>()
-  for (const [row, m] of markedEgmRows(egm, wa, maps, o.egmArea, o.waIdCol)) {
-    if (!m.beam) continue
+  for (const row of markedEgmRows(egm, wa, maps, o.egmArea, o.waIdCol)) {
     const main = readForeignRowId(egm, row, o.egmMapPin)
     if (main === null || main >= p.rowCount || PINS_WITH_BEACON.has(readCellString(p, main, o.pinIdCol))) continue
     for (const col of o.egmBeamCols) {
@@ -375,7 +374,7 @@ export function buildBeaconPins(
   sourcePins: number[],
   readAo: (path: string) => Buffer,
   schema?: DatSchemaFile | null,
-  color = DEFAULT_BEAM_COLORS.map
+  color = filterBeamColor('C')
 ): BeaconPins {
   const o = mapOffsets(schema)
   let p = parseDat(pins)
@@ -440,8 +439,8 @@ export function buildBeaconPins(
 }
 
 /** 地图名：★ + 地图名 + 备注，整段亮绿，如「★河畔 抓猿神」。 */
-export const markName = (name: string, note = ''): string =>
-  `<rgb(${MARK_RGB})>{★${[name, note.trim()].filter(Boolean).join(' ')}}`
+export const markName = (name: string): string =>
+  `<rgb(${TIER_STYLE.C.bg.slice(0, 3).join(',')})>{★${name}}`
 
 /**
  * 改写 endgamemaps：开光柱的地图把未完成图钉换成复制出的光柱图钉。
@@ -450,7 +449,7 @@ export const markName = (name: string, note = ''): string =>
 export function markEndgameMaps(
   egmBuf: Buffer,
   waEn: Buffer,
-  maps: Record<string, MapMark>,
+  maps: ReadonlySet<string>,
   pinRows: Map<number, number>,
   schema?: DatSchemaFile | null
 ): Buffer | null {
@@ -463,8 +462,7 @@ export function markEndgameMaps(
   }
   if (egm.rowLen < Math.max(...o.egmBeamCols) + 16) throw new Error('endgamemaps 行宽不足，列偏移可能已变')
   const edits: { row: number; colOffset: number; id: number }[] = []
-  for (const [row, m] of markedEgmRows(egm, wa, maps, o.egmArea, o.waIdCol)) {
-    if (!m.beam) continue
+  for (const row of markedEgmRows(egm, wa, maps, o.egmArea, o.waIdCol)) {
     for (const col of o.egmBeamCols) {
       const pin = readForeignRowId(egm, row, col)
       const marked = pin === null ? undefined : pinRows.get(pin)
@@ -474,11 +472,11 @@ export function markEndgameMaps(
   return edits.length ? rewriteForeignIds(egm, edits) : null
 }
 
-/** 改写客户端语言版 worldareas：重点地图名改为「★地图名 备注」，亮绿。 */
+/** 改写客户端语言版 worldareas：关键词地图名改为C 档橙色「★地图名」。 */
 export function markAreaNames(
   waLoc: Buffer,
   waEn: Buffer,
-  maps: Record<string, MapMark>,
+  maps: ReadonlySet<string>,
   schema?: DatSchemaFile | null
 ): Buffer | null {
   const o = mapOffsets(schema)
@@ -491,10 +489,10 @@ export function markAreaNames(
   if (waL.rowCount !== waE.rowCount) throw new Error('worldareas 语言表与英文表行数不一致')
   const rows = areaRows(waE, o.waIdCol)
   const edits: CellEdit[] = []
-  for (const id of Object.keys(maps)) {
+  for (const id of maps) {
     const r = rows.get(id)
     if (r === undefined) continue
-    edits.push({ row: r, col: o.waNameCol, newValue: markName(readCellString(waL, r, o.waNameCol), maps[id].note) })
+    edits.push({ row: r, col: o.waNameCol, newValue: markName(readCellString(waL, r, o.waNameCol)) })
   }
   return edits.length ? rewriteCells(waL, edits) : null
 }
