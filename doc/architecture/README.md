@@ -57,6 +57,8 @@ IPC 通道与 renderer 可见 API 的唯一类型来源是 `desktop/src/shared/i
 - 「全部招募点常亮」直接给全部未完成招募点加光柱，无需缓存。两种常亮模式都无需搜索。只有选择原有搜索模式才用 `◆` 标签筛选兵种，需要探针、镜头直跳与搜索光柱，切换兵种后重新搜索。`searchBeam` 也可独立控制一般搜索高亮。
 - 常驻图钉用外晕、彩色主体与亮芯三层锥形网格，搜索命中时用原生高亮底圈的粒子事件。默认藏身处、招募、重点地图、搜索分别取物品过滤器 `TIER_STYLE` 的 S 红、A 粉、B 紫、C 橙标签底色，保留自定义取色。游戏内 HUD 仅显示交互面板。小地图默认开启，`restoreHud` 记住玩家手动开启或关闭 HUD 的选择，退出 Pot 不重置。
 - `desktop/src/renderer/src/hud/AtlasHud.tsx` 将高价值藏身处统计与搜索结果放在同一跳转栏。跳转栏、小地图、放大地图各自记忆拖动位置。单击图标或空白网格通过 `atlasNav.jump` 移动镜头，添加书签需单独操作。
+- 「城堡」页和 HUD 共享 Pot 独立标记，支持按官方编号、领主和前线筛选。展开时小地图以蓝点标示艾兹麦城堡、金点标示前线，放大后显示编号。点击列表或地图只触发 `atlasNav.jump`，不写入游戏的 16 个书签位。
+- `desktop/src/main/atlas-nav/castles.ts` 在城堡页或异界 HUD 打开期间按联盟查询 [官方城堡接口](https://www.pathofexile.com/developer/docs/reference#endgamecastles)，成功结果缓存 5 分钟，失败时标明离线并保留上次数据。只选择官方归属为 `Ezomyte` 的未毁城堡，编号使用原始 `index`。按两轴 `floor(grid / 16)` 对应官方区块，仅匹配区块内唯一的 PvP 城堡。建筑样式与领主账号均不作为定位依据。
 - `desktop/src/main/atlas-nav/` 在跳转结束或重新聚焦时，通过 `setInteractive` 上报的面板范围与当前指针位置恢复鼠标交互。异界关闭信号持续 800 毫秒后隐藏浮层，期间收到开启帧则取消隐藏。断开游戏连接时立即隐藏。
 
 在 `desktop/` 运行 `npm run typecheck` 与 `npm test -- atlas`，用 `POT_SHOT` 核对导航页与 HUD。实机验证应覆盖搜索框为空时的目标与非目标据点、隐藏 HUD 后的名称与光柱、缩放与跨区定位、切换兵种重新应用，以及重开浮层的位置。

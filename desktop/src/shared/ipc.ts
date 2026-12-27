@@ -86,6 +86,7 @@ export const IPC = {
   workshopReadClipboard: 'workshop:readClipboard',
   workshopHudState: 'workshop:hudState',
   atlasNavStatus: 'atlasNav:status',
+  atlasNavSyncCastles: 'atlasNav:syncCastles',
   atlasNavOpenHud: 'atlasNav:openHud',
   atlasNavCloseHud: 'atlasNav:closeHud',
   atlasNavToggleHud: 'atlasNav:toggleHud',
@@ -352,6 +353,7 @@ export interface PotApi {
   /** 异界导航：全局小地图、跨区块跳转、招募兵种搜索与高价值藏身处 HUD */
   atlasNav: {
     status(): Promise<AtlasNavSnapshot>
+    syncCastles(): Promise<void>
     openHud(): Promise<AtlasNavSnapshot>
     closeHud(): Promise<AtlasNavSnapshot>
     toggleHud(): Promise<AtlasNavSnapshot>

@@ -39,11 +39,12 @@ import { useAppStore } from '../../store'
 import { Switch } from '../../components/Switch'
 import { Select } from '../../components/Select'
 import { AtlasMinimapCanvas } from '../../components/AtlasMinimapCanvas'
+import type { CastleMark } from '@shared/atlas-castles'
 import { TroopIdentity } from './TroopIdentity'
 import { tierVars } from '../filter/shared'
 
-export type AtlasNavSeg = 'hideout' | 'recruit' | 'minimap' | 'fallback'
-export const ATLAS_NAV_SEGS: readonly AtlasNavSeg[] = ['hideout', 'recruit', 'minimap', 'fallback']
+export type AtlasNavSeg = 'hideout' | 'recruit' | 'castles' | 'minimap' | 'fallback'
+export const ATLAS_NAV_SEGS: readonly AtlasNavSeg[] = ['hideout', 'recruit', 'castles', 'minimap', 'fallback']
 
 interface TroopGroup {
   baseId: string
@@ -142,7 +143,7 @@ export function AtlasNavPanel({
   snap,
   onSaveSettings
 }: {
-  seg: AtlasNavSeg
+  seg: Exclude<AtlasNavSeg, 'castles'>
   lang: DisplayLang
   settings: AppSettings
   snap: AtlasNavSnapshot
@@ -769,9 +770,10 @@ export function AtlasNavPanel({
 }
 
 export function AtlasNavSide({
-  snap
+  snap, castles
 }: {
   snap: AtlasNavSnapshot
+  castles?: CastleMark[]
 }): JSX.Element {
   const t = useT()
   const [query, setQuery] = useState(snap.searchQuery)
@@ -841,6 +843,7 @@ export function AtlasNavSide({
               starredRecruits={snap.starredRecruits}
               searchMatches={snap.searchMatches}
               bookmarks={snap.bookmarks}
+              castles={castles}
               activeMatchKey={activeMatch?.nodeKey ?? null}
               selectedPoint={selected}
               origin={snap.origin}
@@ -883,7 +886,7 @@ export function AtlasNavSide({
         )}
       </section>
 
-      <section className="regex-panel">
+      {!castles && <section className="regex-panel">
         <div className="atlas-panel-head">
           <h4>{t('atlasNav.side.quickJump')}</h4>
           <div className="an-head-tools">
@@ -1004,7 +1007,7 @@ export function AtlasNavSide({
           })}
           {previewList.length === 0 && <div className="mark-empty">{t('atlasNav.emptySearch')}</div>}
         </div>
-      </section>
+      </section>}
     </>
   )
 }

@@ -18,6 +18,8 @@ import {
 } from '@shared/atlas-nav'
 import { DraggableHudPanel } from './DraggableHudPanel'
 import { AtlasMinimapCanvas } from '../components/AtlasMinimapCanvas'
+import { AtlasCastles, useCastleFilter } from '../components/AtlasCastles'
+import { t } from '../i18n'
 
 const params = new URLSearchParams(window.location.search)
 const SHOT_MODE = params.get('shot') === '1'
@@ -238,7 +240,10 @@ export function AtlasHud(): JSX.Element {
   const [snap, setSnap] = useState<AtlasNavSnapshot | null>(null)
   const [query, setQuery] = useState('')
   const [fullscreenMap, setFullscreenMap] = useState(false)
-  const [list, setList] = useState<'search' | 'hideouts' | null>(SHOT_MODE ? 'search' : null)
+  const [list, setList] = useState<'search' | 'hideouts' | 'castles' | null>(
+    SHOT_MODE ? (params.get('navSeg') === 'castles' ? 'castles' : 'search') : null
+  )
+  const castleFilter = useCastleFilter(snap?.atlasOpen || SHOT_MODE ? snap : null)
   const [pinnedTarget, setPinnedTarget] = useState<AtlasJumpRequest | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const seenT0Ref = useRef<Set<string>>(new Set())
@@ -288,9 +293,9 @@ export function AtlasHud(): JSX.Element {
   const onManualJump = useCallback((req: AtlasJumpRequest): void => {
     if (busy) return
     setPinnedTarget(req)
-    setList(null)
+    setList((current) => fullscreenMap && current === 'castles' ? current : null)
     void window.pot?.atlasNav?.jump(req)
-  }, [busy])
+  }, [busy, fullscreenMap])
 
   const goHome = useCallback((): void => {
     if (!snap?.nodes.length) return
@@ -453,6 +458,7 @@ export function AtlasHud(): JSX.Element {
   const isOriginKey = (key?: string, gx?: number, gy?: number): boolean =>
     key === snap.origin.nodeKey || (gx === 8 && gy === 7)
   const showingHideouts = list === 'hideouts'
+  const showingCastles = list === 'castles'
   const results = showingHideouts ? snap.highValueHideouts : snap.searchMatches.slice(0, SHOT_MODE ? 4 : 6)
   const metrics = copy.clustersNodes(snap.clusters.length, snap.nodes.length)
   const pinnedBookmark = !!pinnedTarget?.nodeKey && bookmarkedKeys.has(pinnedTarget.nodeKey)
@@ -501,6 +507,7 @@ export function AtlasHud(): JSX.Element {
         starredRecruits={snap.starredRecruits}
         searchMatches={snap.searchMatches}
         bookmarks={snap.bookmarks}
+        castles={showingCastles ? castleFilter.rows : undefined}
         activeMatchKey={activeMatch?.nodeKey ?? null}
         selectedPoint={pinnedTarget}
         origin={snap.origin}
@@ -508,7 +515,7 @@ export function AtlasHud(): JSX.Element {
         showClusterLabels={fullscreenMap || snap.clusters.length <= 6}
         width={fullscreenMap ? Math.min(1040, Math.max(size.w - 140, Math.min(640, size.w - 34))) : miniW}
         height={fullscreenMap ? Math.min(640, Math.max(size.h - 160, Math.min(420, size.h - 100))) : miniH}
-        disabled={busy}
+        disabled={busy || (showingCastles && !snap.attached)}
         onSelect={onManualJump}
       />
     </DraggableHudPanel>
@@ -623,7 +630,7 @@ export function AtlasHud(): JSX.Element {
                 >
                   {copy.abort}
                 </button>
-              ) : (
+              ) : !showingCastles && (
                 <button
                   type="button"
                   className="ahud-act-btn secondary"
@@ -645,6 +652,16 @@ export function AtlasHud(): JSX.Element {
                 <i className={`ahud-dot ${snap.highValueHideouts[0]?.beamTier ?? 'map'}`} />
                 {copy.hideoutRadar} {snap.highValueHideouts.length}
               </button>
+              {snap.castles && snap.castles.status !== 'unsupported' && (
+                <button
+                  type="button"
+                  className={`ahud-qchip ahud-highlights${showingCastles ? ' active' : ''}`}
+                  aria-expanded={showingCastles}
+                  onClick={() => setList(showingCastles ? null : 'castles')}
+                >
+                  {t('atlasNav.seg.castles', lang)} {snap.castles.updatedAt ? snap.castles.marks.length : snap.castles.status === 'error' ? '!' : '…'}
+                </button>
+              )}
               {[copy.chipTroop, copy.chipMageblood, copy.chipHeadhunter, copy.chipDiv3].map((chip) => (
                 <button
                   key={chip}
@@ -686,7 +703,8 @@ export function AtlasHud(): JSX.Element {
               </button>
             </div>
 
-            {list && (showingHideouts || query.trim() || results.length > 0) && (
+            {showingCastles && snap.castles && <AtlasCastles snap={snap} filter={castleFilter} hud onJump={onManualJump} />}
+            {list && !showingCastles && (showingHideouts || query.trim() || results.length > 0) && (
               <div className="ahud-match-pop">
                 {results.length === 0 && (
                   <div className="ahud-empty">{showingHideouts ? copy.emptyHideouts : copy.emptyMatches}</div>

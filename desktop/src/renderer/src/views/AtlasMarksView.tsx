@@ -30,6 +30,7 @@ import {
 } from './atlas/AtlasNavPanel'
 import { ATLAS_TABS, type AtlasTab } from './atlas/shared'
 import { PageTabs } from '../components/PageTabs'
+import { AtlasCastles, useCastleFilter } from '../components/AtlasCastles'
 
 type ExpeditionSeg = 'tablet' | 'remnant' | 'stone' | 'rumour'
 const EXPEDITION_SEGS: readonly ExpeditionSeg[] = ['tablet', 'remnant', 'stone', 'rumour']
@@ -59,6 +60,8 @@ export function AtlasMarksView({
   const data = atlasMarksData
   const navConfig = useMemo(() => normalizeAtlasNavConfig(settings.atlasNav), [settings.atlasNav])
   const { snap: navSnap } = useAtlasNavState(navConfig, lang)
+  const showCastles = tab === 'nav' && navSeg === 'castles'
+  const castleFilter = useCastleFilter(showCastles ? navSnap : null)
   const config = useMemo(() => {
     const base = normalizeAtlasMarks(settings.atlasMarks)
     if (!demoStoneOn) return base
@@ -119,7 +122,9 @@ export function AtlasMarksView({
       <div className="atlas-layout">
         <div className="atlas-left">
           {tab === 'nav' ? (
-            <AtlasNavPanel seg={navSeg} lang={lang} settings={settings} snap={navSnap} onSaveSettings={onSaveSettings} />
+            navSeg === 'castles'
+              ? <AtlasCastles snap={navSnap} filter={castleFilter} onJump={(req) => void window.pot?.atlasNav?.jump(req)} />
+              : <AtlasNavPanel seg={navSeg} lang={lang} settings={settings} snap={navSnap} onSaveSettings={onSaveSettings} />
           ) : tab === 'maps' ? (
             <MapMarksPanel maps={data.maps} config={config} lang={lang} onChange={onChange} />
           ) : rumourPage ? (
@@ -134,7 +139,7 @@ export function AtlasMarksView({
         </div>
         <aside className="atlas-right">
           {tab === 'nav' ? (
-            <AtlasNavSide snap={navSnap} />
+            <AtlasNavSide snap={navSnap} castles={showCastles ? castleFilter.rows : undefined} />
           ) : tab === 'maps' ? (
             <MapPreview maps={data.maps} config={config} clientLang={settings.clientLang} />
           ) : rumourPage ? (

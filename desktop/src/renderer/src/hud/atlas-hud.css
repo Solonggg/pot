@@ -388,6 +388,16 @@ html.hud-root #root {
   border-color: rgba(56, 189, 248, 0.55);
 }
 
+.ahud-castle-tools { font-size: 12px; color: #f4e7c8; gap: 10px; }
+.ahud-castle-tools .ahud-row-sub { flex: none; }
+.ahud-castles { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); max-height: min(320px, 48vh); }
+.ahud-castles .ahud-match-row { min-width: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ahud-castles .ahud-row-sub { color: #cbd5e1; }
+.ahud-castles .ahud-frontline { color: #fcd34d; }
+.ahud-castles button:focus-visible { outline: 2px solid #e2b857; outline-offset: -2px; }
+.ahud-castles button:active:not(:disabled) { filter: brightness(.85); }
+.ahud-castles button:disabled { opacity: .55; cursor: not-allowed; }
+
 .ahud-row-title {
   overflow: hidden;
   text-overflow: ellipsis;

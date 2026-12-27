@@ -9,7 +9,7 @@
  *   - 绑定全局热键（Alt+Shift+M 切换 HUD，Alt+Shift+[ / Alt+Shift+] 顺序跳转匹配点）。
  * author: wangjie
  */
-import { app, BrowserWindow, globalShortcut, ipcMain, screen } from 'electron'
+import { app, BrowserWindow, globalShortcut, ipcMain, net, screen } from 'electron'
 import { join } from 'path'
 import { IPC, type AtlasHudRegion } from '@shared/ipc'
 import {
@@ -45,6 +45,7 @@ import { clearAtlasGraphCache, loadAtlasGraphCache, saveAtlasGraphCache } from '
 import { buildDivinePriceLookup } from './prices'
 import { AtlasProbeClient } from './probe'
 import { AtlasVisibility, cursorOverHud } from './visibility'
+import { CastleService } from './castles'
 
 const EMPTY_CATALOG: AtlasNavCatalog = { troops: [], recruits: [], hideoutRewards: [] }
 
@@ -56,6 +57,21 @@ let hideDebounceTimer: ReturnType<typeof setTimeout> | null = null
 let probe: AtlasProbeClient | null = null
 let catalog: AtlasNavCatalog = EMPTY_CATALOG
 let catalogIdx: AtlasCatalogIndex = indexAtlasCatalog(EMPTY_CATALOG)
+
+let castleService: CastleService | undefined
+function currentCastles(league: string): CastleService {
+  if (castleService?.league !== league) {
+    castleService = new CastleService(league, app.getPath('userData'), async (url) => {
+      const response = await net.fetch(url, {
+        credentials: 'omit', signal: AbortSignal.timeout(15_000),
+        headers: { 'User-Agent': `Pot/${app.getVersion()}`, Accept: 'application/json' }
+      })
+      if (!response.ok) throw new Error(`Castle API HTTP ${response.status}`)
+      return response.json()
+    }, () => scheduleBroadcast())
+  }
+  return castleService
+}
 
 let graph: PersistedAtlasGraph = emptyAtlasGraph()
 let graphDirty = false
@@ -111,12 +127,13 @@ function syncProbeSearchTags(force = false): void {
   probe.sendSearchTags(tags)
 }
 
-function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en' } {
+function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en'; league: string } {
   const s = loadSettings()
   const shotLang = process.env['POT_SHOT'] ? process.env['POT_SHOT_LANG'] : undefined
   const lang = shotLang === 'cn' || shotLang === 'tw' || shotLang === 'en' ? shotLang : s.displayLang
   return {
     config: normalizeAtlasNavConfig(s.atlasNav),
+    league: s.defaultLeague?.trim() || 'Conquerors of Wraeclast',
     lang
   }
 }
@@ -153,7 +170,7 @@ function moveDemoViewport(wx: number, wy: number): void {
 }
 
 function buildSnapshot(): AtlasNavSnapshot {
-  const { config, lang } = currentConfig()
+  const { config, lang, league } = currentConfig()
   const useDemo = demoMode
   if (useDemo) ensureDemoData()
 
@@ -187,6 +204,7 @@ function buildSnapshot(): AtlasNavSnapshot {
 
   const origin = resolveAtlasOrigin(nodes, lang)
   const snap: AtlasNavSnapshot = {
+    castles: useDemo ? undefined : currentCastles(league).snapshot(nodes, lang),
     hudOpen: hudEnabled,
     probeRunning: !!probe?.running,
     attached: useDemo ? true : attached,
@@ -539,7 +557,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
   })
 
   const shotLang = process.env['POT_SHOT_LANG'] || lang
-  const query = `?mode=atlas-hud&lang=${shotLang}${shotPath ? '&shot=1' : ''}`
+  const query = `?mode=atlas-hud&lang=${shotLang}${shotPath ? '&shot=1' + (process.env['POT_SHOT_ARGS'] ?? '') : ''}`
   if (process.env['ELECTRON_RENDERER_URL']) {
     void win.loadURL(process.env['ELECTRON_RENDERER_URL'] + query)
   } else {
@@ -553,8 +571,9 @@ export function openAtlasHud(shotPath?: string): AtlasNavSnapshot {
   hudEnabled = true
   if (shotPath) {
     shotActive = true
-    demoMode = true
-    searchQuery = process.env['POT_SHOT_QUERY'] ?? '咒逐者长斧手'
+    // 城堡截图使用当前配置目录的真实探索缓存，避免把官方编号标在演示地图上。
+    demoMode = new URLSearchParams(process.env['POT_SHOT_ARGS']).get('navSeg') !== 'castles'
+    searchQuery = process.env['POT_SHOT_QUERY'] ?? (demoMode ? '咒逐者长斧手' : '')
     searchMode = 'all'
     activeMatchIndex = 0
   } else {
@@ -734,6 +753,7 @@ export function registerAtlasNavIpc(): void {
   }
 
   ipcMain.handle(IPC.atlasNavStatus, (): AtlasNavSnapshot => buildSnapshot())
+  ipcMain.handle(IPC.atlasNavSyncCastles, () => demoMode ? undefined : currentCastles(currentConfig().league).sync())
   ipcMain.handle(IPC.atlasNavOpenHud, (): AtlasNavSnapshot => openAtlasHud())
   ipcMain.handle(IPC.atlasNavCloseHud, (): AtlasNavSnapshot => closeAtlasHud())
   ipcMain.handle(IPC.atlasNavToggleHud, (): AtlasNavSnapshot => toggleAtlasHud())

@@ -283,6 +283,7 @@ export interface AtlasOrigin {
 
 /** 主进程广播给桌面配置页和游戏内 HUD 的完整状态快照 */
 export interface AtlasNavSnapshot {
+  castles?: import('./atlas-castles').CastleDirectory
   hudOpen: boolean
   probeRunning: boolean
   attached: boolean

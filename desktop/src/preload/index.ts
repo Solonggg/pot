@@ -121,6 +121,7 @@ const api: PotApi = {
     }
   },
   atlasNav: {
+    syncCastles: () => ipcRenderer.invoke(IPC.atlasNavSyncCastles),
     status: () => ipcRenderer.invoke(IPC.atlasNavStatus),
     openHud: () => ipcRenderer.invoke(IPC.atlasNavOpenHud),
     closeHud: () => ipcRenderer.invoke(IPC.atlasNavCloseHud),

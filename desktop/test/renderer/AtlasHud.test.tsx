@@ -66,6 +66,49 @@ afterEach(() => {
 })
 
 describe('异界悬浮层', () => {
+  it('原生书签已满时仍可筛选和跳转超出上限的城堡，地图点击也保留编号', () => {
+    const target = { nodeKey: mark.key, gridX: mark.gridX, gridY: mark.gridY, worldX: mark.worldX, worldY: mark.worldY, label: '城堡#33' }
+    const marks = Array.from({ length: 34 }, (_, index) => ({
+      index, account: index === 33 ? 'Test#1234' : null, frontline: index === 33, target: index === 33 ? target : null
+    }))
+    const bookmarks = Array.from({ length: 16 }, (_, i) => ({ nodeKey: gridKey(i, i), gridX: i, gridY: i, label: 'old', icon: 0 }))
+    const state: AtlasNavSnapshot = { ...snapshot, bookmarks, castles: { league: 'test', status: 'ready', updatedAt: 1, marks } }
+    act(() => update(state))
+    const chip = screen.getByRole('button', { name: '城堡 34' })
+    fireEvent.click(chip)
+    expect(document.querySelectorAll('.ahud-castles button')).toHaveLength(34)
+    fireEvent.click(screen.getByRole('button', { name: '城堡#0' }))
+    expect(api.jump).not.toHaveBeenCalled()
+    fireEvent.change(screen.getByPlaceholderText('编号或领主'), { target: { value: 'test#' } })
+    expect(document.querySelectorAll('.ahud-castles button')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: '城堡#33' }))
+    expect(api.jump).toHaveBeenCalledWith(target)
+    expect(chip.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(chip)
+    fireEvent.change(screen.getByPlaceholderText('编号或领主'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: '前线 1' }))
+    expect(document.querySelectorAll('.ahud-castles button')).toHaveLength(1)
+    fireEvent.click(map(), { clientX: 40 + 1.5 * 202, clientY: 30 + 1.5 * 109 })
+    expect(api.jump).toHaveBeenNthCalledWith(2, target)
+    fireEvent.click(chip)
+    act(() => update({ ...state, jumpState: 'flying' }))
+    fireEvent.click(screen.getByRole('button', { name: '城堡#33' }))
+    expect(api.jump).toHaveBeenCalledTimes(2)
+    act(() => update(state))
+    fireEvent.click(screen.getByTitle('全屏小地图 (M)'))
+    const full = map()
+    const { left, top, width, height } = full.getBoundingClientRect()
+    const scale = Math.min((width - 54) / 5600, (height - 54) / 4200) / 1.16
+    const pos = { clientX: left + width / 2 + mark.worldX * scale, clientY: top + height / 2 }
+    fireEvent.mouseMove(full, pos)
+    expect(screen.getByText('城堡#33 · Test#1234')).toBeTruthy()
+    fireEvent.click(full, pos)
+    expect(api.jump).toHaveBeenNthCalledWith(3, target)
+    expect(chip.getAttribute('aria-expanded')).toBe('true')
+    expect(api.setSearch).not.toHaveBeenCalled()
+    expect(api.bookmark).not.toHaveBeenCalled()
+  })
+
   it('实机仅保留面板内的小地图，旧配置也不再绘制屏外箭头与标签', () => {
     const legacy = { ...snapshot.config, showOffscreenArrows: true }
     act(() => update({ ...snapshot, config: legacy }))

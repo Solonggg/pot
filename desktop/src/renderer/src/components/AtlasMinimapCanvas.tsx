@@ -6,6 +6,7 @@
  * author: wangjie
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CastleMark } from '@shared/atlas-castles'
 import {
   formatOriginCoord,
   gridKey,
@@ -135,6 +136,7 @@ export interface AtlasMinimapCanvasProps {
   starredRecruits: AtlasSearchMatch[]
   searchMatches: AtlasSearchMatch[]
   bookmarks?: AtlasBookmarkEntry[]
+  castles?: CastleMark[]
   activeMatchKey: string | null
   selectedPoint?: { worldX: number; worldY: number } | null
   /** 以高地神塔庇护所为 (0, 0) 的零点坐标锚点 */
@@ -156,6 +158,7 @@ export function AtlasMinimapCanvas({
   starredRecruits,
   searchMatches,
   bookmarks = [],
+  castles,
   activeMatchKey,
   selectedPoint,
   origin,
@@ -210,11 +213,12 @@ export function AtlasMinimapCanvas({
 
   const matchByKey = useMemo(() => {
     const m = new Map<string, AtlasSearchMatch>()
+    if (castles) return m
     for (const x of starredRecruits) m.set(x.nodeKey, x)
     for (const x of searchMatches) m.set(x.nodeKey, x)
     for (const x of highValueHideouts) m.set(x.nodeKey, x)
     return m
-  }, [highValueHideouts, starredRecruits, searchMatches])
+  }, [highValueHideouts, starredRecruits, searchMatches, castles])
 
   const toCanvas = (wx: number, wy: number): { x: number; y: number } => ({
     x: fit.offX + (wx - fit.minX) * fit.scale,
@@ -421,12 +425,14 @@ export function AtlasMinimapCanvas({
       }
     }
 
-    for (const m of starredRecruits) drawMarker(m)
-    for (const m of searchMatches) drawMarker(m)
-    for (const m of highValueHideouts) drawMarker(m)
+    if (!castles) {
+      for (const m of starredRecruits) drawMarker(m)
+      for (const m of searchMatches) drawMarker(m)
+      for (const m of highValueHideouts) drawMarker(m)
+    }
 
     // 已加入游戏原生书签的节点：叠画青绿外环以便一眼分辨
-    if (bookmarks.length > 0) {
+    if (!castles && bookmarks.length > 0) {
       const bmR = width > 500 ? 7.6 : 5.4
       ctx.save()
       ctx.strokeStyle = '#34d399'
@@ -472,10 +478,35 @@ export function AtlasMinimapCanvas({
       }
     }
 
+    // 城堡列表展开时显示独立标记，小图通过悬停查看编号，放大后直接标号。
+    if (castles?.length) {
+      ctx.save()
+      const big = width > 500
+      ctx.font = 'bold 10px monospace'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      for (const { target, frontline, index } of castles) {
+        if (!target) continue
+        const p = toCanvas(target.worldX, target.worldY)
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, big ? 9 : 3.5, 0, Math.PI * 2)
+        ctx.fillStyle = frontline ? '#fcd34d' : '#93c5fd'
+        ctx.fill()
+        ctx.strokeStyle = '#0c192d'
+        ctx.lineWidth = 1
+        ctx.stroke()
+        if (big) {
+          ctx.fillStyle = '#0c192d'
+          ctx.fillText(String(index), p.x, p.y)
+        }
+      }
+      ctx.restore()
+    }
+
     // 标出最近选中的目标
     const pinPt = selectedPoint
       ? toCanvas(selectedPoint.worldX, selectedPoint.worldY)
-      : activeMatchKey && nodeMap.get(activeMatchKey)
+      : !castles && activeMatchKey && nodeMap.get(activeMatchKey)
         ? toCanvas(nodeMap.get(activeMatchKey)!.worldX, nodeMap.get(activeMatchKey)!.worldY)
         : null
     if (pinPt) {
@@ -502,7 +533,7 @@ export function AtlasMinimapCanvas({
       ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y)
       ctx.restore()
     }
-  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, searchMatches, bookmarks, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
+  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, searchMatches, bookmarks, castles, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
 
   const hitTest = (clientX: number, clientY: number): { target: AtlasJumpRequest; tip: string } | null => {
     const canvas = canvasRef.current
@@ -516,6 +547,18 @@ export function AtlasMinimapCanvas({
 
     // 1. 吸附半径跟随实际图标，避免密集区跨过相邻节点。
     const big = width > 500
+    let castleHit: { target: AtlasJumpRequest; tip: string } | null = null
+    let closest = big ? 9.5 : 4
+    for (const { target, account } of castles ?? []) {
+      if (!target) continue
+      const p = toCanvas(target.worldX, target.worldY)
+      const d = Math.hypot(p.x - cx, p.y - cy)
+      if (d <= closest) {
+        closest = d
+        castleHit = { target, tip: [target.label, account].filter(Boolean).join(' · ') }
+      }
+    }
+    if (castleHit) return castleHit
     const home = toCanvas(resolvedOrigin.worldX, resolvedOrigin.worldY)
     const homeDistance = Math.hypot(home.x - cx, home.y - cy)
     let bestMatch: { m: AtlasSearchMatch; d: number } | null = null
