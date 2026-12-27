@@ -121,7 +121,8 @@ export function AtlasHud(): JSX.Element {
   const [snap, setSnap] = useState<AtlasNavSnapshot | null>(null)
   const [fullscreenMap, setFullscreenMap] = useState(false)
   const castleFilter = useCastleFilter(snap?.atlasOpen || SHOT_MODE ? snap : null)
-  const [pinnedTarget, setPinnedTarget] = useState<AtlasJumpRequest | null>(null)
+  const [selection, setSelection] = useState<{ target: AtlasJumpRequest; jumped: boolean } | null>(null)
+  const pinnedTarget = selection?.target
   const seenT0Ref = useRef<Set<string>>(new Set())
 
   useEffect(() => {
@@ -196,7 +197,7 @@ export function AtlasHud(): JSX.Element {
   const step = (delta: 1 | -1): void => {
     if (!targets.length) return
     const next = index < 0 && delta < 0 ? targets.length - 1 : (index + delta + targets.length) % targets.length
-    setPinnedTarget(targets[next])
+    setSelection({ target: targets[next], jumped: false })
     if (expanded) {
       setLimit((n) => Math.max(n, next + 1))
       requestAnimationFrame(() => listRef.current?.querySelector('.active')?.scrollIntoView?.({ block: 'nearest' }))
@@ -206,14 +207,14 @@ export function AtlasHud(): JSX.Element {
   stepRef.current = step
   useEffect(() => window.pot?.atlasNav?.onStep?.((delta) => stepRef.current(delta)), [])
   useEffect(() => window.pot?.atlasNav?.onZoom?.(() => setFullscreenMap((v) => !v)), [])
-  useEffect(() => {
-    setPinnedTarget(null)
+  useLayoutEffect(() => {
+    setSelection(null)
     setLimit(36)
     if (listRef.current) listRef.current.scrollTop = 0
   }, [tab, priority, castleFilter.front])
   const onManualJump = (req: AtlasJumpRequest): void => {
     if (busy || !snap?.attached || !snap.atlasOpen) return
-    setPinnedTarget(req)
+    setSelection({ target: req, jumped: true })
     void window.pot?.atlasNav?.jump(req)
   }
   const goHome = (): void => {
@@ -278,6 +279,8 @@ export function AtlasHud(): JSX.Element {
   const miniW = Math.min(size.w - 34, Math.round(320 * (snap.config.minimapScale || 1)))
   const miniH = Math.min(size.h - 134, Math.round(218 * (snap.config.minimapScale || 1)))
   const showingCastles = tab === 'castles'
+  // 探针快照会重复携带上一次结果，切页或选择其他目标后不再显示旧错误。
+  const jumpError = selection?.jumped && snap.jumpState === 'error' ? snap.jumpMessage : null
   const totals = { all: all.length,
     hideout: snap.hideouts.length, recruit: snap.recruits.length, castles: snap.castles?.marks.length ?? 0 }
   const metrics = t('atlasNav.metric.nodes', lang, { n: snap.nodes.length })
@@ -333,8 +336,8 @@ export function AtlasHud(): JSX.Element {
             aria-pressed={priority} onClick={() => prioritize(!priority)}>
             {tab === 'recruit' ? copy.starred + ' ' + snap.starredRecruits.length : copy.high + ' ' + snap.highValueHideouts.length}
           </button>}
-          <span className={`ahud-jump-msg${snap.jumpState === 'error' ? ' err' : ''}`}>
-            {snap.jumpState === 'error' ? snap.jumpMessage : target?.label || copy.empty}
+          <span className={`ahud-jump-msg${jumpError ? ' err' : ''}`}>
+            {jumpError || target?.label || copy.empty}
           </span>
           <div className="ahud-step-group">
             <button className="ahud-step-btn" disabled={!targets.length} aria-label={t('atlasNav.step.prev', lang)} onClick={() => step(-1)}>‹</button>

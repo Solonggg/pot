@@ -126,6 +126,23 @@ describe('异界悬浮层', () => {
     expect(api.jump).toHaveBeenLastCalledWith(expect.objectContaining({ nodeKey: mark.key }))
   })
 
+  it.each([
+    ['tab', '招募前哨 1'],
+    ['button', '下一个']
+  ])('跳转失败后点击 %s「%s」，后续快照不再显示上个目标的错误', (role, name) => {
+    fireEvent.click(screen.getByRole('button', { name: '跳转' }))
+    expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ nodeKey: mark.key }))
+    const error = { jumpState: 'error', jumpMessage: '已定位，游戏尚未加载目标区块' } as const
+    act(() => progress({ jumpState: 'flying', jumpMessage: '定位中' }))
+    act(() => progress(error))
+    expect(document.querySelector('.ahud-jump-msg.err')?.textContent).toBe(error.jumpMessage)
+    fireEvent.click(screen.getByRole(role, { name }))
+    expect(document.querySelector('.ahud-jump-msg')?.textContent).toBe('拖网者')
+    act(() => update({ ...snapshot, ...error }))
+    expect(document.querySelector('.ahud-jump-msg')?.textContent).toBe('拖网者')
+    expect(document.querySelector('.ahud-jump-msg.err')).toBeNull()
+  })
+
   it('可筛选和跳转全部城堡，地图点击也保留编号', () => {
     const target = { nodeKey: mark.key, gridX: mark.gridX, gridY: mark.gridY, worldX: mark.worldX, worldY: mark.worldY, label: '城堡#33' }
     const marks = Array.from({ length: 34 }, (_, index) => ({

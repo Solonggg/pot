@@ -29,6 +29,7 @@ export interface ProbeStatusEvent {
   pid: number
   atlasOpen: boolean
   gameFocused: boolean
+  hudFocused: boolean
   gameRect: { x: number; y: number; w: number; h: number } | null
   message: string
 }
@@ -83,6 +84,7 @@ function parseRect(raw: unknown): { x: number; y: number; w: number; h: number }
 export class AtlasProbeClient {
   private child: ChildProcessWithoutNullStreams | null = null
   private buf = ''
+  private hudHandle = '0'
 
   constructor(private readonly cb: AtlasProbeCallbacks) {}
 
@@ -145,6 +147,7 @@ export class AtlasProbeClient {
     })
 
     this.sendConfig(280, allowWrite)
+    if (this.hudHandle !== '0') this.send({ cmd: 'hud', handle: this.hudHandle, pid: process.pid })
     return { ok: true }
   }
 
@@ -164,6 +167,12 @@ export class AtlasProbeClient {
         /* ignore */
       }
     }, 300).unref()
+  }
+
+  setHudHandle(handle: Buffer | null): void {
+    this.hudHandle = !handle ? '0' : handle.length === 8
+      ? handle.readBigUInt64LE().toString() : handle.readUInt32LE().toString()
+    this.send({ cmd: 'hud', handle: this.hudHandle, pid: process.pid })
   }
 
   sendConfig(pollMs: number, allowWrite: boolean): void {
@@ -208,6 +217,7 @@ export class AtlasProbeClient {
         pid: Number(obj.pid) || 0,
         atlasOpen: !!obj.atlasOpen,
         gameFocused: !!obj.gameFocused,
+        hudFocused: !!obj.hudFocused,
         gameRect: parseRect(obj.gameRect),
         message: typeof obj.message === 'string' ? obj.message : ''
       })

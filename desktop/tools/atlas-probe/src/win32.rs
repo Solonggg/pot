@@ -498,7 +498,26 @@ pub fn find_game_window(pid: u32) -> Option<(Hwnd, ClientRectScreen)> {
     Some((ctx.best_hwnd, ctx.best_rect?))
 }
 
+pub fn is_foreground_hud((handle, owner): (usize, u32)) -> bool {
+    let hud = handle as Hwnd;
+    if owner == 0 || !is_window_foreground(hud) {
+        return false;
+    }
+    let mut pid = 0;
+    unsafe {
+        GetWindowThreadProcessId(hud, &mut pid) != 0 && pid == owner && IsWindowVisible(hud) != 0
+    }
+}
+
+pub fn return_hud_focus(game: Hwnd, hud: (usize, u32)) {
+    focus_if_current(game, Some(hud));
+}
+
 pub fn focus_window(hwnd: Hwnd) {
+    focus_if_current(hwnd, None);
+}
+
+fn focus_if_current(hwnd: Hwnd, hud: Option<(usize, u32)>) {
     if hwnd.is_null() {
         return;
     }
@@ -507,6 +526,11 @@ pub fn focus_window(hwnd: Hwnd) {
             return;
         }
         let fg = GetForegroundWindow();
+        if let Some(expected) = hud {
+            if fg as usize != expected.0 || !is_foreground_hud(expected) {
+                return;
+            }
+        }
         let cur_tid = GetCurrentThreadId();
         let fg_tid = if !fg.is_null() {
             GetWindowThreadProcessId(fg, null_mut())
@@ -516,8 +540,18 @@ pub fn focus_window(hwnd: Hwnd) {
         let target_tid = GetWindowThreadProcessId(hwnd, null_mut());
         let attached_fg = fg_tid != 0 && fg_tid != cur_tid && AttachThreadInput(cur_tid, fg_tid, 1) != 0;
         let attached_tgt = target_tid != 0 && target_tid != cur_tid && AttachThreadInput(cur_tid, target_tid, 1) != 0;
-        BringWindowToTop(hwnd);
-        SetForegroundWindow(hwnd);
+        // 归还焦点时再检查一次。切换到 Pot 主窗或任一其他应用时不激活游戏。
+        if let Some(expected) = hud {
+            if is_foreground_hud(expected) && !is_left_mouse_down() {
+                BringWindowToTop(hwnd);
+                if is_foreground_hud(expected) {
+                    SetForegroundWindow(hwnd);
+                }
+            }
+        } else {
+            BringWindowToTop(hwnd);
+            SetForegroundWindow(hwnd);
+        }
         if attached_tgt {
             AttachThreadInput(cur_tid, target_tid, 0);
         }

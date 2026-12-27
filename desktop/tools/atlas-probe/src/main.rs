@@ -22,6 +22,7 @@ use json::{
 
 enum ProbeCmd {
     Ping,
+    Hud { handle: usize, pid: u32 },
     Config { poll_ms: u64, allow_write: bool },
     Jump { mode: String, world_x: f32, world_y: f32, grid_x: Option<i32>, grid_y: Option<i32>, cached: bool },
     AbortJump,
@@ -50,6 +51,11 @@ fn main() {
             match parse_str_field(trimmed, "cmd").as_deref() {
                 Some("ping") => {
                     let _ = tx.send(ProbeCmd::Ping);
+                }
+                Some("hud") => {
+                    let handle = parse_str_field(trimmed, "handle").and_then(|s| s.parse().ok()).unwrap_or(0);
+                    let pid = parse_f64_field(trimmed, "pid").unwrap_or(0.0) as u32;
+                    let _ = tx.send(ProbeCmd::Hud { handle, pid });
                 }
                 Some("config") => {
                     let poll_ms = parse_f64_field(trimmed, "pollMs").unwrap_or(280.0).clamp(120.0, 2000.0) as u64;
@@ -98,6 +104,20 @@ fn main() {
     run_windows_loop(rx, abort_jump);
 }
 
+// 只在实际拿到前台且已经松手时尝试一次，不在后台持续请求焦点。
+#[cfg(any(windows, test))]
+fn should_return_focus(hud_active: bool, pressed: bool, tried: bool) -> bool {
+    hud_active && !pressed && !tried
+}
+
+#[test]
+fn hud_restores_only_after_release_and_never_from_other_apps() {
+    assert!(should_return_focus(true, false, false));
+    assert!(!should_return_focus(true, true, false));
+    assert!(!should_return_focus(true, false, true));
+    assert!(!should_return_focus(false, false, false));
+}
+
 #[cfg(windows)]
 fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
     use jumper::{execute_jump, JumpRequest};
@@ -111,6 +131,8 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
     let mut proc_mem: Option<ProcessMem> = None;
     let mut scanner = AtlasScanner::new();
     let mut last_status_sig = String::new();
+    let mut hud = (0usize, 0u32);
+    let mut tried_hud_restore = false;
 
     emit_line(r#"{"type":"ready","version":"1.0.0"}"#);
 
@@ -119,6 +141,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         while let Ok(cmd) = rx.try_recv() {
             match cmd {
                 ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
+                ProbeCmd::Hud { handle, pid } => hud = (handle, pid),
                 ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
                     poll_ms = p;
                     if aw != allow_write {
@@ -150,7 +173,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                 scanner.reset();
                 proc_mem = ProcessMem::open(pid, allow_write);
                 if proc_mem.is_none() {
-                    emit_status(&mut last_status_sig, false, pid, false, false, None, "无法打开游戏进程（若游戏以管理员运行，请同样以管理员启动 Pot）");
+                    emit_status(&mut last_status_sig, false, pid, false, false, false, None, "无法打开游戏进程（若游戏以管理员运行，请同样以管理员启动 Pot）");
                     thread::sleep(Duration::from_millis(1200));
                     continue;
                 }
@@ -160,7 +183,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                     proc_mem = None;
                     scanner.reset();
                 }
-                emit_status(&mut last_status_sig, false, 0, false, false, None, "等待 Path of Exile 2 客户端启动");
+                emit_status(&mut last_status_sig, false, 0, false, false, false, None, "等待 Path of Exile 2 客户端启动");
                 thread::sleep(Duration::from_millis(1200));
                 continue;
             }
@@ -170,7 +193,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         let (hwnd, rect) = match find_game_window(mem.pid) {
             Some(v) => v,
             None => {
-                emit_status(&mut last_status_sig, true, mem.pid, false, false, None, "未找到可见的游戏窗口");
+                emit_status(&mut last_status_sig, true, mem.pid, false, false, false, None, "未找到可见的游戏窗口");
                 thread::sleep(Duration::from_millis(800));
                 continue;
             }
@@ -189,13 +212,22 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         }
 
         let frame = scanner.scan(mem, rect);
+        // 非激活窗口也可能被辅助工具显式置前。拖动时保留捕获，松开后只归还一次焦点。
+        let hud_active = frame.atlas_open && win32::is_foreground_hud(hud);
+        let pressed = hud_active && win32::is_left_mouse_down();
+        if should_return_focus(hud_active, pressed, tried_hud_restore) {
+            win32::return_hud_focus(hwnd, hud);
+        }
         let game_focused = is_window_foreground(hwnd);
+        let hud_focused = hud_active && !game_focused && win32::is_foreground_hud(hud);
+        tried_hud_restore = hud_focused && !pressed;
         emit_status(
             &mut last_status_sig,
             true,
             mem.pid,
             frame.atlas_open,
             game_focused,
+            hud_focused,
             Some([rect.x, rect.y, rect.w, rect.h]),
             &scanner.last_status,
         );
@@ -205,6 +237,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
             if let Ok(cmd) = rx.recv_timeout(Duration::from_millis(poll_ms)) {
                 match cmd {
                     ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
+                    ProbeCmd::Hud { handle, pid } => hud = (handle, pid),
                     ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
                         poll_ms = p;
                         if aw != allow_write {
@@ -237,6 +270,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
             let _ = rx.recv_timeout(Duration::from_millis(poll_ms.max(450))).map(|cmd| {
                 match cmd {
                     ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
+                    ProbeCmd::Hud { handle, pid } => hud = (handle, pid),
                     ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
                         poll_ms = p;
                         if aw != allow_write {
@@ -262,6 +296,7 @@ fn emit_status(
     pid: u32,
     atlas_open: bool,
     game_focused: bool,
+    hud_focused: bool,
     rect: Option<[i32; 4]>,
     msg: &str,
 ) {
@@ -270,11 +305,12 @@ fn emit_status(
         None => "null".to_string(),
     };
     let line = format!(
-        r#"{{"type":"status","attached":{},"pid":{},"atlasOpen":{},"gameFocused":{},"gameRect":{},"message":{}}}"#,
+        r#"{{"type":"status","attached":{},"pid":{},"atlasOpen":{},"gameFocused":{},"hudFocused":{},"gameRect":{},"message":{}}}"#,
         attached,
         pid,
         atlas_open,
         game_focused,
+        hud_focused,
         rect_json,
         json_str(msg)
     );

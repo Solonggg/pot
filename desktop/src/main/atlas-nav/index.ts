@@ -89,6 +89,7 @@ const visibility = new AtlasVisibility(() => {
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 let retries = 0
 let gameFocused = false
+let hudFocused = false
 let probeStatus = ''
 let probeError: string | null = null
 let liveViewport: AtlasViewport | null = null
@@ -274,7 +275,7 @@ function syncHudWindowState(focusJustGained = false): void {
   }
 
   // 真实游戏叠加模式：仅当 PoE2 异界打开且游戏或本悬浮层处于前台时浮现，其余时刻完全隐藏
-  const focusedNow = gameFocused
+  const focusedNow = gameFocused || hudFocused
   if (!attached || !visibility.open) {
     if (hideDebounceTimer) {
       clearTimeout(hideDebounceTimer)
@@ -289,7 +290,7 @@ function syncHudWindowState(focusJustGained = false): void {
       hideDebounceTimer = setTimeout(() => {
         hideDebounceTimer = null
         if (!hudWin || hudWin.isDestroyed() || demoMode) return
-        if (!gameFocused && hudWin.isVisible()) {
+        if (!gameFocused && !hudFocused && hudWin.isVisible()) {
           hudWin.hide()
         }
       }, 300)
@@ -345,6 +346,7 @@ function ensureProbeClient(): AtlasProbeClient {
         if (jumpMode && (!attached || !ev.gameRect)) setJumpState('error', ev.message)
         visibility.update(attached, ev.atlasOpen)
         gameFocused = ev.gameFocused
+        hudFocused = ev.hudFocused
         probeStatus = ev.message
         if (ev.gameRect) lastGameRect = ev.gameRect
         if (ev.attached) probeError = null
@@ -377,6 +379,7 @@ function ensureProbeClient(): AtlasProbeClient {
         if (jumpMode) setJumpState('error', err ?? '探针进程已停止')
         if (retries < 3) reconnectTimer = setTimeout(reconfigureAtlasNav, 1000 * 2 ** retries++)
         gameFocused = false
+        hudFocused = false
         probeError = err
         probeStatus = err ?? '探针已停止'
         syncHudWindowState()
@@ -410,6 +413,7 @@ export function reconfigureAtlasNav(): void {
     attached = false
     visibility.update(false, false)
     gameFocused = false
+    hudFocused = false
     probeStatus = '探针未开启'
     probeError = null
   }
@@ -478,11 +482,21 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     hudInput = input
     input.setJump(jumpMode)
     const refresh = (): void => input.refresh()
-    win.on('show', refresh)
+    win.on('show', () => {
+      probe?.setHudHandle(win.getNativeWindowHandle())
+      refresh()
+    })
+    const clearHandle = (): void => {
+      if (hudInput !== input) return
+      hudFocused = false
+      probe?.setHudHandle(null)
+    }
+    win.on('hide', clearHandle)
     win.on('resize', refresh)
     screen.on('display-metrics-changed', refresh)
     win.once('closed', () => {
       screen.off('display-metrics-changed', refresh)
+      clearHandle()
       if (hudInput === input) hudInput = null
     })
     // 仅在浮窗可见时占用组合键，Esc 始终由游戏处理。
