@@ -27,13 +27,12 @@ function loadPosition(key: string): Position | null {
   return null
 }
 
-/** 只移动卡片。整个透明窗口仍与游戏对齐，拖动期间捕获指针，松手后恢复穿透。 */
+/** 只移动卡片。整个透明窗口仍与游戏对齐，拖动期间捕获指针，面板边界随位置同步更新。 */
 export function DraggableHudPanel({ panel, className, label, children }: PanelProps): JSX.Element {
   const key = 'pot.atlas.hud.' + panel
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
   const position = useRef<Position | null>(null)
-  const interactive = (active: boolean): void => window.pot?.atlasNav?.setInteractive(active || panel === 'full')
   const place = (point: Position | null): void => {
     const el = ref.current
     if (!el) return
@@ -55,8 +54,16 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
       else localStorage.removeItem(key)
     } catch { /* 本次会话仍可移动 */ }
   }
+  const stopDrag = (id?: number): void => {
+    if (!drag.current || (id !== undefined && drag.current.id !== id)) return
+    drag.current = null
+    ref.current?.removeAttribute('data-dragging')
+    save()
+  }
   useLayoutEffect(() => {
     place(loadPosition(key))
+    const onVisibility = (): void => { if (document.hidden) stopDrag() }
+    document.addEventListener('visibilitychange', onVisibility)
     const fit = (): void => place(position.current)
     const observer = new ResizeObserver(fit)
     observer.observe(ref.current!)
@@ -64,7 +71,8 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
     return () => {
       observer.disconnect()
       window.removeEventListener('resize', fit)
-      drag.current = null
+      document.removeEventListener('visibilitychange', onVisibility)
+      stopDrag()
     }
   }, [key])
 
@@ -77,8 +85,6 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
         parent?.querySelector('.ahud-front')?.classList.remove('ahud-front')
         e.currentTarget.classList.add('ahud-front')
       }}
-      onMouseEnter={() => interactive(true)}
-      onMouseLeave={() => { if (!drag.current) interactive(false) }}
     >
       <button
         className="ahud-grip"
@@ -89,20 +95,18 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
           if (e.button !== 0 || drag.current) return
           const { left, top } = ref.current!.getBoundingClientRect()
           e.currentTarget.setPointerCapture(e.pointerId)
+          ref.current!.dataset.dragging = 'true'
           drag.current = { id: e.pointerId, x: e.clientX - left, y: e.clientY - top }
-          interactive(true)
         }}
         onPointerMove={(e) => {
           const d = drag.current
           if (d?.id !== e.pointerId) return
+          if (!(e.buttons & 1)) return stopDrag(e.pointerId)
           place(clamp(ref.current!, { left: e.clientX - d.x, top: e.clientY - d.y }))
         }}
-        onLostPointerCapture={(e) => {
-          if (drag.current?.id !== e.pointerId) return
-          drag.current = null
-          save()
-          interactive(!!document.elementFromPoint(e.clientX, e.clientY)?.closest('.ahud-panel,.ahud-fs-backdrop'))
-        }}
+        onLostPointerCapture={(e) => stopDrag(e.pointerId)}
+        onPointerUp={(e) => stopDrag(e.pointerId)}
+        onPointerCancel={(e) => stopDrag(e.pointerId)}
         onDoubleClick={() => { place(null); save() }}
         onKeyDown={(e) => {
           const step = e.shiftKey ? 1 : 10

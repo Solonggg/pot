@@ -3,8 +3,8 @@
  * 调研：doc/research/game/atlas-map-beacon.md
  *
  * 光柱：按关键词地图原来的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108，异界上被腐化区域里的节点用）各复制
- * 一份，未完成各状态的 .ao 作为新文件加入：带标准硬币的图钉直接换成过滤器细光柱图钉（保留原硬币颜色），
- * 其余挂上只有光柱的模型 pot_marked_beam.ao。miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的
+ * 一份，未完成各状态的 .ao 保留原图钉模型和材质，挂上只有光柱的模型 pot_marked_beam.ao。
+ * miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的
  * 图钉行（完成状态不动）；关键词地图的 60、108 两列指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。
  * 异界塔本身未完成时就有光柱，不再处理。
  * 玩法区域（祭祀紫色区域、裂隙、深渊、迷雾、神庙）的节点由布局表 endgamemapatlas 逐格覆盖成所有地图共用的玩法图钉，
@@ -148,8 +148,8 @@ export function filterBeamMat(mat: Buffer, color: string, layer: typeof BEAM_MAT
   ), 'utf16le')
 }
 
-/** 过滤器式图钉：自定义颜色的光柱，硬币用给定材质。 */
-function citadelBeamAo(coinMat: string): Buffer {
+/** 只显示三层光柱。模板的硬币位于高底座上，两者都隐藏，地面标记沿用原图钉。 */
+export function beamAo(mats: ReturnType<typeof beamMaterials> = BEAM_MATS): Buffer {
   return encodeUtf16Bom(
     [
       'version 3',
@@ -160,10 +160,11 @@ function citadelBeamAo(coinMat: string): Buffer {
       '\tFixedMesh',
       '\t{',
       `\t\tfixed_mesh = "${FILTER_BEAM_MESH}"`,
-      `\t\tloftedSurfaceShape9 = "${BEAM_MATS[2].target}:0"`,
-      `\t\tloftedSurfaceShape8 = "${BEAM_MATS[1].target}:0"`,
-      `\t\tloftedSurfaceShape7 = "${BEAM_MATS[0].target}:0"`,
-      `\t\tEGM_MapPin01Shape = "${coinMat}"`,
+      `\t\tloftedSurfaceShape9 = "${mats[2].target}:0"`,
+      `\t\tloftedSurfaceShape8 = "${mats[1].target}:0"`,
+      `\t\tloftedSurfaceShape7 = "${mats[0].target}:0"`,
+      `\t\tEGM_MapPin01Shape = "${TRANSPARENT_MAT}"`,
+      `\t\tMapPinBase07_04Shape = "${TRANSPARENT_MAT}"`,
       '\t}',
       '}',
       ''
@@ -171,17 +172,6 @@ function citadelBeamAo(coinMat: string): Buffer {
   )
 }
 
-/** 光柱模型（挂到没有标准硬币的图钉上用，如传奇地图）：城塞光柱图钉，硬币透明。 */
-export const beamAo = (): Buffer => citadelBeamAo(TRANSPARENT_MAT)
-
-/**
- * 光柱图钉：带标准硬币（MapCoin01_*，普通、腐化、隐藏地图等）的图钉直接换成城塞光柱图钉、保留原硬币颜色；
- * 没有标准硬币的图钉（传奇地图的专属模型）挂上光柱模型。
- */
-export function beaconPinAo(ao: Buffer): Buffer {
-  const coin = decodeUtf16(ao).match(/= "([^"]*MapCoin01_[^"]*)"/)
-  return coin ? citadelBeamAo(coin[1]) : attachBeacon(ao)
-}
 /** 复制出的图钉行 Id 前缀（如 PotMarkedDefaultMap）。 */
 export const MARKED_PIN_PREFIX = 'PotMarked'
 
@@ -334,10 +324,11 @@ export function beaconAoSources(
 /**
  * 在图钉 .ao 里挂上光柱模型：已有 AttachedAnimatedObject 块时追加到块尾（保留原挂件索引顺序），否则在 extends 行后新建一块。
  */
-export function attachBeacon(ao: Buffer): Buffer {
+export function attachBeacon(ao: Buffer, beamAoPath = BEAM_AO): Buffer {
   const text = decodeUtf16(ao)
+  if (text.includes(beamAoPath)) return ao
   const nl = text.includes('\r\n') ? '\r\n' : '\n'
-  const lines = [`\tattached_object = "<root> ${BEAM_AO}"`]
+  const lines = [`\tattached_object = "<root> ${beamAoPath}"`]
   const block = text.match(/^AttachedAnimatedObject\r?\n\{[\s\S]*?\r?\n\}/m)
   if (block && block.index !== undefined) {
     const closeAt = block.index + block[0].length - 1
@@ -403,7 +394,7 @@ export function buildBeaconPins(
     const srcAo = readCellString(m, src, o.miscAoCol)
     const file = srcAo.split('/').pop() ?? ''
     const newAo = `${srcAo.slice(0, srcAo.length - file.length)}pot_marked_${file}`
-    additions.push({ path: newAo.toLowerCase(), data: beaconPinAo(readAo(srcAo.toLowerCase())) })
+    additions.push({ path: newAo.toLowerCase(), data: attachBeacon(readAo(srcAo.toLowerCase())) })
     const id = `${MARKED_PIN_PREFIX}${readCellString(m, src, o.miscIdCol)}`
     let hash = fnv1a(id)
     while (hashes.has(hash)) hash = (hash + 1) >>> 0

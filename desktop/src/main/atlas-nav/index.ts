@@ -22,6 +22,7 @@ import {
   normalizeAtlasNavConfig,
   resolveAtlasOrigin,
   type AtlasCatalogIndex,
+  type AtlasJumpMode,
   type AtlasJumpRequest,
   type AtlasJumpState,
   type AtlasNavCatalog,
@@ -37,12 +38,14 @@ import { loadSettings, saveSettings } from '../settings/service'
 import { clearAtlasGraphCache, loadAtlasGraphCache, saveAtlasGraphCache } from './cache'
 import { buildDivinePriceLookup } from './prices'
 import { AtlasProbeClient } from './probe'
-import { AtlasVisibility, cursorOverHud } from './visibility'
+import { AtlasVisibility } from './visibility'
+import { AtlasHudInput } from './hud-input'
 import { CastleService } from './castles'
 
 const EMPTY_CATALOG: AtlasNavCatalog = { troops: [], recruits: [], hideoutRewards: [] }
 
 let hudWin: BrowserWindow | null = null
+let hudInput: AtlasHudInput | null = null
 let hudEnabled = false
 let hudReady = false
 let hideDebounceTimer: ReturnType<typeof setTimeout> | null = null
@@ -94,6 +97,21 @@ let lastAppliedOverlayBounds: { x: number; y: number; width: number; height: num
 
 let jumpState: AtlasJumpState = 'idle'
 let jumpMessage: string | null = null
+let jumpMode: AtlasJumpMode | null = null
+
+function setJumpState(state: AtlasJumpState, message: string, mode = jumpMode): void {
+  jumpState = state
+  jumpMessage = message
+  const moving = state === 'flying' || state === 'centering'
+  jumpMode = moving ? mode : null
+  visibility.jumping(moving)
+  hudInput?.setJump(jumpMode)
+  // 跨区时只通知按钮状态，避免每个中间步骤都重算、复制整张探索图。
+  for (const w of BrowserWindow.getAllWindows()) {
+    if (!w.isDestroyed()) w.webContents.send(IPC.atlasNavJumpProgress, { jumpState, jumpMessage })
+  }
+}
+
 let broadcastTimer: ReturnType<typeof setTimeout> | null = null
 function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en'; league: string; keywords: string[] } {
   const s = loadSettings()
@@ -251,7 +269,6 @@ function syncHudWindowState(focusJustGained = false): void {
       height: Math.min(820, primary.height - 40)
     }
     hudWin.setBounds(want)
-    hudWin.setIgnoreMouseEvents(false)
     if (!hudWin.isVisible()) hudWin.showInactive()
     return
   }
@@ -296,11 +313,11 @@ function syncHudWindowState(focusJustGained = false): void {
     if (changed) {
       lastAppliedOverlayBounds = targetBounds
       hudWin.setBounds(targetBounds)
+      if (prev && prev.width === targetBounds.width && prev.height === targetBounds.height) hudInput?.refresh()
     }
   }
 
   if (!hudWin.isVisible()) {
-    hudWin.setIgnoreMouseEvents(true, { forward: true })
     hudWin.setAlwaysOnTop(true, 'screen-saver', 1)
     hudWin.showInactive()
   } else if (focusJustGained) {
@@ -325,6 +342,7 @@ function ensureProbeClient(): AtlasProbeClient {
       onStatus(ev) {
         const wasFocused = gameFocused
         attached = ev.attached
+        if (jumpMode && (!attached || !ev.gameRect)) setJumpState('error', ev.message)
         visibility.update(attached, ev.atlasOpen)
         gameFocused = ev.gameFocused
         probeStatus = ev.message
@@ -350,18 +368,13 @@ function ensureProbeClient(): AtlasProbeClient {
         scheduleBroadcast(50)
       },
       onJump(ev) {
-        jumpState = ev.state
-        visibility.jumping(ev.state === 'flying' || ev.state === 'centering')
-        jumpMessage = ev.message
-        broadcastNow()
+        if (!jumpMode) return
+        setJumpState(ev.state, ev.message)
       },
       onExit(err) {
         attached = false
         visibility.update(false, false)
-        if (jumpState === 'flying' || jumpState === 'centering') {
-          jumpState = 'error'
-          jumpMessage = err ?? '探针进程已停止'
-        }
+        if (jumpMode) setJumpState('error', err ?? '探针进程已停止')
         if (retries < 3) reconnectTimer = setTimeout(reconfigureAtlasNav, 1000 * 2 ** retries++)
         gameFocused = false
         probeError = err
@@ -393,6 +406,7 @@ export function reconfigureAtlasNav(): void {
   } else {
     retries = 0
     probe?.stop()
+    if (jumpMode) setJumpState('aborted', '探针已停止')
     attached = false
     visibility.update(false, false)
     gameFocused = false
@@ -460,6 +474,17 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
       app.quit()
     })
   } else {
+    const input = new AtlasHudInput(win)
+    hudInput = input
+    input.setJump(jumpMode)
+    const refresh = (): void => input.refresh()
+    win.on('show', refresh)
+    win.on('resize', refresh)
+    screen.on('display-metrics-changed', refresh)
+    win.once('closed', () => {
+      screen.off('display-metrics-changed', refresh)
+      if (hudInput === input) hudInput = null
+    })
     // 仅在浮窗可见时占用组合键，Esc 始终由游戏处理。
     const registered: string[] = []
     const bind = (key: string, run: () => void): void => {
@@ -487,7 +512,6 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     const markHudReady = (): void => {
       if (hudWin !== win || hudReady || win.isDestroyed()) return
       hudReady = true
-      win.setIgnoreMouseEvents(true, { forward: true })
       syncHudWindowState(true)
     }
     win.once('ready-to-show', markHudReady)
@@ -555,24 +579,19 @@ export function toggleAtlasHud(): AtlasNavSnapshot {
   return hudEnabled && hudWin && !hudWin.isDestroyed() ? closeAtlasHud() : openAtlasHud()
 }
 
-function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
+function executeJumpRequest(req: AtlasJumpRequest): void {
   // 主窗和 HUD 可能在收到下一帧前先后发送点击。
-  if (jumpState === 'flying' || jumpState === 'centering') return buildSnapshot()
+  if (jumpMode) return
   const { config } = currentConfig()
   if (demoMode) {
     moveDemoViewport(req.worldX, req.worldY)
-    jumpState = 'arrived'
-    jumpMessage = req.label ? `已定位：${req.label}` : '已抵达目标区块'
-    return broadcastNow()
+    setJumpState('arrived', req.label ? `已定位：${req.label}` : '已抵达目标区块')
+    broadcastNow()
+    return
   }
   if (!probe?.running || !attached || !visibility.open) {
-    jumpState = 'error'
-    jumpMessage = '未附着 Path of Exile 2 客户端，无法执行跳转'
-    return broadcastNow()
-  }
-  // 发起跨区块拖拽跳转前立刻开启鼠标穿透，确保 PoE2 窗口可靠获得焦点并接收拖拽
-  if (hudWin && !hudWin.isDestroyed()) {
-    hudWin.setIgnoreMouseEvents(true, { forward: true })
+    setJumpState('error', '未附着 Path of Exile 2 客户端，无法执行跳转')
+    return
   }
   const parsedKey = req.nodeKey ? req.nodeKey.split(',').map(Number) : null
   const gridPt =
@@ -581,14 +600,10 @@ function executeJumpRequest(req: AtlasJumpRequest): AtlasNavSnapshot {
       : parsedKey && parsedKey.length === 2 && parsedKey.every(Number.isFinite)
         ? { x: parsedKey[0], y: parsedKey[1] }
         : undefined
-  visibility.jumping(true)
-  jumpState = 'flying'
-  jumpMessage = req.label ? `正在前往 ${req.label}…` : '正在跨区块跳转…'
+  setJumpState('flying', req.label ? `正在前往 ${req.label}…` : '正在跨区块跳转…', config.jumpMode)
   const known = gridPt && graph.nodes[gridPt.x + ',' + gridPt.y]
   probe.sendJump(config.jumpMode, req.worldX, req.worldY, gridPt, !!known && !known.loaded)
-  return broadcastNow()
 }
-
 
 /** 初始化目录、缓存、IPC 通道与全局热键。 */
 export function registerAtlasNavIpc(): void {
@@ -634,16 +649,10 @@ export function registerAtlasNavIpc(): void {
   ipcMain.handle(IPC.atlasNavToggleHud, (): AtlasNavSnapshot => toggleAtlasHud())
 
 
-  ipcMain.handle(IPC.atlasNavJump, (_e, req: AtlasJumpRequest): AtlasNavSnapshot => {
-    return executeJumpRequest(req)
-  })
-
-  ipcMain.handle(IPC.atlasNavAbortJump, (): AtlasNavSnapshot => {
-    probe?.abortJump()
-    visibility.jumping(false)
-    jumpState = 'aborted'
-    jumpMessage = '已取消跳转'
-    return broadcastNow()
+  ipcMain.handle(IPC.atlasNavJump, (_e, req: AtlasJumpRequest) => executeJumpRequest(req))
+  ipcMain.handle(IPC.atlasNavAbortJump, () => {
+    // 等探针确认鼠标已经释放，防止上一次跳转的结束消息覆盖下一次跳转。
+    if (jumpMode) probe?.abortJump()
   })
 
   ipcMain.handle(IPC.atlasNavClearCache, (): AtlasNavSnapshot => {
@@ -652,22 +661,9 @@ export function registerAtlasNavIpc(): void {
     return broadcastNow()
   })
 
-  ipcMain.on(IPC.atlasNavSetInteractive, (event, interactive: boolean | AtlasHudRegion[]) => {
-    if (!hudWin || hudWin.isDestroyed() || event.sender !== hudWin.webContents) return
-    if (demoMode) {
-      hudWin.setIgnoreMouseEvents(false)
-      return
-    }
-    // 跨区拖拽跳转进行中始终保持穿透，避免光标误触悬浮面板
-    if (jumpState === 'flying' || jumpState === 'centering') {
-      hudWin.setIgnoreMouseEvents(true, { forward: true })
-      return
-    }
-    const overPanel = Array.isArray(interactive)
-      ? cursorOverHud(interactive, screen.getCursorScreenPoint(), hudWin.getContentBounds(), hudWin.webContents.getZoomFactor())
-      : interactive
-    if (overPanel) hudWin.setIgnoreMouseEvents(false)
-    else hudWin.setIgnoreMouseEvents(true, { forward: true })
+  ipcMain.on(IPC.atlasNavSetRegions, (event, regions: AtlasHudRegion[]) => {
+    if (!hudWin || hudWin.isDestroyed() || event.sender !== hudWin.webContents || !Array.isArray(regions)) return
+    hudInput?.setRegions(regions)
   })
 }
 

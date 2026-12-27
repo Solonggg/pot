@@ -31,12 +31,14 @@ const snapshot: AtlasNavSnapshot = {
   config: DEFAULT_ATLAS_NAV_CONFIG, lang: 'cn'
 }
 
+let progress: (p: Pick<AtlasNavSnapshot, 'jumpState' | 'jumpMessage'>) => void
 let zoom: () => void
 let update: (next: AtlasNavSnapshot) => void
 const api = {
   status: async () => snapshot,
   onState: (fn: typeof update) => { update = fn; return () => {} },
-  setInteractive: vi.fn(), jump: vi.fn(), closeHud: vi.fn(),
+  onJumpProgress: (fn: typeof progress) => { progress = fn; return () => {} },
+  abortJump: vi.fn(), setRegions: vi.fn(), jump: vi.fn(), closeHud: vi.fn(),
   onZoom: (fn: () => void) => { zoom = fn; return () => {} }
 }
 
@@ -67,6 +69,63 @@ afterEach(() => {
 })
 
 describe('异界悬浮层', () => {
+  it('面板在首帧定位，移动、展开和放大同步范围，移入移出不再切换穿透', async () => {
+    expect(api.setRegions.mock.lastCall?.[0]).toHaveLength(2)
+    const [top, mini] = Array.from(document.querySelectorAll<HTMLElement>('.ahud-panel'))
+    vi.spyOn(top, 'getBoundingClientRect').mockImplementation(() =>
+      new DOMRect(40, 20, 540, top.querySelector('.ahud-match-pop') ? 300 : 90))
+    vi.spyOn(mini, 'getBoundingClientRect').mockImplementation(() =>
+      new DOMRect(parseInt(mini.style.left || '0'), 0, 320, 248))
+    fireEvent(window, new Event('resize'))
+    const calls = api.setRegions.mock.calls.length
+    fireEvent.mouseEnter(top)
+    fireEvent.mouseLeave(top)
+    fireEvent.mouseEnter(mini)
+    expect(api.setRegions).toHaveBeenCalledTimes(calls)
+    fireEvent.click(screen.getByRole('tab', { name: '藏身处 1' }))
+    // 不等待窗口 resize 或下一次 ResizeObserver 回调，展开和折叠应立即上报。
+    expect(api.setRegions.mock.lastCall?.[0][0].bottom).toBe(320)
+    fireEvent.click(screen.getByRole('button', { name: '收起列表' }))
+    expect(api.setRegions.mock.lastCall?.[0][0].bottom).toBe(110)
+    await act(async () => {
+      fireEvent.keyDown(mini.querySelector('.ahud-grip')!, { key: 'ArrowRight' })
+    })
+    expect(api.setRegions.mock.lastCall?.[0][1].left).toBe(10)
+    act(() => zoom())
+    expect(api.setRegions.mock.lastCall?.[0]).toHaveLength(1)
+    act(() => zoom())
+    expect(api.setRegions.mock.lastCall?.[0]).toHaveLength(2)
+  })
+
+  it('快速拖动时保留捕获范围，松手或取消后立即恢复两块面板', async () => {
+    const [grip] = screen.getAllByRole('button', { name: /拖动移动/ })
+    grip.setPointerCapture = vi.fn()
+    for (const end of [fireEvent.pointerUp, fireEvent.pointerCancel, fireEvent.lostPointerCapture]) {
+      await act(async () => { fireEvent.pointerDown(grip, { clientX: 10, clientY: 5, buttons: 1 }) })
+      expect(api.setRegions.mock.lastCall?.[0]).toEqual([{ left: 0, top: 0, right: innerWidth, bottom: innerHeight }])
+      const count = api.setRegions.mock.calls.length
+      await act(async () => { fireEvent.pointerMove(grip, { clientX: 500, clientY: 150, buttons: 1 }) })
+      expect(api.setRegions).toHaveBeenCalledTimes(count)
+      await act(async () => { end(grip) })
+      expect(api.setRegions.mock.lastCall?.[0]).toHaveLength(2)
+    }
+  })
+
+  it('只更新跳转进度也能停止，取消、失败、到达后无需新地图帧即可继续点击', () => {
+    fireEvent.click(screen.getByRole('tab', { name: '藏身处 1' }))
+    const row = screen.getByText('魔血', { selector: '.ahud-row-title' })
+    for (const end of ['aborted', 'error', 'arrived'] as const) {
+      act(() => progress({ jumpState: 'flying', jumpMessage: '定位中' }))
+      fireEvent.click(row)
+      fireEvent.click(screen.getByRole('button', { name: '停止' }))
+      act(() => progress({ jumpState: end, jumpMessage: end }))
+      fireEvent.click(row)
+    }
+    expect(api.abortJump).toHaveBeenCalledTimes(3)
+    expect(api.jump).toHaveBeenCalledTimes(3)
+    expect(api.jump).toHaveBeenLastCalledWith(expect.objectContaining({ nodeKey: mark.key }))
+  })
+
   it('可筛选和跳转全部城堡，地图点击也保留编号', () => {
     const target = { nodeKey: mark.key, gridX: mark.gridX, gridY: mark.gridY, worldX: mark.worldX, worldY: mark.worldY, label: '城堡#33' }
     const marks = Array.from({ length: 34 }, (_, index) => ({
@@ -184,21 +243,47 @@ describe('异界悬浮层', () => {
     expect(api.closeHud).not.toHaveBeenCalled()
   })
 
-  it('拖动后移回、右键、双击第二次及繁忙或空图时均不触发跳转', () => {
+  it('连点相邻目标可分别定位，同一目标的双击只跳一次', () => {
+    const canvas = map()
+    const click = (offset: number, detail: number): void => {
+      const point = { clientX: 40 + 1.5 * (160 + offset), clientY: 194 }
+      fireEvent.pointerDown(canvas, point)
+      fireEvent.click(canvas, { ...point, detail })
+    }
+    click(48, 1)
+    click(50, 2)
+    click(51, 3)
+    click(50, 1)
+    click(51, 2)
+    expect(api.jump.mock.calls.map(([req]) => req.nodeKey)).toEqual(['10,-10', '12,-12', '12,-12'])
+  })
+
+  it('按下后轻微抖动，仍定位到按下时的标记', () => {
+    const canvas = map()
+    fireEvent.pointerDown(canvas, { clientX: 352, clientY: 194 })
+    fireEvent.pointerMove(canvas, { clientX: 357, clientY: 194 })
+    fireEvent.click(canvas, { clientX: 357, clientY: 194 })
+    expect(api.jump).toHaveBeenCalledOnce()
+    expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ nodeKey: mark.key }))
+  })
+
+  it('拖动后移回、取消、右键及繁忙或空图时均不触发跳转', () => {
     const canvas = map()
     const point = { clientX: 280, clientY: 194 }
     fireEvent.pointerDown(canvas, point)
     fireEvent.pointerMove(canvas, { ...point, clientX: 289 })
     fireEvent.click(canvas, point)
+    fireEvent.pointerDown(canvas, point)
+    fireEvent.pointerCancel(canvas, point)
+    fireEvent.click(canvas, point)
     fireEvent.click(canvas, { ...point, button: 2 })
-    fireEvent.click(canvas, { ...point, detail: 2 })
     for (const patch of [{ jumpState: 'flying' }, { jumpState: 'centering' }, { nodes: [] }] as const) {
       act(() => update({ ...snapshot, ...patch } as AtlasNavSnapshot))
       fireEvent.click(canvas, point)
     }
     expect(api.jump).not.toHaveBeenCalled()
     act(() => update(snapshot))
-    fireEvent.click(canvas, point)
+    fireEvent.click(canvas, { ...point, detail: 2 })
     expect(api.jump).toHaveBeenCalledOnce()
   })
 

@@ -1,9 +1,8 @@
 /**
- * 招募、玩家藏身处和游戏搜索高亮。静态图钉仅替换未完成状态，
+ * 招募与玩家藏身处高亮。仅给未完成状态的原图钉挂接光柱。
  * author: wangjie
  */
 import { DEFAULT_BEAM_COLORS, type ConquerorsStaticPatchConfig } from '@shared/atlas-marks'
-import { FILTER_BEAM_MESH } from './filter-beam'
 import { addRecruitVisibility, recruitVisibilityAssets, NAME_AO, type RecruitNameAtlas } from './recruit-beam'
 import type { RecruitCell } from '@shared/recruit-beam'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
@@ -21,8 +20,7 @@ import {
   type StringColumn
 } from '../l10n/datc64'
 import { assertDatTableCanary, schemaColOffset } from '../l10n/dat-schema'
-import { decodeUtf16, encodeUtf16Bom } from '../fx/transforms'
-import { beamMaterials, EGM_CORRUPTED_PIN, EGM_MAP_PIN, filterBeamMat } from './maps'
+import { attachBeacon, beamAo, beamMaterials, EGM_CORRUPTED_PIN, EGM_MAP_PIN, filterBeamMat } from './maps'
 import { EGM_AREA_OFFSET, WA_ID_COL } from './rumours'
 
 export const CONQ_HIDEOUT_AREA_ID = 'PlayerAtlasHideout'
@@ -49,8 +47,6 @@ export const DEFAULT_T1_HIDEOUT_IDS = new Set([
   'CurrencyAddEquipmentSocketx10',
   'Ingenuity'
 ])
-
-const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
 export const CONQ_BEAM_SPECS = {
   hideout: {
@@ -98,69 +94,6 @@ export function conquerorsTablePaths(clientLang: string): {
     troopsEn: 'data/balance/conquerorstrooptypes.datc64',
     troopsLoc: loc('conquerorstrooptypes')
   }
-}
-
-/** 构造无城塞闪电、无音效的纯净 3D 垂直光柱图钉 .ao（保留原硬币各状态颜色）。 */
-function cleanPillarPinAo(kind: ConquerorsBeamKind, coinMat: string, hideBase = false): Buffer {
-  const spec = CONQ_BEAM_SPECS[kind]
-  const meshLines = [
-    `\t\tfixed_mesh = "${FILTER_BEAM_MESH}"`,
-    `\t\tloftedSurfaceShape9 = "${spec.mats[2].target}:0"`,
-    `\t\tloftedSurfaceShape8 = "${spec.mats[1].target}:0"`,
-    `\t\tloftedSurfaceShape7 = "${spec.mats[0].target}:0"`,
-    `\t\tEGM_MapPin01Shape = "${coinMat}"`
-  ]
-  if (hideBase) meshLines.push(`\t\tMapPinBase07_04Shape = "${TRANSPARENT_MAT}"`)
-  return encodeUtf16Bom(
-    [
-      'version 3',
-      'extends "Metadata/FmtParent"',
-      '',
-      'client',
-      '{',
-      '\tFixedMesh',
-      '\t{',
-      ...meshLines,
-      '\t}',
-      '}',
-      ''
-    ].join('\r\n')
-  )
-}
-
-/** 纯垂直光柱附件模型（硬币与底座透明，供无硬币图钉挂接使用；无闪电、无音效）。 */
-export function conquerorsBeamAo(kind: ConquerorsBeamKind): Buffer {
-  return cleanPillarPinAo(kind, TRANSPARENT_MAT, true)
-}
-
-/**
- * 为图钉 .ao 施加纯净 3D 垂直光柱：
- * - 带标准硬币材质（MapCoin01_*）的图钉（如 PlayerAtlasHideout 四态）：直接改写为 FixedMesh 垂直光柱（保留原硬币各状态颜色，彻底无城塞闪电、无音效）；
- * - 无标准硬币的图钉（如征服者旗帜）：保留原模型，在 <root> 追加纯净光柱模型。
- */
-export function buildConquerorsPinAo(ao: Buffer, kind: ConquerorsBeamKind): Buffer {
-  const text = decodeUtf16(ao)
-  const coin = text.match(/= "([^"]*MapCoin01_[^"]*)"/)
-  if (coin) return cleanPillarPinAo(kind, coin[1])
-  return attachCustomBeacon(ao, CONQ_BEAM_SPECS[kind].aoPath)
-}
-
-/** 把指定路径的自定义光柱模型追加挂进目标图钉 .ao（幂等，保留原挂件索引顺序）。 */
-export function attachCustomBeacon(ao: Buffer, beamAoPath: string, scale?: string): Buffer {
-  const text = decodeUtf16(ao)
-  if (text.includes(beamAoPath)) return ao
-  const nl = text.includes('\r\n') ? '\r\n' : '\n'
-  const lines = [`\tattached_object = "<root> ${beamAoPath}"`]
-  if (scale) lines.push(`\t\tattached_object_scale = "${scale}"`)
-  const block = text.match(/^AttachedAnimatedObject\r?\n\{[\s\S]*?\r?\n\}/m)
-  if (block && block.index !== undefined) {
-    const closeAt = block.index + block[0].length - 1
-    return encodeUtf16Bom(text.slice(0, closeAt) + lines.join(nl) + nl + text.slice(closeAt))
-  }
-  const ext = text.match(/^extends "[^"]*"\r?\n/m)
-  if (!ext || ext.index === undefined) throw new Error('图钉 .ao 缺少 extends 行')
-  const at = ext.index + ext[0].length
-  return encodeUtf16Bom(text.slice(0, at) + ['', 'AttachedAnimatedObject', '{', ...lines, '}', ''].join(nl) + text.slice(at))
 }
 
 const fnv1a = (s: string): number => {
@@ -305,7 +238,7 @@ export function applyConquerorsBeams(params: {
       pushAddition(mat.target, cells ? addRecruitVisibility(tinted) : tinted)
     }
 
-    let needBeamAo = false
+    pushAddition(spec.aoPath, beamAo(spec.mats))
     const newMisc = new Map<number, number>()
     const pinMap = new Map<number, number>()
     const cloneMisc = (src: number): number => {
@@ -314,9 +247,8 @@ export function applyConquerorsBeams(params: {
       const srcAo = readCellString(m, src, o.miscAoCol)
       const file = srcAo.split('/').pop() ?? ''
       const newAo = `${srcAo.slice(0, srcAo.length - file.length)}pot_${kind}_${file}`
-      const built = buildConquerorsPinAo(params.readAsset(srcAo.toLowerCase()), kind)
-      if (decodeUtf16(built).includes(spec.aoPath)) needBeamAo = true
-      pushAddition(newAo, cells && params.names ? attachCustomBeacon(built, NAME_AO) : built)
+      const built = attachBeacon(params.readAsset(srcAo.toLowerCase()), spec.aoPath)
+      pushAddition(newAo, cells && params.names ? attachBeacon(built, NAME_AO) : built)
       const id = `${spec.prefix}${readCellString(m, src, o.miscIdCol)}`
       let hash = fnv1a(id)
       while (hashes.has(hash)) hash = (hash + 1) >>> 0
@@ -348,7 +280,6 @@ export function applyConquerorsBeams(params: {
       )
       pinMap.set(pin, target)
     }
-    if (needBeamAo) pushAddition(spec.aoPath, conquerorsBeamAo(kind))
     areaPinRemap.set(spec.areaId, pinMap)
   }
 

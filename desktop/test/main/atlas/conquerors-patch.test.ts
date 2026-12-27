@@ -13,6 +13,7 @@ import {
   highlightHideoutRewardsDat,
   highlightTroopTypesDat
 } from '@main/atlas/conquerors-patch'
+import { NAME_AO, recruitNameLayout } from '@main/atlas/recruit-beam'
 import { decodeUtf16, encodeUtf16Bom } from '@main/fx/transforms'
 import { parseDat, readCellString, readForeignRowId } from '@main/l10n/datc64'
 import { buildDat } from '../l10n/fixtures/build-dat'
@@ -73,14 +74,14 @@ const pts = (vs: string[]): string =>
   vs.map((v, i) => `{"time":${['0.0', '0.5', '1.0'][i]},"value":${v},"type":"Linear"}`).join(',') +
   '],"variance":0.0}'
 const MAT = Buffer.from(
-  '{"version":4,"graphinstances":[{"parent":"Channel_LookUpColor.fxgraph","custom_parameters":[' +
+  '{"version":4,"graphinstances":[{"parent":"Channels/Channel_LookUpColor.fxgraph","custom_parameters":[' +
     `{"name":"Color Look Up RGB","parameters":[{"R":${pts(['0.0', '0.85', '1.0'])},"G":${pts(['0.0', '0.25', '0.5'])},` +
     `"B":${pts(['0.0', '0.0', '0.2'])},"A":${pts(['0.0', '1.0', '1.0'])}}]}]}]}`,
   'utf16le'
 )
 
 describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
-  it('藏身处标准硬币图钉使用短光柱、招募旗帜图钉挂接光柱，且不动完成态', () => {
+  it('藏身处与招募保留地面图钉，各自挂接无底座的三层光柱，不动完成态', () => {
     const cfg = {
       hideoutBeam: true,
       recruitBeam: true,
@@ -115,16 +116,16 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(readForeignRowId(nextEgm, 2, 60)).toBe(3)
     expect(readForeignRowId(nextEgm, 1, 132)).toBe(0)
     expect(readForeignRowId(nextEgm, 2, 132)).toBe(1)
+    expect(readForeignRowId(nextPins, 2, 72)).toBe(1)
+    expect(readForeignRowId(nextPins, 3, 72)).toBe(3)
 
-    // PlayerAtlasHideout → 直接替换 FixedMesh 为 短款绯红纯净垂直光柱（保留完整原硬币材质路径，彻底无城塞闪电与音效）
     const hideoutAo = out.additions.find((a) => a.path.endsWith('pot_hideout_hideout_idle.ao'))
     expect(hideoutAo).toBeDefined()
     const hideoutText = decodeUtf16(hideoutAo!.data)
     expect(hideoutText).toContain('EGM_MapPin01Shape = "Art/Models/Terrain/WorldMap/Maps/Textures/MapCoin01_Blue.mat:0"')
-    expect(hideoutText).toContain('pot_filter_beam.fmt')
-    expect(hideoutText).toContain('pot_conq_hideout_lightbeam.mat:0')
-    expect(hideoutText).not.toContain('farudin_midline')
-    expect(hideoutText).not.toContain('SoundEvents')
+    expect(hideoutText).toContain('endgamemap_pin_01.fmt')
+    expect(hideoutText).not.toContain('pot_filter_beam.fmt')
+    expect(hideoutText).toContain(`attached_object = "<root> ${CONQ_BEAM_SPECS.hideout.aoPath}"`)
 
     const hideoutMat = out.additions.find((a) => a.path.endsWith('pot_conq_hideout_lightbeam.mat'))
     expect(hideoutMat).toBeDefined()
@@ -138,11 +139,44 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(recruitText).toContain(CONQ_BEAM_SPECS.recruit.aoPath)
     expect(recruitText.indexOf('Metadata/Banner.ao')).toBeLessThan(recruitText.indexOf(CONQ_BEAM_SPECS.recruit.aoPath))
 
-    const recruitBeam = out.additions.find((a) => a.path === CONQ_BEAM_SPECS.recruit.aoPath.toLowerCase())
-    expect(recruitBeam).toBeDefined()
-    expect(decodeUtf16(recruitBeam!.data)).toContain('pot_conq_recruit_lightbeam.mat:0')
-    expect(decodeUtf16(recruitBeam!.data)).not.toContain('farudin_midline')
+    for (const spec of Object.values(CONQ_BEAM_SPECS)) {
+      const attachments = out.additions.filter((a) => a.path === spec.aoPath.toLowerCase())
+      expect(attachments).toHaveLength(1)
+      const beam = decodeUtf16(attachments[0].data)
+      expect(beam).toContain('pot_filter_beam.fmt')
+      for (const [i, mat] of spec.mats.entries()) {
+        expect(beam).toContain(`loftedSurfaceShape${7 + i} = "${mat.target}:0"`)
+      }
+      expect(beam).toContain('EGM_MapPin01Shape = "Art/Textures/masks/transparentobjectsc.mat:0"')
+      expect(beam).toContain('MapPinBase07_04Shape = "Art/Textures/masks/transparentobjectsc.mat:0"')
+      expect(beam).not.toContain('farudin_midline')
+      expect(beam).not.toContain('SoundEvents')
+    }
   })
+
+  it('指定兵种时在原旗帜之后依次挂接光柱、名称，三层光柱都保留坐标过滤', () => {
+    const recruitCells = [{ gridX: 1, gridY: 2, name: '弓兵' }]
+    const layout = recruitNameLayout(recruitCells)
+    const out = applyConquerorsBeams({
+      pinsBuf: PINS,
+      miscBuf: MISC,
+      egmLocBuf: EGM,
+      egmEnBuf: null,
+      waEnBuf: WA_EN,
+      byKind: { recruit: [1] },
+      readAsset: (p) => p.endsWith('.mat') ? MAT : AO_BANNER,
+      recruitCells,
+      names: { ...layout, data: Buffer.alloc(layout.width * layout.height * 4), mesh: Buffer.alloc(0) }
+    })
+    const asset = (path: string) => decodeUtf16(out.additions.find((a) => a.path === path.toLowerCase())!.data)
+    const pin = asset(`${DIR}pot_recruit_recruit_idle.ao`)
+    expect(pin.match(/AttachedAnimatedObject/g)).toHaveLength(1)
+    expect([...pin.matchAll(/attached_object = "<root> ([^"]+)"/g)].map((m) => m[1])).toEqual([
+      'Metadata/Banner.ao', CONQ_BEAM_SPECS.recruit.aoPath, NAME_AO
+    ])
+    expect(asset(NAME_AO)).toContain('pot_recruit_name.fmt')
+    for (const mat of CONQ_BEAM_SPECS.recruit.mats) expect(asset(mat.target)).toContain('pot_recruit_visibility.fxgraph')
+  }, 15000)
 
   it('高价值藏身处奖励按 T0/T1/自定义关注/屏蔽正确着色且幂等', () => {
     const rwEn = buildDat(4, 75, [

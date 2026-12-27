@@ -405,8 +405,12 @@ export function anyAtlasMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfi
   )
 }
 
-/** 上次应用时实际写入游戏的内容：生效标记与各区域传言的生效评级。预设数据更新后据此判断是否需要重新应用。 */
+/** 旧版无版本号，使用带高底座的城塞图钉。 */
+const ATLAS_BEAM_VERSION = 2
+
+/** 上次应用时实际写入游戏的内容。预设数据或光柱模型更新后据此判断是否需要重新应用。 */
 export interface AppliedAtlasSnapshot {
+  beamVersion?: number
   /** 实际生成的招募光柱坐标，供导航页提示新发现的招募点。 */
   recruitKeys?: string[]
   marks: ResolvedMark[]
@@ -416,6 +420,7 @@ export interface AppliedAtlasSnapshot {
 /** 按当前数据生成应用快照。 */
 export function atlasSnapshot(data: AtlasMarksData, config: AtlasMarksConfig): AppliedAtlasSnapshot {
   return {
+    beamVersion: ATLAS_BEAM_VERSION,
     marks: resolveMarks(data.affixes, config),
     grades: Object.fromEntries(data.rumours.map((r) => [r.areaId, rumourGrade(r, config)]))
   }
@@ -493,5 +498,9 @@ export function countPendingChanges(
   ) {
     n++
   }
+  // 全量应用会一起重建光柱。已有待应用项时无需再为旧模型加一项。
+  const hadBeam = prevAreas.size > 0 || prevConq.hideoutBeam || prevConq.recruitBeam ||
+    (prevConq.selectedRecruitBeam && !!snapshot?.recruitKeys?.length)
+  if (base && !n && hadBeam && snapshot?.beamVersion !== ATLAS_BEAM_VERSION) n++
   return n
 }

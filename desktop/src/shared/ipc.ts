@@ -93,9 +93,10 @@ export const IPC = {
   atlasNavZoom: 'atlasNav:zoom',
   atlasNavStep: 'atlasNav:step',
   atlasNavJump: 'atlasNav:jump',
+  atlasNavJumpProgress: 'atlasNav:jumpProgress',
   atlasNavAbortJump: 'atlasNav:abortJump',
   atlasNavClearCache: 'atlasNav:clearCache',
-  atlasNavSetInteractive: 'atlasNav:setInteractive',
+  atlasNavSetRegions: 'atlasNav:setRegions',
   atlasNavState: 'atlasNav:state'
 } as const
 
@@ -213,6 +214,8 @@ import type {
   ItemFilterStatus,
   ProfileId
 } from './filter/model'
+
+export type AtlasJumpProgress = Pick<AtlasNavSnapshot, 'jumpState' | 'jumpMessage'>
 
 /** preload 暴露给 renderer 的 API 形状 */
 export interface PotApi {
@@ -354,11 +357,12 @@ export interface PotApi {
     toggleHud(): Promise<AtlasNavSnapshot>
     onZoom(cb: () => void): () => void
     onStep(cb: (delta: 1 | -1) => void): () => void
-    jump(req: AtlasJumpRequest): Promise<AtlasNavSnapshot>
-    abortJump(): Promise<AtlasNavSnapshot>
+    jump(req: AtlasJumpRequest): Promise<void>
+    abortJump(): Promise<void>
+    onJumpProgress(cb: (progress: AtlasJumpProgress) => void): () => void
     clearCache(): Promise<AtlasNavSnapshot>
-    /** 仅 HUD 调用。切换穿透，或在焦点切换后按实际指针与面板位置恢复。 */
-    setInteractive(interactive: boolean | AtlasHudRegion[]): void
+    /** 仅 HUD 调用。上报实际可点击面板，放大模式上报全屏遮罩。 */
+    setRegions(regions: AtlasHudRegion[]): void
     onState(cb: (state: AtlasNavSnapshot) => void): () => void
   }
 }

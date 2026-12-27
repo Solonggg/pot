@@ -62,8 +62,12 @@ export function useAtlasNavState(config: AtlasNavConfig, lang: DisplayLang): {
       if (alive) setLiveSnap(st)
     })
     const off = api.onState((st) => setLiveSnap(st))
+    const offJump = api.onJumpProgress((progress) => {
+      setLiveSnap((prev) => prev && { ...prev, ...progress })
+    })
     return () => {
       alive = false
+      offJump()
       off()
     }
   }, [])

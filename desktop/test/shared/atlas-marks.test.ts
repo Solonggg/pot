@@ -77,8 +77,9 @@ describe('countPendingChanges', () => {
   it('只接受内置配色，升级旧补丁后提醒清理旧资源', () => {
     const saved = normalizeConquerorsPatch({ beamColors: { hideout: '#123abc', recruit: filterBeamColor('B') } })
     expect(saved.beamColors).toEqual({ ...DEFAULT_BEAM_COLORS, recruit: filterBeamColor('B') })
-    const old = { ...cfg(), mapKeywords: undefined, maps: {} }
-    expect(countPendingChanges(DATA, cfg(), old as unknown as AtlasMarksConfig)).toBe(1)
+    const current = cfg({ conquerors: normalizeConquerorsPatch({ hideoutBeam: true }) })
+    const old = { ...current, mapKeywords: undefined, maps: {} }
+    expect(countPendingChanges(DATA, current, old as unknown as AtlasMarksConfig)).toBe(1)
   })
 
   it('多语关键词按或匹配，去重后按地图统计', () => {
@@ -95,6 +96,35 @@ describe('countPendingChanges', () => {
   it('从未应用：每条生效标记与开启的传言注释都算改动', () => {
     const data: AtlasMarksData = { ...DATA, rumours: [] }
     expect(countPendingChanges(data, cfg(), null)).toBe(2 + 3)
+  })
+
+  it('旧光柱合并提示一次，应用新模型后清零，其他改动不重复计数', () => {
+    const data = { ...DATA, maps: [{ areaId: 'r', name: { cn: '河畔', tw: '河畔', en: 'Riverside' }, sort: 1 }] }
+    const old = { marks: resolveMarks(data.affixes, cfg()), grades: {} }
+    const all = cfg({ mapKeywords: ['河'], conquerors: normalizeConquerorsPatch({ hideoutBeam: true, recruitBeam: true }) })
+    for (const base of [
+      all,
+      cfg({ mapKeywords: ['河'] }),
+      cfg({ conquerors: normalizeConquerorsPatch({ hideoutBeam: true }) }),
+      cfg({ conquerors: normalizeConquerorsPatch({ recruitBeam: true }) })
+    ]) {
+      expect(countPendingChanges(data, base, base, old)).toBe(1)
+      expect(countPendingChanges(data, base, base, null)).toBe(1)
+      expect(countPendingChanges(data, base, base, atlasSnapshot(data, base))).toBe(0)
+    }
+    expect(countPendingChanges(data, { ...all, presetOff: ['tablet:mods'] }, all, old)).toBe(1)
+    expect(countPendingChanges(data, all, null)).toBe(countPendingChanges(data, cfg(), null) + 3)
+  })
+
+  it('无匹配地图、仅文字或指定兵种没有实际光柱时，不提示模型更新', () => {
+    const old = { marks: resolveMarks(DATA.affixes, cfg()), grades: {} }
+    const text = cfg({ mapKeywords: ['河'], conquerors: normalizeConquerorsPatch({ highlightRewards: true, highlightTroops: true }) })
+    expect(countPendingChanges(DATA, text, text, old)).toBe(0)
+    const selected = cfg({ conquerors: normalizeConquerorsPatch({ selectedRecruitBeam: true, beamTroops: ['Faction/Scout'] }) })
+    expect(countPendingChanges(DATA, selected, selected, old)).toBe(0)
+    const recruitKeys = ['1,2']
+    expect(countPendingChanges(DATA, selected, selected, { ...old, recruitKeys })).toBe(1)
+    expect(countPendingChanges(DATA, selected, selected, { ...atlasSnapshot(DATA, selected), recruitKeys })).toBe(0)
   })
 
   it('与上次应用一致时为 0；改下限、关预设各算一项', () => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { formatOriginCoord, type AtlasJumpRequest, type AtlasNavSnapshot, type AtlasSearchMatch } from '@shared/atlas-nav'
 import { DraggableHudPanel } from './DraggableHudPanel'
 import { AtlasMinimapCanvas } from '../components/AtlasMinimapCanvas'
@@ -148,8 +148,12 @@ export function AtlasHud(): JSX.Element {
         if (fresh) playT0Chime()
       }
     })
+    const offJump = api.onJumpProgress((progress) => {
+      setSnap((prev) => prev && { ...prev, ...progress })
+    })
     return () => {
       alive = false
+      offJump()
       off()
     }
   }, [])
@@ -224,21 +228,47 @@ export function AtlasHud(): JSX.Element {
     return () => window.removeEventListener('resize', resize)
   }, [])
 
-  useEffect(() => {
-    if (busy || !snap?.atlasOpen) return
-    // 跳转期间会临时穿透，指针还原后 Chromium 的 :hover 可能仍为空。
-    // 用窗口的实际指针位置复核，避免下一次单击落入游戏。
-    const restore = (): void => {
-      const regions = Array.from(document.querySelectorAll('.ahud-panel'), (el) => {
-        const { left, top, right, bottom } = el.getBoundingClientRect()
-        return { left, top, right, bottom }
-      })
-      window.pot?.atlasNav?.setInteractive(fullscreenMap || regions)
+  const ready = !!snap
+  const measurePanels = useRef<() => void>()
+  useLayoutEffect(() => {
+    if (!ready || SHOT_MODE) return
+    const panels = Array.from(document.querySelectorAll(fullscreenMap ? '.ahud-fs-backdrop' : '.ahud-panel'))
+    let previous = ''
+    const measure = (): void => {
+      // 非前台窗口快速拖出旧边界时可能收不到松手。拖动时临时覆盖整窗，释放后再裁回面板。
+      const dragging = panels.some((el) => el.hasAttribute('data-dragging'))
+      const regions = dragging
+        ? [{ left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight }]
+        : panels.map((el) => {
+            const { left, top, right, bottom } = el.getBoundingClientRect()
+            return { left, top, right, bottom }
+          })
+      const signature = JSON.stringify(regions)
+      if (signature === previous) return
+      previous = signature
+      window.pot?.atlasNav?.setRegions(regions)
     }
-    restore()
-    const timer = window.setTimeout(restore, 120)
-    return () => window.clearTimeout(timer)
-  }, [busy, snap?.atlasOpen, snap?.gameFocused, snap?.jumpState, fullscreenMap, expanded, tab, priority, snap?.config.showMinimap])
+    // 列表展开和字体变动会改变大小，拖动及复位只改变位置。不要依赖鼠标移入事件。
+    const resize = new ResizeObserver(measure)
+    const move = new MutationObserver(measure)
+    for (const panel of panels) {
+      resize.observe(panel)
+      move.observe(panel, { attributeFilter: ['style', 'data-moved', 'data-dragging', 'class'] })
+    }
+    window.addEventListener('resize', measure)
+    measurePanels.current = measure
+    return () => {
+      measurePanels.current = undefined
+      resize.disconnect()
+      move.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [ready, fullscreenMap])
+
+  // 切页、折叠时在绘制前同步新高度，避免低帧率下 ResizeObserver 仍留着旧边界。
+  useLayoutEffect(() => {
+    measurePanels.current?.()
+  }, [ready, fullscreenMap, tab, expanded, priority, limit, rows.length, castleFilter.front, castleFilter.rows.length])
 
   if (!snap) {
     return <div className="ahud-shell" />

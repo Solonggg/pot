@@ -124,12 +124,14 @@ describe('光柱图钉', () => {
     expect(beam).toContain('CitadelPins/pot_filter_beam.fmt')
     expect(beam.match(/pot_marked_lightbeam/g)).toHaveLength(3)
     expect(beam).not.toContain('farudin_midline.ao')
-    // 普通图钉直接换成城塞光柱网格，保留原硬币材质
+    // 保留地面的原图钉与材质，只叠加光柱，避免高底座或悬空的第二枚硬币。
     const pin = decodeUtf16(out.additions.find((a) => a.path.endsWith('pot_marked_endgamemap_pin_available_01.ao'))!.data)
-    expect(pin).toContain('CitadelPins/pot_filter_beam.fmt')
+    expect(pin).toContain('endgamemap_pin_01.fmt')
+    expect(pin).not.toContain('pot_filter_beam.fmt')
     expect(pin).toContain('EGM_MapPin01Shape = "MapCoin01_Blue.mat:0"')
-    expect(pin).not.toContain('pot_marked_beam')
+    expect(pin).toContain(`attached_object = "<root> ${BEAM_AO}"`)
     expect(beam).toContain('EGM_MapPin01Shape = "Art/Textures/masks/transparentobjectsc.mat:0"')
+    expect(beam).toContain('MapPinBase07_04Shape = "Art/Textures/masks/transparentobjectsc.mat:0"')
     expect(buildBeaconPins(PINS, MISC, [], READ).additions).toEqual([])
     // 原有行不受影响
     expect(readCellString(pins, 1, { name: 'Id', offset: 0 })).toBe('DefaultTower')
@@ -167,7 +169,9 @@ describe('光柱图钉', () => {
     const withBlock = encodeUtf16Bom(
       'version 3\r\nextends "Metadata/Parent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> a.ao"\r\n}\r\n'
     )
-    const merged = decodeUtf16(attachBeacon(withBlock))
+    const attached = attachBeacon(withBlock)
+    expect(attachBeacon(attached)).toBe(attached)
+    const merged = decodeUtf16(attached)
     expect(merged.match(/AttachedAnimatedObject/g)).toHaveLength(1)
     expect(merged).toContain('attached_object = "<root> a.ao"')
     expect(merged).toContain(`\tattached_object = "<root> ${BEAM_AO}"\r\n}`)

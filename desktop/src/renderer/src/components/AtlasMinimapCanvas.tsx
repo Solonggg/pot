@@ -21,6 +21,8 @@ import {
   type AtlasViewport
 } from '@shared/atlas-nav'
 
+const CLICK_TOLERANCE = 6
+
 interface FactionPalette {
   fill: string
   stroke: string
@@ -169,6 +171,7 @@ export function AtlasMinimapCanvas({
 }: AtlasMinimapCanvasProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const press = useRef<{ x: number; y: number; cancelled: boolean } | null>(null)
+  const lastClick = useRef<string | null>(null)
   const enabled = !disabled && nodes.length > 0 && !!onSelect
   const staticCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const staticSigRef = useRef<string>('')
@@ -610,7 +613,7 @@ export function AtlasMinimapCanvas({
         }}
         onPointerMove={(e) => {
           const start = press.current
-          if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) start.cancelled = true
+          if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > CLICK_TOLERANCE) start.cancelled = true
         }}
         onPointerCancel={() => { if (press.current) press.current.cancelled = true }}
         onMouseMove={(e) => {
@@ -630,10 +633,16 @@ export function AtlasMinimapCanvas({
         onClick={(e) => {
           const start = press.current
           press.current = null
-          if (!enabled || e.detail > 1 || e.button !== 0 || start?.cancelled) return
-          if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) return
-          const hit = hitTest(e.clientX, e.clientY)
-          if (hit) onSelect(hit.target)
+          if (e.detail <= 1) lastClick.current = null
+          if (!enabled || e.button !== 0 || start?.cancelled) return
+          if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > CLICK_TOLERANCE) return
+          // 轻微抖动仍按落点定位。浏览器按画布累计连击次数，只有同一目标才去重。
+          const hit = hitTest(start?.x ?? e.clientX, start?.y ?? e.clientY)
+          if (!hit) return
+          const key = hit.target.nodeKey ?? `world:${hit.target.worldX},${hit.target.worldY}`
+          if (key === lastClick.current) return
+          lastClick.current = key
+          onSelect(hit.target)
         }}
       />
       {hoverInfo && (

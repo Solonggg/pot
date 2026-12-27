@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC, type PotApi, type WindowAction } from '@shared/ipc'
+import { IPC, type AtlasJumpProgress, type PotApi, type WindowAction } from '@shared/ipc'
 
 const api: PotApi = {
   platform: process.platform,
@@ -136,10 +136,15 @@ const api: PotApi = {
       ipcRenderer.on(IPC.atlasNavStep, handler)
       return () => ipcRenderer.removeListener(IPC.atlasNavStep, handler)
     },
+    onJumpProgress: (cb) => {
+      const handler = (_: Electron.IpcRendererEvent, progress: AtlasJumpProgress): void => cb(progress)
+      ipcRenderer.on(IPC.atlasNavJumpProgress, handler)
+      return () => ipcRenderer.removeListener(IPC.atlasNavJumpProgress, handler)
+    },
     jump: (req) => ipcRenderer.invoke(IPC.atlasNavJump, req),
     abortJump: () => ipcRenderer.invoke(IPC.atlasNavAbortJump),
     clearCache: () => ipcRenderer.invoke(IPC.atlasNavClearCache),
-    setInteractive: (interactive) => ipcRenderer.send(IPC.atlasNavSetInteractive, interactive),
+    setRegions: (regions) => ipcRenderer.send(IPC.atlasNavSetRegions, regions),
     onState: (cb) => {
       const handler = (_e: unknown, st: unknown): void => cb(st as never)
       ipcRenderer.on(IPC.atlasNavState, handler)
