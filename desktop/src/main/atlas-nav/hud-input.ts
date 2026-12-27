@@ -35,7 +35,7 @@ export class AtlasHudInput {
     this.refresh()
   }
 
-  toHudClick(raw: AtlasHudClick & { dpi: number }): AtlasHudClick | null {
+  toHudInput(raw: AtlasHudClick & { dpi: number }, dragging = false): AtlasHudClick | null {
     if (this.ignoring || this.win.isDestroyed() || !this.win.isVisible() || !this.shownAt ||
         raw.down < this.shownAt || raw.up < raw.down || Date.now() - raw.up > 400 ||
         !Object.values(raw).every(Number.isFinite) || raw.dpi <= 0) return null
@@ -44,7 +44,7 @@ export class AtlasHudInput {
     const x = raw.x * scale, y = raw.y * scale, endX = raw.endX * scale, endY = raw.endY * scale
     const inside = this.regions.some(({ left, top, right, bottom }) =>
       x >= left && x < right && y >= top && y < bottom &&
-      endX >= left && endX < right && endY >= top && endY < bottom)
+      (dragging || (endX >= left && endX < right && endY >= top && endY < bottom)))
     return inside ? { down, up, x, y, endX, endY } : null
   }
 

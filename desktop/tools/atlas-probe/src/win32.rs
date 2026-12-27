@@ -524,7 +524,7 @@ pub fn is_foreground_hud((handle, owner): (usize, u32)) -> bool {
 
 /// 只接收游戏仍在前台且鼠标位于本应用无边框 HUD 裁剪区内的左键。
 /// 非激活透明窗可能命中下方的游戏，其他窗口遮挡时不处理。
-pub fn hud_point(game: usize, (handle, owner): (usize, u32)) -> Option<(i32, i32, u32)> {
+pub fn hud_point(game: usize, (handle, owner): (usize, u32), captured: bool) -> Option<(i32, i32, u32)> {
     const GA_ROOT: u32 = 2;
     let hud = handle as Hwnd;
     let mut pid = 0;
@@ -539,12 +539,15 @@ pub fn hud_point(game: usize, (handle, owner): (usize, u32)) -> Option<(i32, i32
         if (hit != handle && hit != game) || ScreenToClient(hud, &mut pt) == 0 {
             return None;
         }
+        let dpi = GetDpiForWindow(hud);
+        if dpi == 0 { return None; }
+        // 从面板内开始的拖动可能先移出原裁剪区，仍限定在当前游戏或浮窗内。
+        if captured { return Some((pt.x, pt.y, dpi)); }
         let region = CreateRectRgn(0, 0, 0, 0);
         if region.is_null() { return None; }
         let inside = GetWindowRgn(hud, region) > 1 && PtInRegion(region, pt.x, pt.y) != 0;
         DeleteObject(region);
-        let dpi = GetDpiForWindow(hud);
-        (inside && dpi > 0).then_some((pt.x, pt.y, dpi))
+        inside.then_some((pt.x, pt.y, dpi))
     }
 }
 

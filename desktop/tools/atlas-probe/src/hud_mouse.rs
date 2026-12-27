@@ -18,13 +18,58 @@ fn near(start: (i32, i32, u32), x: i32, y: i32) -> bool {
     (x as f64 - start.0 as f64).hypot(y as f64 - start.1 as f64) <= radius
 }
 
+struct Press {
+    handle: usize,
+    point: (i32, i32, u32),
+    at: u128,
+    last: (i32, i32),
+    dragging: bool,
+}
+
+impl Press {
+    fn emit(&self, kind: &str, phase: &str, x: i32, y: i32) {
+        emit_line(&format!(
+            r#"{{"type":"{}","phase":"{}","handle":"{}","down":{},"up":{},"x":{},"y":{},"endX":{},"endY":{},"dpi":{}}}"#,
+            kind,
+            phase,
+            self.handle,
+            self.at,
+            now_ms(),
+            self.point.0,
+            self.point.1,
+            x,
+            y,
+            self.point.2
+        ));
+    }
+
+    fn sample(&mut self, x: i32, y: i32, down: bool) {
+        if !self.dragging && !near(self.point, x, y) {
+            self.dragging = true;
+            self.emit("hudDrag", "start", x, y);
+        } else if self.dragging && down && self.last != (x, y) {
+            self.emit("hudDrag", "move", x, y);
+        }
+        self.last = (x, y);
+    }
+}
+
+// 连续手势只有一个结束事件。切窗、失去目标、换 DPI 时也要释放面板。
+impl Drop for Press {
+    fn drop(&mut self) {
+        if self.dragging {
+            self.emit("hudDrag", "end", self.last.0, self.last.1);
+        }
+    }
+}
+
 // 地图扫描间隔超过 280ms，鼠标按下和松开不能放进扫描循环。
 pub fn watch() -> impl FnMut(usize, (usize, u32)) {
     let (tx, rx) = mpsc::channel::<Target>();
     thread::spawn(move || {
         let mut target: Target = (0, (0, 0));
         let mut pressed = true; // 切入时已按下的按键不算一次点击
-        let mut start = None;
+        let mut start: Option<Press> = None;
         loop {
             if target.0 == 0 {
                 let Ok(next) = rx.recv() else { break };
@@ -50,24 +95,22 @@ pub fn watch() -> impl FnMut(usize, (usize, u32)) {
             }
             let down = win32::is_left_mouse_down();
             if down && !pressed {
-                start = win32::hud_point(game, hud).map(|pt| (pt, now_ms()));
-            } else if let Some((pt, at)) = start {
-                // 按下、中途和松开都使用 HUD 客户区坐标，兼容窗口偏移和副屏。
-                match win32::hud_point(game, hud) {
-                    Some((x, y, dpi)) if dpi == pt.2 && near(pt, x, y) => {
+                start = win32::hud_point(game, hud, false).map(|point| Press {
+                    handle: hud.0,
+                    point,
+                    at: now_ms(),
+                    last: (point.0, point.1),
+                    dragging: false,
+                });
+            } else if let Some(press) = &mut start {
+                match win32::hud_point(game, hud, true) {
+                    Some((x, y, dpi)) if dpi == press.point.2 => {
+                        press.sample(x, y, down);
                         if !down {
+                            if !press.dragging && win32::hud_point(game, hud, false).is_some() {
+                                press.emit("hudClick", "click", x, y);
+                            }
                             start = None;
-                            emit_line(&format!(
-                                r#"{{"type":"hudClick","handle":"{}","down":{},"up":{},"x":{},"y":{},"endX":{},"endY":{},"dpi":{}}}"#,
-                                hud.0,
-                                at,
-                                now_ms(),
-                                pt.0,
-                                pt.1,
-                                x,
-                                y,
-                                dpi
-                            ));
                         }
                     }
                     _ => start = None,

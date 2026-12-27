@@ -24,6 +24,8 @@ export interface AtlasHudClick {
   endY: number
 }
 
+export type AtlasHudDrag = AtlasHudClick & { phase: 'start' | 'move' | 'end' }
+
 /** IPC 通道名（集中定义，禁止散落字符串） */
 export const IPC = {
   windowAction: 'window:action',
@@ -108,6 +110,7 @@ export const IPC = {
   atlasNavClearCache: 'atlasNav:clearCache',
   atlasNavSetRegions: 'atlasNav:setRegions',
   atlasNavHudClick: 'atlasNav:hudClick',
+  atlasNavHudDrag: 'atlasNav:hudDrag',
   atlasNavState: 'atlasNav:state'
 } as const
 
@@ -374,6 +377,7 @@ export interface PotApi {
     clearCache(): Promise<AtlasNavSnapshot>
     /** 仅 HUD 调用。上报实际可点击面板，放大模式上报全屏遮罩。 */
     setRegions(regions: AtlasHudRegion[]): void
+    onHudDrag(cb: (drag: AtlasHudDrag | null) => void): () => void
     onHudClick(cb: (click: AtlasHudClick) => void): () => void
     onState(cb: (state: AtlasNavSnapshot) => void): () => void
   }

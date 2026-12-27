@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { AtlasHud } from '@/hud/AtlasHud'
-import type { AtlasHudClick } from '@shared/ipc'
+import type { AtlasHudClick, AtlasHudDrag } from '@shared/ipc'
 import {
   DEFAULT_ATLAS_NAV_CONFIG, gridKey, gridToWorld, resolveAtlasOrigin,
   type AtlasNavSnapshot, type AtlasNodeRecord, type AtlasSearchMatch
@@ -36,10 +36,18 @@ let progress: (p: Pick<AtlasNavSnapshot, 'jumpState' | 'jumpMessage'>) => void
 let zoom: () => void
 let update: (next: AtlasNavSnapshot) => void
 let mouse: (click: AtlasHudClick) => void
+const dragListeners = new Set<(drag: AtlasHudDrag | null) => void>()
+const notifyDrag = (sample: AtlasHudDrag | null): void => {
+  for (const fn of dragListeners) fn(sample)
+}
 const api = {
   status: async () => snapshot,
   onState: (fn: typeof update) => { update = fn; return () => {} },
   onHudClick: (fn: typeof mouse) => { mouse = fn; return () => {} },
+  onHudDrag: (fn: (drag: AtlasHudDrag | null) => void) => {
+    dragListeners.add(fn)
+    return () => dragListeners.delete(fn)
+  },
   onJumpProgress: (fn: typeof progress) => { progress = fn; return () => {} },
   abortJump: vi.fn(), setRegions: vi.fn(), jump: vi.fn(), closeHud: vi.fn(),
   onZoom: (fn: () => void) => { zoom = fn; return () => {} }
@@ -176,6 +184,55 @@ describe('异界悬浮层', () => {
       await act(async () => { end(grip) })
       expect(api.setRegions.mock.lastCall?.[0]).toHaveLength(2)
     }
+  })
+
+  it('切回游戏后缺少 pointerdown，仍能将两块面板分别拖出原边界，放开记住位置且不会跳转', async () => {
+    const grips = screen.getAllByRole('button', { name: /拖动移动/ })
+    expect(dragListeners.size).toBe(2)
+    for (const [index, grip] of grips.entries()) {
+      const panel = grip.parentElement!
+      const key = index ? 'mini-br' : 'search'
+      const point = windowsPress(grip, 40, 8)
+      const endX = index ? 450 : 320
+      await act(async () => { notifyDrag({ ...point, phase: 'start', endX, endY: 108 }) })
+      expect(panel.hasAttribute('data-dragging')).toBe(true)
+      expect(panel.style.left).toBe(endX - 40 + 'px')
+      expect(api.setRegions.mock.lastCall?.[0]).toHaveLength(1)
+      await act(async () => { notifyDrag({ ...point, phase: 'move', endX: endX + 30, endY: 208 }) })
+      expect(panel.style.top).toBe('200px')
+      await act(async () => { notifyDrag({ ...point, phase: 'end', endX: endX + 40, endY: 188 }) })
+      expect(panel.hasAttribute('data-dragging')).toBe(false)
+      expect(api.setRegions.mock.lastCall?.[0]).toHaveLength(2)
+      expect(JSON.parse(localStorage.getItem('pot.atlas.hud.' + key)!)).toEqual({ left: endX, top: 180 })
+    }
+    expect(api.jump).not.toHaveBeenCalled()
+  })
+
+  it('切窗中断后释放拖动，忽略迟到的移动，普通条目和地图不能带动浮窗', async () => {
+    const [grip] = screen.getAllByRole('button', { name: /拖动移动/ })
+    const point = windowsPress(grip, 20, 8)
+    await act(async () => { notifyDrag({ ...point, phase: 'start', endX: 300 }) })
+    await act(async () => { notifyDrag(null) })
+    notifyDrag({ ...point, phase: 'move', endX: 500 })
+    expect(grip.parentElement!.style.left).toBe('280px')
+    fireEvent.click(screen.getByRole('tab', { name: '藏身处 1' }))
+    for (const el of [map(), document.querySelector('.ahud-match-row')!]) {
+      notifyDrag({ ...windowsPress(el), phase: 'start', endX: 700 })
+      expect(document.querySelector('[data-dragging]')).toBeNull()
+    }
+    expect(api.jump).not.toHaveBeenCalled()
+  })
+
+  it('拖动列表右边的滚动条只滚动列表', () => {
+    fireEvent.click(screen.getByRole('tab', { name: '藏身处 1' }))
+    const list = document.querySelector<HTMLElement>('.ahud-match-pop')!
+    Object.defineProperties(list, { clientWidth: { value: 500 }, clientHeight: { value: 100 }, scrollHeight: { value: 450 } })
+    const point = windowsPress(list, 502, 5)
+    notifyDrag({ ...point, phase: 'start', endY: 15 })
+    notifyDrag({ ...point, phase: 'end', endY: 35 })
+    expect(list.scrollTop).toBe(135)
+    expect(document.querySelector('[data-dragging]')).toBeNull()
+    expect(api.jump).not.toHaveBeenCalled()
   })
 
   it('只更新跳转进度也能停止，取消、失败、到达后无需新地图帧即可继续点击', () => {

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { traceHudInput } from './hud-mouse'
 
 interface Position {
   left: number
@@ -33,6 +34,18 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
   const position = useRef<Position | null>(null)
+  const nativeDown = useRef(0)
+  const bringForward = (): void => {
+    const el = ref.current!
+    el.parentElement?.querySelector('.ahud-front')?.classList.remove('ahud-front')
+    el.classList.add('ahud-front')
+  }
+  const beginDrag = (id: number, x: number, y: number): void => {
+    const el = ref.current!
+    const { left, top } = el.getBoundingClientRect()
+    el.dataset.dragging = 'true'
+    drag.current = { id, x: x - left, y: y - top }
+  }
   const place = (point: Position | null): void => {
     const el = ref.current
     if (!el) return
@@ -50,6 +63,10 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
     el.style.left = left + 'px'
     el.style.top = top + 'px'
   }
+  const moveDrag = (id: number, x: number, y: number): void => {
+    const d = drag.current
+    if (d?.id === id) place(clamp(ref.current!, { left: x - d.x, top: y - d.y }))
+  }
   const save = (): void => {
     try {
       if (position.current) localStorage.setItem(key, JSON.stringify(position.current))
@@ -58,19 +75,54 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
   }
   const stopDrag = (id?: number): void => {
     if (!drag.current || (id !== undefined && drag.current.id !== id)) return
+    traceHudInput('drag end ' + panel + ' ' + position.current?.left + ',' + position.current?.top)
     drag.current = null
     ref.current?.removeAttribute('data-dragging')
     save()
   }
   useLayoutEffect(() => {
     place(loadPosition(key))
-    const onVisibility = (): void => { if (document.hidden) stopDrag() }
+    // 切回游戏后 Chromium 可能只派发 pointerup。以系统按下时命中的拖动条
+    // 为准，只有跨过移动阈值才接管。负数 ID 与浏览器 pointerId 分开。
+    const el = ref.current!
+    let scroll: { id: number; list: HTMLElement; top: number; ratio: number } | null = null
+    const reset = (): void => { scroll = null; stopDrag() }
+    const off = window.pot?.atlasNav?.onHudDrag?.((sample) => {
+      if (!sample || document.hidden) return reset()
+      const { down, phase, x, y, endX, endY } = sample
+      const id = -down
+      if (phase === 'start') {
+        if (drag.current || Math.abs(nativeDown.current - down) < 80) return
+        const target = document.elementFromPoint(x, y)
+        if (!target || !el.contains(target)) return
+        const list = target.closest<HTMLElement>('.ahud-match-pop')
+        if (list && list.clientHeight && list.scrollHeight > list.clientHeight &&
+            x >= list.getBoundingClientRect().left + list.clientWidth) {
+          scroll = { id, list, top: list.scrollTop, ratio: list.scrollHeight / list.clientHeight }
+          traceHudInput('drag scroll ' + panel)
+        } else if (target.closest('.ahud-grip') ||
+          (target.closest('.ahud-panel-head') && !target.closest('button'))) {
+          bringForward()
+          beginDrag(id, x, y)
+          traceHudInput('drag start ' + panel + ' ' + x + ',' + y)
+        } else return
+      }
+      if (scroll?.id === id) {
+        scroll.list.scrollTop = scroll.top + (endY - y) * scroll.ratio
+        if (phase === 'end') scroll = null
+      } else {
+        moveDrag(id, endX, endY)
+        if (phase === 'end') stopDrag(id)
+      }
+    })
+    const onVisibility = (): void => { if (document.hidden) reset() }
     document.addEventListener('visibilitychange', onVisibility)
     const fit = (): void => place(position.current)
     const observer = new ResizeObserver(fit)
     observer.observe(ref.current!)
     window.addEventListener('resize', fit)
     return () => {
+      off?.()
       observer.disconnect()
       window.removeEventListener('resize', fit)
       document.removeEventListener('visibilitychange', onVisibility)
@@ -82,11 +134,7 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
     <div
       className={className + ' ahud-panel'}
       ref={ref}
-      onPointerDownCapture={(e) => {
-        const parent = e.currentTarget.parentElement
-        parent?.querySelector('.ahud-front')?.classList.remove('ahud-front')
-        e.currentTarget.classList.add('ahud-front')
-      }}
+      onPointerDownCapture={bringForward}
     >
       <button
         className="ahud-grip"
@@ -95,16 +143,13 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
         aria-label={label}
         onPointerDown={(e) => {
           if (e.button !== 0 || drag.current) return
-          const { left, top } = ref.current!.getBoundingClientRect()
           e.currentTarget.setPointerCapture(e.pointerId)
-          ref.current!.dataset.dragging = 'true'
-          drag.current = { id: e.pointerId, x: e.clientX - left, y: e.clientY - top }
+          nativeDown.current = e.timeStamp > 1e12 ? e.timeStamp : performance.timeOrigin + e.timeStamp
+          beginDrag(e.pointerId, e.clientX, e.clientY)
         }}
         onPointerMove={(e) => {
-          const d = drag.current
-          if (d?.id !== e.pointerId) return
           if (!(e.buttons & 1)) return stopDrag(e.pointerId)
-          place(clamp(ref.current!, { left: e.clientX - d.x, top: e.clientY - d.y }))
+          moveDrag(e.pointerId, e.clientX, e.clientY)
         }}
         onLostPointerCapture={(e) => stopDrag(e.pointerId)}
         onPointerUp={(e) => stopDrag(e.pointerId)}

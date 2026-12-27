@@ -126,6 +126,7 @@ function setJumpState(state: AtlasJumpState, message: string, mode = jumpMode): 
   }
 }
 
+let dragUntil = 0
 let broadcastTimer: ReturnType<typeof setTimeout> | null = null
 function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en'; league: string; keywords: string[] } {
   const s = loadSettings()
@@ -235,6 +236,8 @@ function scheduleBroadcast(delayMs = 40): void {
   if (broadcastTimer) return
   broadcastTimer = setTimeout(() => {
     broadcastTimer = null
+    // 拖动时先处理位置，松手后再复制整张探索图。
+    if (Date.now() < dragUntil) return scheduleBroadcast(80)
     broadcastNow()
   }, delayMs)
 }
@@ -353,9 +356,22 @@ function flushGraphIfDirty(): void {
 function ensureProbeClient(): AtlasProbeClient {
   if (!probe) {
     probe = new AtlasProbeClient({
-      onHudClick(raw) {
-        if (!hudEnabled || !attached || !visibility.open || !gameFocused || !hudInput || !hudWin) return
-        const click = hudInput.toHudClick(raw)
+      onHudPointer(raw, phase) {
+        if (!hudEnabled || !attached || !visibility.open || !hudInput || !hudWin || hudWin.isDestroyed()) return
+        if (!gameFocused) {
+          if (phase === 'end') hudWin.webContents.send(IPC.atlasNavHudDrag, null)
+          return
+        }
+        const click = hudInput.toHudInput(raw, !!phase)
+        if (phase) {
+          if (phase !== 'move') traceHud(`win32 drag ${phase} panel=${!!click}`)
+          // 松开时可能已经切屏或完成了重新布局，仍要通知渲染层释放拖动。
+          if (click || phase === 'end') {
+            dragUntil = phase === 'end' ? 0 : Date.now() + 180
+            hudWin.webContents.send(IPC.atlasNavHudDrag, click ? { ...click, phase } : null)
+          }
+          return
+        }
         traceHud(`win32 down=${raw.down} up=${raw.up} dpi=${raw.dpi} panel=${!!click}`)
         if (click) hudWin.webContents.send(IPC.atlasNavHudClick, click)
       },
@@ -514,6 +530,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     const clearHandle = (): void => {
       if (hudInput !== input) return
       traceHud('hide')
+      if (!win.isDestroyed()) win.webContents.send(IPC.atlasNavHudDrag, null)
       hudFocused = false
       probe?.setHudHandle(null)
     }

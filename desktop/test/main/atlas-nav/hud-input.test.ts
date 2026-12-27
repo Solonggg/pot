@@ -84,13 +84,15 @@ describe('异界浮窗点击区域', () => {
     input.shown()
     const down = Date.now(), up = down
     const raw = { down, up, x: 600, y: 120, endX: 603, endY: 117, dpi: 144 }
-    expect(input.toHudClick(raw)).toEqual({ down, up, x: 400, y: 80, endX: 402, endY: 78 })
-    expect(input.toHudClick({ ...raw, endX: 945 })).toBeNull()
-    expect(input.toHudClick({ ...raw, endX: 1050 })).toBeNull()
-    expect(input.toHudClick({ ...raw, dpi: 0 })).toBeNull()
-    expect(input.toHudClick({ ...raw, x: NaN })).toBeNull()
+    expect(input.toHudInput(raw)).toEqual({ down, up, x: 400, y: 80, endX: 402, endY: 78 })
+    expect(input.toHudInput({ ...raw, endX: 945 })).toBeNull()
+    expect(input.toHudInput({ ...raw, endX: 945 }, true)).toMatchObject({ endX: 630 })
+    expect(input.toHudInput({ ...raw, x: 945 }, true)).toBeNull()
+    expect(input.toHudInput({ ...raw, endX: 1050 })).toBeNull()
+    expect(input.toHudInput({ ...raw, dpi: 0 })).toBeNull()
+    expect(input.toHudInput({ ...raw, x: NaN })).toBeNull()
     win.webContents.getZoomFactor = () => 1.25
-    expect(input.toHudClick(raw)).toMatchObject({ x: 320, y: 64 })
+    expect(input.toHudInput(raw)).toMatchObject({ x: 320, y: 64 })
   })
 
   it('未显示、隐藏、过期、重显前按下及拖动透传期间的点击不能补发', () => {
@@ -100,18 +102,18 @@ describe('异界浮窗点击区域', () => {
       const down = Date.now()
       const raw = { down, up: down, x: 70, y: 50, endX: 71, endY: 50, dpi: 96 }
       input.setRegions(full)
-      expect(input.toHudClick(raw)).toBeNull()
+      expect(input.toHudInput(raw)).toBeNull()
       input.shown()
       win.isVisible.mockReturnValueOnce(false)
-      expect(input.toHudClick(raw)).toBeNull()
+      expect(input.toHudInput(raw)).toBeNull()
       input.setJump('safe-drag')
-      expect(input.toHudClick(raw)).toBeNull()
+      expect(input.toHudInput(raw)).toBeNull()
       input.setJump(null)
-      expect(input.toHudClick(raw)).not.toBeNull()
+      expect(input.toHudInput(raw)).not.toBeNull()
       vi.advanceTimersByTime(401)
-      expect(input.toHudClick(raw)).toBeNull()
+      expect(input.toHudInput(raw)).toBeNull()
       input.shown()
-      expect(input.toHudClick({ ...raw, up: Date.now() })).toBeNull()
+      expect(input.toHudInput({ ...raw, up: Date.now() })).toBeNull()
     } finally {
       vi.useRealTimers()
     }
