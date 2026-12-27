@@ -71,11 +71,13 @@ export interface AtlasNavCatalog {
 export interface AtlasNavConfig {
   /** 启用独立只读内存探针 Sidecar（显式授权开关，默认关闭） */
   probeEnabled: boolean
+  /** 上次主动开启浮窗后，重启 Pot 时继续随异界显示。 */
+  restoreHud: boolean
   /** 跳转模式：safe-drag（默认，纯只读+闭环分段拖拽） / camera-write（可选，直写相机偏移瞬移） */
   jumpMode: AtlasJumpMode
   /** 游戏内显示异界全局小地图 */
   showMinimap: boolean
-  /** 游戏搜索光柱的独立兵种列表，按基础 ID 匹配所有品级。 */
+  /** 招募光柱的独立兵种列表，按基础 ID 匹配所有品级。 */
   beamTroops: string[]
   /** 隐藏 0 余量或已完成的招募据点 */
   hideEmptyRecruits: boolean
@@ -103,6 +105,7 @@ export interface AtlasNavConfig {
 
 export const DEFAULT_ATLAS_NAV_CONFIG: AtlasNavConfig = {
   probeEnabled: false,
+  restoreHud: false,
   jumpMode: 'safe-drag',
   showMinimap: true,
   beamTroops: [],
@@ -116,13 +119,14 @@ export const DEFAULT_ATLAS_NAV_CONFIG: AtlasNavConfig = {
   minimapCorner: 'br',
   minimapScale: 1,
   hudOpacity: 0.94,
-  staticFallback: normalizeAtlasStaticPatch()
+  staticFallback: normalizeAtlasStaticPatch({ selectedRecruitBeam: true })
 }
 
 export function normalizeAtlasNavConfig(raw: Partial<AtlasNavConfig> | null | undefined): AtlasNavConfig {
   const r = raw ?? {}
   return {
     probeEnabled: !!r.probeEnabled,
+    restoreHud: !!r.probeEnabled && !!r.restoreHud,
     jumpMode: r.jumpMode === 'camera-write' ? 'camera-write' : 'safe-drag',
     showMinimap: r.showMinimap ?? true,
     beamTroops: Array.isArray(r.beamTroops)
@@ -141,7 +145,11 @@ export function normalizeAtlasNavConfig(raw: Partial<AtlasNavConfig> | null | un
     minimapCorner: r.minimapCorner === 'bl' || r.minimapCorner === 'tr' || r.minimapCorner === 'tl' ? r.minimapCorner : 'br',
     minimapScale: typeof r.minimapScale === 'number' && Number.isFinite(r.minimapScale) ? Math.max(0.75, Math.min(1.5, r.minimapScale)) : 1,
     hudOpacity: typeof r.hudOpacity === 'number' && Number.isFinite(r.hudOpacity) ? Math.max(0.6, Math.min(1, r.hudOpacity)) : 0.94,
-    staticFallback: normalizeAtlasStaticPatch(r.staticFallback)
+    // 首次选择兵种默认常亮。已有搜索方案和全部常亮配置按旧设置保留。
+    staticFallback: normalizeAtlasStaticPatch({
+      selectedRecruitBeam: !r.beamTroops?.length && !r.staticFallback?.searchBeam,
+      ...r.staticFallback
+    })
   }
 }
 
@@ -149,7 +157,7 @@ export function normalizeAtlasNavConfig(raw: Partial<AtlasNavConfig> | null | un
 export function atlasNavStaticPatchEnabled(cfg: AtlasNavConfig | null | undefined): boolean {
   if (!cfg?.staticFallback) return false
   const f = cfg.staticFallback
-  return f.hideoutBeam || f.recruitBeam || f.searchBeam || f.highlightRewards || f.highlightTroops
+  return f.hideoutBeam || f.recruitBeam || (f.selectedRecruitBeam && cfg.beamTroops.length > 0) || f.searchBeam || f.highlightRewards || f.highlightTroops
 }
 
 /** 节点持久化与实时视图记录 */
@@ -1198,7 +1206,8 @@ export function buildInGameSearchTags(
 ): InGameSearchTags {
   const isEn = lang === 'en'
   const starredSet = new Set(normalizeTroopIds(config.starredTroops))
-  const beamSet = new Set(config.staticFallback.searchBeam ? normalizeTroopIds(config.beamTroops) : [])
+  const { searchBeam, selectedRecruitBeam, recruitBeam } = config.staticFallback
+  const beamSet = new Set(searchBeam && !selectedRecruitBeam && !recruitBeam ? normalizeTroopIds(config.beamTroops) : [])
   const troopByRow = new Map<number, ConquerorsTroop>()
   for (const t of catalog.troops) troopByRow.set(t.rowIdx, t)
 

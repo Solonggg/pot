@@ -82,7 +82,7 @@ function createMainWindow(): BrowserWindow {
     mainWindow = null
     closeNavHud()
     closeCraftHud()
-    closeAtlasHud()
+    closeAtlasHud(false)
     if (process.platform !== 'darwin') app.quit()
   })
 

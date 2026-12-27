@@ -51,14 +51,15 @@ IPC 通道与 renderer 可见 API 的唯一类型来源是 `desktop/src/shared/i
 ## 异界导航与光柱
 
 - 异界默认打开首个页签「异界导航」。招募列表按客户端品级归并，鼠标悬停或键盘聚焦头像与名称时展示 PoE2DB 资料。旧版龙蜥 ID `Vampire/Chimera` 归并到 `Vampire/ChimeraElite`，关注与光柱分别保留。
-- `desktop/src/renderer/src/views/atlas/AtlasNavPanel.tsx` 保存设置时，将 `atlasNav.staticFallback` 同步到 `atlasMarks.conquerors`。`beamColors` 分别保存藏身处、招募、搜索命中和重点地图的颜色，`searchBeam` 单独控制搜索光柱。修改这些设置后要重新应用补丁。
-- `desktop/src/main/atlas/` 在本机校验游戏模板，生成独立 Pot bundle。常驻光柱使用图钉模型，搜索命中时由游戏高亮底圈的粒子事件显示短柱。两者共用从宽底向尖端收束的亮芯轮廓。实机 HUD 只显示交互面板，旧设置 `showOffscreenArrows` 不再生效。全屏背景画布仅用于演示与截图。
-- `atlasNav.beamTroops` 与收藏列表独立。`desktop/src/shared/atlas-nav.ts` 为选定兵种的普通、老兵和精英品级添加 `◆` 搜索标签。按兵种筛选需开启探针、镜头直跳与搜索光柱，在游戏异界搜索框输入 `◆`。变更兵种后清空并重新搜索。常驻招募光柱按全部未完成招募点生效。
-- 「全部招募点常亮」与原生光柱页的 `recruitBeam` 为同一设置。开启并应用补丁后重启游戏，无需搜索即可显示所有未完成招募点的光柱。112 条招募记录共用 `Conquerors_Recruit` 图钉，常亮无法按兵种筛选。常亮时收起搜索设置，保留原来的选择。
+- `desktop/src/renderer/src/views/atlas/AtlasNavPanel.tsx` 将 `atlasNav.staticFallback` 同步到 `atlasMarks.conquerors`。招募页用一个下拉菜单切换所选常亮、全部常亮与搜索光柱。`atlasNav.beamTroops` 与收藏独立，按基础兵种覆盖普通、老兵和精英品级。切换模式保留选择。
+- 新配置默认「所选兵种常亮」。`desktop/src/shared/recruit-beam.ts` 按探索缓存选出尚有可用兵力或余量未知的未完成据点，排除失败、无效和超出 ±510 格的点。补丁记录生成时的 `appliedAtlasSnapshot.recruitKeys`。选择、颜色、语言或已识别据点变化后，退出游戏重新应用补丁并启动。客户端不会热加载这些资源。
+- 112 条招募记录共用 `Conquerors_Recruit` 图钉。`desktop/src/main/atlas/recruit-beam.ts` 在图钉材质内把世界坐标依次除以 500 和 1024。BC7 表的 B 通道控制显隐，RG 通道定位兵种名。名称按 Pot 显示语言排版，随游戏内图钉渲染。关闭 HUD 不影响已生成的图钉。缺少有效坐标时跳过招募光柱，模型不匹配时跳过名牌并报告警告。
+- 「全部招募点常亮」直接给全部未完成招募点加光柱，无需缓存。两种常亮模式都无需搜索。只有选择原有搜索模式才用 `◆` 标签筛选兵种，需要探针、镜头直跳与搜索光柱，切换兵种后重新搜索。`searchBeam` 也可独立控制一般搜索高亮。
+- 常驻图钉用外晕、彩色主体与亮芯三层锥形网格，搜索命中时用原生高亮底圈的粒子事件。默认藏身处、招募、重点地图、搜索分别取物品过滤器 `TIER_STYLE` 的 S 红、A 粉、B 紫、C 橙标签底色，保留自定义取色。游戏内 HUD 仅显示交互面板。小地图默认开启，`restoreHud` 记住玩家手动开启或关闭 HUD 的选择，退出 Pot 不重置。
 - `desktop/src/renderer/src/hud/AtlasHud.tsx` 将高价值藏身处统计与搜索结果放在同一跳转栏。跳转栏、小地图、放大地图各自记忆拖动位置。单击图标或空白网格通过 `atlasNav.jump` 移动镜头，添加书签需单独操作。
 - `desktop/src/main/atlas-nav/` 在跳转结束或重新聚焦时，通过 `setInteractive` 上报的面板范围与当前指针位置恢复鼠标交互。异界关闭信号持续 800 毫秒后隐藏浮层，期间收到开启帧则取消隐藏。断开游戏连接时立即隐藏。
 
-在 `desktop/` 运行 `npm run typecheck` 与 `npm test -- atlas`，用 `POT_SHOT` 核对导航页与 HUD。实机验证应覆盖同一兵种开关前后重新搜索、连续跨区定位、拖动后定位和重开浮层的位置。
+在 `desktop/` 运行 `npm run typecheck` 与 `npm test -- atlas`，用 `POT_SHOT` 核对导航页与 HUD。实机验证应覆盖搜索框为空时的目标与非目标据点、隐藏 HUD 后的名称与光柱、缩放与跨区定位、切换兵种重新应用，以及重开浮层的位置。
 
 ## 专题设计
 

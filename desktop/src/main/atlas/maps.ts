@@ -69,10 +69,15 @@ const TEX = 'Art/Models/Terrain/WorldMap/Maps/Textures/'
 const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
 /** 光柱材质：以青铜城塞的两种光柱材质为模板，只换颜色曲线，作为新文件加入（游戏原材质不动）。 */
-export const BEAM_MATS = [
-  { source: `${TEX}lightbeam_Farudin.mat`, target: `${TEX}pot_marked_lightbeam.mat` },
-  { source: `${TEX}lightbeam_Farudin_Secondary.mat`, target: `${TEX}pot_marked_lightbeam_secondary.mat` }
-]
+export function beamMaterials(prefix: string) {
+  const secondary = `${TEX}lightbeam_Farudin_Secondary.mat`
+  return [
+    { layer: 'halo', source: `${TEX}lightbeam_Farudin.mat`, target: `${TEX}${prefix}.mat` },
+    { layer: 'body', source: secondary, target: `${TEX}${prefix}_secondary.mat` },
+    { layer: 'core', source: secondary, target: `${TEX}${prefix}_core.mat` }
+  ] as const
+}
+export const BEAM_MATS = beamMaterials('pot_marked_lightbeam')
 
 /**
  * 给光柱材质换颜色：Channel_LookUpColor 的「Color Look Up RGB」按亮度（time）查表输出 RGB。
@@ -122,8 +127,8 @@ export function tintBeamMat(mat: Buffer, rgb: [number, number, number]): Buffer 
   return Buffer.from(out, 'utf16le')
 }
 
-/** 固定发光下限。主层保留弱光晕，中间层形成连续的线芯，避免原材质的噪声遮罩使细线断续。 */
-export function filterBeamMat(mat: Buffer, color: string, core: boolean): Buffer {
+/** 外晕保留流动纹理，主体稳定发色，最细的一层混入暖白形成过滤器式亮芯。 */
+export function filterBeamMat(mat: Buffer, color: string, layer: typeof BEAM_MATS[number]['layer']): Buffer {
   const rgb = beamRgb(color)
   const tinted = tintBeamMat(mat, rgb).toString('utf16le')
   const start = tinted.indexOf('"Color Look Up RGB"')
@@ -131,13 +136,15 @@ export function filterBeamMat(mat: Buffer, color: string, core: boolean): Buffer
   const channels = ['R', 'G', 'B', 'A']
   const body = tinted.slice(start).replace(/"([RGBA])":\{"points":\[[^\]]+\]/g, (curve, ch: string) => {
     const component = rgb[channels.indexOf(ch)] ?? peak
-    const floor = ch === 'A' ? 1 : (component / peak) ** 2.2
+    const linear = (component / peak) ** 2.2
+    const floor = ch === 'A' ? 1 : layer === 'core' ? 0.54 + 0.46 * linear : linear
+    const texture = layer === 'halo' ? 0.58 : 0.07
     return curve.replace(/"value":(-?[0-9.eE+-]+)/g, (_, v: string) =>
-      `"value":${(floor * 0.95 + Number(v) * 0.05).toFixed(6)}`)
+      `"value":${(floor * (1 - texture) + Number(v) * texture).toFixed(6)}`)
   })
   return Buffer.from(tinted.slice(0, start) + body.replace(
     /("Final Color Multiplier","parameters":\[\{"value":)[0-9.eE+-]+/,
-    (_, prefix: string) => prefix + (core ? '3.25' : '0.22')
+    (_, prefix: string) => prefix + ({ halo: '0.34', body: '2.15', core: '2.8' }[layer])
   ), 'utf16le')
 }
 
@@ -153,7 +160,7 @@ function citadelBeamAo(coinMat: string): Buffer {
       '\tFixedMesh',
       '\t{',
       `\t\tfixed_mesh = "${FILTER_BEAM_MESH}"`,
-      `\t\tloftedSurfaceShape9 = "${BEAM_MATS[0].target}:0"`,
+      `\t\tloftedSurfaceShape9 = "${BEAM_MATS[2].target}:0"`,
       `\t\tloftedSurfaceShape8 = "${BEAM_MATS[1].target}:0"`,
       `\t\tloftedSurfaceShape7 = "${BEAM_MATS[0].target}:0"`,
       `\t\tEGM_MapPin01Shape = "${coinMat}"`,
@@ -385,7 +392,7 @@ export function buildBeaconPins(
         { path: BEAM_AO.toLowerCase(), data: beamAo() },
         ...BEAM_MATS.map((mat) => ({
           path: mat.target.toLowerCase(),
-          data: filterBeamMat(readAo(mat.source.toLowerCase()), color, mat === BEAM_MATS[1])
+          data: filterBeamMat(readAo(mat.source.toLowerCase()), color, mat.layer)
         }))
       ]
     : []

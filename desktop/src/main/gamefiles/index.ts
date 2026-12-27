@@ -56,7 +56,10 @@ import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
 import { loadDatSchema } from '../l10n/dat-schema'
 import { buildAtlasPlan } from '../atlas/plan'
-import { loadAtlasMarks } from '@shared/gamedb/load'
+import { renderRecruitNames } from '../atlas/recruit-names'
+import { loadAtlasMarks, loadAtlasNavCatalog } from '@shared/gamedb/load'
+import { loadAtlasGraphCache } from '../atlas-nav/cache'
+import { selectRecruitCells } from '@shared/recruit-beam'
 import { anyAtlasMarks, atlasSnapshot, normalizeAtlasMarks, type AtlasMarksConfig, type AtlasMarksData } from '@shared/atlas-marks'
 import { readCache as readPricesCache } from '../prices/sync'
 import { sync as pricesSync } from '../prices'
@@ -465,6 +468,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
   // 避免再经 findActiveBackup 扫描（若扫描 miss 会静默丢 patched 戳，制造记录失联污染态）。
   let lastBackupDir: string | undefined
   // 本次编排内复用的异界标记数据（anyAtlas / buildAtlasPlan 共用，避免重复开库）
+  let recruitKeys: string[] | undefined
   let atlasData: AtlasMarksData | undefined
 
   const push = (ev: ProgressEvent): void => {
@@ -525,7 +529,13 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
     },
     async buildAtlasPlan(config: AtlasMarksConfig, indexFile: string | null, overlay?: PatchPlan) {
       atlasData ??= await readAtlasMarksData()
-      return buildAtlasPlan(config, atlasData, loadSettings().clientLang, {
+      const settings = loadSettings()
+      const result = await buildAtlasPlan(config, atlasData, settings.clientLang, {
+        renderRecruitNames,
+        recruitCells: async (ids) => {
+          const nodes = Object.values(loadAtlasGraphCache(userDataDir).nodes)
+          return selectRecruitCells(nodes, await withGameDb(loadAtlasNavCatalog), ids, settings.displayLang)
+        },
         extract: (paths) => extractMapped(root, join(workDir, 'atlas-raw'), paths, indexFile ?? undefined),
         readFile: (f) => readFileSync(f),
         writeTemp: (name, data) => {
@@ -536,6 +546,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         datSchema: loadDatSchema(),
         overlay
       })
+      recruitKeys = result.recruitKeys
+      return result
     },
     async buildFxPlan(
       categories: FxCategory[],
@@ -658,7 +670,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         appliedL10n: effective.l10n,
         appliedAtlasMarks: effective.atlas ?? undefined,
         // anyDomain 判定时已读入 atlasData，这里记下本次实际写入的内容
-        appliedAtlasSnapshot: effective.atlas && atlasData ? atlasSnapshot(atlasData, effective.atlas) : undefined,
+        appliedAtlasSnapshot: effective.atlas && atlasData ? { ...atlasSnapshot(atlasData, effective.atlas), recruitKeys } : undefined,
         appliedFx: { categories: effective.fx },
         appliedFxSkills: effective.skillDirs,
         appliedFxSkillDims: effective.skillDims,

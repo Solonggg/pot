@@ -102,7 +102,7 @@ describe('光柱图钉', () => {
     expect(beaconSourcePins(EGM, WA_EN, PINS, MAPS)).toEqual([0, 2])
     expect(beaconAoSources(PINS, MISC, [0])).toEqual([
       ...['inactive', 'available', 'active'].map((st) => `${DIR}endgamemap_pin_${st}_01.ao`.toLowerCase()),
-      ...BEAM_MATS.map((m) => m.source.toLowerCase())
+      ...new Set(BEAM_MATS.map((m) => m.source.toLowerCase()))
     ])
   })
 
@@ -129,7 +129,7 @@ describe('光柱图钉', () => {
     expect(beam.match(/pot_marked_lightbeam/g)).toHaveLength(3)
     expect(beam).not.toContain('farudin_midline.ao')
     // 普通图钉直接换成城塞光柱网格，保留原硬币材质
-    const pin = decodeUtf16(out.additions[4].data)
+    const pin = decodeUtf16(out.additions.find((a) => a.path.endsWith('pot_marked_endgamemap_pin_available_01.ao'))!.data)
     expect(pin).toContain('CitadelPins/pot_filter_beam.fmt')
     expect(pin).toContain('EGM_MapPin01Shape = "MapCoin01_Blue.mat:0"')
     expect(pin).not.toContain('pot_marked_beam')

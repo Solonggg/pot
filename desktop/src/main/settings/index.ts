@@ -26,7 +26,11 @@ export function registerSettingsIpc(onSaved?: (s: AppSettings) => void): void {
       appliedAtlasMarks: cur.appliedAtlasMarks,
       appliedAtlasSnapshot: cur.appliedAtlasSnapshot
     }
-    saveSettings({ ...s, ...owned })
+    // 热键也可独立开关异界浮窗。普通设置保存不得用旧页面状态覆盖它。
+    const atlasNav = s.atlasNav
+      ? { ...s.atlasNav, restoreHud: s.atlasNav.probeEnabled && !!cur.atlasNav?.restoreHud }
+      : cur.atlasNav
+    saveSettings({ ...s, atlasNav, ...owned })
     const next = loadSettings()
     onSaved?.(next)
     return next

@@ -425,7 +425,8 @@ export function reconfigureAtlasNav(): void {
   clearTimeout(reconnectTimer)
   if (process.env['POT_SHOT']) return
   const { config } = currentConfig()
-  const wantProbe = config.probeEnabled || (hudEnabled && !demoMode)
+  if (!config.probeEnabled && hudEnabled && !demoMode) closeAtlasHud()
+  const wantProbe = config.probeEnabled
   if (wantProbe) {
     const client = ensureProbeClient()
     const wasRunning = client.running
@@ -560,8 +561,8 @@ export function openAtlasHud(shotPath?: string): AtlasNavSnapshot {
     // 真实开启 HUD 时自动打开并持久化只读探针，避免用户误踩未连接状态
     const cur = loadSettings()
     const nav = normalizeAtlasNavConfig(cur.atlasNav)
-    if (!nav.probeEnabled) {
-      saveSettings({ ...cur, atlasNav: { ...nav, probeEnabled: true } })
+    if (!nav.probeEnabled || !nav.restoreHud) {
+      saveSettings({ ...cur, atlasNav: { ...nav, probeEnabled: true, restoreHud: true } })
     }
     if (demoMode) demoMode = false
     reconfigureAtlasNav()
@@ -575,7 +576,11 @@ export function openAtlasHud(shotPath?: string): AtlasNavSnapshot {
   return broadcastNow()
 }
 
-export function closeAtlasHud(): AtlasNavSnapshot {
+export function closeAtlasHud(remember = true): AtlasNavSnapshot {
+  const cur = loadSettings()
+  if (remember && !shotActive && cur.atlasNav?.restoreHud) {
+    saveSettings({ ...cur, atlasNav: { ...cur.atlasNav, restoreHud: false } })
+  }
   hudEnabled = false
   if (hudWin && !hudWin.isDestroyed()) hudWin.close()
   hudWin = null
@@ -706,7 +711,8 @@ export function registerAtlasNavIpc(): void {
   flushTimer = setInterval(flushGraphIfDirty, 2_000)
   flushTimer.unref()
 
-  reconfigureAtlasNav()
+  if (!process.env['POT_SHOT'] && currentConfig().config.restoreHud) openAtlasHud()
+  else reconfigureAtlasNav()
 
   try {
     let lastToggle = 0

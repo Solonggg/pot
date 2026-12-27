@@ -6,7 +6,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
 import {
+  BEAM_TIERS,
   DEFAULT_BEAM_COLORS,
+  filterBeamColor,
   normalizeAtlasMarks,
   normalizeConquerorsPatch,
   type AtlasMarksConfig
@@ -31,12 +33,14 @@ import {
 import { normalizeForMatch } from '@shared/modifier/normalize'
 import type { DisplayLang } from '../../modifier/match'
 import { atlasNavCatalog } from '../../modifier/atlas-nav'
+import { selectRecruitCells } from '@shared/recruit-beam'
 import { useT } from '../../i18n'
 import { useAppStore } from '../../store'
 import { Switch } from '../../components/Switch'
 import { Select } from '../../components/Select'
 import { AtlasMinimapCanvas } from '../../components/AtlasMinimapCanvas'
 import { TroopIdentity } from './TroopIdentity'
+import { tierVars } from '../filter/shared'
 
 export type AtlasNavSeg = 'hideout' | 'recruit' | 'minimap' | 'fallback'
 export const ATLAS_NAV_SEGS: readonly AtlasNavSeg[] = ['hideout', 'recruit', 'minimap', 'fallback']
@@ -62,6 +66,8 @@ function syncNavAndMarks(
       conquerors: {
         ...curConq,
         ...nextNav.staticFallback,
+        selectedRecruitBeam: nextNav.staticFallback.selectedRecruitBeam && nextNav.beamTroops.length > 0,
+        beamTroops: nextNav.staticFallback.selectedRecruitBeam ? nextNav.beamTroops : [],
         starredTroops: nextNav.starredTroops,
         watchRewardIds: nextNav.hideoutWatchIds,
         muteRewardIds: nextNav.hideoutMuteIds
@@ -145,7 +151,11 @@ export function AtlasNavPanel({
   const t = useT()
   const config = useMemo(() => normalizeAtlasNavConfig(settings.atlasNav), [settings.atlasNav])
   const updateNav = (patch: Partial<AtlasNavConfig>): void => {
-    const next = normalizeAtlasNavConfig({ ...config, ...patch })
+    const next = normalizeAtlasNavConfig({
+      ...config,
+      probeEnabled: config.probeEnabled || (snap.hudOpen && !snap.demoMode),
+      ...patch
+    })
     onSaveSettings(syncNavAndMarks(settings, next))
   }
   const updateFallback = (patch: Partial<AtlasNavConfig['staticFallback']>): void => {
@@ -393,8 +403,16 @@ export function AtlasNavPanel({
 
   if (seg === 'recruit') {
     const allPosts = config.staticFallback.recruitBeam
-    const postsPending = allPosts !== !!settings.appliedAtlasMarks?.conquerors?.recruitBeam
+    const selected = config.staticFallback.selectedRecruitBeam
+    const applied = normalizeConquerorsPatch(settings.appliedAtlasMarks?.conquerors)
     const beams = new Set(config.beamTroops)
+    const activeSelection = selected && beams.size > 0
+    const cells = activeSelection && !snap.demoMode ? selectRecruitCells(snap.nodes, atlasNavCatalog, config.beamTroops) : []
+    const appliedKeys = new Set(settings.appliedAtlasSnapshot?.recruitKeys)
+    const postsPending = allPosts !== applied.recruitBeam || activeSelection !== applied.selectedRecruitBeam ||
+      ((allPosts || activeSelection) && config.staticFallback.beamColors.recruit !== applied.beamColors.recruit) ||
+      (activeSelection && (applied.beamTroops.length !== beams.size || applied.beamTroops.some((id) => !beams.has(id)) ||
+        cells.some(({ gridX, gridY }) => !appliedKeys.has(`${gridX},${gridY}`))))
     const toggleBeam = (id: string): void => {
       setCopyStatus('idle')
       const enable = !beams.has(id)
@@ -402,7 +420,7 @@ export function AtlasNavPanel({
       else beams.delete(id)
       updateNav({
         beamTroops: [...beams],
-        staticFallback: enable ? { ...config.staticFallback, searchBeam: true } : config.staticFallback
+        staticFallback: enable && !selected ? { ...config.staticFallback, searchBeam: true } : config.staticFallback
       })
     }
     const requirement = !config.staticFallback.searchBeam || !settings.appliedAtlasMarks?.conquerors?.searchBeam
@@ -457,18 +475,29 @@ export function AtlasNavPanel({
           ))}
         </div>
         <div className="an-inline-switches an-beam-tools">
-          <Switch
-            checked={config.hideEmptyRecruits}
-            onChange={(v) => updateNav({ hideEmptyRecruits: v })}
-            label={t('atlasNav.recruit.hideEmpty')}
-          />
-          <Switch
-            checked={allPosts}
-            onChange={(recruitBeam) => updateFallback({ recruitBeam })}
-            label={t('atlasNav.recruit.alwaysOn')}
-          />
+          <div className="an-head-tools">
+            <Select
+              ariaLabel={t('atlasNav.recruit.mode')}
+              value={allPosts ? 'all' : selected ? 'selected' : 'search'}
+              options={[
+                { value: 'selected', label: t('atlasNav.recruit.selectedOn') },
+                { value: 'all', label: t('atlasNav.recruit.alwaysOn') },
+                { value: 'search', label: t('atlasNav.recruit.th.beam') }
+              ]}
+              onChange={(mode) => updateFallback({
+                recruitBeam: mode === 'all',
+                selectedRecruitBeam: mode === 'selected',
+                ...(mode === 'search' && beams.size ? { searchBeam: true } : {})
+              })}
+            />
+            {selected && <span className="atlas-tag">{t('atlasNav.recruit.count', { n: beams.size })}</span>}
+            {activeSelection && !snap.demoMode && (
+              <span className="atlas-tag">{!cells.length && !snap.nodes.length
+                ? t('atlasNav.recruit.needMap') : t('atlasNav.recruit.known', { n: cells.length })}</span>
+            )}
+          </div>
           {postsPending && <span className="atlas-tag" role="status">{t('atlasNav.recruit.applyPosts')}</span>}
-          {!allPosts && <div className="an-head-tools">
+          {!allPosts && !selected && <div className="an-head-tools">
             {(beams.size > 0 || (snap.atlasOpen && config.staticFallback.searchBeam)) && (
               <span className="atlas-tag" role="status">{requirement}</span>
             )}
@@ -496,7 +525,7 @@ export function AtlasNavPanel({
               <th className="num">{t('atlasNav.recruit.th.faction')}</th>
               <th className="num">{t('atlasNav.recruit.th.tiers')}</th>
               <th className="num">{t('atlasNav.recruit.th.star')}</th>
-              {!allPosts && <th className="num">{t('atlasNav.recruit.th.beam')}</th>}
+              {!allPosts && <th className="num">{t(selected ? 'atlasMarks.maps.th.beam' : 'atlasNav.recruit.th.beam')}</th>}
             </tr>
           </thead>
           <tbody>
@@ -531,7 +560,7 @@ export function AtlasNavPanel({
                   </td>
                   {!allPosts && <td className="num an-beam-cell">
                     <Switch
-                      label={t('atlasNav.recruit.beamTitle', { name: g.troop.name[lang] || g.troop.name.en })}
+                      label={t(selected ? 'atlasNav.recruit.selectedTitle' : 'atlasNav.recruit.beamTitle', { name: g.troop.name[lang] || g.troop.name.en })}
                       checked={beams.has(g.baseId)}
                       onChange={() => toggleBeam(g.baseId)}
                     />
@@ -556,25 +585,38 @@ export function AtlasNavPanel({
     const { beamColors } = config.staticFallback
     const colorInputs = (['recruit', 'hideout', 'search', 'map'] as const).map((kind) => {
       const key = `${kind}Beam` as const
-      const label = t(`atlasNav.fallback.${key}`)
-      const enabled = key === 'mapBeam' || config.staticFallback[key]
+      const label = key === 'recruitBeam' ? t('atlasNav.recruit.mode') : t(`atlasNav.fallback.${key}`)
+      const enabled = key === 'mapBeam' || key === 'recruitBeam' || config.staticFallback[key]
+      const tier = BEAM_TIERS.find((v) => filterBeamColor(v) === beamColors[kind])
+      const setColor = (value: string) => updateFallback({ beamColors: { ...beamColors, [kind]: value } })
       return (
         <div className="an-beam-row" key={kind}>
-          {key === 'mapBeam' ? (
+          {key === 'mapBeam' || key === 'recruitBeam' ? (
             <strong>{label}</strong>
           ) : (
             <Switch label={label} checked={enabled} onChange={(v) => updateFallback({ [key]: v })} />
           )}
-          <label className="an-beam-color">
+          <div className="an-beam-color">
+            {enabled && <Select
+              ariaLabel={t('atlasNav.fallback.palette', { label })}
+              className={tier ? 'flt-tier' : 'flt-tier flt-tier-off'}
+              style={tier ? tierVars(tier) : undefined}
+              value={beamColors[kind]}
+              options={[
+                ...BEAM_TIERS.map((v) => ({ value: filterBeamColor(v), label: v + ' · ' + t(`atlasNav.fallback.${v}`) })),
+                ...(!tier ? [{ value: beamColors[kind], label: t('atlasNav.fallback.custom') }] : [])
+              ]}
+              onChange={setColor}
+            />}
             <input
               type="color"
               aria-label={t('atlasNav.fallback.color', { label })}
               disabled={!enabled}
               value={beamColors[kind]}
-              onChange={(e) => updateFallback({ beamColors: { ...beamColors, [kind]: e.target.value } })}
+              onChange={(e) => setColor(e.target.value)}
             />
             <span>{beamColors[kind].toUpperCase()}</span>
-          </label>
+          </div>
         </div>
       )
     })
@@ -593,18 +635,21 @@ export function AtlasNavPanel({
           </button>
         </div>
         <div className="exp-switches">{colorInputs}</div>
-        <div className="an-section-block exp-switches">
-          <Switch
-            checked={config.staticFallback.highlightRewards}
-            onChange={(v) => updateFallback({ highlightRewards: v })}
-            label={t('atlasNav.fallback.highlightRewards')}
-          />
-          <Switch
-            checked={config.staticFallback.highlightTroops}
-            onChange={(v) => updateFallback({ highlightTroops: v })}
-            label={t('atlasNav.fallback.highlightTroops')}
-          />
-        </div>
+        <details className="exp-rune-ref">
+          <summary className="exp-rune-ref-summary">{t('atlasNav.advanced')}</summary>
+          <div className="an-section-block exp-switches">
+            <Switch
+              checked={config.staticFallback.highlightRewards}
+              onChange={(v) => updateFallback({ highlightRewards: v })}
+              label={t('atlasNav.fallback.highlightRewards')}
+            />
+            <Switch
+              checked={config.staticFallback.highlightTroops}
+              onChange={(v) => updateFallback({ highlightTroops: v })}
+              label={t('atlasNav.fallback.highlightTroops')}
+            />
+          </div>
+        </details>
         <div className="an-fallback-summary">
           <div className="an-summary-row">
             <span>{t('atlasNav.fallback.starredCount')}</span>
@@ -635,31 +680,14 @@ export function AtlasNavPanel({
                   ? t('atlasNav.status.waiting')
                   : t('atlasNav.status.off')}
           </span>
-          <button
-            type="button"
-            className="btn sm ghost"
-            onClick={() => void window.pot?.atlasNav?.clearCache()}
-          >
-            {t('atlasNav.minimap.clearCache')}
-          </button>
         </div>
       </div>
 
       <div className="exp-switches">
         <Switch
-          checked={config.probeEnabled || snap.probeRunning}
-          onChange={(v) => updateNav({ probeEnabled: v })}
-          label={t('atlasNav.minimap.probeEnabled')}
-        />
-        <Switch
           checked={config.showMinimap}
           onChange={(v) => updateNav({ showMinimap: v })}
           label={t('atlasNav.minimap.showMinimap')}
-        />
-        <Switch
-          checked={config.hideoutAlertSound}
-          onChange={(v) => updateNav({ hideoutAlertSound: v })}
-          label={t('atlasNav.minimap.alertSound')}
         />
       </div>
 
@@ -685,22 +713,50 @@ export function AtlasNavPanel({
             {t('atlasNav.jumpMode.writeWarn')}
           </div>
         )}
-
-        <div className="an-field-row">
-          <span className="an-field-label">{t('atlasNav.minimap.corner')}</span>
-          <Select
-            ariaLabel={t('atlasNav.minimap.corner')}
-            value={config.minimapCorner}
-            options={[
-              { value: 'br', label: t('atlasNav.corner.br') },
-              { value: 'bl', label: t('atlasNav.corner.bl') },
-              { value: 'tr', label: t('atlasNav.corner.tr') },
-              { value: 'tl', label: t('atlasNav.corner.tl') }
-            ]}
-            onChange={(v) => updateNav({ minimapCorner: v as AtlasNavConfig['minimapCorner'] })}
-          />
-        </div>
       </div>
+      <details className="exp-rune-ref">
+        <summary className="exp-rune-ref-summary">{t('atlasNav.advanced')}</summary>
+        <div className="an-section-block exp-switches">
+          <Switch
+            checked={config.probeEnabled || snap.probeRunning}
+            onChange={(v) => updateNav({ probeEnabled: v })}
+            label={t('atlasNav.minimap.probeEnabled')}
+          />
+          <Switch
+            checked={config.hideoutAlertSound}
+            onChange={(v) => updateNav({ hideoutAlertSound: v })}
+            label={t('atlasNav.minimap.alertSound')}
+          />
+          <Switch
+            checked={config.hideEmptyRecruits}
+            onChange={(v) => updateNav({ hideEmptyRecruits: v })}
+            label={t('atlasNav.recruit.hideEmpty')}
+          />
+          <div className="an-field-row">
+            <span className="an-field-label">{t('atlasNav.minimap.corner')}</span>
+            <Select
+              ariaLabel={t('atlasNav.minimap.corner')}
+              value={config.minimapCorner}
+              options={[
+                { value: 'br', label: t('atlasNav.corner.br') },
+                { value: 'bl', label: t('atlasNav.corner.bl') },
+                { value: 'tr', label: t('atlasNav.corner.tr') },
+                { value: 'tl', label: t('atlasNav.corner.tl') }
+              ]}
+              onChange={(v) => updateNav({ minimapCorner: v as AtlasNavConfig['minimapCorner'] })}
+            />
+          </div>
+          <div className="an-head-tools">
+            <button
+              type="button"
+              className="btn sm ghost"
+              onClick={() => void window.pot?.atlasNav?.clearCache()}
+            >
+              {t('atlasNav.minimap.clearCache')}
+            </button>
+          </div>
+        </div>
+      </details>
 
       <div className="an-hotkeys">
         <span><kbd>Alt+Shift+M</kbd> {t('atlasNav.hk.toggleHud')}</span>

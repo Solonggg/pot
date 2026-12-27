@@ -97,7 +97,7 @@ describe('atlas-nav 领域算法', () => {
   it('兼容龙蜥旧 ID，收藏与光柱分别去重并覆盖完整三档招募记录', () => {
     const id = 'Vampire/ChimeraElite'
     const cfg = normalizeAtlasNavConfig({
-      staticFallback: { ...DEFAULT_ATLAS_NAV_CONFIG.staticFallback, searchBeam: true },
+      staticFallback: { ...DEFAULT_ATLAS_NAV_CONFIG.staticFallback, selectedRecruitBeam: false, searchBeam: true },
       beamTroops: ['Vampire/Chimera', id + 'Veteran', id + 'Elite'],
       starredTroops: [id, 'Vampire/Chimera', 'Maraketh/SerpentClanElite']
     })
@@ -107,6 +107,22 @@ describe('atlas-nav 领域算法', () => {
     const tags = buildInGameSearchTags(catalog, cfg, {}, 'cn')
     for (const row of [41, 96, 97]) expect(tags.recruitByRow[row]).toMatch(/^◆星/)
     expect(Object.values(tags.recruitByRow).filter((tag) => tag.includes('◆'))).toHaveLength(3)
+    const direct = buildInGameSearchTags(catalog, {
+      ...cfg, staticFallback: { ...cfg.staticFallback, selectedRecruitBeam: true }
+    }, {}, 'cn')
+    expect(Object.values(direct.recruitByRow).some((tag) => tag.includes('◆'))).toBe(false)
+    expect(direct.recruitByRow[41]).toMatch(/^星/)
+    const all = buildInGameSearchTags(catalog, {
+      ...cfg, staticFallback: { ...cfg.staticFallback, recruitBeam: true }
+    }, {}, 'cn')
+    expect(Object.values(all.recruitByRow).some((tag) => tag.includes('◆'))).toBe(false)
+  })
+
+  it('关闭探针后不自动恢复浮窗，兼容已有的搜索光柱选择', () => {
+    expect(normalizeAtlasNavConfig({ restoreHud: true }).restoreHud).toBe(false)
+    expect(normalizeAtlasNavConfig({ probeEnabled: true, restoreHud: true }).restoreHud).toBe(true)
+    expect(normalizeAtlasNavConfig(null).staticFallback.selectedRecruitBeam).toBe(true)
+    expect(normalizeAtlasNavConfig({ beamTroops: ['Vampire/Ghoul'] }).staticFallback.selectedRecruitBeam).toBe(false)
   })
 
   it('正确加载 PoE2 1.0 真实兵种、招募与藏身处奖励词典', () => {
@@ -387,7 +403,7 @@ describe('atlas-nav 领域算法', () => {
     const spear = 'Vampire/ExecratusSpear'
     const trawler = 'Karui/KaruiTrawler'
     const cfg = normalizeAtlasNavConfig({
-      staticFallback: { ...DEFAULT_ATLAS_NAV_CONFIG.staticFallback, searchBeam: true },
+      staticFallback: { ...DEFAULT_ATLAS_NAV_CONFIG.staticFallback, selectedRecruitBeam: false, searchBeam: true },
       beamTroops: [spear, spear + 'Veteran', spear + 'Elite', ''],
       starredTroops: [spear]
     })

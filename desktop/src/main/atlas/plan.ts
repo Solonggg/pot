@@ -32,6 +32,8 @@ import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from '../qol/minimap-atlas'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
 import { beaconAoSources, beaconSourcePins, buildBeaconPins, clearLeaguePins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
 import { SEARCH_SOURCES } from './search-beam'
+import type { RecruitCell } from '@shared/recruit-beam'
+import { NAME_TEMPLATE, recruitNameLayout, recruitNameMesh, type RecruitNameAtlas, type RecruitNameLayout } from './recruit-beam'
 import { BEAM_TEMPLATE, buildFilterBeamMesh, FILTER_BEAM_MESH } from './filter-beam'
 import { injectRumours, rumourTablePaths } from './rumours'
 import { buildExpeditionRelicCsd, EXPEDITION_CSD_PATHS } from './expedition-csd'
@@ -66,6 +68,8 @@ export const CSD_PATHS = {
 } as const
 
 export interface AtlasPlanIO {
+  recruitCells?(troopIds: string[]): Promise<RecruitCell[]>
+  renderRecruitNames?(layout: RecruitNameLayout, color: string): Promise<Uint8Array>
   /** 把 index 内多路径提取到临时目录，返回 { path → 磁盘绝对路径 }（缺失的路径不在结果里）。 */
   extract(paths: string[]): Promise<Record<string, string>>
   readFile(file: string): Buffer
@@ -79,6 +83,7 @@ export interface AtlasPlanIO {
 }
 
 export interface AtlasPlanResult {
+  recruitKeys?: string[]
   plan: PatchPlan
   /** 非致命提示（如传言列偏移校验失败而跳过）。 */
   warnings: string[]
@@ -95,6 +100,7 @@ export async function buildAtlasPlan(
   const replacements: Replacement[] = []
   const additions: Replacement[] = []
   const warnings: string[] = []
+  let recruitKeys: string[] | undefined
   const marks = resolveMarks(data.affixes, config)
   const doRumours = rumourEnabled(config) && data.rumours.length > 0
   const doMaps = mapMarksEnabled(config)
@@ -102,7 +108,11 @@ export async function buildAtlasPlan(
   const doExp = expeditionMarksEnabled(exp)
   const conq = normalizeConquerorsPatch(config.conquerors)
   const doConq = conquerorsPatchEnabled(conq)
-  const doConqBeams = conq.hideoutBeam || conq.recruitBeam
+  const recruitCells = conq.selectedRecruitBeam && conq.beamTroops.length
+    ? await io.recruitCells?.(conq.beamTroops) ?? [] : undefined
+  if (recruitCells && !recruitCells.length) warnings.push('当前探索缓存中没有符合条件的招募点')
+  const recruitBeam = conq.recruitBeam || !!recruitCells?.length
+  const doConqBeams = conq.hideoutBeam || recruitBeam
   const doConqHighlight = doConqBeams || conq.searchBeam
 
   if (marks.length === 0 && !doRumours && !doMaps && !doExp && !doConq) {
@@ -275,11 +285,24 @@ export async function buildAtlasPlan(
       const curEgmEn = egmEnBuf ?? read(mt.egmEn)
       const waEn = read(mt.waEn)
       const src = doConqBeams
-        ? collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, conq, io.datSchema)
+        ? collectConquerorsBeamSources(curEgmEn, waEn, curPins, curMisc, { ...conq, recruitBeam }, io.datSchema)
         : { byKind: {}, extractPaths: [] }
       const needAssets = new Set(src.extractPaths)
       if (conq.searchBeam) {
         for (const path of SEARCH_SOURCES) needAssets.add(path)
+      }
+      let names: RecruitNameAtlas | undefined
+      if (recruitCells?.length && io.renderRecruitNames && 'recruit' in src.byKind) {
+        try {
+          const layout = recruitNameLayout(recruitCells)
+          const template = (await io.extract([NAME_TEMPLATE]))[NAME_TEMPLATE]
+          if (!template) throw new Error('缺少名称模型')
+          const mesh = recruitNameMesh(io.readFile(template))
+          const data = await io.renderRecruitNames(layout, conq.beamColors.recruit)
+          names = { ...layout, data, mesh }
+        } catch (e) {
+          warnings.push(`已跳过招募兵种名：${e instanceof Error ? e.message : String(e)}`)
+        }
       }
       const assets = needAssets.size > 0 ? await io.extract([...needAssets]) : {}
       const readAsset = (p: string): Buffer => {
@@ -295,6 +318,8 @@ export async function buildAtlasPlan(
         byKind: src.byKind,
         readAsset,
         enableHighlightEpk: conq.searchBeam,
+        recruitCells,
+        names,
         colors: conq.beamColors,
         schema: io.datSchema
       })
@@ -307,6 +332,9 @@ export async function buildAtlasPlan(
         if (out.egmEn && Buffer.compare(out.egmEn, curEgmEn) !== 0) egmEnBuf = out.egmEn
         for (const x of out.additions) {
           additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'conq.ao', x.data) })
+        }
+        if (recruitCells && 'recruit' in src.byKind) {
+          recruitKeys = recruitCells.map(({ gridX, gridY }) => `${gridX},${gridY}`)
         }
       }
       // 玩法区覆盖图钉置空，确保藏身处的原生 3D 垂直光柱在攻防/玩法区内不被覆盖
@@ -565,5 +593,5 @@ export async function buildAtlasPlan(
     }
   }
 
-  return { plan: { replacements, additions }, warnings }
+  return { plan: { replacements, additions }, warnings, recruitKeys }
 }

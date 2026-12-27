@@ -17,6 +17,7 @@ import {
   type ExpeditionMarksConfig
 } from './expedition-marks'
 import { normalizeTroopIds } from './troop-id'
+import { TIER_STYLE } from './filter/model'
 
 export * from './expedition-marks'
 
@@ -115,11 +116,17 @@ export interface AtlasMarksData {
   maps: AtlasMap[]
 }
 
+/** PlayEffect 使用颜色名，异界材质用同档物品标签的 RGB 作色样。 */
+export const BEAM_TIERS = ['S', 'A', 'B', 'C'] as const
+export function filterBeamColor(tier: typeof BEAM_TIERS[number]): string {
+  return '#' + TIER_STYLE[tier].bg.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('')
+}
+
 export const DEFAULT_BEAM_COLORS = {
-  hideout: '#ff3159',
-  recruit: '#ff8626',
-  search: '#41dcff',
-  map: '#4dff6a'
+  hideout: filterBeamColor('S'),
+  recruit: filterBeamColor('A'),
+  search: filterBeamColor('C'),
+  map: filterBeamColor('B')
 }
 
 export function normalizeBeamColor(value: unknown, fallback: string): string {
@@ -133,6 +140,8 @@ export interface AtlasNavStaticPatchConfig {
   hideoutBeam: boolean
   /** 为全部未完成招募据点挂光柱 */
   recruitBeam: boolean
+  /** 仅在上次识别并选中的兵种据点常亮。与全部据点互斥。 */
+  selectedRecruitBeam: boolean
   searchBeam: boolean
   beamColors: typeof DEFAULT_BEAM_COLORS
   /** 为 endgameplayerhideoutrewards.datc64 中的 T0/T1 高价值奖励加亮色前缀 */
@@ -147,6 +156,7 @@ export function normalizeAtlasStaticPatch(raw?: Partial<AtlasNavStaticPatchConfi
   return {
     hideoutBeam: !!r.hideoutBeam,
     recruitBeam: !!r.recruitBeam,
+    selectedRecruitBeam: !r.recruitBeam && !!r.selectedRecruitBeam,
     // 旧版任一开关都会附带搜索光柱。新配置中允许独立关闭。
     searchBeam: r.searchBeam ?? !!(r.hideoutBeam || r.recruitBeam || r.highlightRewards || r.highlightTroops),
     beamColors: {
@@ -161,6 +171,7 @@ export function normalizeAtlasStaticPatch(raw?: Partial<AtlasNavStaticPatchConfi
 }
 
 export interface ConquerorsStaticPatchConfig extends AtlasNavStaticPatchConfig {
+  beamTroops: string[]
   /** 同步自异界导航的收藏兵种基础 ID 列表 */
   starredTroops: string[]
   /** 同步自异界导航的额外 T0 藏身处奖励 ID */
@@ -171,6 +182,7 @@ export interface ConquerorsStaticPatchConfig extends AtlasNavStaticPatchConfig {
 
 export const DEFAULT_CONQUERORS_PATCH: ConquerorsStaticPatchConfig = {
   ...normalizeAtlasStaticPatch(),
+  beamTroops: [],
   starredTroops: ['Vampire/ExecratusSpear'],
   watchRewardIds: [],
   muteRewardIds: []
@@ -182,6 +194,7 @@ export function normalizeConquerorsPatch(
   const r = raw ?? {}
   return {
     ...normalizeAtlasStaticPatch(r),
+    beamTroops: r.selectedRecruitBeam && !r.recruitBeam && Array.isArray(r.beamTroops) ? normalizeTroopIds(r.beamTroops) : [],
     starredTroops: Array.isArray(r.starredTroops) ? normalizeTroopIds(r.starredTroops) : [...DEFAULT_CONQUERORS_PATCH.starredTroops],
     watchRewardIds: Array.isArray(r.watchRewardIds) ? [...new Set(r.watchRewardIds)] : [],
     muteRewardIds: Array.isArray(r.muteRewardIds) ? [...new Set(r.muteRewardIds)] : []
@@ -190,7 +203,7 @@ export function normalizeConquerorsPatch(
 
 export function conquerorsPatchEnabled(cfg: Partial<ConquerorsStaticPatchConfig> | null | undefined): boolean {
   if (!cfg) return false
-  return !!cfg.hideoutBeam || !!cfg.recruitBeam || !!cfg.searchBeam || !!cfg.highlightRewards || !!cfg.highlightTroops
+  return !!cfg.hideoutBeam || !!cfg.recruitBeam || !!cfg.selectedRecruitBeam || !!cfg.searchBeam || !!cfg.highlightRewards || !!cfg.highlightTroops
 }
 
 /** 玩家的异界标记配置（settings.atlasMarks）。 */
@@ -358,6 +371,8 @@ export function anyAtlasMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfi
 
 /** 上次应用时实际写入游戏的内容：生效标记与各区域传言的生效评级。预设数据更新后据此判断是否需要重新应用。 */
 export interface AppliedAtlasSnapshot {
+  /** 实际生成的招募光柱坐标，供导航页提示新发现的招募点。 */
+  recruitKeys?: string[]
   marks: ResolvedMark[]
   grades: Record<string, RumourGrade>
 }
@@ -416,7 +431,11 @@ export function countPendingChanges(
   )
   const curConq = normalizeConquerorsPatch(current.conquerors)
   const prevConq = base ? normalizeConquerorsPatch(base.conquerors) : DEFAULT_CONQUERORS_PATCH
-  for (const kind of ['hideout', 'recruit', 'search'] as const) {
+  // 招募模式互斥。从全部切到指定兵种只计一项。
+  if (curConq.recruitBeam !== prevConq.recruitBeam || curConq.selectedRecruitBeam !== prevConq.selectedRecruitBeam ||
+      ((curConq.recruitBeam || curConq.selectedRecruitBeam) && curConq.beamColors.recruit !== prevConq.beamColors.recruit) ||
+      JSON.stringify([...curConq.beamTroops].sort()) !== JSON.stringify([...prevConq.beamTroops].sort())) n++
+  for (const kind of ['hideout', 'search'] as const) {
     const key = `${kind}Beam` as const
     if (curConq[key] !== prevConq[key] || (curConq[key] && curConq.beamColors[kind] !== prevConq.beamColors[kind])) n++
   }

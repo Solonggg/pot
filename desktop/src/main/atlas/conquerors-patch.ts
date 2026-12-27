@@ -6,6 +6,8 @@
 import { DEFAULT_BEAM_COLORS, type ConquerorsStaticPatchConfig } from '@shared/atlas-marks'
 import { CONQ_SEARCH_BEAM_AO, searchBeamAssets } from './search-beam'
 import { FILTER_BEAM_MESH } from './filter-beam'
+import { addRecruitVisibility, recruitVisibilityAssets, NAME_AO, type RecruitNameAtlas } from './recruit-beam'
+import type { RecruitCell } from '@shared/recruit-beam'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import { normalizeTroopIds } from '@shared/troop-id'
 import {
@@ -22,7 +24,7 @@ import {
 } from '../l10n/datc64'
 import { assertDatTableCanary, schemaColOffset } from '../l10n/dat-schema'
 import { decodeUtf16, encodeUtf16Bom } from '../fx/transforms'
-import { BEAM_MATS, EGM_CORRUPTED_PIN, EGM_MAP_PIN, filterBeamMat } from './maps'
+import { beamMaterials, EGM_CORRUPTED_PIN, EGM_MAP_PIN, filterBeamMat } from './maps'
 import { EGM_AREA_OFFSET, WA_ID_COL } from './rumours'
 
 export const CONQ_HIDEOUT_AREA_ID = 'PlayerAtlasHideout'
@@ -50,7 +52,6 @@ export const DEFAULT_T1_HIDEOUT_IDS = new Set([
   'Ingenuity'
 ])
 
-const TEX = 'Art/Models/Terrain/WorldMap/Maps/Textures/'
 const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
 /** 原生搜索框命中高亮（HighlightEPK +0x58）：叠加官方底圈与细 3D 垂直光柱，零闪电零音效。 */
@@ -65,20 +66,14 @@ export const CONQ_BEAM_SPECS = {
     pinIdMatch: 'PlayerAtlasHideout',
     prefix: 'PotConqHideout',
     aoPath: 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_conq_hideout_beam.ao',
-    mats: [
-      { source: BEAM_MATS[0].source, target: `${TEX}pot_conq_hideout_lightbeam.mat` },
-      { source: BEAM_MATS[1].source, target: `${TEX}pot_conq_hideout_lightbeam_secondary.mat` }
-    ]
+    mats: beamMaterials('pot_conq_hideout_lightbeam')
   },
   recruit: {
     areaId: CONQ_RECRUIT_AREA_ID,
     pinIdMatch: 'Conquerors_Recruit',
     prefix: 'PotConqRecruit',
     aoPath: 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_conq_recruit_beam.ao',
-    mats: [
-      { source: BEAM_MATS[0].source, target: `${TEX}pot_conq_recruit_lightbeam.mat` },
-      { source: BEAM_MATS[1].source, target: `${TEX}pot_conq_recruit_lightbeam_secondary.mat` }
-    ]
+    mats: beamMaterials('pot_conq_recruit_lightbeam')
   }
 } as const
 
@@ -119,7 +114,7 @@ function cleanPillarPinAo(kind: ConquerorsBeamKind, coinMat: string, hideBase = 
   const spec = CONQ_BEAM_SPECS[kind]
   const meshLines = [
     `\t\tfixed_mesh = "${FILTER_BEAM_MESH}"`,
-    `\t\tloftedSurfaceShape9 = "${spec.mats[0].target}:0"`,
+    `\t\tloftedSurfaceShape9 = "${spec.mats[2].target}:0"`,
     `\t\tloftedSurfaceShape8 = "${spec.mats[1].target}:0"`,
     `\t\tloftedSurfaceShape7 = "${spec.mats[0].target}:0"`,
     `\t\tEGM_MapPin01Shape = "${coinMat}"`
@@ -289,7 +284,7 @@ export function collectConquerorsBeamSources(
 
 /**
  * 为藏身处/招募据点追加独立颜色 3D 垂直光柱图钉，并升级 EndgameMapPins +0x58（HighlightEPK），
- * 改写 endgamemaps（支持与重点地图光柱串联叠加；recruitBeam 关闭时绝不点亮普通招募据点，仅升级其高亮 EPK）。
+ * 改写 endgamemaps（支持与重点地图光柱串联叠加；招募据点按全部或已识别坐标生成材质）。
  */
 export function applyConquerorsBeams(params: {
   pinsBuf: Buffer
@@ -300,6 +295,8 @@ export function applyConquerorsBeams(params: {
   byKind: Partial<Record<ConquerorsBeamKind, number[]>>
   readAsset: (pathLower: string) => Buffer
   enableHighlightEpk?: boolean
+  recruitCells?: RecruitCell[]
+  names?: RecruitNameAtlas
   colors?: typeof DEFAULT_BEAM_COLORS
   schema?: DatSchemaFile | null
 }): {
@@ -334,8 +331,14 @@ export function applyConquerorsBeams(params: {
     const sourcePins = params.byKind[kind] ?? []
     if (!sourcePins.length) continue
     const spec = CONQ_BEAM_SPECS[kind]
+    const cells = kind === 'recruit' ? params.recruitCells : undefined
+    if (cells) {
+      if (!cells.length) continue
+      for (const asset of recruitVisibilityAssets(cells, params.names)) pushAddition(asset.path, asset.data)
+    }
     for (const mat of spec.mats) {
-      pushAddition(mat.target, filterBeamMat(params.readAsset(mat.source.toLowerCase()), colors[kind], mat === spec.mats[1]))
+      const tinted = filterBeamMat(params.readAsset(mat.source.toLowerCase()), colors[kind], mat.layer)
+      pushAddition(mat.target, cells ? addRecruitVisibility(tinted) : tinted)
     }
 
     let needBeamAo = false
@@ -349,7 +352,7 @@ export function applyConquerorsBeams(params: {
       const newAo = `${srcAo.slice(0, srcAo.length - file.length)}pot_${kind}_${file}`
       const built = buildConquerorsPinAo(params.readAsset(srcAo.toLowerCase()), kind)
       if (decodeUtf16(built).includes(spec.aoPath)) needBeamAo = true
-      pushAddition(newAo, built)
+      pushAddition(newAo, cells && params.names ? attachCustomBeacon(built, NAME_AO) : built)
       const id = `${spec.prefix}${readCellString(m, src, o.miscIdCol)}`
       let hash = fnv1a(id)
       while (hashes.has(hash)) hash = (hash + 1) >>> 0

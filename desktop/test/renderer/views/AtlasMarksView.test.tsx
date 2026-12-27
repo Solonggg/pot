@@ -32,6 +32,7 @@ const BASE_SETTINGS: AppSettings = {
 }
 
 beforeAll(async () => {
+  Element.prototype.scrollIntoView = vi.fn()
   const SQL = await initSqlJs()
   const db = new SQL.Database(readFileSync(DB_PATH))
   try {
@@ -158,8 +159,9 @@ describe('AtlasMarksView', () => {
     const { rerender } = render(view({ ...BASE_SETTINGS, atlasNav: nav }))
     fireEvent.click(screen.getByRole('tab', { name: '异界导航' }))
     fireEvent.click(screen.getByRole('button', { name: '招募兵种' }))
-    const toggle = () => screen.getByRole('switch', { name: '全部招募点常亮' })
-    fireEvent.click(toggle())
+    const mode = () => screen.getByRole('combobox', { name: '招募光柱' })
+    fireEvent.click(mode())
+    fireEvent.mouseDown(screen.getByRole('option', { name: '全部招募点常亮' }))
     const all = onSave.mock.calls.at(-1)![0]
     expect(all.atlasMarks.conquerors.recruitBeam).toBe(true)
     expect(all.atlasMarks.conquerors.searchBeam).toBe(nav.staticFallback.searchBeam)
@@ -167,15 +169,49 @@ describe('AtlasMarksView', () => {
     rerender(view(all))
     expect(screen.queryByText(/复制游戏搜索词/)).toBeNull()
     expect(screen.getByText('需应用补丁并重启游戏')).toBeTruthy()
-    fireEvent.click(toggle())
+    fireEvent.click(mode())
+    fireEvent.mouseDown(screen.getByRole('option', { name: '搜索光柱' }))
     rerender(view(onSave.mock.calls.at(-1)![0]))
     expect(screen.getByRole('switch', { name: /桑古尔龙蜥搜索光柱/ }).getAttribute('aria-checked')).toBe('true')
   })
 
-  it('按兵种开关光柱并保存颜色，不更改原关注、探针或全部招募设置', () => {
+  it('新配置默认按所选兵种常亮，适用范围独立于收藏、搜索与探针', () => {
+    const save = vi.fn()
+    const view = (s: AppSettings) => <AtlasMarksView lang="cn" settings={s} onSaveSettings={save} />
+    const { rerender } = render(view(BASE_SETTINGS))
+    fireEvent.click(screen.getByRole('button', { name: '招募兵种' }))
+    expect(screen.getByText('所选兵种常亮')).toBeTruthy()
+    expect(screen.queryByText(/复制游戏搜索词|需应用补丁并重启游戏/)).toBeNull()
+    fireEvent.change(screen.getByPlaceholderText(/搜索兵种/), { target: { value: 'Trawler' } })
+    const toggle = () => screen.getByRole('switch', { name: /拖网者常亮光柱/ })
+    fireEvent.click(toggle())
+    const next = save.mock.calls.at(-1)![0]
+    expect(next.atlasMarks.conquerors).toMatchObject({
+      selectedRecruitBeam: true, recruitBeam: false, searchBeam: false, beamTroops: ['Karui/KaruiTrawler']
+    })
+    expect(next.atlasNav.probeEnabled).toBe(false)
+    expect(next.atlasNav.starredTroops).toEqual(['Vampire/ExecratusSpear'])
+    rerender(view(next))
+    expect(screen.getByText('已选 1 种')).toBeTruthy()
+    expect(screen.getByText('先开启 HUD 并打开异界以识别据点')).toBeTruthy()
+    expect(screen.getByText('需应用补丁并重启游戏')).toBeTruthy()
+    expect(screen.queryByText(/◆/)).toBeNull()
+    rerender(view({ ...next, appliedAtlasMarks: next.atlasMarks }))
+    expect(screen.queryByText('需应用补丁并重启游戏')).toBeNull()
+    fireEvent.click(toggle())
+    const cleared = save.mock.calls.at(-1)![0]
+    expect(cleared.atlasMarks.conquerors.beamTroops).toEqual([])
+    expect(cleared.atlasMarks.conquerors.selectedRecruitBeam).toBe(false)
+    rerender(view(cleared))
+    expect(screen.getByText('需应用补丁并重启游戏')).toBeTruthy()
+  })
+
+  it('按兵种开关搜索光柱并保存颜色，不更改原关注、探针或全部招募设置', () => {
     const onSave = vi.fn()
     const view = (settings: AppSettings) => <AtlasMarksView lang="cn" settings={settings} onSaveSettings={onSave} />
-    const { rerender } = render(view(BASE_SETTINGS))
+    const { rerender } = render(view({ ...BASE_SETTINGS, atlasNav: normalizeAtlasNavConfig({
+      staticFallback: { ...normalizeAtlasNavConfig(null).staticFallback, selectedRecruitBeam: false }
+    }) }))
     fireEvent.click(screen.getByRole('tab', { name: '异界导航' }))
     fireEvent.click(screen.getByRole('button', { name: '招募兵种' }))
     fireEvent.change(screen.getByPlaceholderText(/搜索兵种/), { target: { value: 'Trawler' } })
@@ -203,7 +239,14 @@ describe('AtlasMarksView', () => {
     expect(tinted.atlasMarks.conquerors.beamColors.search).toBe('#e840a2')
     rerender(view(tinted))
     fireEvent.click(screen.getByRole('button', { name: '恢复默认颜色' }))
-    expect(onSave.mock.calls.at(-1)![0].atlasMarks.conquerors.beamColors.search).toBe('#41dcff')
+    const reset = onSave.mock.calls.at(-1)![0]
+    expect(reset.atlasMarks.conquerors.beamColors).toEqual({
+      search: '#c65b39', hideout: '#d9041f', recruit: '#da0862', map: '#871ce2'
+    })
+    rerender(view(reset))
+    fireEvent.click(screen.getByRole('combobox', { name: '招募光柱过滤器配色' }))
+    fireEvent.mouseDown(screen.getByRole('option', { name: 'B · 紫' }))
+    expect(onSave.mock.calls.at(-1)![0].atlasMarks.conquerors.beamColors.recruit).toBe('#871ce2')
   })
 
   it('切到异界导航页签支持藏身处、招募兵种搜索关注、小地图设置与零内存兜底同步', () => {
@@ -222,6 +265,10 @@ describe('AtlasMarksView', () => {
 
     // 切到小地图与跳转分段并切换跳转模式显示风险提示
     fireEvent.click(screen.getByRole('button', { name: '小地图与跳转' }))
+    const more = screen.getByText('高级设置')
+    expect(more.closest('details')?.open).toBe(false)
+    fireEvent.click(more)
+    expect(screen.getByRole('switch', { name: /隐藏 0 余量/ }).getAttribute('aria-checked')).toBe('true')
     fireEvent.click(screen.getByRole('button', { name: '标签式镜头直跳' }))
     expect(onSave).toHaveBeenCalled()
     expect(onSave.mock.calls.at(-1)?.[0].atlasNav?.jumpMode).toBe('camera-write')
@@ -235,6 +282,7 @@ describe('AtlasMarksView', () => {
     expect(lastSaved?.atlasMarks?.conquerors?.hideoutBeam).toBe(true)
     expect(lastSaved?.atlasMarks?.conquerors?.recruitBeam).toBe(false)
     expect(screen.queryByRole('switch', { name: /锁钉掉落光柱/ })).toBeNull()
+    fireEvent.click(screen.getByText('高级设置'))
     expect(screen.getByRole('switch', { name: /已关注招募兵种着色/ })).toBeTruthy()
   })
 })
