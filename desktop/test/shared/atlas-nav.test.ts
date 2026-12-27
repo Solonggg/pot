@@ -11,9 +11,10 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import initSqlJs from 'sql.js'
-import { loadGameData } from '@shared/gamedb/load'
+import { loadAtlasNavCatalog, loadGameData } from '@shared/gamedb/load'
 import {
   ATLAS_BOOKMARK_LIMIT,
+  baseTroopId,
   buildAtlasBookmarkLabel,
   buildAtlasMatches,
   buildDemoAtlasGraph,
@@ -56,6 +57,58 @@ beforeAll(async () => {
 })
 
 describe('atlas-nav 领域算法', () => {
+  it('旧版 v8 库没有兵种详情列时保留导航目录', async () => {
+    const SQL = await initSqlJs()
+    const db = new SQL.Database(readFileSync(DB_PATH))
+    try {
+      db.exec('ALTER TABLE conquerors_troop DROP COLUMN detail_json')
+      const old = loadAtlasNavCatalog(db)
+      expect(old.troops).toHaveLength(catalog.troops.length)
+      expect(old.troops[0].detail).toBeUndefined()
+      expect(old.recruits).toEqual(catalog.recruits)
+      expect(old.hideoutRewards).toEqual(catalog.hideoutRewards)
+    } finally {
+      db.close()
+    }
+  })
+
+  it('每个基础兵种对应一个头像，同名品级合并，独立的 Elite 兵种保留', () => {
+    const groups = new Map<string, string>()
+    for (const tr of catalog.troops) {
+      const base = baseTroopId(tr.id, tr.tier)
+      expect(baseTroopId(tr.id)).toBe(base)
+      expect(tr.detail?.portrait).toMatch(/^hover-art\/troop-.*\.webp$/)
+      expect(tr.detail?.text.en.name).toBe(tr.name.en)
+      expect(tr.detail?.text.tw.name).toBe(tr.name.tw)
+      for (const text of Object.values(tr.detail!.text)) {
+        expect(text.traits.every((line) => !line.includes('\n\n'))).toBe(true)
+      }
+      if (groups.has(base)) expect(groups.get(base)).toBe(tr.detail?.portrait)
+      groups.set(base, tr.detail!.portrait)
+    }
+    expect(groups.size).toBe(77)
+    expect(new Set(groups.values()).size).toBe(groups.size)
+    for (const base of ['Maraketh/MutewindWomanSpear', 'Maraketh/SerpentClan']) {
+      expect(groups.has(base)).toBe(true)
+      expect(groups.has(base + 'Elite')).toBe(true)
+    }
+  })
+
+  it('兼容龙蜥旧 ID，收藏与光柱分别去重并覆盖完整三档招募记录', () => {
+    const id = 'Vampire/ChimeraElite'
+    const cfg = normalizeAtlasNavConfig({
+      staticFallback: { ...DEFAULT_ATLAS_NAV_CONFIG.staticFallback, searchBeam: true },
+      beamTroops: ['Vampire/Chimera', id + 'Veteran', id + 'Elite'],
+      starredTroops: [id, 'Vampire/Chimera', 'Maraketh/SerpentClanElite']
+    })
+    expect(cfg.beamTroops).toEqual([id])
+    expect(cfg.starredTroops).toEqual([id, 'Maraketh/SerpentClanElite'])
+    expect(normalizeAtlasNavConfig(cfg)).toEqual(cfg)
+    const tags = buildInGameSearchTags(catalog, cfg, {}, 'cn')
+    for (const row of [41, 96, 97]) expect(tags.recruitByRow[row]).toMatch(/^◆星/)
+    expect(Object.values(tags.recruitByRow).filter((tag) => tag.includes('◆'))).toHaveLength(3)
+  })
+
   it('正确加载 PoE2 1.0 真实兵种、招募与藏身处奖励词典', () => {
     expect(catalog.troops.length).toBeGreaterThanOrEqual(130)
     expect(catalog.recruits.length).toBeGreaterThanOrEqual(100)

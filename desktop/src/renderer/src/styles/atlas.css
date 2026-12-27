@@ -277,6 +277,22 @@
 .an-chip-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .an-inline-switches { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
 .an-en-sub { margin-left: 6px; font-size: 11px; color: var(--faint); }
+.an-troop { display: flex; align-items: center; gap: 9px; border-radius: 4px; }
+.an-troop[tabindex] { cursor: help; }
+.an-troop[tabindex]:hover { color: var(--gold); }
+.an-troop:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.an-portrait {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+  object-fit: contain; border-radius: 5px; background: var(--surface-2); color: var(--muted);
+}
+.an-troop-en { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.an-troop-tip .poe-tt-body { padding: 10px 16px; font-size: 14px; line-height: 1.55; }
+.an-troop-tip .poe-tt-head-name { line-height: 1.1; }
+.an-troop-stats, .an-troop-costs { display: flex; justify-content: center; gap: 24px; }
+.an-troop-resists { margin-top: 3px; color: var(--poe-normal); }
+.an-troop-trait { white-space: pre-line; color: var(--poe-crafted); text-wrap: balance; }
+.an-troop-trait + .an-troop-trait { margin-top: 5px; }
+.an-troop-costs { color: var(--poe-gem-desc); }
 .an-row-acts { display: inline-flex; align-items: center; gap: 4px; }
 .an-tier-pills { display: inline-flex; align-items: center; gap: 4px; }
 .an-cost { margin-left: 2px; font: 500 11px var(--font-mono); color: var(--muted); }

@@ -36,7 +36,7 @@ const EXPEDITION_SEGS: readonly ExpeditionSeg[] = ['tablet', 'remnant', 'stone',
 
 /** 截图深链：?atlasTab=expedition&atlasSeg=stone 或 ?atlasTab=nav&navSeg=hideout（同正则工具 rscene 先例）。 */
 const params = new URLSearchParams(window.location.search)
-const initialTab = ATLAS_TABS.some((x) => x.key === params.get('atlasTab')) ? (params.get('atlasTab') as AtlasTab) : 'waystone'
+const initialTab = ATLAS_TABS.find((x) => x.key === params.get('atlasTab'))?.key ?? ATLAS_TABS[0].key
 const rawSeg = params.get('atlasSeg')
 const initialSeg: ExpeditionSeg = EXPEDITION_SEGS.includes(rawSeg as ExpeditionSeg) ? (rawSeg as ExpeditionSeg) : 'tablet'
 const rawNavSeg = params.get('navSeg')

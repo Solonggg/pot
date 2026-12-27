@@ -6,12 +6,28 @@
 import { normalizeAtlasStaticPatch, type AtlasNavStaticPatchConfig, type TriText } from './atlas-marks'
 export type { AtlasNavStaticPatchConfig } from './atlas-marks'
 import { normalizeForMatch } from './modifier/normalize'
+import { baseTroopId, normalizeTroopIds } from './troop-id'
+export { baseTroopId } from './troop-id'
 
 export type TroopTier = 'basic' | 'veteran' | 'elite'
 export type AtlasJumpMode = 'safe-drag' | 'camera-write'
 export type AtlasSearchMode = 'all' | 'recruit' | 'hideout' | 'map'
 export type AtlasBeamTier = 't0' | 't1' | 'recruit' | 'map'
 export type AtlasNodeKind = 'normal' | 'castle' | 'mission' | 'recruit' | 'hideout' | 'citadel' | 'boss' | 'unique' | 'tower'
+
+export interface TroopDetail {
+  portrait: string
+  life: number
+  damage: number
+  bastionCost: number | null
+  text: Record<keyof TriText, {
+    name: string
+    faction: string
+    tags: string
+    resistances: string[]
+    traits: string[]
+  }>
+}
 
 /** game.db conquerors_troop 词典条目 */
 export interface ConquerorsTroop {
@@ -24,6 +40,7 @@ export interface ConquerorsTroop {
   power: number
   tags: string[]
   searchKey: string
+  detail?: TroopDetail
 }
 
 /** game.db conquerors_recruit 异界招募表行（0..111） */
@@ -109,11 +126,11 @@ export function normalizeAtlasNavConfig(raw: Partial<AtlasNavConfig> | null | un
     jumpMode: r.jumpMode === 'camera-write' ? 'camera-write' : 'safe-drag',
     showMinimap: r.showMinimap ?? true,
     beamTroops: Array.isArray(r.beamTroops)
-      ? [...new Set(r.beamTroops.filter((id) => typeof id === 'string' && id.trim()).map(baseTroopId))]
+      ? normalizeTroopIds(r.beamTroops)
       : [],
     hideEmptyRecruits: r.hideEmptyRecruits ?? true,
     recruitMinTier: r.recruitMinTier === 'elite' || r.recruitMinTier === 'veteran' ? r.recruitMinTier : 'basic',
-    starredTroops: Array.isArray(r.starredTroops) ? [...new Set(r.starredTroops)] : [...DEFAULT_ATLAS_NAV_CONFIG.starredTroops],
+    starredTroops: Array.isArray(r.starredTroops) ? normalizeTroopIds(r.starredTroops) : [...DEFAULT_ATLAS_NAV_CONFIG.starredTroops],
     hideoutT1MinDivines:
       typeof r.hideoutT1MinDivines === 'number' && Number.isFinite(r.hideoutT1MinDivines) && r.hideoutT1MinDivines >= 0
         ? r.hideoutT1MinDivines
@@ -352,13 +369,6 @@ export function formatOriginCoord(gridX: number, gridY: number, origin: AtlasOri
   const rx = gridX - origin.gridX
   const ry = gridY - origin.gridY
   return `(${rx}, ${ry})`
-}
-
-/** 去重基础兵种 ID（移除 Veteran / Elite 后缀） */
-export function baseTroopId(id: string): string {
-  if (id.endsWith('Veteran')) return id.slice(0, -7)
-  if (id.endsWith('Elite')) return id.slice(0, -5)
-  return id
 }
 
 /** 节点种类分类（对齐 Poe2Atlas.Classify 与 PoE2-MapRadar AtlasModel.LeagueOf） */
@@ -879,7 +889,7 @@ export function buildAtlasMatches(params: {
   const qRaw = query.trim()
   const qNorm = normalizeForMatch(qRaw)
   const qLower = qRaw.toLowerCase()
-  const starredSet = new Set(config.starredTroops)
+  const starredSet = new Set(normalizeTroopIds(config.starredTroops))
   const minTierRank = TIER_RANK[config.recruitMinTier]
   const highValueHideouts: AtlasSearchMatch[] = []
   const starredRecruits: AtlasSearchMatch[] = []
@@ -904,7 +914,7 @@ export function buildAtlasMatches(params: {
       if (!resolved) continue
       const { troop, cost } = resolved
       const tierOk = TIER_RANK[troop.tier] >= minTierRank
-      const isStarred = starredSet.has(baseTroopId(troop.id))
+      const isStarred = starredSet.has(baseTroopId(troop.id, troop.tier))
       const tName = troop.name[lang] || troop.name.en
       const tTier = tierLabel(troop.tier, lang)
       const unitsText =
@@ -1187,14 +1197,15 @@ export function buildInGameSearchTags(
   lang: 'cn' | 'tw' | 'en'
 ): InGameSearchTags {
   const isEn = lang === 'en'
-  const starredSet = new Set(config.starredTroops.map((id) => baseTroopId(id)))
-  const beamSet = new Set(config.staticFallback.searchBeam ? config.beamTroops : [])
+  const starredSet = new Set(normalizeTroopIds(config.starredTroops))
+  const beamSet = new Set(config.staticFallback.searchBeam ? normalizeTroopIds(config.beamTroops) : [])
   const troopByRow = new Map<number, ConquerorsTroop>()
   for (const t of catalog.troops) troopByRow.set(t.rowIdx, t)
 
   const formatTroopTag = (troop: ConquerorsTroop): string => {
-    const isStarred = starredSet.has(baseTroopId(troop.id))
-    const prefix = (beamSet.has(baseTroopId(troop.id)) ? RECRUIT_BEAM_TOKEN : '') + (isStarred ? (isEn ? '#' : '星') : '')
+    const baseId = baseTroopId(troop.id, troop.tier)
+    const isStarred = starredSet.has(baseId)
+    const prefix = (beamSet.has(baseId) ? RECRUIT_BEAM_TOKEN : '') + (isStarred ? (isEn ? '#' : '星') : '')
     const rawName = troop.name[lang] || troop.name.en || troop.id
     if (isEn) {
       const body = compactSearchBody(rawName, 7 - prefix.length, true)
@@ -1322,7 +1333,7 @@ export function buildDemoAtlasGraph(catalog: AtlasNavCatalog): {
   bookmarks: AtlasBookmarkEntry[]
 } {
   const findRecruitRow = (baseId: string, tier: TroopTier): number | null => {
-    const troop = catalog.troops.find((t) => baseTroopId(t.id) === baseId && t.tier === tier)
+    const troop = catalog.troops.find((t) => baseTroopId(t.id, t.tier) === baseId && t.tier === tier)
     if (!troop) return null
     return catalog.recruits.find((r) => r.troopRow === troop.rowIdx)?.rowIdx ?? null
   }

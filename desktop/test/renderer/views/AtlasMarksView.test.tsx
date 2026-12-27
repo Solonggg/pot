@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import initSqlJs from 'sql.js'
 import { loadGameData } from '@shared/gamedb/load'
+import { normalizeAtlasNavConfig } from '@shared/atlas-nav'
 import { initGameData } from '@/modifier/init'
 import { AtlasMarksView } from '@/views/AtlasMarksView'
 import { useAppStore } from '@/store'
@@ -49,10 +50,14 @@ afterEach(() => {
 })
 
 describe('AtlasMarksView', () => {
-  it('默认展示换界石词缀标记并支持搜索、切换词缀开关、恢复预设', () => {
+  it('首项默认展示异界导航，切到换界石后支持搜索、切换词缀开关、恢复预设', () => {
     const onSave = vi.fn()
     render(<AtlasMarksView lang="cn" settings={BASE_SETTINGS} onSaveSettings={onSave} />)
 
+    const first = screen.getAllByRole('tab')[0]
+    expect(first.textContent).toContain('异界导航')
+    expect(first.getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(screen.getByRole('tab', { name: '换界石' }))
     expect(screen.getByRole('tab', { name: '换界石' }).getAttribute('aria-selected')).toBe('true')
     const markChips = screen.getAllByRole('button', { name: '高价值' })
     expect(markChips.length).toBeGreaterThan(5)
@@ -105,6 +110,66 @@ describe('AtlasMarksView', () => {
     // 切到岛屿传言并支持搜索传言
     fireEvent.click(screen.getByRole('button', { name: '岛屿传言' }))
     expect(screen.getByPlaceholderText(/搜索传言或地图/)).toBeTruthy()
+  })
+
+  it('同一龙蜥只显示一次，可按国服名查找，悬停头像和键盘聚焦显示资料', () => {
+    const onSave = vi.fn()
+    const atlasNav = normalizeAtlasNavConfig({ starredTroops: ['Vampire/ChimeraElite'], beamTroops: ['Vampire/Chimera'] })
+    const { container } = render(<AtlasMarksView lang="cn" settings={{ ...BASE_SETTINGS, atlasNav }} onSaveSettings={onSave} />)
+    fireEvent.click(screen.getByRole('tab', { name: '异界导航' }))
+    fireEvent.click(screen.getByRole('button', { name: '招募兵种' }))
+    expect(container.querySelectorAll('.an-troop img')).toHaveLength(77)
+    expect(screen.getAllByText('Sanguar Chimera')).toHaveLength(1)
+    const search = screen.getByPlaceholderText(/搜索兵种/)
+    fireEvent.change(search, { target: { value: '奇美拉血兽' } })
+    const trigger = screen.getByText('桑古尔龙蜥').closest('.an-troop')!
+    expect(trigger.closest('tr')?.textContent).toContain('普通老兵精英900G')
+    const avatar = trigger.querySelector('img')!
+    expect(avatar.src).toContain('pot-icon://r/hover-art/troop-vampires-smallportraitchimera.webp')
+    expect(screen.getByRole('switch', { name: /桑古尔龙蜥搜索光柱/ }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.mouseEnter(avatar)
+    const tip = screen.getByRole('tooltip')
+    expect(trigger.getAttribute('aria-describedby')).toBe(tip.id)
+    for (const value of ['奇美拉血兽', '亡灵 近战', '战力 36', '生命 3600', '伤害 125', '20%', '100%', '900G']) {
+      expect(tip.textContent).toContain(value)
+    }
+    fireEvent.mouseLeave(trigger)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    fireEvent.focus(trigger)
+    expect(screen.getByRole('tooltip')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    fireEvent.mouseEnter(trigger)
+    fireEvent.scroll(window)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    fireEvent.error(avatar)
+    expect(trigger.querySelector('img')).toBeNull()
+    fireEvent.change(search, { target: { value: 'Spined Necromancer' } })
+    fireEvent.mouseEnter(screen.getByText('Spined Necromancer'))
+    expect(screen.getByRole('tooltip').textContent).toContain('要塞招募 78G')
+    expect(screen.getByRole('tooltip').textContent).toContain('异界招募 150G')
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('全部招募点常亮独立于搜索，关闭后恢复兵种选择', () => {
+    const onSave = vi.fn()
+    const nav = normalizeAtlasNavConfig({ beamTroops: ['Vampire/Chimera'] })
+    const view = (settings: AppSettings) => <AtlasMarksView lang="cn" settings={settings} onSaveSettings={onSave} />
+    const { rerender } = render(view({ ...BASE_SETTINGS, atlasNav: nav }))
+    fireEvent.click(screen.getByRole('tab', { name: '异界导航' }))
+    fireEvent.click(screen.getByRole('button', { name: '招募兵种' }))
+    const toggle = () => screen.getByRole('switch', { name: '全部招募点常亮' })
+    fireEvent.click(toggle())
+    const all = onSave.mock.calls.at(-1)![0]
+    expect(all.atlasMarks.conquerors.recruitBeam).toBe(true)
+    expect(all.atlasMarks.conquerors.searchBeam).toBe(nav.staticFallback.searchBeam)
+    expect(all.atlasNav.beamTroops).toEqual(nav.beamTroops)
+    rerender(view(all))
+    expect(screen.queryByText(/复制游戏搜索词/)).toBeNull()
+    expect(screen.getByText('需应用补丁并重启游戏')).toBeTruthy()
+    fireEvent.click(toggle())
+    rerender(view(onSave.mock.calls.at(-1)![0]))
+    expect(screen.getByRole('switch', { name: /桑古尔龙蜥搜索光柱/ }).getAttribute('aria-checked')).toBe('true')
   })
 
   it('按兵种开关光柱并保存颜色，不更改原关注、探针或全部招募设置', () => {

@@ -1,6 +1,6 @@
 # 数据与管线架构
 
-> 状态：现行。作者：wangjie。数据库事实基准：`shared/data/game.db`，`PRAGMA user_version = 5`。
+> 状态：现行。作者：wangjie。数据库事实基准：`shared/data/game.db`，`PRAGMA user_version = 8`。
 
 ## 设计目标
 
@@ -84,6 +84,7 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 - `atlas_mark_affix`：换界石与碑牌的可标记词缀池（含 Pot 预设）。
 - `expedition_rumour`：岛屿传言 ↔ 地图与社区评级。
 - `atlas_map`：异界地图页可标记地图目录（普通地图、异界塔、传奇与隐藏地图）。
+- `conquerors_troop`、`conquerors_recruit`、`hideout_reward` 记录异界导航兵种、招募点和藏身处奖励。兵种资料来自 [PoE2DB 的兵种页](https://poe2db.tw/cn/Conquerors_of_Wraeclast#Troops) 及其繁中、英文版本。按客户端行序、英繁名称、战力、招募费用及三语卡片的头像与数值交叉校验，校验失败时停止更新。头像随包分发到 `shared/assets/hover-art/troop-*.webp`。
 
 ### 单行域
 
@@ -97,6 +98,7 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 | `npm run pipeline:modifier` | trade2 词缀、筛选、通货和三语数据 |
 | `npm run pipeline:craft` | poe2db 做装词缀、tag、变体权重与物品效果 |
 | `npm run pipeline:atlas` | 异界标记：从解包的游戏文件生成换界石 / 碑牌词缀池与岛屿传言，写入预设 |
+| `node pipeline/build-atlas-nav/index.mjs` | 在 `desktop/` 下运行，从原版 Bundles2 和 PoE2DB 重建异界导航目录。加 `--details-only` 可单独更新现有兵种的资料、头像与检索别名。环境变量 `POT_REFRESH=1` 刷新网页缓存 |
 | `npm run pipeline:items` | 物品目录与详情 |
 | `node desktop/pipeline/build-fx-skills/index.mjs` | 宝石、特效、通货/暗金详情和本地 UI 素材 |
 | `npm run pipeline:migrate-v5` | 幂等回填 Schema v5 所需 `item_class` 元数据列、5 个二级索引与 `meta` 版本标识（`game_version`/`data_rev`/`schema_version`），支持 `--game-version` 与 `--data-rev` |

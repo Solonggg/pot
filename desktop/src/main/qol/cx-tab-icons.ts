@@ -2,8 +2,8 @@
  * 通货交换页签图标：在 CurrencyExchangeCategories 的 Name 前加 `<<itemvisual:外观Id>>`，
  * 让游戏在页签文字前内嵌物品图标（游戏原生占位符，clientstrings「鑑定 1x<<itemvisual:…>>」同款）。
  *
- * 表结构（0.5.5 实测）：rowLen 16，Id@0、Name@8；各语言表与英文基准表同行同列。
- * 按英文表的分类 Id 定位行，不写死行号；Id 不存在则跳过。已带前缀的行不重复添加。
+ * 表结构（1.0 实测）：rowLen 16，Id@0、Name@8，各语言表与英文基准表同行同列。
+ * 按英文表的分类 Id 定位行，Id 不存在则跳过。已带前缀的行不重复添加。
  * 调研：doc/research/game/currency-exchange-tab-icons.md
  *
  * author: wangjie
@@ -23,24 +23,25 @@ export function cxCategoriesPath(clientLang: string): string {
 
 /**
  * 一级分类 Id → 物品外观 Id（ItemVisualIdentity.Id，须逐字一致含末尾下划线）。
- * 每个页签取该分类里最有代表性的物品；2026-09-26 游戏内确认页签能渲染占位符。
+ * 按 poe.ninja 征服者经济侧栏的图片路径核对 ItemVisualIdentity 偏移 8 的 DDS 路径。
+ * 同一玩法取对应子类图标，维里西姆归入探险。神庙没有对应侧栏项，保留策匠石。
  */
 export const CX_TAB_ICONS: Readonly<Record<string, string>> = {
-  Currency: 'CurrencyAddModToRare', // 通貨：崇高石
-  Essences: 'CurrencyEssenceLife', // 精髓：肉體精髓
-  Delirium: 'CurrencyAfflictionSplinter', // 譫妄異域：幻像斷片
-  Breach: 'CurrencyBreachShard__', // 裂痕聯盟：裂痕斷片
-  Abyss: 'AbyssalBenchTicketWeapon', // 深淵：保存良好的顎骨
-  Incursion: 'CurrencyIncursionDoubleCorrupt', // 阿茲里的神廟：策匠石
-  Fragments: 'PinnacleKey1', // 碎片：遠古危機碎片
-  Runes: 'RuneFire', // 符文：沙漠符文
-  Ritual: 'CurrencyOmenOnAlchemyMaximumPrefixes', // 祭祀：左旋煉金之兆
-  SoulCore: 'SoulCoreChaos', // 靈魂核心：特卡蒂靈魂核心
-  Idol: 'TalismanBear', // 魔偶：巨熊魔偶
-  UncutGems: 'UncutSkillGem', // 未切割的寶石
-  Expedition: 'ExpeditionSaga', // 死境探險：探險日誌
-  Gems: 'SupportGemAtaluiBloodletting', // 寶石
-  Conquerors: 'ConquerorsBloodmoon' // 征服者：賽拉斯之印
+  Currency: 'CurrencyModValues',
+  Essences: 'CurrencyGreaterEssenceAttribute',
+  Delirium: 'CurrencyDistilledParanoia',
+  Breach: 'CurrencyJewelleryQualityMana',
+  Abyss: 'AbyssEyeSocketableTecrod_T_T',
+  Incursion: 'CurrencyIncursionDoubleCorrupt',
+  Fragments: 'BreachFragment',
+  Runes: 'RuneLightning_',
+  Ritual: 'CurrencyOmenOnVaalRemoveDoNothingOutcome_',
+  SoulCore: 'SoulCoreMaxMana',
+  Idol: 'TalismanSpecial7',
+  UncutGems: 'UncutSupportGem',
+  Expedition: 'CurrencyRefreshBarter',
+  Gems: 'SupportGemWildshardsLineage',
+  Conquerors: 'ConquerorsReforgeWeaponLow'
 }
 
 const COL_ID: StringColumn = { name: 'Id', offset: 0 }
@@ -83,9 +84,9 @@ export function injectCxTabIcons(
     const visual = icons[readCellString(en, row, colId)]
     if (!visual) continue
     const name = readCellString(loc, row, colName)
-    const token = iconToken(visual)
-    if (name.startsWith(token)) continue
-    edits.push({ row, col: colName, newValue: token + name })
+    // 已应用旧版时替换旧图标，同时修复重复前缀。保留正文及其它富文本。
+    const newValue = iconToken(visual) + name.replace(/^(?:<<itemvisual:[^<>]+>>)+/, '')
+    if (newValue !== name) edits.push({ row, col: colName, newValue })
   }
   return edits.length ? rewriteCells(loc, edits) : null
 }

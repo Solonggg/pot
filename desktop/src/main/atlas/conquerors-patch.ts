@@ -7,7 +7,7 @@ import { DEFAULT_BEAM_COLORS, type ConquerorsStaticPatchConfig } from '@shared/a
 import { CONQ_SEARCH_BEAM_AO, searchBeamAssets } from './search-beam'
 import { FILTER_BEAM_MESH } from './filter-beam'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
-import { baseTroopId } from '@shared/atlas-nav'
+import { normalizeTroopIds } from '@shared/troop-id'
 import {
   appendRow,
   copyRow,
@@ -481,17 +481,23 @@ export function highlightTroopTypesDat(
   const loc = parseDat(troopsLocBuf)
   const en = parseDat(troopsEnBuf)
   if (loc.rowCount !== en.rowCount) throw new Error('conquerorstrooptypes 语言表与英文表行数不一致')
-  if (loc.rowLen < TROOP_NAME_COL.offset + 8 || en.rowLen < TROOP_ID_COL.offset + 8) {
+  if (loc.rowLen < TROOP_NAME_COL.offset + 8 || en.rowLen < TROOP_NAME_COL.offset + 8) {
     throw new Error(`conquerorstrooptypes 行宽异常：${loc.rowLen}`)
   }
-  const starred = new Set(starredTroops.map((id) => baseTroopId(id)))
+  const starred = new Set(normalizeTroopIds(starredTroops))
+  const names = new Map<string, string>()
+  for (let r = 0; r < en.rowCount; r++) {
+    names.set(readCellString(en, r, TROOP_ID_COL), readCellString(en, r, TROOP_NAME_COL))
+  }
   const edits: CellEdit[] = []
   for (let r = 0; r < en.rowCount; r++) {
     const id = readCellString(en, r, TROOP_ID_COL)
-    if (!id || !starred.has(baseTroopId(id))) continue
+    const candidate = id.replace(/(?:Veteran|Elite)$/, '')
+    const baseId = names.get(candidate) === names.get(id) ? candidate : id
+    if (!id || !starred.has(baseId)) continue
     const name = readCellString(loc, r, TROOP_NAME_COL)
     if (!name || name.startsWith('<rgb(')) continue
-    const isElite = id.endsWith('Elite')
+    const isElite = baseId !== id && id.endsWith('Elite')
     const rgb = isElite ? '255,215,90' : '56,189,248'
     const prefix = isElite ? '★★ ' : '★ '
     edits.push({ row: r, col: TROOP_NAME_COL, newValue: `<rgb(${rgb})>{${prefix}${name}}` })

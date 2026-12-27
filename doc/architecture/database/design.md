@@ -109,6 +109,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 - `atlas_map`：异界地图页可标记的地图，主键为区域 Id（如 `MapRiverside`），带三语地图名和游戏表内顺序。收异界生成池（`endgamemaplocations`）里的普通地图、异界塔、传奇地图和隐藏地图，共 103 张；调研见 `doc/research/game/atlas-map-beacon.md`。不同地图可能同名（如 Fortress、Bastille 繁中都是「堡壘」），界面需按区域 Id 区分。
 - 三表由 `desktop/pipeline/build-atlas-marks/` 从解包的游戏文件生成（2026-09-27 取代旧 `atlas_payload`）。
 - `conquerors_troop` / `conquerors_recruit` / `hideout_reward`：PoE2 1.0 征服者异界招募兵种三语词典（137 行，含阵营、基础/老兵/精英品级、战力与 `search_key`）、招募据点行索引映射（112 行，含招募费）与玩家藏身处奖励全表（1,290 行，含稀有档标识、T0/T1 默认档位与 `search_key`），由 `desktop/pipeline/build-atlas-nav/` 生成。
+  - `conquerors_troop.detail_json` 为可空的兼容扩展列，存放头像相对路径、生命、伤害、要塞招募费和三语名称、阵营、标签、抗性或弱点、特性。异界费用取自 `conquerors_recruit.cost`。当前 137 行归为 77 个兵种。旧 v8 库缺列时仍可读取三张表。
 
 ### 单行域
 

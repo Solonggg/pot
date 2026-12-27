@@ -16,6 +16,7 @@ import {
   normalizeExpeditionMarks,
   type ExpeditionMarksConfig
 } from './expedition-marks'
+import { normalizeTroopIds } from './troop-id'
 
 export * from './expedition-marks'
 
@@ -181,7 +182,7 @@ export function normalizeConquerorsPatch(
   const r = raw ?? {}
   return {
     ...normalizeAtlasStaticPatch(r),
-    starredTroops: Array.isArray(r.starredTroops) ? [...new Set(r.starredTroops)] : [...DEFAULT_CONQUERORS_PATCH.starredTroops],
+    starredTroops: Array.isArray(r.starredTroops) ? normalizeTroopIds(r.starredTroops) : [...DEFAULT_CONQUERORS_PATCH.starredTroops],
     watchRewardIds: Array.isArray(r.watchRewardIds) ? [...new Set(r.watchRewardIds)] : [],
     muteRewardIds: Array.isArray(r.muteRewardIds) ? [...new Set(r.muteRewardIds)] : []
   }

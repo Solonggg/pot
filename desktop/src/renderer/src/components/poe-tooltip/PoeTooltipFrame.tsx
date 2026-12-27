@@ -10,17 +10,18 @@ import { PoeTooltipSurface, type PoeTooltipSurfaceProps, type PoeVariant } from 
 export type { PoeVariant }
 
 export interface PoeTooltipFrameProps extends PoeTooltipSurfaceProps {
+  id?: string
   /** 触发单元格视口矩形，定位用。 */
   anchor: DOMRect
   /** 内容标识：变化时重算弹层高度（见 usePopupPosition）。 */
   recalcKey?: unknown
 }
 
-export function PoeTooltipFrame({ anchor, recalcKey, ...surface }: PoeTooltipFrameProps): JSX.Element {
+export function PoeTooltipFrame({ id, anchor, recalcKey, ...surface }: PoeTooltipFrameProps): JSX.Element {
   const { ref, pos } = usePopupPosition(anchor, recalcKey)
   const rootStyle: CSSProperties = { left: pos.left, top: pos.top }
   return (
-    <div ref={ref} className="poe-tt" role="tooltip" style={rootStyle}>
+    <div ref={ref} id={id} className="poe-tt" role="tooltip" style={rootStyle}>
       <PoeTooltipSurface {...surface} />
     </div>
   )

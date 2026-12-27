@@ -61,15 +61,32 @@ describe('injectCxTabIcons', () => {
   it('默认映射覆盖 15 个一级分类（含 1.0.0 征服者），子分类不加图标', () => {
     expect(Object.keys(CX_TAB_ICONS)).toHaveLength(15)
     const out = injectCxTabIcons(EN, TW)!
-    expect(nameAt(out, 0)).toBe(iconToken('CurrencyAddModToRare') + '通貨')
+    expect(nameAt(out, 0)).toBe(iconToken('CurrencyModValues') + '通貨')
     expect(nameAt(out, 1)).toBe('品質通貨')
-    expect(nameAt(out, 2)).toBe(iconToken('CurrencyEssenceLife') + '精髓')
-    expect(nameAt(out, 3)).toBe(iconToken('ConquerorsBloodmoon') + '征服者')
+    expect(nameAt(out, 2)).toBe(iconToken('CurrencyGreaterEssenceAttribute') + '精髓')
+    expect(nameAt(out, 3)).toBe(iconToken('ConquerorsReforgeWeaponLow') + '征服者')
+  })
+
+  it('升级现有前缀不叠图，保留外观 ID 尾部下划线、神庙和探险子分类', () => {
+    const old = buildTable([
+      ['Currency', '<<itemvisual:CurrencyAddModToRare>><<itemvisual:CurrencyModValues>>通貨'],
+      ['Runes', '<<itemvisual:RuneFire>>符文'],
+      ['Ritual', '祭祀'],
+      ['Incursion', '<<itemvisual:CurrencyIncursionDoubleCorrupt>>神廟'],
+      ['Verisium', '維里西姆']
+    ])
+    const out = injectCxTabIcons(old, old)!
+    expect(nameAt(out, 0)).toBe('<<itemvisual:CurrencyModValues>>通貨')
+    expect(nameAt(out, 1)).toBe('<<itemvisual:RuneLightning_>>符文')
+    expect(nameAt(out, 2)).toBe('<<itemvisual:CurrencyOmenOnVaalRemoveDoNothingOutcome_>>祭祀')
+    expect(nameAt(out, 3)).toBe(nameAt(old, 3))
+    expect(nameAt(out, 4)).toBe(nameAt(old, 4))
+    expect(injectCxTabIcons(old, out)).toBeNull()
   })
 
   it('英文客户端直接改基准表', () => {
     const out = injectCxTabIcons(EN, EN)!
-    expect(nameAt(out, 0)).toBe('<<itemvisual:CurrencyAddModToRare>>Currency')
+    expect(nameAt(out, 0)).toBe('<<itemvisual:CurrencyModValues>>Currency')
   })
 
   it('已带前缀不重复添加；Id 不存在返回 null', () => {
@@ -129,7 +146,7 @@ describe('buildQolPlan 通货交换页签图标', () => {
       fake
     )
     expect(plan.replacements.map((r) => r.path)).toEqual([TW_PATH])
-    expect(nameAt(store.get(plan.replacements[0].srcFile)!, 0)).toBe('<<itemvisual:CurrencyAddModToRare>>通貨')
+    expect(nameAt(store.get(plan.replacements[0].srcFile)!, 0)).toBe('<<itemvisual:CurrencyModValues>>通貨')
   })
 
   it('游戏文件缺失时报错', async () => {

@@ -19,10 +19,10 @@ export type AtlasTab =
   | 'overseer'
   | 'expedition'
 
-/** 页签：换界石、异界导航、地图、探险、各玩法碑牌，高频核心前置。 */
+/** 首项为默认页签。 */
 export const ATLAS_TABS: { key: AtlasTab; icon?: string; kind: TabletKind | null }[] = [
-  { key: 'waystone', icon: 'item-icons/endgamemap1.webp', kind: null },
   { key: 'nav', icon: 'ui/atlas-maps.png', kind: null },
+  { key: 'waystone', icon: 'item-icons/endgamemap1.webp', kind: null },
   { key: 'maps', icon: 'ui/atlas-maps.png', kind: null },
   { key: 'expedition', icon: 'ui/atlas-expedition.webp', kind: 'expedition' },
   { key: 'irradiated', icon: 'ui/atlas-irradiated.webp', kind: null },

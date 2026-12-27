@@ -430,6 +430,24 @@ if (existing.has('atlas_map')) {
 if (existing.has('conquerors_troop') && existing.has('conquerors_recruit') && existing.has('hideout_reward')) {
   const troops = db.prepare('SELECT COUNT(*) n FROM conquerors_troop').get().n
   const recruits = db.prepare('SELECT COUNT(*) n FROM conquerors_recruit').get().n
+  const portraits = new Set()
+  if (!db.prepare('PRAGMA table_info(conquerors_troop)').all().some((c) => c.name === 'detail_json')) {
+    fail('缺少兵种详情列，请运行 node pipeline/build-atlas-nav/index.mjs --details-only')
+  } else {
+    for (const { id, detail_json } of db.prepare('SELECT id, detail_json FROM conquerors_troop').all()) {
+      const detail = JSON.parse(detail_json)
+      if (!detail?.life || !detail.damage || !['cn', 'tw', 'en'].every((lang) => {
+        const text = detail.text?.[lang]
+        return text?.name && text.faction && text.tags && Array.isArray(text.traits) && Array.isArray(text.resistances)
+      })) fail(`兵种详情缺失 ${id}`)
+      const path = detail?.portrait
+      if (!/^hover-art\/troop-[\w-]+\.webp$/.test(path) || !existsSync(join(ROOT, '../shared/assets', path))) {
+        fail(`兵种头像缺失 ${id}`)
+      }
+      portraits.add(path)
+    }
+    console.log(`[check-data] ✓ 兵种三语资料 ${troops} 条，头像 ${portraits.size} 张`)
+  }
   const rewards = db.prepare('SELECT COUNT(*) n FROM hideout_reward').get().n
   const t0 = db.prepare("SELECT COUNT(*) n FROM hideout_reward WHERE default_tier = 't0'").get().n
   if (troops >= 100 && recruits >= 80 && rewards >= 1000 && t0 >= 5) {

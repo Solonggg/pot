@@ -1,10 +1,11 @@
 /**
  * 异界导航（PoE2 1.0 征服者招募兵种 + 玩家藏身处奖励三语词典）数据构建管线。
- * 数据来源：实时 Steam/独立客户端 Bundles2（经 pot-bundle.exe 只读提取）或已解包目录。
+ * 数据来源：Steam/独立客户端 Bundles2（经 pot-bundle.exe 只读提取）或已解包目录，PoE2DB 兵种页。
  * 写入目标：shared/data/game.db 的 conquerors_troop / conquerors_recruit / hideout_reward。
  *
  * 用法：
  *   node pipeline/build-atlas-nav/index.mjs [游戏根目录或 Bundles2 或解包目录]
+ *   node pipeline/build-atlas-nav/index.mjs --details-only  单独刷新现有目录的 PoE2DB 资料
  *
  * author: wangjie
  */
@@ -17,9 +18,11 @@ import { fileURLToPath } from 'node:url'
 import * as OpenCC from 'opencc-js'
 import { ATLAS_NAV_DDL, ATLAS_NAV_TABLES } from '../lib/schema.mjs'
 import { buildSearchKey } from '../lib/search-key.mjs'
+import { loadTroopDetails } from './troops.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB = resolve(ROOT, '../shared/data/game.db')
+const ASSETS = resolve(ROOT, '../shared/assets')
 const SIDECAR = resolve(ROOT, 'resources/bin/pot-bundle.exe')
 const tw2s = OpenCC.Converter({ from: 'tw', to: 'cn' })
 
@@ -173,14 +176,36 @@ function resolveSources(arg) {
   fail('找不到 PoE2 1.0 游戏目录或解包目录（请传入游戏根目录、Bundles2 或解包路径）')
 }
 
-function baseTroopId(id) {
-  if (id.endsWith('Veteran')) return id.slice(0, -7)
-  if (id.endsWith('Elite')) return id.slice(0, -5)
-  return id
+function withPoE2DBNames(key, detail) {
+  const { name, faction } = detail.text.cn
+  const aliases = buildSearchKey(null, [name, faction], [])
+  return [...new Set([...key.split('|'), ...aliases.split('|')])].join('|')
 }
 
-function main() {
+async function refreshDetails() {
+  const db = new DatabaseSync(GAME_DB)
+  try {
+    const troops = db.prepare('SELECT * FROM conquerors_troop ORDER BY row_idx').all()
+    const recruits = db.prepare('SELECT troop_row, cost FROM conquerors_recruit').all()
+    const details = await loadTroopDetails(troops, recruits, ASSETS)
+    db.exec('BEGIN')
+    if (!Object.hasOwn(troops[0], 'detail_json')) db.exec('ALTER TABLE conquerors_troop ADD COLUMN detail_json TEXT')
+    const update = db.prepare('UPDATE conquerors_troop SET detail_json = ?, search_key = ? WHERE row_idx = ?')
+    for (const troop of troops) {
+      const detail = details.get(troop.row_idx)
+      const json = JSON.stringify(detail)
+      const key = withPoE2DBNames(troop.search_key, detail)
+      if (troop.detail_json !== json || troop.search_key !== key) update.run(json, key, troop.row_idx)
+    }
+    db.exec('COMMIT')
+  } finally {
+    db.close()
+  }
+}
+
+async function main() {
   if (!existsSync(GAME_DB)) fail(`找不到数据库：${GAME_DB}`)
+  if (process.argv[2] === '--details-only') return refreshDetails()
   const { files, cleanup } = resolveSources(process.argv[2])
   try {
     const facEn = parseDat(files['data/balance/conquerorsfactions.datc64'])
@@ -231,7 +256,7 @@ function main() {
         .filter(Boolean)
         .map((t) => ({ id: t.id, en: t.en, cn: t.cn }))
 
-      const baseId = baseTroopId(id)
+      const baseId = tier === 'basic' ? id : id.replace(/(?:Veteran|Elite)$/, '')
       const ov = TROOP_CN_OVERRIDES[baseId]
       const nameCn = ov?.cn ?? tw2s(nameTw)
       const cnForms = [nameCn, tw2s(nameTw), fac.cn, ...(ov?.aliases ?? []), ...tags.map((t) => t.cn)]
@@ -300,6 +325,7 @@ function main() {
       })
     }
 
+    const details = await loadTroopDetails(troops, recruits, ASSETS)
     const db = new DatabaseSync(GAME_DB)
     db.exec('PRAGMA foreign_keys = ON;')
     db.exec('BEGIN;')
@@ -309,13 +335,14 @@ function main() {
 
       const insTroop = db.prepare(`
         INSERT INTO conquerors_troop
-          (row_idx, id, faction_id, faction_en, faction_tw, faction_cn, name_en, name_tw, name_cn, tier, power, tags_json, search_key)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (row_idx, id, faction_id, faction_en, faction_tw, faction_cn, name_en, name_tw, name_cn, tier, power, tags_json, search_key, detail_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       for (const t of troops) {
+        const detail = details.get(t.row_idx)
         insTroop.run(
           t.row_idx, t.id, t.faction_id, t.faction_en, t.faction_tw, t.faction_cn,
-          t.name_en, t.name_tw, t.name_cn, t.tier, t.power, t.tags_json, t.search_key
+          t.name_en, t.name_tw, t.name_cn, t.tier, t.power, t.tags_json, withPoE2DBNames(t.search_key, detail), JSON.stringify(detail)
         )
       }
 
@@ -345,4 +372,4 @@ function main() {
   }
 }
 
-main()
+await main()

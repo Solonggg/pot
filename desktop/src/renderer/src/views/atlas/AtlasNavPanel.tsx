@@ -36,16 +36,15 @@ import { useAppStore } from '../../store'
 import { Switch } from '../../components/Switch'
 import { Select } from '../../components/Select'
 import { AtlasMinimapCanvas } from '../../components/AtlasMinimapCanvas'
+import { TroopIdentity } from './TroopIdentity'
 
 export type AtlasNavSeg = 'hideout' | 'recruit' | 'minimap' | 'fallback'
 export const ATLAS_NAV_SEGS: readonly AtlasNavSeg[] = ['hideout', 'recruit', 'minimap', 'fallback']
 
 interface TroopGroup {
   baseId: string
-  factionId: string
-  faction: ConquerorsTroop['faction']
-  name: ConquerorsTroop['name']
-  tiers: Partial<Record<TroopTier, { rowIdx: number; cost: number | null; power: number }>>
+  troop: ConquerorsTroop
+  tiers: Partial<Record<TroopTier, { cost: number | null }>>
   searchKey: string
 }
 
@@ -205,20 +204,19 @@ export function AtlasNavPanel({
     for (const r of atlasNavCatalog.recruits) costByTroop.set(r.troopRow, r.cost)
     const map = new Map<string, TroopGroup>()
     for (const tr of atlasNavCatalog.troops) {
-      const baseId = baseTroopId(tr.id)
+      const baseId = baseTroopId(tr.id, tr.tier)
       let g = map.get(baseId)
       if (!g) {
         g = {
           baseId,
-          factionId: tr.factionId,
-          faction: tr.faction,
-          name: tr.name,
+          troop: tr,
           tiers: {},
           searchKey: tr.searchKey
         }
         map.set(baseId, g)
       }
-      g.tiers[tr.tier] = { rowIdx: tr.rowIdx, cost: costByTroop.get(tr.rowIdx) ?? null, power: tr.power }
+      if (tr.tier === 'basic') g.troop = tr
+      g.tiers[tr.tier] = { cost: costByTroop.get(tr.rowIdx) ?? null }
       if (!g.searchKey.includes(tr.searchKey)) g.searchKey += ` ${tr.searchKey}`
     }
     return [...map.values()]
@@ -226,8 +224,8 @@ export function AtlasNavPanel({
 
   const factions = useMemo(() => {
     const seen = new Map<string, string>()
-    for (const g of troopGroups) {
-      if (g.factionId && !seen.has(g.factionId)) seen.set(g.factionId, g.faction[lang] || g.faction.en)
+    for (const { troop } of troopGroups) {
+      if (troop.factionId && !seen.has(troop.factionId)) seen.set(troop.factionId, troop.faction[lang] || troop.faction.en)
     }
     return [...seen.entries()]
   }, [troopGroups, lang])
@@ -238,13 +236,13 @@ export function AtlasNavPanel({
     const starSet = new Set(config.starredTroops)
     return troopGroups
       .filter((g) => {
-        if (factionFilter !== 'all' && g.factionId !== factionFilter) return false
+        if (factionFilter !== 'all' && g.troop.factionId !== factionFilter) return false
         if (!q) return true
         return (
           g.searchKey.includes(q) ||
-          g.name.en.toLowerCase().includes(ql) ||
-          g.name.cn.toLowerCase().includes(ql) ||
-          g.name.tw.toLowerCase().includes(ql) ||
+          g.troop.name.en.toLowerCase().includes(ql) ||
+          g.troop.name.cn.toLowerCase().includes(ql) ||
+          g.troop.name.tw.toLowerCase().includes(ql) ||
           g.baseId.toLowerCase().includes(ql)
         )
       })
@@ -394,6 +392,8 @@ export function AtlasNavPanel({
   }
 
   if (seg === 'recruit') {
+    const allPosts = config.staticFallback.recruitBeam
+    const postsPending = allPosts !== !!settings.appliedAtlasMarks?.conquerors?.recruitBeam
     const beams = new Set(config.beamTroops)
     const toggleBeam = (id: string): void => {
       setCopyStatus('idle')
@@ -462,7 +462,13 @@ export function AtlasNavPanel({
             onChange={(v) => updateNav({ hideEmptyRecruits: v })}
             label={t('atlasNav.recruit.hideEmpty')}
           />
-          <div className="an-head-tools">
+          <Switch
+            checked={allPosts}
+            onChange={(recruitBeam) => updateFallback({ recruitBeam })}
+            label={t('atlasNav.recruit.alwaysOn')}
+          />
+          {postsPending && <span className="atlas-tag" role="status">{t('atlasNav.recruit.applyPosts')}</span>}
+          {!allPosts && <div className="an-head-tools">
             {(beams.size > 0 || (snap.atlasOpen && config.staticFallback.searchBeam)) && (
               <span className="atlas-tag" role="status">{requirement}</span>
             )}
@@ -481,7 +487,7 @@ export function AtlasNavPanel({
                 ? t('atlasNav.recruit.copyBeam', { token: RECRUIT_BEAM_TOKEN, n: beams.size })
                 : t(`atlasNav.recruit.${copyStatus}`, { token: RECRUIT_BEAM_TOKEN })}
             </button>
-          </div>
+          </div>}
         </div>
         <table className="mark-table">
           <thead>
@@ -490,7 +496,7 @@ export function AtlasNavPanel({
               <th className="num">{t('atlasNav.recruit.th.faction')}</th>
               <th className="num">{t('atlasNav.recruit.th.tiers')}</th>
               <th className="num">{t('atlasNav.recruit.th.star')}</th>
-              <th className="num">{t('atlasNav.recruit.th.beam')}</th>
+              {!allPosts && <th className="num">{t('atlasNav.recruit.th.beam')}</th>}
             </tr>
           </thead>
           <tbody>
@@ -500,11 +506,10 @@ export function AtlasNavPanel({
               return (
                 <tr key={g.baseId} className={starred ? 'is-marked' : undefined}>
                   <td className="affix">
-                    <span>{g.name[lang] || g.name.en}</span>
-                    {lang !== 'en' && <span className="an-en-sub">{g.name.en}</span>}
+                    <TroopIdentity troop={g.troop} lang={lang} cost={cost} />
                   </td>
                   <td className="num">
-                    <span className="atlas-tag">{g.faction[lang] || g.faction.en}</span>
+                    <span className="atlas-tag">{g.troop.faction[lang] || g.troop.faction.en}</span>
                   </td>
                   <td className="num">
                     <span className="an-tier-pills">
@@ -524,19 +529,19 @@ export function AtlasNavPanel({
                       {starred ? t('atlasNav.recruit.starred') : t('atlasNav.recruit.star')}
                     </button>
                   </td>
-                  <td className="num an-beam-cell">
+                  {!allPosts && <td className="num an-beam-cell">
                     <Switch
-                      label={t('atlasNav.recruit.beamTitle', { name: g.name[lang] || g.name.en })}
+                      label={t('atlasNav.recruit.beamTitle', { name: g.troop.name[lang] || g.troop.name.en })}
                       checked={beams.has(g.baseId)}
                       onChange={() => toggleBeam(g.baseId)}
                     />
-                  </td>
+                  </td>}
                 </tr>
               )
             })}
             {filteredTroops.length === 0 && (
               <tr>
-                <td colSpan={5} className="mark-empty">
+                <td colSpan={allPosts ? 4 : 5} className="mark-empty">
                   {t('atlasNav.emptySearch')}
                 </td>
               </tr>

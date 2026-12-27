@@ -298,6 +298,21 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
     expect(highlightHideoutRewardsDat(patched!, rwEn, ['CustomChase'], ['CurrencyModValuesx5'])).toBeNull()
   })
 
+  it('基础 ID 含 Elite 的龙蜥只在真正精英档标双星，独立兵种不混色', () => {
+    const ids = ['Vampire/ChimeraElite', 'Vampire/ChimeraEliteVeteran', 'Vampire/ChimeraEliteElite',
+      'Maraketh/SerpentClan', 'Maraketh/SerpentClanElite']
+    const tr = buildDat(ids.length, 120, [
+      { offset: 0, values: ids },
+      { offset: 29, values: ['Sanguar Chimera', 'Sanguar Chimera', 'Sanguar Chimera', 'Serpent', 'Bewitching Serpent'] }
+    ])
+    const patched = parseDat(highlightTroopTypesDat(tr, tr, ['Vampire/Chimera', 'Maraketh/SerpentClanElite'])!)
+    const names = ids.map((_, i) => readCellString(patched, i, { name: 'Name', offset: 29 }))
+    expect(names).toEqual([
+      '<rgb(56,189,248)>{★ Sanguar Chimera}', '<rgb(56,189,248)>{★ Sanguar Chimera}',
+      '<rgb(255,215,90)>{★★ Sanguar Chimera}', 'Serpent', '<rgb(56,189,248)>{★ Bewitching Serpent}'
+    ])
+  })
+
   it('收藏兵种自动覆盖普通/老兵/精英全品级并区分色标且幂等', () => {
     const trEn = buildDat(4, 120, [
       {

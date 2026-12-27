@@ -267,7 +267,7 @@ export const ATLAS_MARKS_TABLES = ['atlas_mark_affix', 'expedition_rumour', 'atl
 
 /**
  * 异界导航域（PoE2 1.0 征服者招募兵种 + 玩家藏身处奖励三语词典，build-atlas-nav 从游戏文件生成）。
- * conquerors_troop：全部征服者兵种（含普通 / 老兵 / 精英三档、阵营、战力、标签与三语 search_key）。
+ * conquerors_troop：全部征服者兵种（含普通 / 老兵 / 精英三档、阵营、战力、标签、三语 search_key 与 PoE2DB 详情）。
  * conquerors_recruit：异界招募据点行索引（0..111）→ 兵种行号 + 金币招募费，对应运行时 AtlasPanelNode 招募索引。
  * hideout_reward：玩家藏身处奖励（1,290 行：id、三语显示名、是否稀缺 Scarce、默认高价值分档 t0/t1、search_key）。
  */
@@ -285,7 +285,8 @@ CREATE TABLE conquerors_troop (
   tier TEXT NOT NULL CHECK (tier IN ('basic','veteran','elite')),
   power INTEGER NOT NULL,
   tags_json TEXT NOT NULL,
-  search_key TEXT NOT NULL
+  search_key TEXT NOT NULL,
+  detail_json TEXT
 ) WITHOUT ROWID;
 
 CREATE TABLE conquerors_recruit (

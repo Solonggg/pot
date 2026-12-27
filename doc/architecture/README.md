@@ -40,11 +40,17 @@ IPC 通道与 renderer 可见 API 的唯一类型来源是 `desktop/src/shared/i
 - 用户数据：Electron `userData` 下的设置、收藏、历史、校准和自定义策略。
 - 游戏补丁：通过 sidecar 构造独立 Pot bundle，不直接覆写官方 bundle 内容。
 
+## 通货交换页签图标
+
+`desktop/src/main/qol/cx-tab-icons.ts` 按 `CurrencyExchange` 一级分类匹配 [poe.ninja 征服者经济侧栏](https://poe.ninja/zh-tw/poe2/economy/conquerorsofwraeclast/unique-weapons) 的代表物品。按图片路径查客户端 `ItemVisualIdentity` 的外观 ID，写入分类名的原生 `<<itemvisual:…>>` 前缀。重复应用会替换旧前缀。15 个一级分类中有 14 个对应侧栏，神庙保留策匠石，维里西姆属于探险子分类。
+
 ## 异界导航与光柱
 
+- 异界默认打开首个页签「异界导航」。招募列表按客户端品级归并，鼠标悬停或键盘聚焦头像与名称时展示 PoE2DB 资料。旧版龙蜥 ID `Vampire/Chimera` 归并到 `Vampire/ChimeraElite`，关注与光柱分别保留。
 - `desktop/src/renderer/src/views/atlas/AtlasNavPanel.tsx` 保存设置时，将 `atlasNav.staticFallback` 同步到 `atlasMarks.conquerors`。`beamColors` 分别保存藏身处、招募、搜索命中和重点地图的颜色，`searchBeam` 单独控制搜索光柱。修改这些设置后要重新应用补丁。
 - `desktop/src/main/atlas/` 在本机校验游戏模板，生成独立 Pot bundle。常驻光柱使用图钉模型，搜索命中时由游戏高亮底圈的粒子事件显示短柱。两者共用从宽底向尖端收束的亮芯轮廓。实机 HUD 只显示交互面板，旧设置 `showOffscreenArrows` 不再生效。全屏背景画布仅用于演示与截图。
 - `atlasNav.beamTroops` 与收藏列表独立。`desktop/src/shared/atlas-nav.ts` 为选定兵种的普通、老兵和精英品级添加 `◆` 搜索标签。按兵种筛选需开启探针、镜头直跳与搜索光柱，在游戏异界搜索框输入 `◆`。变更兵种后清空并重新搜索。常驻招募光柱按全部未完成招募点生效。
+- 「全部招募点常亮」与原生光柱页的 `recruitBeam` 为同一设置。开启并应用补丁后重启游戏，无需搜索即可显示所有未完成招募点的光柱。112 条招募记录共用 `Conquerors_Recruit` 图钉，常亮无法按兵种筛选。常亮时收起搜索设置，保留原来的选择。
 - `desktop/src/renderer/src/hud/AtlasHud.tsx` 将高价值藏身处统计与搜索结果放在同一跳转栏。跳转栏、小地图、放大地图各自记忆拖动位置。单击图标或空白网格通过 `atlasNav.jump` 移动镜头，添加书签需单独操作。
 - `desktop/src/main/atlas-nav/` 在跳转结束或重新聚焦时，通过 `setInteractive` 上报的面板范围与当前指针位置恢复鼠标交互。异界关闭信号持续 800 毫秒后隐藏浮层，期间收到开启帧则取消隐藏。断开游戏连接时立即隐藏。
 

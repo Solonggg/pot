@@ -503,10 +503,11 @@ export function loadAtlasNavCatalog(db: SqlJsDatabase): AtlasNavCatalog {
   const recruits: ConquerorsRecruitRow[] = []
   const hideoutRewards: HideoutRewardEntry[] = []
   try {
+    const hasDetail = rows(db, 'PRAGMA table_info(conquerors_troop)').some((col) => col[1] === 'detail_json')
     for (const r of rows(
       db,
       `SELECT row_idx, id, faction_id, faction_en, faction_tw, faction_cn,
-              name_en, name_tw, name_cn, tier, power, tags_json, search_key
+              name_en, name_tw, name_cn, tier, power, tags_json, search_key, ${hasDetail ? 'detail_json' : 'NULL'}
        FROM conquerors_troop ORDER BY row_idx`
     )) {
       troops.push({
@@ -518,7 +519,8 @@ export function loadAtlasNavCatalog(db: SqlJsDatabase): AtlasNavCatalog {
         tier: (s(r[9]) === 'elite' || s(r[9]) === 'veteran' ? s(r[9]) : 'basic') as TroopTier,
         power: num(r[10]),
         tags: parseJsonSafe<string[]>(r[11], []),
-        searchKey: s(r[12])
+        searchKey: s(r[12]),
+        detail: parseJsonSafe<ConquerorsTroop['detail']>(r[13], undefined)
       })
     }
     for (const r of rows(db, 'SELECT row_idx, troop_row, cost FROM conquerors_recruit ORDER BY row_idx')) {
