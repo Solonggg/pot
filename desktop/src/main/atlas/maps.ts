@@ -1,5 +1,5 @@
 /**
- * 异界地图关键词标记：未完成时加光柱，地图名改为C 档橙色「★地图名」（提示框标题与放换界石窗口都显示）。
+ * 异界地图关键词标记：未完成时加光柱，地图名改为 C 档橙色「★自定义文字 · 地图名」或「★地图名」（提示框标题与放换界石窗口都显示）。
  * 调研：doc/research/game/atlas-map-beacon.md
  *
  * 光柱：按关键词地图原来的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108，异界上被腐化区域里的节点用）各复制
@@ -429,9 +429,9 @@ export function buildBeaconPins(
   return { pins: p.buffer, misc: m.buffer, additions, rows }
 }
 
-/** 地图名：★ + 地图名 + 备注，整段亮绿，如「★河畔 抓猿神」。 */
-export const markName = (name: string): string =>
-  `<rgb(${TIER_STYLE.C.bg.slice(0, 3).join(',')})>{★${name}}`
+/** C 档标记优先显示自定义文字，并保留本地化原名。 */
+export const markName = (name: string, label = ''): string =>
+  `<rgb(${TIER_STYLE.C.bg.slice(0, 3).join(',')})>{★${label && label !== name ? label + ' · ' : ''}${name}}`
 
 /**
  * 改写 endgamemaps：开光柱的地图把未完成图钉换成复制出的光柱图钉。
@@ -463,12 +463,13 @@ export function markEndgameMaps(
   return edits.length ? rewriteForeignIds(egm, edits) : null
 }
 
-/** 改写客户端语言版 worldareas：关键词地图名改为C 档橙色「★地图名」。 */
+/** 改写客户端语言版 worldareas：关键词地图名改为 C 档橙色「★自定义文字 · 地图名」或「★地图名」。 */
 export function markAreaNames(
   waLoc: Buffer,
   waEn: Buffer,
   maps: ReadonlySet<string>,
-  schema?: DatSchemaFile | null
+  schema?: DatSchemaFile | null,
+  filters?: ReadonlyMap<string, { label: string }>
 ): Buffer | null {
   const o = mapOffsets(schema)
   const waL = parseDat(waLoc)
@@ -483,7 +484,7 @@ export function markAreaNames(
   for (const id of maps) {
     const r = rows.get(id)
     if (r === undefined) continue
-    edits.push({ row: r, col: o.waNameCol, newValue: markName(readCellString(waL, r, o.waNameCol)) })
+    edits.push({ row: r, col: o.waNameCol, newValue: markName(readCellString(waL, r, o.waNameCol), filters?.get(id)?.label) })
   }
   return edits.length ? rewriteCells(waL, edits) : null
 }

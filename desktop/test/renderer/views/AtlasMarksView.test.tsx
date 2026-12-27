@@ -153,12 +153,22 @@ describe('AtlasMarksView', () => {
     fireEvent.click(screen.getByRole('button', { name: '招募兵种 B' }))
     rerender(view(onSave.mock.calls.at(-1)![0]))
     expect(screen.getByRole('button', { name: '招募兵种 B' }).getAttribute('aria-pressed')).toBe('true')
-    fireEvent.change(screen.getByLabelText('地图关键词'), { target: { value: '河，丛林,河' } })
+    expect(screen.getByText('自定义过滤')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('显示文字'), { target: { value: '奖励地图' } })
+    fireEvent.change(screen.getByLabelText('匹配关键词'), { target: { value: '河，丛林,河' } })
     fireEvent.click(screen.getByRole('button', { name: '添加' }))
     const saved = onSave.mock.calls.at(-1)![0]
     expect(saved.atlasMarks.mapKeywords).toEqual(['河', '丛林'])
+    expect(saved.atlasMarks.mapKeywordLabels).toEqual({ 河: '奖励地图', 丛林: '奖励地图' })
     rerender(view(saved))
+    fireEvent.click(screen.getByRole('button', { name: '编辑 河' }))
+    fireEvent.change(screen.getByLabelText('显示文字'), { target: { value: '乌特雷boss战' } })
+    fireEvent.click(screen.getByRole('button', { name: '保存' }))
+    const edited = onSave.mock.calls.at(-1)![0]
+    expect(edited.atlasMarks.mapKeywordLabels).toEqual({ 河: '乌特雷boss战', 丛林: '奖励地图' })
+    rerender(view(edited))
     fireEvent.click(screen.getByRole('button', { name: '移除 河' }))
+    expect(onSave.mock.calls.at(-1)![0].atlasMarks.mapKeywordLabels).toEqual({ 丛林: '奖励地图' })
     expect(onSave.mock.calls.at(-1)![0].atlasMarks.mapKeywords).toEqual(['丛林'])
   })
 

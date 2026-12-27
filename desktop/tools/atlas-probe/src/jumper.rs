@@ -1,15 +1,5 @@
-//! 异界精准跳转引擎（对齐 PoE2 1.0 原生地图标签 `favourite_pins` / `PanToGrid` 镜头逻辑）：
-//!   1. `camera-write`（标签式镜头直跳）：
-//!      - 完全复刻 PoE2 1.0 原生地图标签点击后的平滑镜头飞行曲线（`0x140DC2320` 二次缓入缓出）：
-//!        沿 `AtlasPanel +0x318 -> WorldMapScene +0x1988 -> CameraObj +0x98 -> CameraState`
-//!        平滑插值写入 `CameraPosX = gx * 500.0`、`CameraPosY = gy * 500.0`、`CameraPosZ = 0.0` 并置 `CameraDirty(+0x448) = 0`；
-//!      - 抵达后在游戏视口安全中区发送零点击的滚轮往返微扰（±1 格，复原原始缩放），触发 PoE2 原生
-//!        `SetZoom (0x140D5DB20) -> PanMap (0x140D5DE90) -> UpdateCam (0x140D12A10) -> StreamAroundCam (0x140D2DFF0)`，
-//!        立刻向服务端请求流式加载目标孤岛地形与图钉，随后再次精准锁定 `(dest_x, dest_y)`。全程不移动鼠标。
-//!   2. `safe-drag`（纯只读闭环拖拽）：
-//!      - 启动前先等待物理左键释放（避免 HUD 点击松手事件渗入游戏），切换前台焦点后稳定 60ms；
-//!      - 全程通过纯只读 3D 相机坐标 `read_camera_grid` 实时闭环追踪镜头精确位置，横跨无节点黑色空洞零漂移；
-//!      - 若连续 2 段拖拽镜头几乎零位移（例如游戏处于手柄模式或管理员权限拦截输入），立刻如实报错提示，绝不误报抵达。
+//! 游戏原生二维网格跳转。直跳只设置一次镜头平面位置，保持高度和缩放。
+//! 两种模式结束后都只读校验，图钉屏幕投影不参与跳转结果判定。
 //! author: wangjie
 
 #![cfg(windows)]
@@ -20,21 +10,21 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::scanner::{
-    grid_to_world_f32, world_to_grid_f32, Affine2D, AtlasScanner, GRID_TO_CAM_SCALE,
+    grid_to_world_f32, Affine2D, AtlasScanner, LiveNode, GRID_TO_CAM_SCALE,
 };
 use crate::win32::{
     drag_stroke, focus_window, get_cursor_pos, is_escape_down, is_right_mouse_down,
-    is_window_foreground, move_cursor_abs, send_map_wheel, wait_left_mouse_up, ClientRectScreen,
+    is_window_foreground, move_cursor_abs, wait_left_mouse_up, ClientRectScreen,
     Hwnd, ProcessMem,
 };
 
 #[derive(Clone, Debug)]
 pub struct JumpRequest {
     pub mode: String, // "safe-drag" | "camera-write"
-    pub target_wx: f32,
-    pub target_wy: f32,
-    pub target_grid: Option<(i32, i32)>,
-    pub cached: bool,
+    pub grid: (i32, i32),
+    pub area: Option<String>,
+    pub troop_id: Option<String>,
+    pub troop_row: Option<i32>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,32 +34,56 @@ pub enum JumpOutcome {
     Error,
 }
 
-// 游戏从已加载区块向相邻区块扩展。对同一片区域里的历史记录，
-// 从最近的已加载边缘向目标推进半个区块。跨岛的空白间隔不做插值。
-fn approach_grid(
-    loaded: impl Iterator<Item = (i32, i32)>,
-    goal: (i32, i32),
-) -> Option<(i32, i32)> {
-    let distance = |&(x, y): &(i32, i32)| x.abs_diff(goal.0).max(y.abs_diff(goal.1));
-    let edge = loaded.min_by_key(distance)?;
-    let gap = distance(&edge);
-    if !(13..=48).contains(&gap) {
-        return None;
+/// 同一格子上的地图或招募兵种可能已更换，缺少可对照的兵种时不能误报成功。
+fn check_pin(req: &JumpRequest, pins: &[LiveNode]) -> Result<(), &'static str> {
+    let Some(area) = req.area.as_deref() else { return Ok(()); };
+    let pin = pins.iter().find(|n| (n.grid_x, n.grid_y) == req.grid)
+        .ok_or("已定位，游戏尚未加载目标区块")?;
+    if pin.area_id != area { return Err("该格地图已变化，正在更新记录"); }
+    if req.troop_id.is_some() || req.troop_row.is_some() {
+        if pin.completed || pin.failed || pin.recruit_units == Some(0) {
+            return Err("该前哨已不可招募");
+        }
+        let same = req.troop_id.as_ref().zip(pin.recruit_troop_id.as_ref()).map(|(a, b)| a == b)
+            .or_else(|| req.troop_row.zip(pin.recruit_row).map(|(a, b)| a == b));
+        match same {
+            Some(true) => {}
+            Some(false) => return Err("该前哨兵种已变化，正在更新记录"),
+            None => return Err("该前哨兵种尚未加载"),
+        }
     }
-    Some((
-        edge.0 + (goal.0 - edge.0).clamp(-8, 8),
-        edge.1 + (goal.1 - edge.1).clamp(-8, 8),
-    ))
+    Ok(())
 }
 
 #[test]
-fn only_bridge_nearby_unloaded_regions() {
-    let goal = (44, 83);
-    assert_eq!(approach_grid([goal].into_iter(), goal), None);
-    assert_eq!(approach_grid([(45, 79)].into_iter(), goal), None);
-    assert_eq!(approach_grid([(0, 0)].into_iter(), goal), None);
-    assert_eq!(approach_grid([(0, 0), (30, 60)].into_iter(), goal), Some((38, 68)));
-    assert_eq!(approach_grid([(30, 60)].into_iter(), (28, 33)), Some((28, 52)));
+fn check_raw_grid_and_troop_without_pixel_centering() {
+    let req = JumpRequest {
+        mode: "camera-write".into(), grid: (-116, 121), area: Some("post".into()),
+        troop_id: None, troop_row: Some(93),
+    };
+    let mut pin = LiveNode {
+        grid_x: -116, grid_y: 121, pin_visible: true, area_id: "post".into(), recruit_row: Some(93),
+        screen_x: Some(500.), screen_y: Some(1120.), ..LiveNode::default()
+    };
+    let check = |pin: &LiveNode| check_pin(&req, std::slice::from_ref(pin));
+    assert!(check(&pin).is_ok());
+    pin.screen_x = None;
+    assert!(check(&pin).is_ok());
+    pin.pin_visible = false;
+    // 去迷雾后可见的地形不一定带有原版图钉。只按原始格、地图及兵种判定。
+    assert!(check(&pin).is_ok());
+    pin.pin_visible = true;
+    pin.grid_x = -124;
+    assert!(check(&pin).is_err());
+    pin.grid_x = -116;
+    pin.recruit_row = Some(11);
+    assert!(check(&pin).is_err());
+    pin.recruit_row = None;
+    assert!(check(&pin).is_err());
+    pin.recruit_row = Some(93);
+    pin.area_id = "other".into();
+    assert!(check(&pin).is_err());
+    assert!(check_pin(&req, &[]).is_err());
 }
 
 pub fn execute_jump<F>(
@@ -84,11 +98,7 @@ pub fn execute_jump<F>(
 where
     F: FnMut(&str, &str),
 {
-    let (target_gx, target_gy) = match req.target_grid {
-        Some((gx, gy)) => (gx as f32, gy as f32),
-        None => world_to_grid_f32(req.target_wx, req.target_wy),
-    };
-    let (target_wx, target_wy) = grid_to_world_f32(target_gx, target_gy);
+    let (target_gx, target_gy) = (req.grid.0 as f32, req.grid.1 as f32);
 
     emit("flying", "正在定位目标坐标…");
     // 先等待点击 HUD「跳转」按钮或小地图的物理鼠标左键彻底松开，再切焦点进游戏
@@ -109,218 +119,68 @@ where
     }
 
     if req.mode == "camera-write" {
-        let cached_goal = req.target_grid.filter(|_| req.cached);
-        let mut previous = None;
-        let mut tried_goal = false;
-        for step in 0..4 {
-            if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed)
-                || is_escape_down() || is_right_mouse_down()
-            {
-                emit("aborted", "已停止跳转");
-                return JumpOutcome::Aborted;
-            }
-            let via = cached_goal
-                .filter(|_| step < 2 && !tried_goal)
-                .and_then(|goal| approach_grid(scanner.loaded_grids(), goal))
-                .filter(|&grid| Some(grid) != previous);
-            let (x, y) = via.map(|(x, y)| (x as f32, y as f32)).unwrap_or((target_gx, target_gy));
-            // 只发送一次最终状态，避免中间区块到达后浮窗提前恢复交互。
-            let mut arrival = String::new();
-            let result = execute_camera_pan(
-                mem, hwnd, rect, scanner, abort, x, y, req.target_grid,
-                &mut |state, message| {
-                    if state == "arrived" {
-                        arrival = message.to_owned();
-                    } else {
-                        emit(state, message);
-                    }
-                },
-            );
-            if result != JumpOutcome::Arrived {
-                return result;
-            }
-            previous = via;
-            if via.is_some() {
-                continue;
-            }
-            if cached_goal.is_none_or(|goal| scanner.loaded_grids().any(|pt| pt == goal)) {
-                emit("arrived", &arrival);
-                return JumpOutcome::Arrived;
-            }
-            if tried_goal {
-                break;
-            }
-            tried_goal = true;
-        }
-        emit("error", "已定位，游戏尚未加载目标区块");
-        return JumpOutcome::Error;
-    }
-
-    execute_safe_drag(
-        hwnd,
-        req,
-        mem,
-        rect,
-        scanner,
-        abort,
-        target_gx,
-        target_gy,
-        target_wx,
-        target_wy,
-        &mut emit,
-    )
-}
-
-/// 复刻 PoE2 1.0 原生地图标签（`favourite_pins` → `0x140D12020 PanToGrid` → `0x140DC2320`）的平滑镜头平移。
-#[allow(clippy::too_many_arguments)]
-fn execute_camera_pan<F>(
-    mem: &ProcessMem,
-    hwnd: Hwnd,
-    rect: ClientRectScreen,
-    scanner: &mut AtlasScanner,
-    abort: &Arc<AtomicBool>,
-    target_gx: f32,
-    target_gy: f32,
-    target_grid: Option<(i32, i32)>,
-    emit: &mut F,
-) -> JumpOutcome
-where
-    F: FnMut(&str, &str),
-{
-    if !mem.allow_write {
-        emit(
-            "error",
-            "未获得相机写入权限（请确认跳转模式已切换为「标签式镜头直跳」；若游戏以管理员运行请同样以管理员启动 Pot）",
-        );
-        return JumpOutcome::Error;
-    }
-
-    let addrs = scanner.resolve_camera_addrs(mem, None).or_else(|| {
-        let _ = scanner.scan_fast_viewport(mem, rect, target_grid);
-        scanner.resolve_camera_addrs(mem, None)
-    });
-    let Some(addrs) = addrs else {
-        emit("error", "未定位到 PoE2 3D 异界相机（请确认游戏已打开异界图谱界面）");
-        return JumpOutcome::Error;
-    };
-
-    let Some((start_x, start_y)) = mem.read_f32_pair(addrs.pos_addr) else {
-        emit("error", "无法读取当前异界相机坐标");
-        return JumpOutcome::Error;
-    };
-    let start_z = mem.read_f32(addrs.z_addr).unwrap_or(0.0);
-
-    let write_cam = |x: f32, y: f32| -> bool {
-        if !mem.write_f32_pair(addrs.pos_addr, x, y) {
-            return false;
-        }
-        let _ = mem.write_f32(addrs.z_addr, start_z);
-        let _ = mem.write_u32(addrs.dirty_addr, 0);
-        true
-    };
-
-    let dest_x = target_gx * GRID_TO_CAM_SCALE;
-    let dest_y = target_gy * GRID_TO_CAM_SCALE;
-    let total_dist = (dest_x - start_x).hypot(dest_y - start_y);
-
-    emit("flying", "正在按地图标签曲线平移镜头…");
-
-    // 14 步 × 18ms ≈ 250ms 二次缓入缓出平滑平移（同 0x140DC236A..0x140DC23A2）
-    let steps: usize = if total_dist < 40.0 { 1 } else { 14 };
-    for step in 1..=steps {
-        if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
-            emit("aborted", "已停止跳转");
-            return JumpOutcome::Aborted;
-        }
-        let t = (step as f32) / (steps as f32);
-        let eased = if t < 0.5 {
-            2.0 * t * t
-        } else {
-            let k = 2.0 - 2.0 * t;
-            1.0 - 0.5 * k * k
-        };
-        let cur_x = start_x + (dest_x - start_x) * eased;
-        let cur_y = start_y + (dest_y - start_y) * eased;
-        if !write_cam(cur_x, cur_y) {
-            emit(
-                "error",
-                "写入 PoE2 异界相机坐标失败（请尝试以管理员身份启动 Pot）",
-            );
+        if !mem.allow_write || !scanner.atlas_visible(mem) {
+            emit("error", "请确认已打开异界并允许镜头直跳");
             return JumpOutcome::Error;
         }
-        if step < steps {
-            thread::sleep(Duration::from_millis(18));
-        }
-    }
-
-    // 精确落盘目标坐标，然后主动触发 PoE2 原生 StreamAroundCam (0x140D2DFF0) 拉取目标孤岛地形与图钉
-    let _ = write_cam(dest_x, dest_y);
-    emit("centering", "正在触发目标孤岛流式加载…");
-
-    let safe_x = rect.x + rect.w / 2;
-    let safe_y = rect.y + ((rect.h as f32) * 0.56).round() as i32;
-
-    // 只发送定向滚轮消息，镜头位置和用户的真实鼠标位置彼此独立。
-    // 缩放已到边界时换一个方向，不能响应滚轮时也不在屏幕中央模拟点击。
-    if let Some(before) = mem.read_f32(addrs.zoom_addr) {
-        let delta = if before > 1.35 { -120 } else { 120 };
-        for direction in [delta, -delta] {
-            if !send_map_wheel(hwnd, safe_x, safe_y, direction) {
-                break;
-            }
-            thread::sleep(Duration::from_millis(48));
-            let _ = write_cam(dest_x, dest_y);
-            let Some(after) = mem.read_f32(addrs.zoom_addr) else { break };
-            if (before - after).abs() > 1e-4 {
-                let _ = send_map_wheel(hwnd, safe_x, safe_y, -direction);
-                thread::sleep(Duration::from_millis(48));
-                let _ = write_cam(dest_x, dest_y);
-                break;
-            }
-        }
-    }
-
-    // 等待目标孤岛图钉流式落地并再次锁死精准中心（避免微扰后游戏帧异步覆盖）
-    for _ in 0..4 {
-        if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
+        let Some(camera) = scanner.resolve_camera_addrs(mem, None) else {
+            emit("error", "未定位到异界镜头");
+            return JumpOutcome::Error;
+        };
+        if is_escape_down() || is_right_mouse_down() || abort.load(Ordering::Relaxed) || !is_window_foreground(hwnd) {
             emit("aborted", "已停止跳转");
             return JumpOutcome::Aborted;
         }
-        thread::sleep(Duration::from_millis(55));
-        if let Some((gx, gy)) = scanner.read_camera_grid(mem) {
-            if (gx - target_gx).hypot(gy - target_gy) > 0.35 {
-                let _ = write_cam(dest_x, dest_y);
-            }
+        let (x, y) = (target_gx * GRID_TO_CAM_SCALE, target_gy * GRID_TO_CAM_SCALE);
+        if !mem.write_f32_pair(camera.pos_addr, x, y) || !mem.write_u32(camera.dirty_addr, 0) {
+            emit("error", "无法定位异界镜头");
+            return JumpOutcome::Error;
         }
-        if target_grid.is_some() {
-            let sample = scanner.scan_fast_viewport(mem, rect, target_grid);
-            if !sample.atlas_open {
+    } else {
+        let (wx, wy) = grid_to_world_f32(target_gx, target_gy);
+        let result = execute_safe_drag(hwnd, mem, rect, scanner, abort, target_gx, target_gy, wx, wy,
+            &mut |state, message| { if state != "arrived" { emit(state, message); } });
+        if result != JumpOutcome::Arrived { return result; }
+    }
+
+    // 从此处开始只读，不再调整镜头或触发滚轮。给异步到达的图钉留出有限等待时间。
+    emit("centering", "正在核对目标网格…");
+    let mut reason = "游戏尚未加载目标区块";
+    for delay in [70, 100, 180, 300] {
+        thread::sleep(Duration::from_millis(delay));
+        if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed) || is_escape_down()
+            || is_right_mouse_down() || !scanner.atlas_visible(mem) {
+            emit("aborted", "已停止跳转");
+            return JumpOutcome::Aborted;
+        }
+        let on_grid = scanner.read_camera_grid(mem).is_some_and(|(x, y)| {
+            x.round() == target_gx && y.round() == target_gy
+        });
+        if !on_grid {
+            reason = "镜头未停在所选网格";
+            continue;
+        }
+        if req.area.is_some() {
+            let frame = scanner.scan(mem, rect);
+            if !frame.atlas_open {
                 emit("aborted", "异界界面已关闭");
                 return JumpOutcome::Aborted;
             }
-            if let Some((sx, sy)) = sample.target_screen {
-                if sx >= 0.0 && sx <= rect.w as f32 && sy >= 0.0 && sy <= rect.h as f32 {
-                    break;
-                }
+            if let Err(message) = check_pin(req, &frame.nodes) {
+                reason = message;
+                continue;
             }
         }
+        emit("arrived", &format!("已定位到 ({}, {})", req.grid.0, req.grid.1));
+        return JumpOutcome::Arrived;
     }
-
-    if let Some((final_gx, final_gy)) = scanner.read_camera_grid(mem) {
-        if (final_gx - target_gx).hypot(final_gy - target_gy) <= 1.2 {
-            // 缩放值没有改变也可能已经载入地形，不能据此推断输入设备。
-            emit("arrived", "镜头已移至目标坐标");
-            return JumpOutcome::Arrived;
-        }
-    }
-    emit("error", "镜头位置被游戏重置，请确认异界界面处于开启状态后重试");
+    emit("error", reason);
     JumpOutcome::Error
 }
 
 #[allow(clippy::too_many_arguments)]
 fn execute_safe_drag<F>(
     hwnd: Hwnd,
-    req: &JumpRequest,
     mem: &ProcessMem,
     rect: ClientRectScreen,
     scanner: &mut AtlasScanner,
@@ -336,13 +196,8 @@ where
 {
     let started = Instant::now();
     let max_duration = Duration::from_secs(25);
-    let sw = rect.w as f32;
-    let sh = rect.h as f32;
-
     let mut est_center: Option<(f32, f32)> = None;
     let mut last_af: Option<Affine2D> = scanner.last_affine;
-    let mut last_world_w = scanner.last_world_size.0;
-    let mut last_world_h = scanner.last_world_size.1;
     let mut drag_gain = 1.0f32;
     let mut last_locked_dist = f32::MAX;
     let mut stall_ticks = 0u32;
@@ -362,15 +217,13 @@ where
             return JumpOutcome::Aborted;
         }
 
-        let sample = scanner.scan_fast_viewport(mem, rect, req.target_grid);
+        let sample = scanner.scan(mem, rect);
         if !sample.atlas_open {
             emit("aborted", "异界界面已关闭");
             return JumpOutcome::Aborted;
         }
 
         if let Some(vp) = &sample.viewport {
-            last_world_w = vp.world_w;
-            last_world_h = vp.world_h;
             if let Some(af) = vp.affine {
                 last_af = Some(af);
             }
@@ -406,76 +259,7 @@ where
         let dwx = target_wx - cur_cx;
         let dwy = target_wy - cur_cy;
         let dist = dwx.hypot(dwy);
-        let dist_cells = live_cam_grid
-            .map(|(cgx, cgy)| (target_gx - cgx).hypot(target_gy - cgy))
-            .unwrap_or(dist / 50.0);
-
-        // 阶段 B：目标节点实时屏幕坐标进入安全区且方向与仿射一致时，做像素级居中
-        if let Some((sx, sy)) = sample.target_screen {
-            let near_screen =
-                sx >= -sw * 0.25 && sx <= sw * 1.25 && sy >= -sh * 0.25 && sy <= sh * 1.25;
-            let dir_consistent = match last_af {
-                Some(af) => {
-                    let (px, py) = af.delta_world_to_screen(dwx, dwy);
-                    let rx = sx - sw * 0.5;
-                    let ry = sy - sh * 0.5;
-                    let p_len = px.hypot(py);
-                    let r_len = rx.hypot(ry);
-                    if p_len < 75.0 || r_len < 75.0 {
-                        true
-                    } else {
-                        (px * rx + py * ry) / (p_len * r_len) > 0.65
-                    }
-                }
-                None => true,
-            };
-
-            if near_screen && dir_consistent {
-                let err_x = sw * 0.5 - sx;
-                let err_y = sh * 0.5 - sy;
-                let err = err_x.hypot(err_y);
-                if err <= 24.0 {
-                    emit("arrived", "已精准定位到目标坐标");
-                    return JumpOutcome::Arrived;
-                }
-                emit("centering", "目标已进入视野，正在居中镜头…");
-                let Some((moved_x, moved_y)) = drag_by_screen_delta(&mut cursor, rect, err_x * 0.85, err_y * 0.85) else {
-                    emit("aborted", "检测到手动操作，已停止跳转");
-                    return JumpOutcome::Aborted;
-                };
-                if let Some((cgx0, cgy0)) = live_cam_grid {
-                    if let Some((cgx1, cgy1)) = scanner.read_camera_grid(mem) {
-                        if (cgx1 - cgx0).hypot(cgy1 - cgy0) < 0.04 && err > 48.0 {
-                            zero_move_streak += 1;
-                            if zero_move_streak >= 2 {
-                                emit(
-                                    "error",
-                                    "鼠标拖拽未移动镜头，请确认游戏使用键鼠且与 Pot 权限一致",
-                                );
-                                return JumpOutcome::Error;
-                            }
-                        } else {
-                            zero_move_streak = 0;
-                        }
-                    }
-                }
-                if let Some(af) = last_af {
-                    if let Some((ddwx, ddwy)) = af.screen_delta_to_world(-moved_x, -moved_y) {
-                        est_center = Some((cur_cx + ddwx * drag_gain, cur_cy + ddwy * drag_gain));
-                    }
-                }
-                thread::sleep(Duration::from_millis(35));
-                continue;
-            }
-        }
-
-        // 基于精确 3D 相机坐标判定是否已精准到达（不再在远距离虚报“附近”）
-        if live_cam_grid.is_some() && dist_cells <= 0.6 {
-            emit("arrived", "已精准定位到目标坐标");
-            return JumpOutcome::Arrived;
-        }
-        if req.target_grid.is_none() && dist <= last_world_w.min(last_world_h) * 0.08 {
-            emit("arrived", "已抵达目标坐标");
+        if live_cam_grid.is_some_and(|(x, y)| x.round() == target_gx && y.round() == target_gy) {
             return JumpOutcome::Arrived;
         }
 
@@ -483,10 +267,6 @@ where
             if dist >= last_locked_dist - 12.0 {
                 stall_ticks += 1;
                 if stall_ticks >= 4 {
-                    if dist_cells <= 1.2 {
-                        emit("arrived", "已定位到目标坐标");
-                        return JumpOutcome::Arrived;
-                    }
                     emit(
                         "error",
                         "拖拽未能继续移动镜头，请检查游戏输入模式和窗口权限",

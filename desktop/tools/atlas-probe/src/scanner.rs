@@ -97,7 +97,7 @@ const GAME_STATES_AOB: &[Option<u8>] = &[
 ];
 
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct LiveNode {
     pub element: u64,
     pub grid_x: i32,
@@ -109,6 +109,8 @@ pub struct LiveNode {
     pub area_id: String,
     pub name: String,
     pub biome: u8,
+    /// 原生图钉自身的显隐状态，和坐标能否投影、当前能否进入相互独立。
+    pub pin_visible: bool,
     pub accessible: bool,
     pub completed: bool,
     pub failed: bool,
@@ -120,7 +122,7 @@ pub struct LiveNode {
     pub hideout_scarce: bool,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LiveEdge {
     pub x1: i32,
     pub y1: i32,
@@ -224,12 +226,6 @@ impl UiElem {
     }
 }
 
-pub struct FastViewportSample {
-    pub atlas_open: bool,
-    pub viewport: Option<ViewportInfo>,
-    pub target_screen: Option<(f32, f32)>,
-}
-
 pub struct AtlasScanner {
     pub ui_root: u64,
     pub panel_addr: u64,
@@ -245,8 +241,6 @@ pub struct AtlasScanner {
     /// 异界关闭且已知 panel_addr 仍有效时的惰性重扫计数器（大幅降低后台空转 CPU）
     closed_rescan_tick: u32,
     name_cache: HashMap<u64, Option<(String, String)>>,
-    /// 缓存轻量节点句柄 (element, gx, gy, wx, wy)，供跨区跳转期间 <5ms 高速采样视口与目标屏坐标
-    node_handles: Vec<(u64, i32, i32, f32, f32)>,
     /// 最近一次有效拟合的仿射矩阵（跨无节点空洞时用于航位推算，绝不中途报错中止）
     pub last_affine: Option<Affine2D>,
     pub last_status: String,
@@ -267,7 +261,6 @@ impl AtlasScanner {
             aob_scanned: false,
             closed_rescan_tick: 0,
             name_cache: HashMap::new(),
-            node_handles: Vec::new(),
             last_affine: None,
             last_status: "waiting".to_string(),
         }
@@ -284,7 +277,6 @@ impl AtlasScanner {
         self.aob_scanned = false;
         self.closed_rescan_tick = 0;
         self.name_cache.clear();
-        self.node_handles.clear();
         self.last_affine = None;
     }
 
@@ -389,129 +381,15 @@ impl AtlasScanner {
         Some((cx / GRID_TO_CAM_SCALE, cy / GRID_TO_CAM_SCALE))
     }
 
-    pub fn loaded_grids(&self) -> impl Iterator<Item = (i32, i32)> + '_ {
-        self.node_handles.iter().map(|&(_, x, y, _, _)| (x, y))
+    pub fn atlas_visible(&self, mem: &ProcessMem) -> bool {
+        self.panel_addr != 0 && is_hierarchically_visible(mem, self.panel_addr)
     }
 
-    /// 跨区跳转专用轻量视口采样：
-    ///   - 优先从缓存节点句柄做 O(1) 采样；
-    ///   - 若进入新区块或缓存不足，直接轻量重扫 AtlasPanel 子元素的 Grid+屏幕投影（不读名称/边/招募表，耗时 <12ms），
-    ///     彻底解决跨越空洞后找不到新区块节点的问题。
-    pub fn scan_fast_viewport(
-        &mut self,
-        mem: &ProcessMem,
-        rect: ClientRectScreen,
-        target_grid: Option<(i32, i32)>,
-    ) -> FastViewportSample {
-        if self.panel_addr == 0 || !is_hierarchically_visible(mem, self.panel_addr) {
-            return FastViewportSample {
-                atlas_open: false,
-                viewport: None,
-                target_screen: None,
-            };
-        }
-        let sw = rect.w as f32;
-        let sh = rect.h as f32;
-
-        let sample_from_handles = |handles: &[(u64, i32, i32, f32, f32)]| -> (Vec<(f32, f32, f32, f32)>, Option<(f32, f32)>, bool) {
-            let mut pairs: Vec<(f32, f32, f32, f32)> = Vec::with_capacity(64);
-            let mut target_screen = None;
-            let mut found_target = false;
-            for &(el, gx, gy, wx, wy) in handles {
-                if let Some((tx, ty)) = target_grid {
-                    if gx == tx && gy == ty {
-                        found_target = true;
-                        let mut g = [0u8; 8];
-                        if mem.read_bytes(el + NODE_GRID_X_OFF, &mut g) {
-                            let rgx = i32::from_le_bytes(g[0..4].try_into().unwrap());
-                            let rgy = i32::from_le_bytes(g[4..8].try_into().unwrap());
-                            if rgx == tx && rgy == ty {
-                                target_screen = project_ui_center(mem, el, sw, sh);
-                            }
-                        }
-                    }
-                }
-                if pairs.len() >= 48 && (target_grid.is_none() || found_target) {
-                    break;
-                }
-                if pairs.len() < 48 {
-                    if let Some((sx, sy)) = project_ui_center(mem, el, sw, sh) {
-                        if sx >= sw * 0.06 && sx <= sw * 0.94 && sy >= sh * 0.06 && sy <= sh * 0.94 {
-                            let mut g = [0u8; 8];
-                            if mem.read_bytes(el + NODE_GRID_X_OFF, &mut g) {
-                                let rgx = i32::from_le_bytes(g[0..4].try_into().unwrap());
-                                let rgy = i32::from_le_bytes(g[4..8].try_into().unwrap());
-                                if rgx == gx && rgy == gy {
-                                    pairs.push((wx, wy, sx, sy));
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            (pairs, target_screen, found_target)
-        };
-
-        let (mut pairs, mut target_screen, mut found_target) = sample_from_handles(&self.node_handles);
-
-        // 若屏幕内样本不足或目标尚未在句柄表中，轻量重扫全部 AtlasPanel 子元素 Grid（不读字符串/招募/藏身处）
-        if pairs.len() < 6 || (target_grid.is_some() && !found_target) {
-            let children = read_children(mem, self.panel_addr, 60_000);
-            let mut refreshed = Vec::with_capacity(children.len());
-            let mut gbuf = [0u8; 8];
-            for el in children {
-                if !mem.read_bytes(el + NODE_GRID_X_OFF, &mut gbuf) {
-                    continue;
-                }
-                let gx = i32::from_le_bytes(gbuf[0..4].try_into().unwrap());
-                let gy = i32::from_le_bytes(gbuf[4..8].try_into().unwrap());
-                if !in_grid(gx) || !in_grid(gy) || (gx == 0 && gy == 0 && mem.read_ptr(el + NODE_NAME_ROW_OFF).is_none()) {
-                    continue;
-                }
-                if mem.read_ptr(el + NODE_NAME_ROW_OFF).is_none() {
-                    continue;
-                }
-                let (wx, wy) = grid_to_world(gx, gy);
-                refreshed.push((el, gx, gy, wx, wy));
-            }
-            if !refreshed.is_empty() {
-                self.node_handles = refreshed;
-                let res = sample_from_handles(&self.node_handles);
-                pairs = res.0;
-                target_screen = res.1;
-                found_target = res.2;
-            }
-        }
-        let _ = found_target;
-
-        let affine = fit_pairs_robust(pairs);
-        if let Some(af) = affine {
-            self.last_affine = Some(af);
-        }
-        let affine_vp = affine.and_then(|af| compute_viewport_from_affine(af, rect));
-        if let Some(vp) = &affine_vp {
-            self.last_world_size = (vp.world_w, vp.world_h);
-        }
-        let hint = affine_vp.as_ref().map(|vp| world_to_grid_f32(vp.center_x, vp.center_y));
-        let _ = self.resolve_camera_addrs(mem, hint);
-        let viewport = affine_vp.or_else(|| {
-            let (cgx, cgy) = self.read_camera_grid(mem)?;
-            let (cx, cy) = grid_to_world_f32(cgx, cgy);
-            Some(ViewportInfo {
-                center_x: cx,
-                center_y: cy,
-                world_w: self.last_world_size.0,
-                world_h: self.last_world_size.1,
-                screen_w: rect.w,
-                screen_h: rect.h,
-                affine: self.last_affine,
-            })
-        });
-        FastViewportSample {
-            atlas_open: true,
-            viewport,
-            target_screen,
-        }
+    /// 镜头未移动时用这个轻量状态决定是否延后下一次全量读取。
+    pub fn view_key(&self, mem: &ProcessMem) -> Option<(f32, f32, f32, f32)> {
+        let a = self.camera_addrs?;
+        let (x, y) = mem.read_f32_pair(a.pos_addr)?;
+        Some((x, y, mem.read_f32(a.z_addr)?, mem.read_f32(a.zoom_addr)?))
     }
 
     pub fn scan(&mut self, mem: &ProcessMem, rect: ClientRectScreen) -> AtlasFrame {
@@ -536,7 +414,6 @@ impl AtlasScanner {
                         self.panel_addr = 0;
                         self.camera_addrs = None;
                         self.name_cache.clear();
-                        self.node_handles.clear();
                         self.closed_rescan_tick = 0;
                     }
                 }
@@ -634,12 +511,6 @@ impl AtlasScanner {
             &mut self.recruit_table_offset,
         );
 
-
-        // 更新轻量节点句柄缓存，供跨区跳转高速视口采样复用
-        self.node_handles = nodes
-            .iter()
-            .map(|n| (n.element, n.grid_x, n.grid_y, n.world_x, n.world_y))
-            .collect();
 
         // 鲁棒 2D 仿射拟合（仅使用位于屏幕中央区域内的可见节点，规避 12.15 远处倒置投影）
         let affine = fit_world_to_screen(&nodes, rect.w as f32, rect.h as f32);
@@ -839,6 +710,10 @@ fn read_ui_elem(mem: &ProcessMem, addr: u64) -> Option<UiElem> {
     if !mem.read_bytes(addr, &mut buf) {
         return None;
     }
+    parse_ui_elem(&buf, addr)
+}
+
+fn parse_ui_elem(buf: &[u8], addr: u64) -> Option<UiElem> {
     let self_ptr = u64::from_le_bytes(buf[UI_SELF_OFF as usize..UI_SELF_OFF as usize + 8].try_into().ok()?);
     if self_ptr != addr {
         return None;
@@ -888,19 +763,34 @@ fn scale_value(idx: u8, mul: f32, cw: f32, ch: f32) -> (f32, f32) {
     }
 }
 
-/// 沿父链投影 UI 节点中心点到客户端窗口屏幕像素坐标（同 UiFinder 算法）。
-fn project_ui_center(mem: &ProcessMem, elem: u64, cw: f32, ch: f32) -> Option<(f32, f32)> {
-    let mut chain = Vec::with_capacity(12);
-    let mut cur = elem;
-    let mut seen = HashSet::new();
-    while cur != 0 && chain.len() < 32 && seen.insert(cur) {
-        let e = read_ui_elem(mem, cur)?;
-        chain.push(e);
-        cur = e.parent;
+/// 图钉共享父面板。一帧只读一次同一父链，叶节点使用已读的节点数据。
+#[derive(Default)]
+struct UiProjection {
+    chain: Vec<UiElem>,
+}
+
+impl UiProjection {
+    fn center(&mut self, mem: &ProcessMem, leaf: UiElem, cw: f32, ch: f32) -> Option<(f32, f32)> {
+        if self.chain.first().is_none_or(|prev| prev.parent != leaf.parent) {
+            self.chain.clear();
+            let mut cur = leaf.parent;
+            let mut seen = HashSet::new();
+            self.chain.push(leaf);
+            while cur != 0 && self.chain.len() < 32 && seen.insert(cur) {
+                let Some(parent) = read_ui_elem(mem, cur) else {
+                    self.chain.clear();
+                    return None;
+                };
+                self.chain.push(parent);
+                cur = parent.parent;
+            }
+        }
+        self.chain[0] = leaf;
+        project_chain(&self.chain, cw, ch)
     }
-    if chain.is_empty() {
-        return None;
-    }
+}
+
+fn project_chain(chain: &[UiElem], cw: f32, ch: f32) -> Option<(f32, f32)> {
     let root = chain[chain.len() - 1];
     let mut x = root.rel_x;
     let mut y = root.rel_y;
@@ -1136,6 +1026,7 @@ fn read_nodes(
     let mut out = Vec::new();
     let children = read_children(mem, panel, 60_000);
     let mut block = [0u8; 0x360];
+    let mut projection = UiProjection::default();
     for el in children {
         if !mem.read_bytes(el, &mut block) {
             continue;
@@ -1160,7 +1051,9 @@ fn read_nodes(
         let failed = (status & 0x03) == 0x02;
         let accessible = (status & 0x01) != 0 && !completed && !failed;
 
-        let screen = project_ui_center(mem, el, cw as f32, ch as f32);
+        let element = parse_ui_elem(&block, el);
+        let pin_visible = element.is_some_and(|leaf| leaf.visible());
+        let screen = element.and_then(|leaf| projection.center(mem, leaf, cw as f32, ch as f32));
         let (screen_x, screen_y) = match screen {
             Some((sx, sy)) => (Some(sx), Some(sy)),
             None => (None, None),
@@ -1190,6 +1083,7 @@ fn read_nodes(
             area_id,
             name,
             biome,
+            pin_visible,
             accessible,
             completed,
             failed,

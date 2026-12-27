@@ -8,7 +8,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import type { CastleMark } from '@shared/atlas-castles'
 import {
-  formatOriginCoord,
+  formatGridCoord,
   gridKey,
   gridToWorld,
   resolveAtlasOrigin,
@@ -138,8 +138,8 @@ export interface AtlasMinimapCanvasProps {
   mapMatches: AtlasSearchMatch[]
   castles?: CastleMark[]
   activeMatchKey: string | null
-  selectedPoint?: { worldX: number; worldY: number } | null
-  /** 以高地神塔庇护所为 (0, 0) 的零点坐标锚点 */
+  selectedPoint?: AtlasJumpRequest | null
+  /** 高地神塔庇护所金点位置 */
   origin?: AtlasOrigin | null
   viewport: AtlasViewport | null
   width: number
@@ -180,6 +180,8 @@ export function AtlasMinimapCanvas({
     Math.sqrt(width * height * 0.02 / (Math.PI * Math.max(1, starredRecruits.length)))))
   const staticCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const staticSigRef = useRef<string>('')
+  const clusterBoxes = useRef<{ x: number; y: number; w: number }[]>([])
+  const mapBoxes = useRef<{ x: number; y: number; w: number; match: AtlasSearchMatch }[]>([])
   const [hoverInfo, setHoverInfo] = useState<{ x: number; y: number; text: string } | null>(null)
 
   const nodeMap = useMemo(() => new Map(nodes.map((n) => [n.key, n])), [nodes])
@@ -190,7 +192,7 @@ export function AtlasMinimapCanvas({
     [nodes, width, height, showClusterLabels]
   )
 
-  // 计算静态地图拓扑签名（含原点坐标）：签名不变则 100% 复用离屏画布
+  // 计算静态地图拓扑签名：签名不变则 100% 复用离屏画布
   const staticSig = useMemo(() => {
     let done = 0
     let acc = 0
@@ -204,8 +206,6 @@ export function AtlasMinimapCanvas({
       clusters.length,
       done,
       acc,
-      resolvedOrigin.gridX,
-      resolvedOrigin.gridY,
       Math.round(fit.minX),
       Math.round(fit.maxX),
       Math.round(fit.minY),
@@ -214,7 +214,7 @@ export function AtlasMinimapCanvas({
       height,
       showClusterLabels ? 1 : 0
     ].join(':')
-  }, [nodes, edges.length, clusters.length, resolvedOrigin.gridX, resolvedOrigin.gridY, fit, width, height, showClusterLabels])
+  }, [nodes, edges.length, clusters.length, fit, width, height, showClusterLabels])
 
   const matchByKey = useMemo(() => {
     const m = new Map<string, AtlasSearchMatch>()
@@ -289,22 +289,6 @@ export function AtlasMinimapCanvas({
           sctx.stroke()
         }
 
-        // 以高地神塔庇护所 (0, 0) 为零点的参考坐标轴
-        const op = toCanvas(resolvedOrigin.worldX, resolvedOrigin.worldY)
-        if (op.x >= -10 && op.x <= width + 10 && op.y >= -10 && op.y <= height + 10) {
-          sctx.save()
-          sctx.strokeStyle = 'rgba(245, 198, 92, 0.22)'
-          sctx.lineWidth = 1
-          sctx.setLineDash([4, 4])
-          sctx.beginPath()
-          sctx.moveTo(op.x, 0)
-          sctx.lineTo(op.x, height)
-          sctx.moveTo(0, op.y)
-          sctx.lineTo(width, op.y)
-          sctx.stroke()
-          sctx.restore()
-        }
-
         const dense = nodes.length > width * height / 60
         const hullPad = dense ? 3 : width > 500 ? 22 : 12
         for (const cl of clusters) {
@@ -353,11 +337,12 @@ export function AtlasMinimapCanvas({
           sctx.fill()
         }
 
+        clusterBoxes.current = []
         if (showClusterLabels) {
           sctx.font = width > 500 ? '600 12px "Microsoft YaHei UI", sans-serif' : '600 10px "Microsoft YaHei UI", sans-serif'
           sctx.textAlign = 'center'
           sctx.textBaseline = 'bottom'
-          const labels: { x: number; y: number; w: number }[] = []
+          const labels = clusterBoxes.current
           for (const cl of [...clusters].sort((a, b) => b.nodeCount - a.nodeCount)) {
             if (clusters.length > 6 && cl.nodeCount < 4) continue
             const pal = paletteFor(cl.factionId)
@@ -436,7 +421,7 @@ export function AtlasMinimapCanvas({
       for (const m of highValueHideouts) drawMarker(m)
     }
 
-    // 高地神塔庇护所 (0, 0) 零点菱形锚标
+    // 高地神塔庇护所金点
     const originPt = toCanvas(resolvedOrigin.worldX, resolvedOrigin.worldY)
     if (originPt.x >= -12 && originPt.x <= width + 12 && originPt.y >= -12 && originPt.y <= height + 12) {
       const sz = width > 500 ? 6.5 : 4.8
@@ -506,7 +491,49 @@ export function AtlasMinimapCanvas({
       ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y)
       ctx.restore()
     }
-  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, recruitRadius, mapMatches, castles, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
+    // 同一自定义文字只排一次，选中的点优先。文字也能直接点击。
+    mapBoxes.current = []
+    if (!castles && mapMatches.length) {
+      const big = width > 500
+      const seen = new Set<string>()
+      const boxes = mapBoxes.current
+      const selected = mapMatches.find((m) => m.nodeKey === selectedPoint?.nodeKey)
+      ctx.save()
+      ctx.font = big ? '600 12px "Microsoft YaHei UI", sans-serif' : '600 10px "Microsoft YaHei UI", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      for (const match of selected ? [selected, ...mapMatches] : mapMatches) {
+        if (boxes.length >= (big ? 12 : 3)) break
+        if (!match.customLabel || seen.has(match.customLabel)) continue
+        const p = toCanvas(match.worldX, match.worldY)
+        const text = Array.from(match.customLabel)
+        const max = big ? 24 : 12
+        const label = text.length > max ? text.slice(0, max).join('') + '…' : match.customLabel
+        const w = ctx.measureText(label).width + 10
+        const x = Math.max(w / 2 + 2, Math.min(p.x, width - w / 2 - 2))
+        const y = [p.y - 16, p.y + 16, p.y + 24, p.y - 24, p.y + 32, p.y - 32].find((cy) => cy > 9 && cy < height - 9 &&
+          !(Math.abs(originPt.y - cy) < 11 && Math.abs(originPt.x - x) < w / 2 + 4) &&
+          !clusterBoxes.current.some((b) => Math.abs(b.y - 6 - cy) < 16 && Math.abs(b.x - x) < (w + b.w) / 2 + 2) &&
+          !boxes.some((b) => Math.abs(b.y - cy) < 18 && Math.abs(b.x - x) < (w + b.w) / 2 + 2))
+        if (y === undefined) continue
+        boxes.push({ x, y, w, match })
+        seen.add(match.customLabel)
+        ctx.strokeStyle = '#c65b39'
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.moveTo(p.x, p.y)
+        ctx.lineTo(x, y)
+        ctx.stroke()
+        ctx.fillStyle = 'rgba(8, 11, 18, 0.95)'
+        ctx.fillRect(x - w / 2, y - 8, w, 16)
+        ctx.fillStyle = '#c65b39'
+        ctx.fillRect(x - w / 2, y + (y < p.y ? 7 : -8), w, 1)
+        ctx.fillStyle = '#f4e7c8'
+        ctx.fillText(label, x, y)
+      }
+      ctx.restore()
+    }
+  }, [staticSig, resolvedOrigin, nodes, edges, clusters, highValueHideouts, starredRecruits, recruitRadius, mapMatches, castles, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
 
   const hitTest = (clientX: number, clientY: number): { target: AtlasJumpRequest; tip: string } | null => {
     const canvas = canvasRef.current
@@ -528,10 +555,15 @@ export function AtlasMinimapCanvas({
       const d = Math.hypot(p.x - cx, p.y - cy)
       if (d <= closest) {
         closest = d
-        castleHit = { target, tip: target.label }
+        castleHit = { target, tip: target.label + ' ' + formatGridCoord(target.gridX, target.gridY) }
       }
     }
     if (castleHit) return castleHit
+    const box = mapBoxes.current.find((b) => Math.abs(cx - b.x) <= b.w / 2 && Math.abs(cy - b.y) <= 8)
+    if (box) {
+      const { nodeKey, gridX, gridY, worldX, worldY, title, subtitle } = box.match
+      return { target: { nodeKey, gridX, gridY, worldX, worldY, label: title }, tip: title + ' ' + formatGridCoord(gridX, gridY) + ' · ' + subtitle }
+    }
     const home = toCanvas(resolvedOrigin.worldX, resolvedOrigin.worldY)
     const homeDistance = Math.hypot(home.x - cx, home.y - cy)
     let bestMatch: { m: AtlasSearchMatch; d: number } | null = null
@@ -549,7 +581,7 @@ export function AtlasMinimapCanvas({
     }
     if (bestMatch) {
       const m = bestMatch.m
-      const coord = formatOriginCoord(m.gridX, m.gridY, resolvedOrigin)
+      const coord = formatGridCoord(m.gridX, m.gridY)
       return {
         target: {
           worldX: m.worldX,
@@ -559,7 +591,7 @@ export function AtlasMinimapCanvas({
           nodeKey: m.nodeKey,
           label: `${m.title} ${coord}`
         },
-        tip: `${m.title} ${coord} · ${m.clusterLabel}`
+        tip: `${m.title} ${coord} · ${m.customLabel ? m.subtitle : m.clusterLabel}`
       }
     }
 
@@ -574,7 +606,7 @@ export function AtlasMinimapCanvas({
     }
     if (bestNode) {
       const n = bestNode.n
-      const coord = formatOriginCoord(n.gridX, n.gridY, resolvedOrigin)
+      const coord = formatGridCoord(n.gridX, n.gridY)
       const title = n.name || n.areaId
       return {
         target: {
@@ -589,11 +621,11 @@ export function AtlasMinimapCanvas({
       }
     }
 
-    // 3. 点击空白空洞处时反算为整数网格坐标点（相对高地神塔庇护所 (0, 0)）
+    // 3. 点击空白空洞处时反算为整数网格坐标点
     const { wx, wy } = toWorld(cx, cy)
     const snapped = worldToGrid(wx, wy)
     const wSnapped = gridToWorld(snapped.gx, snapped.gy)
-    const coord = formatOriginCoord(snapped.gx, snapped.gy, resolvedOrigin)
+    const coord = formatGridCoord(snapped.gx, snapped.gy)
     return {
       target: {
         worldX: wSnapped.x,

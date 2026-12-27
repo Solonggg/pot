@@ -3,7 +3,7 @@
  * 纯 TypeScript 领域类型与算法，零 Electron / React / I/O 依赖。
  * author: wangjie
  */
-import { normalizeAtlasMarks, normalizeAtlasStaticPatch, type AtlasNavStaticPatchConfig, type TriText } from './atlas-marks'
+import { normalizeAtlasMarks, normalizeAtlasStaticPatch, type AtlasNavStaticPatchConfig, type MapFilterMatch, type TriText } from './atlas-marks'
 export type { AtlasNavStaticPatchConfig } from './atlas-marks'
 import { baseTroopId, normalizeTroopIds } from './troop-id'
 export { baseTroopId } from './troop-id'
@@ -184,11 +184,12 @@ export interface AtlasNodeRecord {
   gridY: number
   worldX: number
   worldY: number
-  worldZ: number
   /** 仅当当前视口已加载并投影时有值 */
   screenX?: number | null
   screenY?: number | null
   loaded: boolean
+  /** 游戏图钉自身显隐，独立于镜头范围和地图可进入状态。 */
+  pinVisible?: boolean
   areaId: string
   name: string
   biome: number
@@ -240,9 +241,13 @@ export interface AtlasSearchMatch {
   clusterId: string
   clusterLabel: string
   loaded: boolean
+  /** 游戏图钉自身显隐，独立于镜头范围和地图可进入状态。 */
+  pinVisible?: boolean
   matchKind: 'recruit' | 'hideout' | 'map' | 'castle'
   title: string
   subtitle: string
+  searchNames?: string[]
+  customLabel?: string
   beamTier: AtlasBeamTier
   divineValue: number | null
   steps: number | null
@@ -265,7 +270,7 @@ export interface AtlasViewport {
 export type AtlasJumpState = 'idle' | 'flying' | 'centering' | 'arrived' | 'aborted' | 'error'
 
 
-/** 异界原点坐标锚点（默认锚定高地神塔庇护所 G_Endgame_Town 作为 (0, 0) 零点） */
+/** 庇护所位置，仅供金色标记和回程使用。 */
 export interface AtlasOrigin {
   gridX: number
   gridY: number
@@ -277,6 +282,7 @@ export interface AtlasOrigin {
 
 /** 主进程广播给桌面配置页和游戏内 HUD 的完整状态快照 */
 export interface AtlasNavSnapshot {
+  mapNames?: Record<string, TriText>
   castles?: import('./atlas-castles').CastleDirectory
   hudOpen: boolean
   probeRunning: boolean
@@ -305,8 +311,8 @@ export interface AtlasNavSnapshot {
 export interface AtlasJumpRequest {
   worldX: number
   worldY: number
-  gridX?: number
-  gridY?: number
+  gridX: number
+  gridY: number
   nodeKey?: string
   label?: string
 }
@@ -330,7 +336,7 @@ export function worldToGrid(wx: number, wy: number): { gx: number; gy: number } 
 }
 
 /**
- * 解析异界原点（以高地神塔庇护所 G_Endgame_Town 为 (0, 0) 零点坐标）：
+ * 查找高地神塔庇护所，保留其真实游戏坐标。
  * - 优先命中 areaId === 'G_Endgame_Town'；
  * - 其次匹配名称含高地神塔庇护所 / Ziggurat Refuge；
  * - 无匹配时回退至 (0, 0) 默认原点。
@@ -361,11 +367,8 @@ export function resolveAtlasOrigin(nodes: AtlasNodeRecord[], lang: 'cn' | 'tw' |
   }
 }
 
-/** 格式化以高地神塔庇护所为 (0, 0) 的相对网格坐标 */
-export function formatOriginCoord(gridX: number, gridY: number, origin: AtlasOrigin): string {
-  const rx = gridX - origin.gridX
-  const ry = gridY - origin.gridY
-  return `(${rx}, ${ry})`
+export function formatGridCoord(gridX: number, gridY: number): string {
+  return '(' + gridX + ', ' + gridY + ')'
 }
 
 /** 节点种类分类（对齐 Poe2Atlas.Classify 与 PoE2-MapRadar AtlasModel.LeagueOf） */
@@ -423,7 +426,7 @@ export function mergeAtlasGraph(
     changed = true
   } else {
     for (const [k, v] of Object.entries(graph.nodes)) {
-      nextNodes[k] = { ...v, loaded: false, screenX: null, screenY: null }
+      nextNodes[k] = v.loaded ? { ...v, loaded: false, pinVisible: undefined, screenX: null, screenY: null } : v
     }
     for (const [a, b] of graph.edges) {
       const ek = a < b ? `${a}|${b}` : `${b}|${a}`
@@ -433,13 +436,16 @@ export function mergeAtlasGraph(
 
   for (const n of liveNodes) {
     const prev = nextNodes[n.key]
+    const samePost = prev && prev.areaId === n.areaId &&
+      (n.recruitRow == null || prev.recruitRow == null || n.recruitRow === prev.recruitRow) &&
+      (!n.recruitTroopId || !prev.recruitTroopId || n.recruitTroopId === prev.recruitTroopId)
     const merged: AtlasNodeRecord = {
       ...n,
       loaded: true,
       // 保留之前读到的招募/奖励信息，避免游戏面板刚刷新瞬间闪烁丢失
-      recruitRow: n.recruitRow ?? (prev && prev.areaId === n.areaId ? prev.recruitRow : null),
-      recruitTroopId: n.recruitTroopId ?? (prev && prev.areaId === n.areaId ? prev.recruitTroopId : null),
-      recruitUnits: n.recruitUnits ?? (prev && prev.areaId === n.areaId ? prev.recruitUnits : null),
+      recruitRow: n.recruitRow ?? (samePost ? prev.recruitRow : null),
+      recruitTroopId: n.recruitTroopId ?? (samePost ? prev.recruitTroopId : null),
+      recruitUnits: n.recruitUnits ?? (samePost ? prev.recruitUnits : null),
       hideoutRewardId: n.hideoutRewardId ?? (prev && prev.areaId === n.areaId ? prev.hideoutRewardId : null),
       hideoutRewardName: n.hideoutRewardName ?? (prev && prev.areaId === n.areaId ? prev.hideoutRewardName : null),
       hideoutScarce: n.hideoutScarce ?? (prev && prev.areaId === n.areaId ? prev.hideoutScarce : false),
@@ -457,7 +463,8 @@ export function mergeAtlasGraph(
       prev.recruitTroopId !== merged.recruitTroopId ||
       prev.recruitUnits !== merged.recruitUnits ||
       prev.hideoutRewardId !== merged.hideoutRewardId ||
-      prev.hideoutRewardName !== merged.hideoutRewardName
+      prev.hideoutRewardName !== merged.hideoutRewardName ||
+      prev.hideoutScarce !== merged.hideoutScarce
     ) {
       changed = true
     }
@@ -868,7 +875,7 @@ export function buildAtlasMatches(params: {
   catalogIndex: AtlasCatalogIndex
   prices: DivinePriceLookup
   config: AtlasNavConfig
-  keywordAreas?: ReadonlySet<string>
+  mapFilters?: ReadonlyMap<string, MapFilterMatch>
   lang: 'cn' | 'tw' | 'en'
 }): {
   highValueHideouts: AtlasSearchMatch[]
@@ -901,10 +908,15 @@ export function buildAtlasMatches(params: {
     const route = reconstructBfsRoute(bfsTree, n.key)
     const steps = route.length > 0 ? route.length - 1 : null
 
-    if (params.keywordAreas?.has(n.areaId) && !['hideout', 'recruit', 'castle'].includes(n.kind)) {
+    const rule = params.mapFilters?.get(n.areaId)
+    if (rule && !['hideout', 'recruit', 'castle'].includes(n.kind)) {
+      const original = rule.name[lang] || n.name
       keywordMaps.push({
-        ...n, screenX: n.screenX ?? null, screenY: n.screenY ?? null, nodeKey: n.key, clusterId, clusterLabel, matchKind: 'map', title: n.name,
-        subtitle: clusterLabel, beamTier: 'map', divineValue: null, steps
+        ...n, screenX: n.screenX ?? null, screenY: n.screenY ?? null, nodeKey: n.key, clusterId, clusterLabel,
+        matchKind: 'map', title: rule.label || original, customLabel: rule.label || undefined,
+        searchNames: Object.values(rule.name),
+        subtitle: [rule.label && original, clusterLabel].filter(Boolean).join(' · '),
+        beamTier: 'map', divineValue: null, steps
       })
     }
 
@@ -943,7 +955,9 @@ export function buildAtlasMatches(params: {
         clusterId,
         clusterLabel,
         loaded: n.loaded,
+        pinVisible: n.pinVisible,
         matchKind: 'recruit',
+        searchNames: Object.values(troop.name),
         title: `${tName} [${tTier}]`,
         subtitle: [clusterLabel, cost + 'G', unitsText].filter(Boolean).join(' · '),
         beamTier: 'recruit',
@@ -991,8 +1005,10 @@ export function buildAtlasMatches(params: {
         clusterId,
         clusterLabel,
         loaded: n.loaded,
+        pinVisible: n.pinVisible,
         matchKind: 'hideout',
         title: rName,
+        searchNames: rw ? Object.values(rw.name) : undefined,
         subtitle: [clusterLabel, divText, stepText].filter(Boolean).join(' · '),
         beamTier: val.tier === 't0' ? 't0' : val.tier === 't1' ? 't1' : 'map',
         divineValue: val.divines,
@@ -1021,8 +1037,11 @@ export function buildAtlasMatches(params: {
       }
       return 100
     }
+    // 同类优先给出本次异界已加载的结果。去迷雾后仍能跳往原版图钉隐藏的格子。
+    if (a.loaded !== b.loaded) return a.loaded ? -1 : 1
     const dp = priority(b) - priority(a)
     if (dp !== 0) return dp
+    if (a.pinVisible !== b.pinVisible && a.pinVisible != null && b.pinVisible != null) return a.pinVisible ? -1 : 1
     const sa = a.steps ?? 9999
     const sb = b.steps ?? 9999
     if (sa !== sb) return sa - sb
@@ -1069,7 +1088,6 @@ export function buildDemoAtlasGraph(catalog: AtlasNavCatalog): {
     gridY: gy,
     worldX: wx,
     worldY: wy,
-    worldZ: 0,
     loaded: wx >= 2900 && wy <= 1150,
     screenX: wx >= 2900 && wy <= 1150 ? 720 + (wx - 3560) * 1.15 : null,
     screenY: wx >= 2900 && wy <= 1150 ? 450 + (wy - 620) * 1.15 : null,
@@ -1085,10 +1103,10 @@ export function buildDemoAtlasGraph(catalog: AtlasNavCatalog): {
   })
 
   const nodes: AtlasNodeRecord[] = [
-    // 中央主区块（以高地神塔庇护所 G_Endgame_Town 作为 (0, 0) 零点坐标）
+    // 中央主区块
     mk(0, 0, 2200, 1500, 'G_Endgame_Town', '高地神塔庇护所', { accessible: true, completed: true }),
     mk(-2, -1, 2020, 1440, 'MapRiverside', '河畔', { accessible: true }),
-    mk(2, -1, 2380, 1430, 'MapHiddenGrotto', '隐蔽洞穴', { accessible: true }),
+    mk(2, -1, 2380, 1430, 'MapCrypt', '静谧陵墓', { accessible: true }),
     mk(-4, -2, 1890, 1360, 'Conquerors_Endgame_Recruit', '招募据点', { accessible: true, recruitRow: exVet, recruitUnits: 5 }),
     mk(4, 1, 2500, 1560, 'PlayerAtlasHideout', '玩家藏身处', { hideoutRewardId: 'CurrencyModValuesx3', hideoutRewardName: '3x Divine Orb', hideoutScarce: true }),
 

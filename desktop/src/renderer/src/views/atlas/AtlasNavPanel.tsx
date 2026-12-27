@@ -3,11 +3,13 @@
  * 遵循 ui-design.md：浅色工坊面板 + 右侧深色 .game-shot 小地图预览；命名自明，零冗余副文案。
  * author: wangjie
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
 import {
   BEAM_TIERS,
-  keywordAreas,
+  resolveMapFilters,
+  cleanMapLabel,
+  MAP_LABEL_LIMIT,
   normalizeMapKeywords,
   DEFAULT_BEAM_COLORS,
   filterBeamColor,
@@ -17,7 +19,7 @@ import {
 import {
   baseTroopId,
   syncNavAndMarks,
-  formatOriginCoord,
+  formatGridCoord,
   normalizeAtlasNavConfig,
   resolveAtlasOrigin,
   type AtlasJumpRequest,
@@ -62,11 +64,15 @@ export function useAtlasNavState(config: AtlasNavConfig, lang: DisplayLang): {
       if (alive) setLiveSnap(st)
     })
     const off = api.onState((st) => setLiveSnap(st))
+    const offViewport = api.onViewport?.((viewport) => {
+      setLiveSnap((prev) => prev && { ...prev, viewport })
+    })
     const offJump = api.onJumpProgress((progress) => {
       setLiveSnap((prev) => prev && { ...prev, ...progress })
     })
     return () => {
       alive = false
+      offViewport?.()
       offJump()
       off()
     }
@@ -134,6 +140,9 @@ export function AtlasNavPanel({
   // 奖励目录
   const [recorded, setRecorded] = useState(false)
   const [term, setTerm] = useState('')
+  const [label, setLabel] = useState('')
+  const [editing, setEditing] = useState<string | null>(null)
+  const labelInput = useRef<HTMLInputElement>(null)
   const [rewardQuery, setRewardQuery] = useState('')
   const [rewardFilter, setRewardFilter] = useState<'featured' | 't0' | 'scarce' | 'all'>('featured')
 
@@ -253,7 +262,7 @@ export function AtlasNavPanel({
     updateNav({ hideoutWatchIds: [...watch], hideoutMuteIds: [...mute] })
   }
 
-  const records = seg === 'recruit' ? snap.recruits : snap.hideouts
+  const records = seg === 'recruit' ? snap.starredRecruits : snap.hideouts
   const recordButton = <button className="chip" aria-pressed={recorded} onClick={() => setRecorded(!recorded)}>
     {t('atlasNav.recorded', { n: records.length })}
   </button>
@@ -267,7 +276,7 @@ export function AtlasNavPanel({
         {records.map((m) => <tr key={m.nodeKey}>
           <td>{m.title}</td>
           <td>{m.subtitle}</td>
-          <td className="num">{formatOriginCoord(m.gridX, m.gridY, snap.origin)}</td>
+          <td className="num">{formatGridCoord(m.gridX, m.gridY)}</td>
           <td className="num"><button className="btn sm" disabled={!snap.attached || !snap.atlasOpen ||
             snap.jumpState === 'flying' || snap.jumpState === 'centering'}
             onClick={() => void window.pot?.atlasNav?.jump({ ...m, label: m.title })}>{t('atlasNav.side.jumpBtn')}</button></td>
@@ -516,11 +525,30 @@ export function AtlasNavPanel({
   const labels = mapLabels(maps, lang)
   const marks = normalizeAtlasMarks(settings.atlasMarks)
   const keywords = marks.mapKeywords
-  const combined = normalizeMapKeywords([...keywords, term])
-  const matches = keywordAreas(maps, combined)
-  const saveKeywords = (values: string[]): void => {
-    onSaveSettings(syncNavAndMarks({ ...settings, atlasMarks: { ...marks, mapKeywords: values } }, config))
+  const names = new Map(Object.entries(marks.mapKeywordLabels ?? {}))
+  const draft = normalizeMapKeywords([term])
+  const combined = normalizeMapKeywords(keywords.flatMap((k) => k === editing ? draft : [k]).concat(editing ? [] : draft))
+  const keyOf = (v: string): string => v.normalize('NFKC').toLowerCase()
+  const typed = new Set(draft.map(keyOf))
+  const text = cleanMapLabel(label)
+  const changedLabels = new Map(names)
+  for (const key of combined) {
+    if (!typed.has(keyOf(key))) continue
+    if (text) changedLabels.set(key, text)
+    else if (key === editing) changedLabels.delete(key)
+  }
+  const next = normalizeAtlasMarks({ ...marks, mapKeywords: combined, mapKeywordLabels: Object.fromEntries(changedLabels) })
+  const matches = resolveMapFilters(maps, next.mapKeywords, next.mapKeywordLabels)
+  const changed = draft.length > 0 && (JSON.stringify(next.mapKeywords) !== JSON.stringify(keywords) ||
+    JSON.stringify(next.mapKeywordLabels) !== JSON.stringify(marks.mapKeywordLabels))
+  const reset = (): void => {
+    setEditing(null)
     setTerm('')
+    setLabel('')
+  }
+  const saveKeywords = (atlasMarks: typeof marks): void => {
+    onSaveSettings(syncNavAndMarks({ ...settings, atlasMarks }, config))
+    reset()
   }
 
   return (
@@ -559,21 +587,41 @@ export function AtlasNavPanel({
         </div>
         <form className="an-term" onSubmit={(e) => {
           e.preventDefault()
-          if (combined.length > keywords.length) saveKeywords(combined)
+          if (changed) saveKeywords(next)
         }}>
           <input type="text" className="input" value={term} onChange={(e) => setTerm(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && e.nativeEvent.isComposing) e.preventDefault() }}
-            aria-label={t('atlasNav.keys.title')} placeholder={t('atlasNav.keys.placeholder')} />
-          <button className="btn primary" disabled={combined.length <= keywords.length}>{t('atlasNav.keys.add')}</button>
+            aria-label={t('atlasNav.keys.keyword')} placeholder={t('atlasNav.keys.placeholder')} />
+          <input type="text" className="input" ref={labelInput} value={label} maxLength={MAP_LABEL_LIMIT}
+            onChange={(e) => setLabel(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && e.nativeEvent.isComposing) e.preventDefault() }}
+            aria-label={t('atlasNav.keys.label')} placeholder={t('atlasNav.keys.optional')} />
+          {editing && <button type="button" className="btn ghost" onClick={reset}>{t('atlasNav.keys.cancel')}</button>}
+          <button type="submit" className="btn primary" disabled={!changed}>
+            {t(editing || combined.length === keywords.length && changed ? 'atlasNav.keys.save' : 'atlasNav.keys.add')}
+          </button>
         </form>
         {keywords.length > 0 && <div className="an-term-list">
-          {keywords.map((word) => <button className="chip active" key={word}
-            aria-label={t('atlasNav.keys.remove', { word })}
-            onClick={() => saveKeywords(keywords.filter((s) => s !== word))}>{word} ×</button>)}
+          {keywords.map((word) => <span className="an-rule" key={word}>
+            <button type="button" className={'chip' + (word === editing ? ' active' : '')}
+              aria-label={t('atlasNav.keys.edit', { word })} aria-pressed={word === editing}
+              onClick={() => {
+                setEditing(word)
+                setTerm(word)
+                setLabel(names.get(word) ?? '')
+                labelInput.current?.focus()
+              }}>
+              {word}{names.has(word) && ' → ' + names.get(word)}
+            </button>
+            <button type="button" className="chip" aria-label={t('atlasNav.keys.remove', { word })}
+              onClick={() => saveKeywords(normalizeAtlasMarks({ ...marks, mapKeywords: keywords.filter((k) => k !== word) }))}>×</button>
+          </span>)}
         </div>}
         <div className="an-term-list" aria-live="polite">
           <strong>{t('atlasNav.keys.matches', { n: matches.size })}</strong>
-          {Array.from(matches, (id) => <span key={id} className="atlas-tag">{labels.get(id)}</span>)}
+          {Array.from(matches, ([id, rule]) => <span key={id} className="atlas-tag">
+            {labels.get(id)}{rule.label && ' · ' + rule.label}
+          </span>)}
         </div>
       </section>
     </>
@@ -608,7 +656,7 @@ export function AtlasNavSide({ snap, castles, seg }: {
         <div className="an-side-metrics">
           {selected ? <span>{selected.label}</span> : <>
             <span>{t('atlasNav.metric.hideouts', { n: snap.hideouts.length })}</span>
-            <span>{t('atlasNav.metric.recruits', { n: snap.recruits.length })}</span>
+            <span>{t('atlasNav.metric.recruits', { n: snap.starredRecruits.length })}</span>
           </>}
         </div>
       </div> : <div className="mark-empty">{t('atlasNav.side.waitingLive')}</div>}

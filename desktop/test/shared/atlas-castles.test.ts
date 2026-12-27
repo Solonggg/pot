@@ -13,7 +13,7 @@ const payload = { data: [
 function castle(gridX: number, gridY: number, areaId = 'Conquerors_Castle_MarakethPvP'): AtlasNodeRecord {
   const { x, y } = gridToWorld(gridX, gridY)
   return {
-    key: gridKey(gridX, gridY), gridX, gridY, worldX: x, worldY: y, worldZ: 0, kind: 'castle',
+    key: gridKey(gridX, gridY), gridX, gridY, worldX: x, worldY: y, kind: 'castle',
     loaded: false, accessible: false, completed: true, failed: false, areaId, name: '', lastSeenAt: 1, biome: 0
   }
 }
@@ -24,6 +24,8 @@ describe('Pot 艾兹麦城堡', () => {
     const result = locateCastles(blocks, [castle(-17, 47), castle(-16, 32), castle(-19, 36, 'Conquerors_Castle_Ezomyte')], 'tw')
     expect(result.map((m) => [m.index, m.target?.nodeKey, m.frontline])).toEqual([[7, '-17,47', true], [19, '-16,32', true]])
     expect(result[1].target).toEqual({ label: '城堡#19', nodeKey: '-16,32', gridX: -16, gridY: 32, worldX: -2688, worldY: -672 })
+    const revealed = { ...castle(-16, 32), loaded: true, pinVisible: false }
+    expect(locateCastles(blocks, [revealed], 'cn')[1].target?.nodeKey).toBe('-16,32')
     expect(JSON.stringify([blocks, result])).not.toContain('account')
   })
 

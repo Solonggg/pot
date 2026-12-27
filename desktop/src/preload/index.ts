@@ -145,6 +145,12 @@ const api: PotApi = {
     abortJump: () => ipcRenderer.invoke(IPC.atlasNavAbortJump),
     clearCache: () => ipcRenderer.invoke(IPC.atlasNavClearCache),
     setRegions: (regions) => ipcRenderer.send(IPC.atlasNavSetRegions, regions),
+    setEditing: (editing) => ipcRenderer.send(IPC.atlasNavEditing, editing),
+    onViewport: (cb) => {
+      const handler = (_: Electron.IpcRendererEvent, viewport: Parameters<typeof cb>[0]): void => cb(viewport)
+      ipcRenderer.on(IPC.atlasNavViewport, handler)
+      return () => ipcRenderer.removeListener(IPC.atlasNavViewport, handler)
+    },
     onHudDrag: (cb) => {
       const handler = (_: Electron.IpcRendererEvent, drag: AtlasHudDrag | null): void => cb(drag)
       ipcRenderer.on(IPC.atlasNavHudDrag, handler)

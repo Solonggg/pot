@@ -65,6 +65,7 @@ interface RawNode {
   id: string
   name: string
   b: number
+  visible: boolean
   acc: boolean
   done: boolean
   fail: boolean
@@ -87,6 +88,7 @@ export class AtlasProbeClient {
   private child: ChildProcessWithoutNullStreams | null = null
   private buf = ''
   private hudHandle = '0'
+  private editing = false
 
   constructor(private readonly cb: AtlasProbeCallbacks) {}
 
@@ -149,7 +151,7 @@ export class AtlasProbeClient {
     })
 
     this.sendConfig(280, allowWrite)
-    if (this.hudHandle !== '0') this.send({ cmd: 'hud', handle: this.hudHandle, pid: process.pid })
+    if (this.hudHandle !== '0') this.send({ cmd: 'hud', handle: this.hudHandle, pid: process.pid, editing: this.editing })
     return { ok: true }
   }
 
@@ -171,25 +173,28 @@ export class AtlasProbeClient {
     }, 300).unref()
   }
 
-  setHudHandle(handle: Buffer | null): void {
+  setHudHandle(handle: Buffer | null, editing = false): void {
+    this.editing = !!handle && editing
     this.hudHandle = !handle ? '0' : handle.length === 8
       ? handle.readBigUInt64LE().toString() : handle.readUInt32LE().toString()
-    this.send({ cmd: 'hud', handle: this.hudHandle, pid: process.pid })
+    this.send({ cmd: 'hud', handle: this.hudHandle, pid: process.pid, editing: this.editing })
   }
 
   sendConfig(pollMs: number, allowWrite: boolean): void {
     this.send({ cmd: 'config', pollMs, allowWrite })
   }
 
-  sendJump(mode: AtlasJumpMode, worldX: number, worldY: number, grid?: { x: number; y: number }, cached = false): void {
+  sendJump(mode: AtlasJumpMode, gridX: number, gridY: number, known?: AtlasNodeRecord): void {
     this.send({
-      cmd: 'jump',
-      mode,
-      cached,
-      worldX,
-      worldY,
-      ...(grid ? { gridX: grid.x, gridY: grid.y } : {})
+      cmd: 'jump', mode, gridX, gridY,
+      area: known?.areaId,
+      troopId: known?.recruitTroopId ?? undefined,
+      troopRow: known?.recruitRow ?? undefined
     })
+  }
+
+  refreshMap(): void {
+    this.send({ cmd: 'refresh_map' })
   }
 
   abortJump(): void {
@@ -257,10 +262,10 @@ export class AtlasProbeClient {
         gridY: r.gy,
         worldX: r.wx,
         worldY: r.wy,
-        worldZ: 0,
         screenX: r.sx,
         screenY: r.sy,
         loaded: true,
+        pinVisible: r.visible === true,
         areaId: r.id,
         name: r.name,
         biome: r.b ?? 0,

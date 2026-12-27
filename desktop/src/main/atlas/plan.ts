@@ -18,7 +18,7 @@ import {
   conquerorsPatchEnabled,
   expeditionMarksEnabled,
   expeditionRemnantEnabled,
-  keywordAreas,
+  resolveMapFilters,
   filterBeamColor,
   normalizeConquerorsPatch,
   normalizeExpeditionMarks,
@@ -103,7 +103,8 @@ export async function buildAtlasPlan(
   let recruitKeys: string[] | undefined
   const marks = resolveMarks(data.affixes, config)
   const doRumours = rumourEnabled(config) && data.rumours.length > 0
-  const areas = keywordAreas(data.maps, config.mapKeywords)
+  const mapFilters = resolveMapFilters(data.maps, config.mapKeywords, config.mapKeywordLabels)
+  const areas = new Set(mapFilters.keys())
   const doMaps = areas.size > 0
   const exp = normalizeExpeditionMarks(config.expedition)
   const doExp = expeditionMarksEnabled(exp)
@@ -264,10 +265,10 @@ export async function buildAtlasPlan(
         const en = markEndgameMaps(read(mt.egmEn), waEn, areas, pinRows, io.datSchema)
         if (en) egmEnBuf = en
       }
-      const names = markAreaNames(read(mt.waLoc), waEn, areas, io.datSchema)
+      const names = markAreaNames(read(mt.waLoc), waEn, areas, io.datSchema, mapFilters)
       if (names) replacements.push({ path: mt.waLoc, srcFile: io.writeTemp('worldareas.datc64', names) })
     } catch (e) {
-      warnings.push(`已跳过关键词地图：${e instanceof Error ? e.message : String(e)}`)
+      warnings.push(`已跳过自定义过滤：${e instanceof Error ? e.message : String(e)}`)
     }
   }
 

@@ -219,6 +219,13 @@ describe('markEndgameMaps', () => {
 })
 
 describe('markAreaNames', () => {
+  it('自定义文字与原名同用 C 档，不改其他地图', () => {
+    const filters = new Map([['MapRiverside', { label: '乌特雷boss战' }]])
+    const t = parseDat(markAreaNames(WA_TW, WA_EN, MAPS, null, filters)!)
+    expect(readCellString(t, 0, { name: 'Name', offset: 8 })).toBe('<rgb(198,91,57)>{★乌特雷boss战 · 河畔}')
+    expect(readCellString(t, 3, { name: 'Name', offset: 8 })).toBe('<rgb(198,91,57)>{★失落之塔}')
+  })
+
   it('仅匹配的地图名加星并使用 C 档橙色', () => {
     const t = parseDat(markAreaNames(WA_TW, WA_EN, MAPS)!)
     const name = (r: number): string => readCellString(t, r, { name: 'Name', offset: 8 })

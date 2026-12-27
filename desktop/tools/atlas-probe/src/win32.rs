@@ -27,7 +27,6 @@ const INPUT_MOUSE: u32 = 0;
 const MOUSEEVENTF_MOVE: u32 = 0x0001;
 const MOUSEEVENTF_LEFTDOWN: u32 = 0x0002;
 const MOUSEEVENTF_LEFTUP: u32 = 0x0004;
-const WM_MOUSEWHEEL: u32 = 0x020A;
 const MOUSEEVENTF_ABSOLUTE: u32 = 0x8000;
 const MOUSEEVENTF_VIRTUALDESK: u32 = 0x4000;
 
@@ -149,7 +148,6 @@ extern "system" {
     fn GetWindowRgn(hwnd: Hwnd, region: Handle) -> i32;
     fn GetSystemMetrics(index: i32) -> i32;
     fn SendInput(c_inputs: u32, p_inputs: *const Input, cb_size: i32) -> u32;
-    fn PostMessageW(hwnd: Hwnd, msg: u32, wparam: usize, lparam: isize) -> i32;
     fn GetAsyncKeyState(vkey: i32) -> i16;
     fn SetForegroundWindow(hwnd: Hwnd) -> i32;
     fn BringWindowToTop(hwnd: Hwnd) -> i32;
@@ -299,24 +297,6 @@ impl ProcessMem {
 
     pub fn write_u32(&self, addr: u64, val: u32) -> bool {
         if !self.allow_write || addr < 0x10000 {
-            return false;
-        }
-        let b = val.to_le_bytes();
-        let mut wrote: usize = 0;
-        let ok = unsafe {
-            WriteProcessMemory(
-                self.handle,
-                addr as *mut c_void,
-                b.as_ptr() as *const c_void,
-                b.len(),
-                &mut wrote,
-            )
-        };
-        ok != 0 && wrote == b.len()
-    }
-
-    pub fn write_f32(&self, addr: u64, val: f32) -> bool {
-        if !self.allow_write || !val.is_finite() || addr < 0x10000 {
             return false;
         }
         let b = val.to_le_bytes();
@@ -522,7 +502,13 @@ pub fn is_foreground_hud((handle, owner): (usize, u32)) -> bool {
     }
 }
 
-/// 只接收游戏仍在前台且鼠标位于本应用无边框 HUD 裁剪区内的左键。
+/// 系统或辅助工具可能在按下时暂时激活 HUD，松开后才归还游戏焦点。
+/// 只允许当前游戏和经过句柄、进程及可见性校验的浮窗，排除 Pot 主窗。
+pub fn hud_input_active(game: usize, hud: (usize, u32)) -> bool {
+    is_window_foreground(game as Hwnd) || is_foreground_hud(hud)
+}
+
+/// 只接收从当前游戏的可见 HUD 裁剪区内开始的左键手势。
 /// 非激活透明窗可能命中下方的游戏，其他窗口遮挡时不处理。
 pub fn hud_point(game: usize, (handle, owner): (usize, u32), captured: bool) -> Option<(i32, i32, u32)> {
     const GA_ROOT: u32 = 2;
@@ -530,7 +516,7 @@ pub fn hud_point(game: usize, (handle, owner): (usize, u32), captured: bool) -> 
     let mut pid = 0;
     let mut pt = Point::default();
     unsafe {
-        if owner == 0 || !is_window_foreground(game as Hwnd)
+        if owner == 0 || !hud_input_active(game, (handle, owner))
             || GetWindowThreadProcessId(hud, &mut pid) == 0 || pid != owner
             || IsWindowVisible(hud) == 0 || GetCursorPos(&mut pt) == 0 {
             return None;
@@ -672,29 +658,6 @@ fn send_mouse(sx: i32, sy: i32, flags: u32) {
 
 pub fn move_cursor_abs(sx: i32, sy: i32) {
     send_mouse(sx, sy, MOUSEEVENTF_MOVE);
-}
-
-/// WM_MOUSEWHEEL 的坐标为有符号屏幕像素，滚轮方向在 WPARAM 高位。
-fn wheel_params(x: i32, y: i32, delta: i32) -> Option<(usize, isize)> {
-    let x = i16::try_from(x).ok()? as u16;
-    let y = i16::try_from(y).ok()? as u16;
-    let delta = i16::try_from(delta).ok()? as u16;
-    Some(((delta as usize) << 16, ((y as isize) << 16) | x as isize))
-}
-
-/// 直跳只通知当前游戏窗口刷新地图，不移动系统光标，不滚动鼠标下的浮窗。
-pub fn send_map_wheel(hwnd: Hwnd, x: i32, y: i32, delta: i32) -> bool {
-    let Some((wparam, lparam)) = wheel_params(x, y, delta) else {
-        return false;
-    };
-    is_window_foreground(hwnd) && unsafe { PostMessageW(hwnd, WM_MOUSEWHEEL, wparam, lparam) != 0 }
-}
-
-#[test]
-fn wheel_preserves_negative_screen_positions_and_direction() {
-    assert_eq!(wheel_params(-16, 512, -120), Some((0xff88_0000, 0x0200_fff0)));
-    assert_eq!(wheel_params(1920, -1, 120), Some((0x0078_0000, 0xffff_0780)));
-    assert_eq!(wheel_params(32768, 0, 120), None);
 }
 
 /// 在游戏中央安全区执行单段平滑左键拖拽（从 (x0, y0) 拖到 (x1, y1)）。

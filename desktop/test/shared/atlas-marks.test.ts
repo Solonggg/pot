@@ -11,7 +11,7 @@ import {
   DEFAULT_BEAM_COLORS,
   normalizeConquerorsPatch,
   gradeReaches,
-  keywordAreas, normalizeMapKeywords, filterBeamColor,
+  keywordAreas, normalizeMapKeywords, filterBeamColor, resolveMapFilters, cleanMapLabel,
   normalizeAtlasMarks,
   resolveMarks,
   type AtlasMarkAffix,
@@ -91,6 +91,21 @@ describe('countPendingChanges', () => {
     expect(mapKeywords).toEqual(['河', 'RIVER', '叢林'])
     expect(keywordAreas(maps, mapKeywords)).toEqual(new Set(['r', 'j']))
     expect(countPendingChanges({ ...DATA, maps }, cfg({ mapKeywords }), cfg())).toBe(2)
+  })
+
+  it('自定义过滤按三语全名和最长词选择文字，改名只计一次，旧配置可继续使用', () => {
+    const maps = [{ areaId: 'MapCrypt', name: { cn: '静谧陵墓', tw: '靜謐陵墓', en: 'Crypt' }, sort: 1 }]
+    const mapKeywords = ['墓', '静谧陵', 'ＣＲＹＰＴ']
+    const mapKeywordLabels = { 墓: '通用', 静谧陵: '详细', crypt: '乌特雷boss战' }
+    const current = normalizeAtlasMarks({ mapKeywords, mapKeywordLabels })
+    expect(resolveMapFilters(maps, mapKeywords, mapKeywordLabels).get('MapCrypt')?.label).toBe('乌特雷boss战')
+    expect(resolveMapFilters(maps, mapKeywords.slice(0, 2), mapKeywordLabels).get('MapCrypt')?.label).toBe('详细')
+    expect(countPendingChanges({ ...DATA, maps }, current, cfg({ mapKeywords }), atlasSnapshot(DATA, current))).toBe(1)
+    expect(countPendingChanges({ ...DATA, maps }, current, cfg({ mapKeywords, mapKeywordLabels }), atlasSnapshot(DATA, current))).toBe(0)
+    expect(normalizeAtlasMarks({ mapKeywords: ['墓'], mapKeywordLabels }).mapKeywordLabels).toEqual({ 墓: '通用' })
+    expect(cleanMapLabel('  <字>{符}\r\n\0控制  ')).toBe('字符 控制')
+    expect(cleanMapLabel('长'.repeat(90))).toHaveLength(40)
+    expect(resolveMapFilters(maps, ['靜謐']).get('MapCrypt')?.label).toBe('')
   })
 
   it('从未应用：每条生效标记与开启的传言注释都算改动', () => {

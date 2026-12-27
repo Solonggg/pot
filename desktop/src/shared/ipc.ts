@@ -110,6 +110,8 @@ export const IPC = {
   atlasNavClearCache: 'atlasNav:clearCache',
   atlasNavSetRegions: 'atlasNav:setRegions',
   atlasNavHudClick: 'atlasNav:hudClick',
+  atlasNavEditing: 'atlasNav:editing',
+  atlasNavViewport: 'atlasNav:viewport',
   atlasNavHudDrag: 'atlasNav:hudDrag',
   atlasNavState: 'atlasNav:state'
 } as const
@@ -377,6 +379,8 @@ export interface PotApi {
     clearCache(): Promise<AtlasNavSnapshot>
     /** 仅 HUD 调用。上报实际可点击面板，放大模式上报全屏遮罩。 */
     setRegions(regions: AtlasHudRegion[]): void
+    setEditing(editing: boolean): void
+    onViewport(cb: (viewport: AtlasNavSnapshot['viewport']) => void): () => void
     onHudDrag(cb: (drag: AtlasHudDrag | null) => void): () => void
     onHudClick(cb: (click: AtlasHudClick) => void): () => void
     onState(cb: (state: AtlasNavSnapshot) => void): () => void

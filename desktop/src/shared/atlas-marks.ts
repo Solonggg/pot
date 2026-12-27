@@ -224,6 +224,8 @@ export interface AtlasMarksConfig {
     withLabel: boolean
   }
   mapKeywords: string[]
+  /** 旧规则没有文字时沿用地图原名。 */
+  mapKeywordLabels?: Record<string, string>
   /** 探险纯原生提效补丁配置（石碑词缀/符文角标与未發現高亮/小地图与光柱/岛屿特性）。 */
   expedition?: ExpeditionMarksConfig
   /** 征服者 1.0 零内存纯 Bundles2 静态兜底补丁（藏身处/招募静态光柱与奖励/兵种文本着色）。 */
@@ -244,18 +246,51 @@ export function normalizeMapKeywords(raw: unknown): string[] {
   return [...unique.values()]
 }
 
-/** 桌面预览、HUD 和原生图钉使用同一份地图目录与同一组区域 ID。 */
-export function keywordAreas(maps: AtlasMap[], keywords: string[]): Set<string> {
-  const terms = normalizeMapKeywords(keywords).map((v) => v.normalize('NFKC').toLowerCase())
-  const ids = new Set<string>()
-  if (!terms.length) return ids
-  for (const m of maps) {
-    if (Object.values(m.name).some((v) => {
-      const name = v.normalize('NFKC').toLowerCase()
-      return terms.some((term) => name.includes(term))
-    })) ids.add(m.areaId)
+export const MAP_LABEL_LIMIT = 40
+
+export function cleanMapLabel(raw: unknown): string {
+  if (typeof raw !== 'string') return ''
+  return Array.from(raw.replace(/[<>{}]/gu, '').replace(/[\p{Cc}\s]+/gu, ' ').trim()).slice(0, MAP_LABEL_LIMIT).join('')
+}
+
+const foldKeyword = (v: string): string => v.normalize('NFKC').trim().toLowerCase()
+
+function normalizeLabels(keywords: string[], raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const labels = new Map(Object.entries(raw).map(([key, text]) => [foldKeyword(key), cleanMapLabel(text)]))
+  return Object.fromEntries(keywords.flatMap((key) => {
+    const label = labels.get(foldKeyword(key))
+    return label ? [[key, label]] : []
+  }))
+}
+
+export interface MapFilterMatch {
+  name: TriText
+  label: string
+}
+
+/** 三语地图名按或匹配。全名优先，其次较长的关键词，同分用先添加的规则。 */
+export function resolveMapFilters(
+  maps: AtlasMap[], keywords: string[], rawLabels?: Record<string, string>
+): Map<string, MapFilterMatch> {
+  const keys = normalizeMapKeywords(keywords)
+  const labels = normalizeLabels(keys, rawLabels)
+  const terms = keys.map((key) => ({
+    term: foldKeyword(key), label: Object.hasOwn(labels, key) ? labels[key] : ''
+  })).sort((a, b) => b.term.length - a.term.length)
+  const matches = new Map<string, MapFilterMatch>()
+  if (!terms.length) return matches
+  for (const { areaId, name } of maps) {
+    const names = Object.values(name).map(foldKeyword)
+    const rule = terms.find(({ term }) => names.includes(term)) ??
+      terms.find(({ term }) => names.some((v) => v.includes(term)))
+    if (rule) matches.set(areaId, { name, label: rule.label })
   }
-  return ids
+  return matches
+}
+
+export function keywordAreas(maps: AtlasMap[], keywords: string[]): Set<string> {
+  return new Set(resolveMapFilters(maps, keywords).keys())
 }
 
 export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
@@ -265,6 +300,7 @@ export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
   rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'A', notes: {} },
   style: { withLabel: true },
   mapKeywords: [],
+  mapKeywordLabels: {},
   expedition: DEFAULT_EXPEDITION_MARKS,
   conquerors: DEFAULT_CONQUERORS_PATCH
 }
@@ -272,13 +308,15 @@ export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
 /** 旧持久化或缺字段时补齐默认值。 */
 export function normalizeAtlasMarks(raw: Partial<AtlasMarksConfig> | null | undefined): AtlasMarksConfig {
   const r = raw ?? {}
+  const mapKeywords = normalizeMapKeywords(r.mapKeywords)
   return {
     presetOff: r.presetOff ?? [],
     presetMin: r.presetMin ?? {},
     custom: r.custom ?? {},
     rumour: { ...DEFAULT_ATLAS_MARKS.rumour, ...(r.rumour ?? {}) },
     style: { ...DEFAULT_ATLAS_MARKS.style, ...(r.style ?? {}) },
-    mapKeywords: normalizeMapKeywords(r.mapKeywords),
+    mapKeywords,
+    mapKeywordLabels: normalizeLabels(mapKeywords, r.mapKeywordLabels),
     expedition: normalizeExpeditionMarks(r.expedition),
     conquerors: normalizeConquerorsPatch(r.conquerors)
   }
@@ -466,10 +504,10 @@ export function countPendingChanges(
     base ? normalizeExpeditionMarks(base.expedition) : null
   )
   // 同一张地图由多个关键词命中时只计算一次。
-  const prevAreas = keywordAreas(data.maps, base?.mapKeywords ?? [])
-  const nextAreas = keywordAreas(data.maps, current.mapKeywords)
-  for (const id of new Set([...prevAreas, ...nextAreas])) {
-    if (prevAreas.has(id) !== nextAreas.has(id)) n++
+  const prevAreas = resolveMapFilters(data.maps, base?.mapKeywords ?? [], base?.mapKeywordLabels)
+  const nextAreas = resolveMapFilters(data.maps, current.mapKeywords, current.mapKeywordLabels)
+  for (const id of new Set([...prevAreas.keys(), ...nextAreas.keys()])) {
+    if (prevAreas.get(id)?.label !== nextAreas.get(id)?.label) n++
   }
   // 旧补丁含有已移除的资源，下一次应用应从基线清掉它们。
   if (applied && !Array.isArray(applied.mapKeywords)) n++

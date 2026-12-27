@@ -33,10 +33,10 @@ import {
   type AtlasViewport,
   type PersistedAtlasGraph
 } from '@shared/atlas-nav'
-import { keywordAreas, type AtlasMap } from '@shared/atlas-marks'
+import { resolveMapFilters, type AtlasMap } from '@shared/atlas-marks'
 import { ensureGameData } from '../gamedata'
 import { loadSettings, saveSettings } from '../settings/service'
-import { clearAtlasGraphCache, loadAtlasGraphCache, saveAtlasGraphCache } from './cache'
+import { AtlasCacheWriter, loadAtlasGraphCache } from './cache'
 import { buildDivinePriceLookup } from './prices'
 import { AtlasProbeClient } from './probe'
 import { AtlasVisibility } from './visibility'
@@ -49,6 +49,7 @@ let hudWin: BrowserWindow | null = null
 let hudInput: AtlasHudInput | null = null
 let hudEnabled = false
 let hudReady = false
+let hudEditing = false
 let hideDebounceTimer: ReturnType<typeof setTimeout> | null = null
 let probe: AtlasProbeClient | null = null
 let maps: AtlasMap[] = []
@@ -71,6 +72,7 @@ function currentCastles(league: string): CastleService {
 }
 
 let graph: PersistedAtlasGraph = emptyAtlasGraph()
+const cacheWriter = new AtlasCacheWriter()
 let graphDirty = false
 let flushTimer: ReturnType<typeof setInterval> | null = null
 
@@ -128,13 +130,14 @@ function setJumpState(state: AtlasJumpState, message: string, mode = jumpMode): 
 
 let dragUntil = 0
 let broadcastTimer: ReturnType<typeof setTimeout> | null = null
-function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en'; league: string; keywords: string[] } {
+function currentConfig(): { config: AtlasNavConfig; lang: 'cn' | 'tw' | 'en'; league: string; keywords: string[]; labels?: Record<string, string> } {
   const s = loadSettings()
   const shotLang = process.env['POT_SHOT'] ? process.env['POT_SHOT_LANG'] : undefined
   const lang = shotLang === 'cn' || shotLang === 'tw' || shotLang === 'en' ? shotLang : s.displayLang
   return {
     config: normalizeAtlasNavConfig(s.atlasNav),
     keywords: s.atlasMarks?.mapKeywords ?? [],
+    labels: s.atlasMarks?.mapKeywordLabels,
     league: s.defaultLeague?.trim() || 'Conquerors of Wraeclast',
     lang
   }
@@ -171,7 +174,7 @@ function moveDemoViewport(wx: number, wy: number): void {
 }
 
 function buildSnapshot(): AtlasNavSnapshot {
-  const { config, lang, league, keywords } = currentConfig()
+  const { config, lang, league, keywords, labels } = currentConfig()
   const useDemo = demoMode
   if (useDemo) ensureDemoData()
 
@@ -184,7 +187,7 @@ function buildSnapshot(): AtlasNavSnapshot {
   // 不自动计算与绘制路径（尊重用户设置并大幅降低大图 CPU 占用）
   const emptyBfs = new Map<string, string>()
   const matches = buildAtlasMatches({
-    keywordAreas: keywordAreas(maps, keywords),
+    mapFilters: resolveMapFilters(maps, keywords, labels),
     nodes,
     clusters,
     clusterByNode,
@@ -196,7 +199,10 @@ function buildSnapshot(): AtlasNavSnapshot {
   })
 
   const origin = resolveAtlasOrigin(nodes, lang)
+  // 原版 UI 隐藏图钉不代表区块未加载。保留实时格，只有历史前哨需要等待再次确认兵种。
+  if (!useDemo && visibility.open) matches.starredRecruits = matches.starredRecruits.filter((r) => r.loaded)
   const snap: AtlasNavSnapshot = {
+    mapNames: Object.fromEntries(maps.map((m) => [m.areaId, m.name])),
     castles: useDemo ? undefined : currentCastles(league).snapshot(nodes, lang),
     hudOpen: hudEnabled,
     probeRunning: !!probe?.running,
@@ -291,7 +297,7 @@ function syncHudWindowState(focusJustGained = false): void {
   }
 
   // 真实游戏叠加模式：仅当 PoE2 异界打开且游戏或本悬浮层处于前台时浮现，其余时刻完全隐藏
-  const focusedNow = gameFocused || hudFocused
+  const focusedNow = gameFocused || hudFocused || (hudEditing && hudWin.isFocused())
   if (!attached || !visibility.open) {
     if (hideDebounceTimer) {
       clearTimeout(hideDebounceTimer)
@@ -306,7 +312,7 @@ function syncHudWindowState(focusJustGained = false): void {
       hideDebounceTimer = setTimeout(() => {
         hideDebounceTimer = null
         if (!hudWin || hudWin.isDestroyed() || demoMode) return
-        if (!gameFocused && !hudFocused && hudWin.isVisible()) {
+        if (!gameFocused && !hudFocused && !(hudEditing && hudWin.isFocused()) && hudWin.isVisible()) {
           hudWin.hide()
         }
       }, 300)
@@ -344,13 +350,12 @@ function syncHudWindowState(focusJustGained = false): void {
 }
 
 function flushGraphIfDirty(): void {
-  if (!graphDirty) return
+  if (!graphDirty || cacheWriter.busy) return
   graphDirty = false
-  try {
-    saveAtlasGraphCache(app.getPath('userData'), graph)
-  } catch (e) {
+  void cacheWriter.save(app.getPath('userData'), graph).catch((e) => {
+    graphDirty = true
     console.error('[atlas-nav] 写回图缓存失败：', e)
-  }
+  })
 }
 
 function ensureProbeClient(): AtlasProbeClient {
@@ -358,7 +363,7 @@ function ensureProbeClient(): AtlasProbeClient {
     probe = new AtlasProbeClient({
       onHudPointer(raw, phase) {
         if (!hudEnabled || !attached || !visibility.open || !hudInput || !hudWin || hudWin.isDestroyed()) return
-        if (!gameFocused) {
+        if (!gameFocused && !hudFocused) {
           if (phase === 'end') hudWin.webContents.send(IPC.atlasNavHudDrag, null)
           return
         }
@@ -377,6 +382,7 @@ function ensureProbeClient(): AtlasProbeClient {
       },
       onStatus(ev) {
         const wasFocused = gameFocused
+        const changed = attached !== ev.attached || visibility.open !== ev.atlasOpen || probeStatus !== ev.message
         attached = ev.attached
         if (jumpMode && (!attached || !ev.gameRect)) setJumpState('error', ev.message)
         visibility.update(attached, ev.atlasOpen)
@@ -386,21 +392,26 @@ function ensureProbeClient(): AtlasProbeClient {
         if (ev.gameRect) lastGameRect = ev.gameRect
         if (ev.attached) probeError = null
         syncHudWindowState(!wasFocused && gameFocused)
-        scheduleBroadcast(40)
+        // 仅切换键盘焦点不重建整图，避免影响输入法和第一下按键。
+        if (changed) scheduleBroadcast(40)
       },
       onFrame(ev) {
         visibility.update(attached, ev.atlasOpen)
         if (!ev.atlasOpen || !attached) return
         retries = 0
         if (ev.viewport) liveViewport = ev.viewport
-        if (ev.viewport?.gameRect) lastGameRect = ev.viewport.gameRect
-        if (ev.nodes.length > 0) {
-          // 收到真实 PoE2 异界帧时自动退出非截图演示模式，立刻展示真实异界数据
-          if (demoMode && !shotActive) demoMode = false
-          const merged = mergeAtlasGraph(graph, ev.nodes, ev.edges)
-          graph = merged.graph
-          if (merged.changed) graphDirty = true
+        if (ev.nodes.length === 0) {
+          // 仅镜头变化时不做全图合并和聚类，也不向每个窗口复制数万条记录。
+          for (const w of BrowserWindow.getAllWindows()) {
+            if (!w.isDestroyed()) w.webContents.send(IPC.atlasNavViewport, liveViewport)
+          }
+          return
         }
+        if (ev.viewport?.gameRect) lastGameRect = ev.viewport.gameRect
+        if (demoMode && !shotActive) demoMode = false
+        const merged = mergeAtlasGraph(graph, ev.nodes, ev.edges)
+        graph = merged.graph
+        if (merged.changed) graphDirty = true
         syncHudWindowState()
         scheduleBroadcast(50)
       },
@@ -454,6 +465,20 @@ export function reconfigureAtlasNav(): void {
   }
   syncHudWindowState()
   scheduleBroadcast(20)
+}
+
+function setHudEditing(win: BrowserWindow, editing: boolean): void {
+  if (win.isDestroyed() || hudEditing === editing) return
+  if (editing && (!win.isVisible() || !hudEnabled || !visibility.open || !attached ||
+    (!gameFocused && !hudFocused && !win.isFocused()))) return
+  hudEditing = editing
+  probe?.setHudHandle(win.getNativeWindowHandle(), editing)
+  win.setFocusable(editing)
+  if (editing) {
+    win.focus()
+    win.webContents.focus()
+  }
+  traceHud('search focus=' + editing + ' active=' + win.isFocused())
 }
 
 function createAtlasHudWindow(shotPath?: string): BrowserWindow {
@@ -522,6 +547,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     hudInput = input
     input.setJump(jumpMode)
     const refresh = (): void => input.refresh()
+    win.on('blur', () => { if (hudWin === win && hudEditing) setHudEditing(win, false) })
     win.on('show', () => {
       probe?.setHudHandle(win.getNativeWindowHandle())
       input.shown()
@@ -530,6 +556,8 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     const clearHandle = (): void => {
       if (hudInput !== input) return
       traceHud('hide')
+      if (hudEditing && !win.isDestroyed()) win.setFocusable(false)
+      hudEditing = false
       if (!win.isDestroyed()) win.webContents.send(IPC.atlasNavHudDrag, null)
       hudFocused = false
       probe?.setHudHandle(null)
@@ -650,16 +678,20 @@ function executeJumpRequest(req: AtlasJumpRequest): void {
     setJumpState('error', '未附着 Path of Exile 2 客户端，无法执行跳转')
     return
   }
-  const parsedKey = req.nodeKey ? req.nodeKey.split(',').map(Number) : null
-  const gridPt =
-    typeof req.gridX === 'number' && typeof req.gridY === 'number' && Number.isFinite(req.gridX) && Number.isFinite(req.gridY)
-      ? { x: Math.round(req.gridX), y: Math.round(req.gridY) }
-      : parsedKey && parsedKey.length === 2 && parsedKey.every(Number.isFinite)
-        ? { x: parsedKey[0], y: parsedKey[1] }
-        : undefined
+  const { gridX, gridY } = req
+  const key = gridX + ',' + gridY
+  if (![gridX, gridY].every((v) => Number.isInteger(v) && Math.abs(v) <= 10_000) ||
+    (req.nodeKey !== undefined && req.nodeKey !== key)) {
+    setJumpState('error', '无效的异界网格坐标')
+    return
+  }
+  const known = graph.nodes[key]
+  if (known?.kind === 'recruit' && !known.loaded) {
+    setJumpState('error', '该招募前哨仅有历史记录，当前异界未加载')
+    return
+  }
   setJumpState('flying', req.label ? `正在前往 ${req.label}…` : '正在跨区块跳转…', config.jumpMode)
-  const known = gridPt && graph.nodes[gridPt.x + ',' + gridPt.y]
-  probe.sendJump(config.jumpMode, req.worldX, req.worldY, gridPt, !!known && !known.loaded)
+  probe.sendJump(config.jumpMode, gridX, gridY, known)
 }
 
 /** 初始化目录、缓存、IPC 通道与全局热键。 */
@@ -713,11 +745,17 @@ export function registerAtlasNavIpc(): void {
   })
 
   ipcMain.handle(IPC.atlasNavClearCache, (): AtlasNavSnapshot => {
-    graph = clearAtlasGraphCache(app.getPath('userData'))
+    graph = emptyAtlasGraph()
+    cacheWriter.replace(app.getPath('userData'), graph)
+    probe?.refreshMap()
     graphDirty = false
     return broadcastNow()
   })
 
+  ipcMain.on(IPC.atlasNavEditing, (event, editing: boolean) => {
+    if (!hudWin || hudWin.isDestroyed() || event.sender !== hudWin.webContents || typeof editing !== 'boolean') return
+    setHudEditing(hudWin, editing)
+  })
   ipcMain.on(IPC.atlasNavSetRegions, (event, regions: AtlasHudRegion[]) => {
     if (!hudWin || hudWin.isDestroyed() || event.sender !== hudWin.webContents || !Array.isArray(regions)) return
     hudInput?.setRegions(regions)
@@ -736,7 +774,7 @@ export function disposeAtlasNav(): void {
     clearTimeout(hideDebounceTimer)
     hideDebounceTimer = null
   }
-  flushGraphIfDirty()
+  if (graphDirty || cacheWriter.busy) cacheWriter.replace(app.getPath('userData'), graph)
   probe?.stop()
   probe = null
   if (hudWin && !hudWin.isDestroyed()) hudWin.destroy()

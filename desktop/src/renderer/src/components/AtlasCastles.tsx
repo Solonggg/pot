@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { formatOriginCoord, type AtlasJumpRequest, type AtlasNavSnapshot } from '@shared/atlas-nav'
+import { formatGridCoord, type AtlasJumpRequest, type AtlasNavSnapshot } from '@shared/atlas-nav'
 import { t } from '../i18n'
 
 /** 只有打开游戏异界 HUD 或城堡页时才同步，切换联盟时立即更新。 */
@@ -58,7 +58,7 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
   )
   const entries = rows.map(({ index, target, frontline }) => {
     const label = t('atlasNav.castle.label', lang, { n: index })
-    const coord = target ? formatOriginCoord(target.gridX, target.gridY, snap.origin) : txt('unknown')
+    const coord = target ? formatGridCoord(target.gridX, target.gridY) : txt('unknown')
     const hint = [label, frontline && txt('front'), coord, closed && txt('closed')].filter(Boolean).join(' · ')
     const disabled = closed || busy || !target
     const jump = (): void => { if (target && !disabled) onJump(target) }

@@ -24,9 +24,13 @@ use json::{
 
 enum ProbeCmd {
     Ping,
+    RefreshMap,
     Hud { handle: usize, pid: u32 },
     Config { poll_ms: u64, allow_write: bool },
-    Jump { mode: String, world_x: f32, world_y: f32, grid_x: Option<i32>, grid_y: Option<i32>, cached: bool },
+    Jump {
+        mode: String, grid: (i32, i32), area: Option<String>,
+        troop_id: Option<String>, troop_row: Option<i32>,
+    },
     AbortJump,
     Quit,
 }
@@ -37,10 +41,29 @@ fn emit_line(line: &str) {
     let _ = out.flush();
 }
 
+fn jump_grid(command: &str) -> Option<(i32, i32)> {
+    let coord = |key| parse_f64_field(command, key)
+        .filter(|v| v.fract() == 0.0 && v.abs() <= 10_000.0)
+        .map(|v| v as i32);
+    coord("gridX").zip(coord("gridY"))
+}
+
+#[test]
+fn jumps_only_accept_native_grid() {
+    assert_eq!(jump_grid(r#"{"gridX":-116,"gridY":121,"worldX":0}"#), Some((-116, 121)));
+    assert_eq!(jump_grid(r#"{"gridX":8,"gridY":7}"#), Some((8, 7)));
+    assert_eq!(jump_grid(r#"{"worldX":100,"worldY":200}"#), None);
+    assert_eq!(jump_grid(r#"{"gridX":1.25,"gridY":2}"#), None);
+    assert_eq!(jump_grid(r#"{"gridX":10001,"gridY":2}"#), None);
+}
+
 fn main() {
     let (tx, rx) = mpsc::channel::<ProbeCmd>();
     let abort_jump = Arc::new(AtomicBool::new(false));
     let abort_for_reader = Arc::clone(&abort_jump);
+    // 搜索输入时不将键盘焦点还给游戏。读取线程立即更新，避免与正在采样的那一帧竞态。
+    let editing = Arc::new(AtomicBool::new(false));
+    let editing_for_reader = Arc::clone(&editing);
 
     // 独立 stdin 读取线程，保证跳转或轮询期间可即时响应 abort_jump / quit
     thread::spawn(move || {
@@ -51,12 +74,14 @@ fn main() {
                 continue;
             }
             match parse_str_field(trimmed, "cmd").as_deref() {
+                Some("refresh_map") => { let _ = tx.send(ProbeCmd::RefreshMap); }
                 Some("ping") => {
                     let _ = tx.send(ProbeCmd::Ping);
                 }
                 Some("hud") => {
                     let handle = parse_str_field(trimmed, "handle").and_then(|s| s.parse().ok()).unwrap_or(0);
                     let pid = parse_f64_field(trimmed, "pid").unwrap_or(0.0) as u32;
+                    editing_for_reader.store(handle != 0 && parse_bool_field(trimmed, "editing").unwrap_or(false), Ordering::Release);
                     let _ = tx.send(ProbeCmd::Hud { handle, pid });
                 }
                 Some("config") => {
@@ -67,12 +92,14 @@ fn main() {
                 Some("jump") => {
                     abort_for_reader.store(false, Ordering::Relaxed);
                     let mode = parse_str_field(trimmed, "mode").unwrap_or_else(|| "safe-drag".to_string());
-                    let world_x = parse_f64_field(trimmed, "worldX").unwrap_or(0.0) as f32;
-                    let world_y = parse_f64_field(trimmed, "worldY").unwrap_or(0.0) as f32;
-                    let grid_x = parse_f64_field(trimmed, "gridX").map(|v| v.round() as i32);
-                    let grid_y = parse_f64_field(trimmed, "gridY").map(|v| v.round() as i32);
-                    let cached = parse_bool_field(trimmed, "cached").unwrap_or(false);
-                    let _ = tx.send(ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y, cached });
+                    let Some(grid) = jump_grid(trimmed) else {
+                        emit_line(r#"{"type":"jump","state":"error","message":"无效的异界网格坐标"}"#);
+                        continue;
+                    };
+                    let area = parse_str_field(trimmed, "area");
+                    let troop_id = parse_str_field(trimmed, "troopId");
+                    let troop_row = parse_f64_field(trimmed, "troopRow").map(|v| v as i32);
+                    let _ = tx.send(ProbeCmd::Jump { mode, grid, area, troop_id, troop_row });
                 }
                 Some("abort_jump") => {
                     abort_for_reader.store(true, Ordering::Relaxed);
@@ -103,25 +130,26 @@ fn main() {
     }
 
     #[cfg(windows)]
-    run_windows_loop(rx, abort_jump);
+    run_windows_loop(rx, abort_jump, editing);
 }
 
 // 只在实际拿到前台且已经松手时尝试一次，不在后台持续请求焦点。
 #[cfg(any(windows, test))]
-fn should_return_focus(hud_active: bool, pressed: bool, tried: bool) -> bool {
-    hud_active && !pressed && !tried
+fn should_return_focus(hud_active: bool, pressed: bool, tried: bool, editing: bool) -> bool {
+    hud_active && !pressed && !tried && !editing
 }
 
 #[test]
 fn hud_restores_only_after_release_and_never_from_other_apps() {
-    assert!(should_return_focus(true, false, false));
-    assert!(!should_return_focus(true, true, false));
-    assert!(!should_return_focus(true, false, true));
-    assert!(!should_return_focus(false, false, false));
+    assert!(should_return_focus(true, false, false, false));
+    assert!(!should_return_focus(true, false, false, true));
+    assert!(!should_return_focus(true, true, false, false));
+    assert!(!should_return_focus(true, false, true, false));
+    assert!(!should_return_focus(false, false, false, false));
 }
 
 #[cfg(windows)]
-fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
+fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, editing: Arc<AtomicBool>) {
     use jumper::{execute_jump, JumpRequest};
     use scanner::AtlasScanner;
     use win32::{enable_dpi_awareness, find_game_window, find_poe2_pid, is_window_foreground, ProcessMem};
@@ -136,6 +164,10 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
     let mut hud = (0usize, 0u32);
     let mut watch_hud = hud_mouse::watch();
     let mut tried_hud_restore = false;
+    let mut previous: Option<scanner::AtlasFrame> = None;
+    let mut last_viewport = String::new();
+    let mut sampled_at = std::time::Instant::now();
+    let mut last_view = None;
 
     emit_line(r#"{"type":"ready","version":"1.0.0"}"#);
 
@@ -144,6 +176,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         while let Ok(cmd) = rx.try_recv() {
             match cmd {
                 ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
+                ProbeCmd::RefreshMap => previous = None,
                 ProbeCmd::Hud { handle, pid } => hud = (handle, pid),
                 ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
                     poll_ms = p;
@@ -152,13 +185,9 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                         proc_mem = None; // 权限变化时重新打开句柄
                     }
                 }
-                ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y, cached } => {
+                ProbeCmd::Jump { mode, grid, area, troop_id, troop_row } => {
                     pending_jump = Some(JumpRequest {
-                        mode,
-                        target_wx: world_x,
-                        target_wy: world_y,
-                        target_grid: grid_x.zip(grid_y),
-                        cached,
+                        mode, grid, area, troop_id, troop_row,
                     });
                 }
                 ProbeCmd::AbortJump => {
@@ -174,6 +203,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
             (Some(pid), Some(m)) if m.pid == pid => {}
             (Some(pid), _) => {
                 scanner.reset();
+                previous = None;
                 proc_mem = ProcessMem::open(pid, allow_write);
                 if proc_mem.is_none() {
                     watch_hud(0, hud);
@@ -199,6 +229,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
             Some(v) => v,
             None => {
                 watch_hud(0, hud);
+                previous = None;
                 emit_status(&mut last_status_sig, true, mem.pid, false, false, false, None, "未找到可见的游戏窗口");
                 thread::sleep(Duration::from_millis(800));
                 continue;
@@ -208,6 +239,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         // 优先处理跳转指令
         if let Some(req) = pending_jump {
             abort_jump.store(false, Ordering::Relaxed);
+            last_view = None;
             execute_jump(&req, mem, hwnd, rect, &mut scanner, &abort_jump, |st, msg| {
                 emit_line(&format!(
                     r#"{{"type":"jump","state":{},"message":{}}}"#,
@@ -217,17 +249,29 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
             });
         }
 
-        let frame = scanner.scan(mem, rect);
+        // 静止时保持原有的焦点、关闭检测和指令响应频率。节点与连线至多延后约一秒。
+        let view = scanner.view_key(mem);
+        let reuse = previous.is_some() && view.is_some() && last_view == Some((view, rect.w, rect.h))
+            && sampled_at.elapsed() < Duration::from_millis(950) && scanner.atlas_visible(mem);
+        let frame = if reuse {
+            previous.take().unwrap()
+        } else {
+            let frame = scanner.scan(mem, rect);
+            sampled_at = std::time::Instant::now();
+            last_view = Some((view, rect.w, rect.h));
+            frame
+        };
         watch_hud(if frame.atlas_open { hwnd as usize } else { 0 }, hud);
         // 非激活窗口也可能被辅助工具显式置前。拖动时保留捕获，松开后只归还一次焦点。
         let hud_active = frame.atlas_open && win32::is_foreground_hud(hud);
         let pressed = hud_active && win32::is_left_mouse_down();
-        if should_return_focus(hud_active, pressed, tried_hud_restore) {
+        let searching = editing.load(Ordering::Acquire);
+        if should_return_focus(hud_active, pressed, tried_hud_restore, searching) {
             win32::return_hud_focus(hwnd, hud);
         }
         let game_focused = is_window_foreground(hwnd);
         let hud_focused = hud_active && !game_focused && win32::is_foreground_hud(hud);
-        tried_hud_restore = hud_focused && !pressed;
+        tried_hud_restore = hud_focused && !pressed && !searching;
         emit_status(
             &mut last_status_sig,
             true,
@@ -240,10 +284,15 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         );
 
         if frame.atlas_open {
-            emit_frame(&frame, [rect.x, rect.y, rect.w, rect.h]);
+            if !reuse {
+                let changed = previous.as_ref().is_none_or(|prev| !same_map(prev, &frame));
+                emit_frame(&frame, [rect.x, rect.y, rect.w, rect.h], changed, &mut last_viewport);
+            }
+            previous = Some(frame);
             if let Ok(cmd) = rx.recv_timeout(Duration::from_millis(poll_ms)) {
                 match cmd {
                     ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
+                    ProbeCmd::RefreshMap => previous = None,
                     ProbeCmd::Hud { handle, pid } => hud = (handle, pid),
                     ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
                         poll_ms = p;
@@ -252,15 +301,12 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                             proc_mem = None;
                         }
                     }
-                    ProbeCmd::Jump { mode, world_x, world_y, grid_x, grid_y, cached } => {
+                    ProbeCmd::Jump { mode, grid, area, troop_id, troop_row } => {
                         let req = JumpRequest {
-                            mode,
-                            target_wx: world_x,
-                            target_wy: world_y,
-                            target_grid: grid_x.zip(grid_y),
-                            cached,
+                            mode, grid, area, troop_id, troop_row,
                         };
                         abort_jump.store(false, Ordering::Relaxed);
+                        last_view = None;
                         execute_jump(&req, mem, hwnd, rect, &mut scanner, &abort_jump, |st, msg| {
                             emit_line(&format!(
                                 r#"{{"type":"jump","state":{},"message":{}}}"#,
@@ -274,9 +320,11 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                 }
             }
         } else {
+            previous = None;
             let _ = rx.recv_timeout(Duration::from_millis(poll_ms.max(450))).map(|cmd| {
                 match cmd {
                     ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
+                    ProbeCmd::RefreshMap => previous = None,
                     ProbeCmd::Hud { handle, pid } => hud = (handle, pid),
                     ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
                         poll_ms = p;
@@ -328,7 +376,20 @@ fn emit_status(
 }
 
 #[cfg(windows)]
-fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4]) {
+fn same_map(a: &scanner::AtlasFrame, b: &scanner::AtlasFrame) -> bool {
+    a.panel_addr == b.panel_addr && a.edges == b.edges && a.nodes.len() == b.nodes.len()
+        && a.nodes.iter().zip(&b.nodes).all(|(x, y)| {
+            x.grid_x == y.grid_x && x.grid_y == y.grid_y && x.area_id == y.area_id
+                && x.name == y.name && x.biome == y.biome && x.completed == y.completed
+                && x.failed == y.failed && x.accessible == y.accessible && x.pin_visible == y.pin_visible
+                && x.recruit_row == y.recruit_row && x.recruit_troop_id == y.recruit_troop_id
+                && x.recruit_units == y.recruit_units && x.hideout_reward_id == y.hideout_reward_id
+                && x.hideout_reward_name == y.hideout_reward_name && x.hideout_scarce == y.hideout_scarce
+        })
+}
+
+#[cfg(windows)]
+fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4], changed: bool, last_viewport: &mut String) {
     let vp_json = match &frame.viewport {
         Some(v) => format!(
             r#"{{"centerX":{:.1},"centerY":{:.1},"worldWidth":{:.1},"worldHeight":{:.1},"screenW":{},"screenH":{},"gameRect":[{},{},{},{}]}}"#,
@@ -337,6 +398,15 @@ fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4]) {
         None => "null".to_string(),
     };
 
+    // 屏幕投影仅用于估计视口。平移时只同步视口，静止时不序列化大图。
+    if !changed {
+        if *last_viewport != vp_json {
+            emit_line(&format!(r#"{{"type":"frame","atlasOpen":true,"viewport":{},"nodes":[],"edges":[]}}"#, vp_json));
+            *last_viewport = vp_json;
+        }
+        return;
+    }
+    last_viewport.clone_from(&vp_json);
     let mut nodes_json = String::with_capacity(frame.nodes.len() * 140 + 4);
     nodes_json.push('[');
     for (i, n) in frame.nodes.iter().enumerate() {
@@ -344,7 +414,7 @@ fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4]) {
             nodes_json.push(',');
         }
         nodes_json.push_str(&format!(
-            r#"{{"gx":{},"gy":{},"wx":{:.1},"wy":{:.1},"sx":{},"sy":{},"id":{},"name":{},"b":{},"acc":{},"done":{},"fail":{},"rr":{},"rtId":{},"ru":{},"hrId":{},"hrName":{},"hrSc":{}}}"#,
+            r#"{{"gx":{},"gy":{},"wx":{:.1},"wy":{:.1},"sx":{},"sy":{},"id":{},"name":{},"b":{},"visible":{},"acc":{},"done":{},"fail":{},"rr":{},"rtId":{},"ru":{},"hrId":{},"hrName":{},"hrSc":{}}}"#,
             n.grid_x,
             n.grid_y,
             n.world_x,
@@ -354,6 +424,7 @@ fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4]) {
             json_str(&n.area_id),
             json_str(&n.name),
             n.biome,
+            n.pin_visible,
             n.accessible,
             n.completed,
             n.failed,

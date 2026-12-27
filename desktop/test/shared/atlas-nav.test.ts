@@ -21,7 +21,7 @@ import {
   DEFAULT_ATLAS_NAV_CONFIG,
   emptyAtlasGraph,
   evaluateHideoutReward,
-  formatOriginCoord,
+  formatGridCoord,
   gridKey,
   gridToWorld,
   indexAtlasCatalog,
@@ -128,7 +128,6 @@ describe('atlas-nav 领域算法', () => {
       gridY: y,
       worldX: x * 80,
       worldY: y * 80,
-      worldZ: 0,
       loaded: true,
       areaId,
       name: areaId,
@@ -189,9 +188,11 @@ describe('atlas-nav 领域算法', () => {
     const area = demo.nodes.find((n) => !n.completed && !n.failed && n.kind === 'normal')!
     const res = buildAtlasMatches({
       nodes: demo.nodes, clusters, clusterByNode, bfsTree, catalogIndex: idx, prices,
-      config: DEFAULT_ATLAS_NAV_CONFIG, keywordAreas: new Set([area.areaId]), lang: 'cn'
+      config: DEFAULT_ATLAS_NAV_CONFIG, mapFilters: new Map([[area.areaId, { name: { cn: '静谧陵墓', tw: '靜謐陵墓', en: 'Crypt' }, label: '乌特雷boss战' }]]), lang: 'cn'
     })
     expect(res.keywordMaps.map((m) => m.nodeKey)).toContain(area.key)
+    expect(res.keywordMaps[0]).toMatchObject({ title: '乌特雷boss战', searchNames: ['静谧陵墓', '靜謐陵墓', 'Crypt'] })
+    expect(res.keywordMaps[0].subtitle).toContain('静谧陵墓')
     expect(res.hideouts.length).toBeGreaterThanOrEqual(res.highValueHideouts.length)
     expect(res.highValueHideouts.length).toBeGreaterThan(0)
     expect(res.recruits.length).toBeGreaterThan(res.starredRecruits.length)
@@ -206,7 +207,6 @@ describe('atlas-nav 领域算法', () => {
       gridY: y,
       worldX: x * 80,
       worldY: y * 80,
-      worldZ: 0,
       loaded: true,
       areaId,
       name: areaId,
@@ -247,7 +247,7 @@ describe('atlas-nav 领域算法', () => {
     expect(m3.graph.nodes['99,99']).toBeUndefined()
   })
 
-  it('以高地神塔庇护所 G_Endgame_Town 作为 (0, 0) 原点，且世界坐标与整数网格互转无误差', () => {
+  it('显示原生二维网格，庇护所只保留实际位置，投影往返无误差', () => {
     const mk = (gx: number, gy: number, areaId: string, name: string): AtlasNodeRecord => {
       const w = gridToWorld(gx, gy)
       return {
@@ -256,7 +256,6 @@ describe('atlas-nav 领域算法', () => {
         gridY: gy,
         worldX: w.x,
         worldY: w.y,
-        worldZ: 0,
         loaded: true,
         areaId,
         name,
@@ -277,9 +276,10 @@ describe('atlas-nav 领域算法', () => {
     expect(origin.gridX).toBe(8)
     expect(origin.gridY).toBe(7)
     expect(origin.nodeKey).toBe('8,7')
-    expect(formatOriginCoord(8, 7, origin)).toBe('(0, 0)')
-    expect(formatOriginCoord(1, 0, origin)).toBe('(-7, -7)')
-    expect(formatOriginCoord(-15, 302, origin)).toBe('(-23, 295)')
+    expect(formatGridCoord(8, 7)).toBe('(8, 7)')
+    expect(formatGridCoord(1, 0)).toBe('(1, 0)')
+    expect(formatGridCoord(-116, 121)).toBe('(-116, 121)')
+    expect(formatGridCoord(51, 265)).toBe('(51, 265)')
 
     for (const [gx, gy] of [
       [0, 0],

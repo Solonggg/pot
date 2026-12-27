@@ -8,7 +8,7 @@ export function traceHudInput(event: string): void {
 type Hit = { x: number; y: number; at: number }
 const targetAt = (x: number, y: number): HTMLElement | null =>
   document.elementFromPoint(x, y)?.closest<HTMLElement>(
-    '.ahud-panel button:not(.ahud-grip):not(:disabled), .ahud-panel canvas.an-map-canvas[aria-disabled="false"]'
+    '.ahud-panel input.ahud-search, .ahud-panel button:not(.ahud-grip):not(:disabled), .ahud-panel canvas.an-map-canvas[aria-disabled="false"]'
   ) ?? null
 
 /** 非激活窗口可能只有 hover 没有 click。优先使用浏览器点击，用同一次系统按放补漏。 */
@@ -23,7 +23,7 @@ export function listenHudMouse(pick: (x: number, y: number) => void): () => void
   const record = (e: MouseEvent): void => {
     if (e.button !== 0) return
     if (Date.now() < traceUntil) {
-      const target = (e.target as Element)?.closest?.('button,canvas')
+      const target = (e.target as Element)?.closest?.('button,canvas,input')
       const disabled = target?.matches(':disabled, [aria-disabled="true"]') ? ' disabled' : ''
       traceHudInput(`${e.type} trusted=${e.isTrusted} ${target?.className}${disabled} ${e.clientX},${e.clientY}`)
     }

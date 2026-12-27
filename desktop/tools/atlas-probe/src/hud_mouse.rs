@@ -1,4 +1,4 @@
-//! 非激活 HUD 的左键后备路径。仅观察当前游戏前台的面板，不拦截或发送系统输入。
+//! 非激活 HUD 的左键后备路径。仅观察当前游戏或浮窗在前台时的面板，不拦截或发送系统输入。
 use crate::{emit_line, win32};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
@@ -76,7 +76,7 @@ pub fn watch() -> impl FnMut(usize, (usize, u32)) {
                 target = next;
             }
             let (game, hud) = target;
-            let active = win32::is_window_foreground(game as win32::Hwnd);
+            let active = win32::hud_input_active(game, hud);
             let delay = if active { 6 } else { 60 };
             match rx.recv_timeout(Duration::from_millis(delay)) {
                 Ok(next) => {
@@ -88,7 +88,7 @@ pub fn watch() -> impl FnMut(usize, (usize, u32)) {
                 Err(RecvTimeoutError::Disconnected) => break,
                 Err(RecvTimeoutError::Timeout) => {}
             }
-            if !active || !win32::is_window_foreground(game as win32::Hwnd) {
+            if !active || !win32::hud_input_active(game, hud) {
                 start = None;
                 pressed = true;
                 continue;
