@@ -20,6 +20,8 @@ import {
   baseTroopId,
   syncNavAndMarks,
   formatGridCoord,
+  indexAtlasCatalog,
+  resolveRecruitTroop,
   normalizeAtlasNavConfig,
   resolveAtlasOrigin,
   type AtlasJumpRequest,
@@ -32,6 +34,9 @@ import {
 import { normalizeForMatch } from '@shared/modifier/normalize'
 import type { DisplayLang } from '../../modifier/match'
 import { atlasNavCatalog } from '../../modifier/atlas-nav'
+import { atlasQueryWords, matchesAtlasQuery, tierWords } from '@shared/atlas-nav-search'
+import { matchesTroopTier } from '@shared/troop-id'
+import { Pager } from '../../components/Pager'
 import { selectRecruitCells } from '@shared/recruit-beam'
 import { useT } from '../../i18n'
 import { Select } from '../../components/Select'
@@ -47,7 +52,7 @@ export const ATLAS_NAV_SEGS: readonly AtlasNavSeg[] = ['hideout', 'recruit', 'ca
 interface TroopGroup {
   baseId: string
   troop: ConquerorsTroop
-  tiers: Partial<Record<TroopTier, { cost: number | null }>>
+  tiers: Partial<Record<TroopTier, { troop: ConquerorsTroop; cost: number | null }>>
   searchKey: string
 }
 
@@ -180,6 +185,7 @@ export function AtlasNavPanel({
   }, [rewardQuery, rewardFilter, config.hideoutWatchIds, config.hideoutMuteIds])
 
   // ---- 招募兵种目录（按基础兵种去重聚合 basic/veteran/elite） ----
+  const [postPage, setPostPage] = useState(0)
   const [troopQuery, setTroopQuery] = useState('')
   const [factionFilter, setFactionFilter] = useState<string>('all')
 
@@ -200,7 +206,7 @@ export function AtlasNavPanel({
         map.set(baseId, g)
       }
       if (tr.tier === 'basic') g.troop = tr
-      g.tiers[tr.tier] = { cost: costByTroop.get(tr.rowIdx) ?? null }
+      g.tiers[tr.tier] = { troop: tr, cost: costByTroop.get(tr.rowIdx) ?? null }
       if (!g.searchKey.includes(tr.searchKey)) g.searchKey += ` ${tr.searchKey}`
     }
     return [...map.values()]
@@ -218,11 +224,16 @@ export function AtlasNavPanel({
     const q = normalizeForMatch(troopQuery)
     const ql = troopQuery.trim().toLowerCase()
     const starSet = new Set(config.starredTroops)
+    const words = atlasQueryWords(troopQuery)
     return troopGroups
       .filter((g) => {
+        if (config.recruitMinTier === 'elite' && !g.tiers.elite) return false
+        if (config.recruitMinTier === 'veteran' && !g.tiers.elite && !g.tiers.veteran) return false
         if (factionFilter !== 'all' && (factionFilter === 'starred' ? !starSet.has(g.baseId) : g.troop.factionId !== factionFilter)) return false
-        if (!q) return true
+        if (!q || recorded) return true
         return (
+          matchesAtlasQuery(['招募前哨', ...Object.values(g.troop.name), ...Object.keys(g.tiers).filter((tier) =>
+            matchesTroopTier(tier as TroopTier, config.recruitMinTier)).map((tier) => tierWords[tier as TroopTier])].join(' '), words) ||
           g.searchKey.includes(q) ||
           g.troop.name.en.toLowerCase().includes(ql) ||
           g.troop.name.cn.toLowerCase().includes(ql) ||
@@ -231,7 +242,32 @@ export function AtlasNavPanel({
         )
       })
       .sort((a, b) => Number(starSet.has(b.baseId)) - Number(starSet.has(a.baseId)) || a.baseId.localeCompare(b.baseId))
-  }, [troopGroups, troopQuery, factionFilter, config.starredTroops])
+  }, [troopGroups, troopQuery, factionFilter, config.starredTroops, config.recruitMinTier, recorded, lang])
+
+  // 按原生网格统计全部前哨。完成和耗尽的格子仍可查阅。
+  const posts = useMemo(() => {
+    if (seg !== 'recruit') return []
+    const index = indexAtlasCatalog(atlasNavCatalog)
+    return snap.nodes.filter((n) => n.kind === 'recruit').map((node) => {
+      const troop = resolveRecruitTroop(node, index)?.troop
+      const baseId = troop && baseTroopId(troop.id, troop.tier)
+      const ended = node.completed ? 'completed' : node.failed ? 'failed' : node.recruitUnits === 0 ? 'empty' : null
+      return { node, troop, baseId, ended }
+    }).sort((a, b) => Number(!!a.ended) - Number(!!b.ended) || Number(b.node.loaded) - Number(a.node.loaded)
+      || Number(!!b.node.pinVisible) - Number(!!a.node.pinVisible) || b.node.lastSeenAt - a.node.lastSeenAt)
+  }, [seg, snap.nodes])
+  const filteredPosts = useMemo(() => {
+    const ids = new Set(filteredTroops.map((g) => g.baseId))
+    const includeUnknown = factionFilter === 'all'
+    const words = recorded ? atlasQueryWords(troopQuery) : []
+    return posts.filter(({ node, troop, baseId }) => matchesTroopTier(troop?.tier, config.recruitMinTier) &&
+      (!words.length || matchesAtlasQuery(node.searchText || node.name, words)) &&
+      (baseId ? ids.has(baseId) : includeUnknown))
+  }, [posts, filteredTroops, factionFilter, troopQuery, config.recruitMinTier, recorded])
+  const cells = useMemo(() => seg === 'recruit' && !snap.demoMode
+    ? selectRecruitCells(snap.nodes, atlasNavCatalog, config.beamTroops, undefined, config.recruitMinTier)
+    : [], [seg, snap.demoMode, snap.nodes, config.beamTroops, config.recruitMinTier])
+  useEffect(() => { setPostPage(0) }, [factionFilter, troopQuery, config.recruitMinTier, recorded])
 
   const toggleStarTroop = (baseId: string): void => {
     const set = new Set(config.starredTroops)
@@ -262,11 +298,11 @@ export function AtlasNavPanel({
     updateNav({ hideoutWatchIds: [...watch], hideoutMuteIds: [...mute] })
   }
 
-  const records = seg === 'recruit' ? snap.starredRecruits : snap.hideouts
+  const records = snap.hideouts
   const recordButton = <button className="chip" aria-pressed={recorded} onClick={() => setRecorded(!recorded)}>
     {t('atlasNav.recorded', { n: records.length })}
   </button>
-  if (recorded && seg !== 'filter') {
+  if (recorded && seg === 'hideout') {
     return <section className="regex-panel">
       <div className="atlas-panel-head">
         <h4>{t('atlasNav.seg.' + seg)} · {records.length}</h4>
@@ -404,17 +440,23 @@ export function AtlasNavPanel({
     const applied = normalizeConquerorsPatch(settings.appliedAtlasMarks?.conquerors)
     const beams = new Set(config.beamTroops)
     const activeSelection = selected && beams.size > 0
-    const cells = activeSelection && !snap.demoMode ? selectRecruitCells(snap.nodes, atlasNavCatalog, config.beamTroops) : []
     const appliedKeys = new Set(settings.appliedAtlasSnapshot?.recruitKeys)
     const postsPending = allPosts !== applied.recruitBeam || activeSelection !== applied.selectedRecruitBeam ||
       ((allPosts || activeSelection) && config.staticFallback.beamColors.recruit !== applied.beamColors.recruit) ||
-      (activeSelection && (applied.beamTroops.length !== beams.size || applied.beamTroops.some((id) => !beams.has(id)) ||
+      (activeSelection && (config.recruitMinTier !== applied.recruitMinTier || appliedKeys.size !== cells.length ||
+        applied.beamTroops.length !== beams.size || applied.beamTroops.some((id) => !beams.has(id)) ||
         cells.some(({ gridX, gridY }) => !appliedKeys.has(`${gridX},${gridY}`))))
     const starSet = new Set(config.starredTroops)
+    const pageCount = Math.ceil(filteredPosts.length / 40)
+    const page = Math.min(postPage, Math.max(0, pageCount - 1))
+    const activeCount = filteredPosts.filter((r) => !r.ended).length
+    const selectedCells = new Set(cells.map(({ gridX, gridY }) => gridX + ',' + gridY))
+    const followedCount = filteredPosts.filter(({ node }) => selectedCells.has(node.key)).length
     return (
       <section className="regex-panel">
         <div className="atlas-panel-head">
-          <h4>{t('atlasNav.recruit.title', { n: troopGroups.length })}</h4>
+          <h4>{recorded ? t('atlasNav.recruit.archive', { n: posts.length }) :
+            t('atlasNav.recruit.title', { n: filteredTroops.length })}</h4>
           <div className="an-head-tools">
             <Select
               ariaLabel={t('atlasNav.recruit.minTier')}
@@ -431,12 +473,14 @@ export function AtlasNavPanel({
               className="input an-search-inp"
               value={troopQuery}
               onChange={(e) => setTroopQuery(e.target.value)}
-              placeholder={t('atlasNav.recruit.search')}
+              placeholder={t(recorded ? 'atlasNav.recruit.searchPosts' : 'atlasNav.recruit.search')}
             />
           </div>
         </div>
         <div className="an-chip-bar">
-          {recordButton}
+          <button type="button" className="chip" onClick={() => { setRecorded(!recorded); setPostPage(0) }}>
+            {recorded ? t('atlasNav.directory') : t('atlasNav.recruit.archive', { n: posts.length })}
+          </button>
           <button
             type="button"
             className={`chip${factionFilter === 'all' ? ' active' : ''}`}
@@ -445,8 +489,8 @@ export function AtlasNavPanel({
           >
             {t('atlasNav.recruit.allFactions')}
           </button>
-          <button type="button" className="chip" aria-pressed={factionFilter === 'starred'} onClick={() => setFactionFilter('starred')}>
-            {t('atlasNav.recruit.starred')} {starSet.size}
+          <button type="button" className={`chip${factionFilter === 'starred' ? ' active' : ''}`} aria-pressed={factionFilter === 'starred'} onClick={() => setFactionFilter('starred')}>
+            {t('atlasNav.recruit.following', { n: starSet.size })}
           </button>
           {factions.map(([fid, label]) => (
             <button
@@ -461,11 +505,28 @@ export function AtlasNavPanel({
           ))}
         </div>
         <div className="an-chip-bar">
-          <span className="atlas-tag">{t('atlasNav.recruit.count', { n: beams.size })}</span>
-          <span className="atlas-tag">{t('atlasNav.recruit.known', { n: cells.length })}</span>
+          <span className="atlas-tag">{t('atlasNav.recruit.count', { n: activeCount })}</span>
+          <span className="atlas-tag">{t('atlasNav.recruit.known', { n: followedCount })}</span>
           {postsPending && <span className="atlas-tag preset" role="status">{t('atlasNav.recruit.applyPosts')}</span>}
         </div>
-        <table className="mark-table">
+        {recorded ? <>
+          {pageCount > 1 && <div className="an-chip-bar"><Pager page={page} pageCount={pageCount} onPage={setPostPage} /></div>}
+          {filteredPosts.length ? <table className="mark-table"><tbody>
+            {filteredPosts.slice(page * 40, page * 40 + 40).map(({ node, troop, ended }) => {
+              const title = troop ? troop.name[lang] || troop.name.en : node.name
+              const status = ended || (node.pinVisible === false ? 'hidden' : null)
+              return <tr key={node.key}>
+                <td>{title} {troop && <span className="atlas-tag">{t('atlasNav.recruit.short.' + troop.tier)}</span>}</td>
+                <td className="num">{formatGridCoord(node.gridX, node.gridY)}</td>
+                <td className="num">{status && <span className="atlas-tag muted">{t('atlasNav.recruit.' + status)}</span>}</td>
+                <td className="num"><button className="btn sm" disabled={!!ended || !snap.attached || !snap.atlasOpen ||
+                  snap.jumpState === 'flying' || snap.jumpState === 'centering'}
+                  onClick={() => void window.pot?.atlasNav?.jump({ nodeKey: node.key, gridX: node.gridX, gridY: node.gridY,
+                    worldX: node.worldX, worldY: node.worldY, label: title })}>{t('atlasNav.side.jumpBtn')}</button></td>
+              </tr>
+            })}
+          </tbody></table> : <div className="mark-empty">{t(posts.length ? 'atlasNav.emptySearch' : 'atlasNav.side.waitingLive')}</div>}
+        </> : <table className="mark-table">
           <thead>
             <tr>
               <th>{t('atlasNav.recruit.th.troop')}</th>
@@ -477,19 +538,20 @@ export function AtlasNavPanel({
           <tbody>
             {filteredTroops.map((g) => {
               const starred = starSet.has(g.baseId)
-              const cost = g.tiers.elite?.cost ?? g.tiers.veteran?.cost ?? g.tiers.basic?.cost
+              const main = g.tiers[config.recruitMinTier] ?? g.tiers.veteran ?? g.tiers.elite
+              const cost = main?.cost
               return (
                 <tr key={g.baseId} className={starred ? 'is-marked' : undefined}>
                   <td className="affix">
-                    <TroopIdentity troop={g.troop} lang={lang} cost={cost} />
+                    <TroopIdentity troop={main?.troop ?? g.troop} lang={lang} cost={cost} />
                   </td>
                   <td className="num">
                     <span className="atlas-tag">{g.troop.faction[lang] || g.troop.faction.en}</span>
                   </td>
                   <td className="num">
                     <span className="an-tier-pills">
-                      {g.tiers.basic && <span className="atlas-tag muted">{t('atlasNav.recruit.short.basic')}</span>}
-                      {g.tiers.veteran && <span className="atlas-tag">{t('atlasNav.recruit.short.veteran')}</span>}
+                      {config.recruitMinTier === 'basic' && g.tiers.basic && <span className="atlas-tag muted">{t('atlasNav.recruit.short.basic')}</span>}
+                      {config.recruitMinTier !== 'elite' && g.tiers.veteran && <span className="atlas-tag">{t('atlasNav.recruit.short.veteran')}</span>}
                       {g.tiers.elite && <span className="atlas-tag preset">{t('atlasNav.recruit.short.elite')}</span>}
                       {cost != null && <span className="an-cost">{cost}G</span>}
                     </span>
@@ -515,7 +577,7 @@ export function AtlasNavPanel({
               </tr>
             )}
           </tbody>
-        </table>
+        </table>}
       </section>
     )
   }

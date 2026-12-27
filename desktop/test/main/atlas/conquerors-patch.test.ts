@@ -208,6 +208,9 @@ describe('conquerors-patch 原生 3D 图钉光柱与文本着色', () => {
       { offset: 29, values: ['Sanguar Chimera', 'Sanguar Chimera', 'Sanguar Chimera', 'Serpent', 'Bewitching Serpent'] }
     ])
     const patched = parseDat(highlightTroopTypesDat(tr, tr, ['Vampire/Chimera', 'Maraketh/SerpentClanElite'])!)
+    const elite = parseDat(highlightTroopTypesDat(tr, tr, ['Vampire/Chimera', 'Maraketh/SerpentClanElite'], 'elite')!)
+    expect(ids.map((_, i) => readCellString(elite, i, { name: 'Name', offset: 29 }).startsWith('<rgb(')))
+      .toEqual([false, false, true, false, false])
     const names = ids.map((_, i) => readCellString(patched, i, { name: 'Name', offset: 29 }))
     expect(names).toEqual([
       '<rgb(56,189,248)>{★ Sanguar Chimera}', '<rgb(56,189,248)>{★ Sanguar Chimera}',

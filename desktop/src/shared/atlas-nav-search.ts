@@ -1,4 +1,5 @@
-import type { AtlasNavSnapshot, AtlasNodeRecord, AtlasSearchMatch } from './atlas-nav'
+import { resolveRecruitTroop, type AtlasCatalogIndex, type AtlasNavSnapshot, type AtlasNodeRecord, type AtlasSearchMatch, type PersistedAtlasGraph } from './atlas-nav'
+import type { AtlasMap } from './atlas-marks'
 import type { CastleMark } from './atlas-castles'
 
 const fold = (text: string): string => text.normalize('NFKC').toLowerCase().replace(/[\s·_\-]+/gu, '')
@@ -31,6 +32,58 @@ function rank(names: string[], words: string[]): number {
   return total
 }
 
+export const tierWords = { basic: '普通 Basic', veteran: '老兵 Veteran', elite: '精英 菁英 Elite' }
+
+/** 初次启动补齐旧缓存，探明后只处理新格和内容变更的格。原始表行号保留用于到达校验。 */
+export function indexAtlasRecords(graph: PersistedAtlasGraph, catalog: AtlasCatalogIndex,
+  maps: ReadonlyMap<string, AtlasMap>, live?: AtlasNodeRecord[]): boolean {
+  let changed = false
+  for (const { key } of live ?? Object.values(graph.nodes)) {
+    const n = graph.nodes[key]
+    if (!n || (live && n.searchText)) continue
+    const map = maps.get(n.areaId)
+    // 旧游戏标题可能包含已删除的自订文字。规则别名单独按当前设置实时匹配。
+    const names = new Set<string>()
+    if (!map || !n.name.includes('★')) names.add(n.name.replace(/<[^>]*>|[{}★]/g, '').trim())
+    if (map) {
+      for (const word of Object.values(map.name)) names.add(word)
+      if (map.alias) names.add(map.alias)
+    }
+    let recruitTroop: AtlasNodeRecord['recruitTroop']
+    if (n.kind === 'recruit') {
+      names.add('招募前哨')
+      names.add('Recruitment Outpost')
+      const troop = resolveRecruitTroop(n, catalog)?.troop
+      if (troop) {
+        recruitTroop = { id: troop.id, name: troop.name, tier: troop.tier }
+        for (const word of Object.values(troop.name)) names.add(word)
+        names.add(tierWords[troop.tier])
+        for (const detail of Object.values(troop.detail?.text ?? {})) if (detail?.name) names.add(detail.name)
+      }
+    } else if (n.kind === 'hideout') {
+      names.add('玩家藏身处 玩家藏身處')
+      if (n.hideoutRewardName) names.add(n.hideoutRewardName)
+      const rw = n.hideoutRewardId && catalog.rewardById.get(n.hideoutRewardId)
+      if (rw) for (const word of Object.values(rw.name)) names.add(word)
+    }
+    const searchText = [...names].filter(Boolean).join(' ')
+    if (n.searchText !== searchText || n.recruitTroop?.id !== recruitTroop?.id ||
+        n.recruitTroop?.tier !== recruitTroop?.tier) {
+      graph.nodes[key] = { ...n, searchText, recruitTroop }
+      changed = true
+    }
+  }
+  return changed
+}
+
+export const atlasQueryWords = (text: string): string[] =>
+  text.normalize('NFKC').trim().split(/[\s+]+/u).map(fold).filter(Boolean)
+
+export function matchesAtlasQuery(text: string, words: string[]): boolean {
+  const name = fold(text)
+  return words.every((word) => Number.isFinite(score(name, word)))
+}
+
 function indexRows<T>(rows: T[], names: (item: T) => string[]) {
   const entries = rows.map((row) => ({ row, names: [...new Set(names(row).map(fold))] }))
   return (words: string[]): T[] => entries
@@ -52,7 +105,7 @@ export function indexAtlasMaps({ nodes, mapNames, keywordMaps, lang }: MapIndex)
     if (!group) {
       const names = mapNames?.[n.areaId]
       const title = names?.[lang] || n.name
-      group = { names: names ? Object.values(names) : [title], title, nodes: [] }
+      group = { names: [...(names ? Object.values(names) : [title]), n.searchText || title], title, nodes: [] }
       grouped.set(n.areaId, group)
     }
     group.nodes.push(n)
@@ -78,13 +131,13 @@ export function indexAtlasMaps({ nodes, mapNames, keywordMaps, lang }: MapIndex)
 
 export function indexAtlasTargets(hideouts: AtlasSearchMatch[], recruits: AtlasSearchMatch[],
   other: AtlasSearchMatch[], castles: CastleMark[]) {
-  const names = (m: AtlasSearchMatch): string[] => [m.title, ...m.searchNames ?? []]
+  const names = (m: AtlasSearchMatch): string[] => [m.title, ...m.searchNames ?? [], m.searchText || m.title]
   const hides = indexRows(hideouts, names)
   const troops = indexRows(recruits, names)
   const maps = indexRows(other, names)
   const forts = indexRows(castles, ({ index }) => ['城堡#' + index, 'Castle #' + index, '#' + index, String(index)])
   return (text: string, searchMaps: ReturnType<typeof indexAtlasMaps>) => {
-    const words = text.trim().split(/\s+/u).map(fold).filter(Boolean)
+    const words = atlasQueryWords(text)
     if (!words.length) return null
     return { hideout: hides(words), castles: forts(words), recruit: troops(words), other: maps(words).concat(searchMaps(words)) }
   }

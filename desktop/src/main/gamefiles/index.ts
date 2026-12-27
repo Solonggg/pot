@@ -532,9 +532,9 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       const settings = loadSettings()
       const result = await buildAtlasPlan(config, atlasData, settings.clientLang, {
         renderRecruitNames,
-        recruitCells: async (ids) => {
+        recruitCells: async (ids, minTier) => {
           const nodes = Object.values(loadAtlasGraphCache(userDataDir).nodes)
-          return selectRecruitCells(nodes, await withGameDb(loadAtlasNavCatalog), ids, settings.displayLang)
+          return selectRecruitCells(nodes, await withGameDb(loadAtlasNavCatalog), ids, settings.displayLang, minTier)
         },
         extract: (paths) => extractMapped(root, join(workDir, 'atlas-raw'), paths, indexFile ?? undefined),
         readFile: (f) => readFileSync(f),

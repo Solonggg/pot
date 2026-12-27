@@ -5,10 +5,10 @@
  */
 import { normalizeAtlasMarks, normalizeAtlasStaticPatch, type AtlasNavStaticPatchConfig, type MapFilterMatch, type TriText } from './atlas-marks'
 export type { AtlasNavStaticPatchConfig } from './atlas-marks'
-import { baseTroopId, normalizeTroopIds } from './troop-id'
+import { baseTroopId, normalizeTroopIds, matchesTroopTier, type TroopTier } from './troop-id'
 export { baseTroopId } from './troop-id'
 
-export type TroopTier = 'basic' | 'veteran' | 'elite'
+export type { TroopTier } from './troop-id'
 export type AtlasJumpMode = 'safe-drag' | 'camera-write'
 export type AtlasBeamTier = 't0' | 't1' | 'recruit' | 'map' | 'castle'
 export type AtlasNodeKind = 'normal' | 'castle' | 'mission' | 'recruit' | 'hideout' | 'citadel' | 'boss' | 'unique' | 'tower'
@@ -75,11 +75,11 @@ export interface AtlasNavConfig {
   jumpMode: AtlasJumpMode
   /** 游戏内显示异界全局小地图 */
   showMinimap: boolean
-  /** 与关注同步的招募光柱兵种列表，按基础 ID 匹配所有品级。 */
+  /** 与关注同步的招募光柱兵种列表，按基础 ID 和最低品级匹配。 */
   beamTroops: string[]
   /** 隐藏 0 余量或已完成的招募据点 */
   hideEmptyRecruits: boolean
-  /** 优先展示的关注兵种最低品级 */
+  /** 目录、前哨、浮窗和补丁共用的最低品级 */
   recruitMinTier: TroopTier
   /** 收藏的重点招募兵种基础 ID（如 Vampire/ExecratusSpear） */
   starredTroops: string[]
@@ -169,6 +169,7 @@ export function syncNavAndMarks(
         ...nav.staticFallback,
         selectedRecruitBeam: nav.beamTroops.length > 0,
         beamTroops: nav.beamTroops,
+        recruitMinTier: nav.recruitMinTier,
         starredTroops: nav.starredTroops,
         watchRewardIds: nav.hideoutWatchIds,
         muteRewardIds: nav.hideoutMuteIds
@@ -201,6 +202,10 @@ export interface AtlasNodeRecord {
   recruitRow?: number | null
   /** 表指针直读到的兵种内部 Id（如 Vampire/ExecratusSpear），跨补丁兜底 */
   recruitTroopId?: string | null
+  /** 由实时 ID 或招募表行号解析出的兵种。两个来源分开，换兵时不沿用旧名字。 */
+  recruitTroop?: { id: string; name: TriText; tier: TroopTier }
+  /** 可直接查询的点位类型、地图名、兵种、品级及奖励。 */
+  searchText?: string
   /** map_num_recruits_remaining（仅已解锁据点可读，未知为 null） */
   recruitUnits?: number | null
   /** EndgamePlayerHideoutRewards 内部 Id（如 Mageblood / CurrencyModValuesx3） */
@@ -247,6 +252,7 @@ export interface AtlasSearchMatch {
   title: string
   subtitle: string
   searchNames?: string[]
+  searchText?: string
   customLabel?: string
   beamTier: AtlasBeamTier
   divineValue: number | null
@@ -436,7 +442,7 @@ export function mergeAtlasGraph(
 
   for (const n of liveNodes) {
     const prev = nextNodes[n.key]
-    const samePost = prev && prev.areaId === n.areaId &&
+    const samePost = prev && prev.areaId === n.areaId && prev.kind === n.kind &&
       (n.recruitRow == null || prev.recruitRow == null || n.recruitRow === prev.recruitRow) &&
       (!n.recruitTroopId || !prev.recruitTroopId || n.recruitTroopId === prev.recruitTroopId)
     const merged: AtlasNodeRecord = {
@@ -451,8 +457,15 @@ export function mergeAtlasGraph(
       hideoutScarce: n.hideoutScarce ?? (prev && prev.areaId === n.areaId ? prev.hideoutScarce : false),
       lastSeenAt: now
     }
+    if (samePost && prev.name === merged.name && prev.recruitRow === merged.recruitRow &&
+      prev.recruitTroopId === merged.recruitTroopId && prev.hideoutRewardId === merged.hideoutRewardId &&
+      prev.hideoutRewardName === merged.hideoutRewardName) {
+      merged.searchText = prev.searchText
+      if (prev.recruitTroop) merged.recruitTroop = prev.recruitTroop
+    }
     if (
       !prev ||
+      prev.kind !== merged.kind ||
       prev.areaId !== merged.areaId ||
       prev.name !== merged.name ||
       prev.biome !== merged.biome ||
@@ -790,8 +803,6 @@ export function evaluateHideoutReward(
   return { tier: 'normal', divines }
 }
 
-const TIER_RANK: Record<TroopTier, number> = { basic: 0, veteran: 1, elite: 2 }
-
 function tierLabel(tier: TroopTier, lang: 'cn' | 'tw' | 'en'): string {
   if (lang === 'en') return tier === 'elite' ? 'Elite' : tier === 'veteran' ? 'Veteran' : 'Basic'
   if (lang === 'tw') return tier === 'elite' ? '菁英' : tier === 'veteran' ? '老兵' : '普通'
@@ -892,7 +903,6 @@ export function buildAtlasMatches(params: {
   }
 
   const starredSet = new Set(normalizeTroopIds(config.starredTroops))
-  const minTierRank = TIER_RANK[config.recruitMinTier]
   const highValueHideouts: AtlasSearchMatch[] = []
   const starredRecruits: AtlasSearchMatch[] = []
   const hides = new Set(config.hideoutMuteIds)
@@ -924,6 +934,7 @@ export function buildAtlasMatches(params: {
     if (n.kind === 'recruit') {
       if (config.hideEmptyRecruits && n.recruitUnits === 0) continue
       const resolved = resolveRecruitTroop(n, catalogIndex)
+      if (!matchesTroopTier(resolved?.troop.tier, config.recruitMinTier)) continue
       if (!resolved) {
         recruits.push({
           ...n, screenX: n.screenX ?? null, screenY: n.screenY ?? null, nodeKey: n.key, clusterId, clusterLabel, matchKind: 'recruit', title: n.name,
@@ -932,7 +943,6 @@ export function buildAtlasMatches(params: {
         continue
       }
       const { troop, cost } = resolved
-      const tierOk = TIER_RANK[troop.tier] >= minTierRank
       const isStarred = starredSet.has(baseTroopId(troop.id, troop.tier))
       const tName = troop.name[lang] || troop.name.en
       const tTier = tierLabel(troop.tier, lang)
@@ -958,6 +968,7 @@ export function buildAtlasMatches(params: {
         pinVisible: n.pinVisible,
         matchKind: 'recruit',
         searchNames: Object.values(troop.name),
+        searchText: n.searchText,
         title: `${tName} [${tTier}]`,
         subtitle: [clusterLabel, cost + 'G', unitsText].filter(Boolean).join(' · '),
         beamTier: 'recruit',
@@ -968,7 +979,7 @@ export function buildAtlasMatches(params: {
         accessible: n.accessible
       }
       recruits.push(item)
-      if (isStarred && tierOk) {
+      if (isStarred) {
         starredRecruits.push(item)
         if (cl) cl.starredRecruitCount++
       }
@@ -1009,6 +1020,7 @@ export function buildAtlasMatches(params: {
         matchKind: 'hideout',
         title: rName,
         searchNames: rw ? Object.values(rw.name) : undefined,
+        searchText: n.searchText,
         subtitle: [clusterLabel, divText, stepText].filter(Boolean).join(' · '),
         beamTier: val.tier === 't0' ? 't0' : val.tier === 't1' ? 't1' : 'map',
         divineValue: val.divines,

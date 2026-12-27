@@ -30,6 +30,8 @@ describe('已识别招募光柱', () => {
     ]
     expect(selectRecruitCells(list, catalog, ['Faction/Scout'])).toEqual([{ gridX: -40, gridY: 193 }])
     expect(selectRecruitCells(list, catalog, [])).toEqual([])
+    expect(selectRecruitCells(list, catalog, ['Faction/Scout'], 'cn', 'elite')).toEqual([])
+    expect(selectRecruitCells(list, catalog, ['Faction/Scout'], 'cn', 'veteran')).toHaveLength(1)
     expect(selectRecruitCells(list, catalog, ['Faction/Scout'], 'tw')[0].name).toBe('斥候')
   })
 

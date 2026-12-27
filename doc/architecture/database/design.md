@@ -106,7 +106,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 
 - `atlas_mark_affix`：可标记词缀池，主键 (target, stat_id)，target 为 waystone 或 tablet；按标记用 stat 聚合同一词缀的各阶，带取值范围（stat 原始值）、value_handlers（描述规则里作用在该 stat 上的数值处理器原文，如 negate、divide_by_one_hundred）、value_scale（由处理器换算的「原始值 ÷ 游戏内显示值」：negate 为 -1、除以 100 为 100、毫秒转秒为 1000；遇到未支持的处理器管线报错）、三语模板（取自游戏描述文件）、碑牌类别和 Pot 预设（preset、preset_min，preset_min 为显示值）。
 - `expedition_rumour`：探险日志岛屿传言 ↔ 地图，主键为区域 Id，带三语传言与地图名、国服译名和社区评级。
-- `atlas_map`：异界地图页可标记的地图，主键为区域 Id（如 `MapRiverside`），带三语地图名和游戏表内顺序。收异界生成池（`endgamemaplocations`）里的普通地图、异界塔、传奇地图和隐藏地图，共 103 张；调研见 `doc/research/game/atlas-map-beacon.md`。不同地图可能同名（如 Fortress、Bastille 繁中都是「堡壘」），界面需按区域 Id 区分。
+- `atlas_map`：异界自定义过滤使用的地图，主键为区域 Id（如 `MapRiverside`），带三语地图名和游戏表内顺序。收异界生成池（`endgamemaplocations`）里的普通地图、异界塔、传奇地图和隐藏地图，当前库共 131 张。桌面运行时按区域 ID 补入 `expedition_rumour` 中的独立岛屿和国服译名，合并后共 148 个区域。调研见 `doc/research/game/atlas-map-beacon.md`。不同地图可能同名（如 Fortress、Bastille 繁中都是「堡壘」），界面需按区域 Id 区分。
 - 三表由 `desktop/pipeline/build-atlas-marks/` 从解包的游戏文件生成（2026-09-27 取代旧 `atlas_payload`）。
 - `conquerors_troop` / `conquerors_recruit` / `hideout_reward`：PoE2 1.0 征服者异界招募兵种三语词典（137 行，含阵营、基础/老兵/精英品级、战力与 `search_key`）、招募据点行索引映射（112 行，含招募费）与玩家藏身处奖励全表（1,290 行，含稀有档标识、T0/T1 默认档位与 `search_key`），由 `desktop/pipeline/build-atlas-nav/` 生成。
   - `conquerors_troop.detail_json` 为可空的兼容扩展列，存放头像相对路径、生命、伤害、要塞招募费和三语名称、阵营、标签、抗性或弱点、特性。异界费用取自 `conquerors_recruit.cost`。当前 137 行归为 77 个兵种。旧 v8 库缺列时仍可读取三张表。

@@ -83,7 +83,7 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 
 - `atlas_mark_affix`：换界石与碑牌的可标记词缀池（含 Pot 预设）。
 - `expedition_rumour`：岛屿传言 ↔ 地图与社区评级。
-- `atlas_map`：异界地图页可标记地图目录（普通地图、异界塔、传奇与隐藏地图）。
+- `atlas_map`：异界自定义过滤使用的地图目录。桌面端按区域 ID 合并 `expedition_rumour` 的地图名与国服别名，补齐独立首领岛屿。
 - `conquerors_troop`、`conquerors_recruit`、`hideout_reward` 记录异界导航兵种、招募点和藏身处奖励。兵种资料来自 [PoE2DB 的兵种页](https://poe2db.tw/cn/Conquerors_of_Wraeclast#Troops) 及其繁中、英文版本。按客户端行序、英繁名称、战力、招募费用及三语卡片的头像与数值交叉校验，校验失败时停止更新。头像随包分发到 `shared/assets/hover-art/troop-*.webp`。
 
 ### 单行域

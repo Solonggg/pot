@@ -16,6 +16,7 @@
  * 以区域 Id 为键（worldareas 偏移 0），不写死行号。
  * author: wangjie
  */
+import { addRecruitVisibility, MAP_GAP_GRAPH } from './recruit-beam'
 import { FILTER_BEAM_MESH, beamRgb } from './filter-beam'
 import { filterBeamColor } from '@shared/atlas-marks'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
@@ -365,7 +366,8 @@ export function buildBeaconPins(
   sourcePins: number[],
   readAo: (path: string) => Buffer,
   schema?: DatSchemaFile | null,
-  color = filterBeamColor('C')
+  color = filterBeamColor('C'),
+  plate?: { slot: number; ao: string }
 ): BeaconPins {
   const o = mapOffsets(schema)
   let p = parseDat(pins)
@@ -376,14 +378,19 @@ export function buildBeaconPins(
   }
   const hashes = new Set<number>()
   for (let r = 0; r < m.rowCount; r++) hashes.add(m.buffer.readUInt32LE(m.fixedStart + r * m.rowLen + o.miscHash))
+  // 不同地图经常共用 DefaultMap / CorruptedMap，按文字分配独立行和挂件。
+  const prefix = plate ? 'pot_marked_' + plate.slot + '_' : 'pot_marked_'
+  const idPrefix = plate ? MARKED_PIN_PREFIX + plate.slot + '_' : MARKED_PIN_PREFIX
+  const beam = plate ? BEAM_AO.replace('marked_beam', 'map_label_beam') : BEAM_AO
+  const mats = plate ? beamMaterials('pot_map_label_lightbeam') : BEAM_MATS
   const newMisc = new Map<number, number>()
   const additions: { path: string; data: Buffer }[] = sourcePins.length
     ? [
-        { path: BEAM_AO.toLowerCase(), data: beamAo() },
-        ...BEAM_MATS.map((mat) => ({
-          path: mat.target.toLowerCase(),
-          data: filterBeamMat(readAo(mat.source.toLowerCase()), color, mat.layer)
-        }))
+        { path: beam.toLowerCase(), data: beamAo(mats) },
+        ...mats.map((mat) => {
+          const tinted = filterBeamMat(readAo(mat.source.toLowerCase()), color, mat.layer)
+          return { path: mat.target.toLowerCase(), data: plate ? addRecruitVisibility(tinted, MAP_GAP_GRAPH) : tinted }
+        })
       ]
     : []
   const rows = new Map<number, number>()
@@ -393,9 +400,10 @@ export function buildBeaconPins(
     if (done !== undefined) return done
     const srcAo = readCellString(m, src, o.miscAoCol)
     const file = srcAo.split('/').pop() ?? ''
-    const newAo = `${srcAo.slice(0, srcAo.length - file.length)}pot_marked_${file}`
-    additions.push({ path: newAo.toLowerCase(), data: attachBeacon(readAo(srcAo.toLowerCase())) })
-    const id = `${MARKED_PIN_PREFIX}${readCellString(m, src, o.miscIdCol)}`
+    const newAo = `${srcAo.slice(0, srcAo.length - file.length)}${prefix}${file}`
+    const built = attachBeacon(readAo(srcAo.toLowerCase()), beam)
+    additions.push({ path: newAo.toLowerCase(), data: plate ? attachBeacon(built, plate.ao) : built })
+    const id = `${idPrefix}${readCellString(m, src, o.miscIdCol)}`
     let hash = fnv1a(id)
     while (hashes.has(hash)) hash = (hash + 1) >>> 0
     hashes.add(hash)
@@ -422,7 +430,7 @@ export function buildBeaconPins(
     const target = p.rowCount
     p = parseDat(appendRow(p, row))
     p = parseDat(
-      rewriteCells(p, [{ row: target, col: o.pinIdCol, newValue: `${MARKED_PIN_PREFIX}${readCellString(p, pin, o.pinIdCol)}` }])
+      rewriteCells(p, [{ row: target, col: o.pinIdCol, newValue: `${idPrefix}${readCellString(p, pin, o.pinIdCol)}` }])
     )
     rows.set(pin, target)
   }

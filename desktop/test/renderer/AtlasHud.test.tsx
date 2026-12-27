@@ -383,7 +383,7 @@ describe('异界悬浮层', () => {
     expect(screen.queryByText('拖网者')).toBeNull()
     const input = screen.getByRole('searchbox')
     fireEvent.change(input, { target: { value: '旧图' } })
-    fireEvent.click(screen.getByText('已完成 · 历史记录 · 未加载'))
+    fireEvent.click(screen.getByText('已完成'))
     expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ gridX: 10, gridY: -10 }))
     fireEvent.click(screen.getByRole('button', { name: '清空搜索' }))
     act(() => update(snapshot))
@@ -415,7 +415,7 @@ describe('异界悬浮层', () => {
     expect(api.jump).toHaveBeenCalledOnce()
   })
 
-  it('庇护所位置不偏移前哨原始坐标，历史点不占用顺序跳转', () => {
+  it('庇护所位置不偏移前哨原始坐标，离线收录的前哨也可以直跳', () => {
     const home = { ...node(8, 7), areaId: 'G_Endgame_Town', name: '高地神塔庇护所' }
     const post = (x: number, y: number, loaded: boolean): AtlasSearchMatch => ({
       ...match, ...node(x, y), nodeKey: gridKey(x, y), screenX: null, screenY: null,
@@ -426,8 +426,10 @@ describe('异界悬浮层', () => {
     fireEvent.click(screen.getByRole('tab', { name: '招募前哨 1' }))
     expect(screen.queryByText('(-116, 121)')).toBeNull()
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '狡活' } })
-    expect(screen.getByText('(-116, 121)').closest('button')?.disabled).toBe(true)
-    expect(screen.getByText(/历史记录 · 未加载/)).toBeTruthy()
+    expect(screen.getByText('(-116, 121)').closest('button')?.disabled).toBe(false)
+    expect(screen.queryByText(/历史记录 · 未加载/)).toBeNull()
+    fireEvent.click(screen.getByText('(-116, 121)'))
+    expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ gridX: -116, gridY: 121, nodeKey: '-116,121' }))
     expect(screen.queryByText('(-124, 114)')).toBeNull()
     fireEvent.click(screen.getByText('(51, 265)'))
     expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ gridX: 51, gridY: 265, nodeKey: '51,265' }))
@@ -440,13 +442,13 @@ describe('异界悬浮层', () => {
     const crypt = { ...match, pinVisible: false, matchKind: 'map' as const, title: '乌特雷boss战', searchNames: ['静谧陵墓'] }
     act(() => update({ ...snapshot, starredRecruits: [post], recruits: [post], keywordMaps: [crypt] }))
     fireEvent.click(screen.getByRole('tab', { name: '招募前哨 1' }))
-    expect(screen.getByText(/原版图钉隐藏/).closest('button')?.disabled).toBe(false)
+    expect(screen.getByText(/迷雾外/).closest('button')?.disabled).toBe(false)
     fireEvent.click(screen.getByText('(51, 265)'))
     expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ gridX: 51, gridY: 265 }))
     const input = screen.getByRole('searchbox')
     for (const word of ['乌boss', '静陵', '狡活']) {
       fireEvent.change(input, { target: { value: word } })
-      fireEvent.click(screen.getByText(/原版图钉隐藏/))
+      fireEvent.click(screen.getByText(/迷雾外/))
     }
     expect(api.jump.mock.calls.map(([v]) => v.nodeKey)).toEqual(['51,265', mark.key, mark.key, '51,265'])
   })

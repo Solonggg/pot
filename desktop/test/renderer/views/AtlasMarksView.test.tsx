@@ -142,6 +142,37 @@ describe('AtlasMarksView', () => {
   })
 
 
+  it('仅精英筛选目录、标签与补丁设置，关注兵种数独立于收录点数', () => {
+    const onSave = vi.fn()
+    const view = (settings: AppSettings) => <AtlasMarksView lang="cn" settings={settings} onSaveSettings={onSave} />
+    const atlasNav = normalizeAtlasNavConfig({ starredTroops: ['Vampire/ChimeraElite'] })
+    const { rerender, container } = render(view({ ...BASE_SETTINGS, atlasNav }))
+    fireEvent.click(screen.getByRole('tab', { name: '征服' }))
+    fireEvent.click(screen.getByRole('button', { name: '招募前哨' }))
+    fireEvent.click(screen.getByRole('combobox', { name: '最低兵种品级' }))
+    fireEvent.mouseDown(screen.getByRole('option', { name: '仅精英' }))
+    const saved = onSave.mock.calls.at(-1)![0]
+    expect(saved.atlasMarks.conquerors.recruitMinTier).toBe('elite')
+    rerender(view(saved))
+    expect(container.querySelectorAll('.an-troop img')).toHaveLength(30)
+    expect(container.querySelector('.an-tier-pills')?.textContent).not.toMatch(/普通|老兵/)
+    expect(screen.getByRole('button', { name: '关注兵种 1' })).toBeTruthy()
+    fireEvent.change(screen.getByPlaceholderText(/搜索兵种/), { target: { value: '招募前哨+狡活 菁英' } })
+    expect(container.querySelectorAll('.an-troop')).toHaveLength(1)
+    expect(container.querySelector('.an-troop')?.textContent).toContain('狡猾活尸')
+    fireEvent.click(screen.getByRole('button', { name: '收录前哨 0' }))
+    expect(screen.getByRole('button', { name: '返回目录' })).toBeTruthy()
+  })
+
+  it('过滤器支持传言表里的探险首领及其国服别名', () => {
+    render(<AtlasMarksView lang="cn" settings={BASE_SETTINGS} onSaveSettings={vi.fn()} />)
+    for (const value of ['隱密神廟', '静谧神庙']) {
+      fireEvent.change(screen.getByLabelText('匹配关键词'), { target: { value } })
+      expect(screen.getByText('匹配 1 张地图')).toBeTruthy()
+      expect(screen.getByText(/隐密神庙/)).toBeTruthy()
+    }
+  })
+
   it('第一项过滤器仅提供内置配色，关键词可多选和移除', () => {
     const onSave = vi.fn()
     const view = (settings: AppSettings) => <AtlasMarksView lang="cn" settings={settings} onSaveSettings={onSave} />

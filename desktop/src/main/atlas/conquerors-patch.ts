@@ -6,7 +6,7 @@ import { DEFAULT_BEAM_COLORS, type ConquerorsStaticPatchConfig } from '@shared/a
 import { addRecruitVisibility, recruitVisibilityAssets, NAME_AO, type RecruitNameAtlas } from './recruit-beam'
 import type { RecruitCell } from '@shared/recruit-beam'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
-import { normalizeTroopIds } from '@shared/troop-id'
+import { matchesTroopTier, normalizeTroopIds, type TroopTier } from '@shared/troop-id'
 import {
   appendRow,
   copyRow,
@@ -350,7 +350,8 @@ export function highlightHideoutRewardsDat(
 export function highlightTroopTypesDat(
   troopsLocBuf: Buffer,
   troopsEnBuf: Buffer,
-  starredTroops: readonly string[]
+  starredTroops: readonly string[],
+  minTier: TroopTier = 'basic'
 ): Buffer | null {
   if (starredTroops.length === 0) return null
   const loc = parseDat(troopsLocBuf)
@@ -372,7 +373,9 @@ export function highlightTroopTypesDat(
     if (!id || !starred.has(baseId)) continue
     const name = readCellString(loc, r, TROOP_NAME_COL)
     if (!name || name.startsWith('<rgb(')) continue
-    const isElite = baseId !== id && id.endsWith('Elite')
+    const tier = baseId === id ? 'basic' : id.endsWith('Elite') ? 'elite' : 'veteran'
+    if (!matchesTroopTier(tier, minTier)) continue
+    const isElite = tier === 'elite'
     const rgb = isElite ? '255,215,90' : '56,189,248'
     const prefix = isElite ? '★★ ' : '★ '
     edits.push({ row: r, col: TROOP_NAME_COL, newValue: `<rgb(${rgb})>{${prefix}${name}}` })

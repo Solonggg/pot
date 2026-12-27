@@ -15,17 +15,41 @@ export function atlasGraphCachePath(userDataDir: string): string {
   return join(userDataDir, CACHE_NAME)
 }
 
-export function loadAtlasGraphCache(userDataDir: string): PersistedAtlasGraph {
-  const raw = readJson<PersistedAtlasGraph | null>(atlasGraphCachePath(userDataDir), null)
-  if (!raw || raw.version !== 1 || !raw.nodes || typeof raw.nodes !== 'object' || !Array.isArray(raw.edges)) {
-    return emptyAtlasGraph()
+// Windows 上编辑器映射了主文件时，重命名会持续返回 EPERM。只重试发布已写好的快照。
+const pendingPath = (dir: string): string => join(dir, 'atlas-graph-cache.pending.json')
+
+function publish(dir: string): boolean {
+  try {
+    renameSync(pendingPath(dir), atlasGraphCachePath(dir))
+    return true
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code
+    if (code === 'ENOENT') return true
+    if (code === 'EPERM' || code === 'EBUSY' || code === 'EACCES') return false
+    throw e
   }
+}
+
+function readGraph(path: string): PersistedAtlasGraph | null {
+  const raw = readJson<PersistedAtlasGraph | null>(path, null)
+  return raw?.version === 1 && raw.nodes && typeof raw.nodes === 'object' && Array.isArray(raw.edges) ? raw : null
+}
+
+export function loadAtlasGraphCache(userDataDir: string): PersistedAtlasGraph {
+  return restoreGraph(readGraph(pendingPath(userDataDir)) ?? readGraph(atlasGraphCachePath(userDataDir)))
+}
+
+function restoreGraph(raw: PersistedAtlasGraph | null): PersistedAtlasGraph {
+  if (!raw) return emptyAtlasGraph()
   // 升级旧缓存的世界坐标为 45° 等距屏幕对齐坐标，并清理旧版探针产生的全 0 假招募索引
   for (const [key, node] of Object.entries(raw.nodes)) {
     if (!node || !Number.isInteger(node.gridX) || !Number.isInteger(node.gridY) ||
         key !== node.gridX + ',' + node.gridY || typeof node.areaId !== 'string') {
       delete raw.nodes[key]
-    } else node.key = key
+    } else {
+      node.key = key
+      if (typeof node.name !== 'string') node.name = ''
+    }
   }
   const nodes = Object.values(raw.nodes)
   const recruits = nodes.filter((n) => n.kind === 'recruit' && n.recruitRow != null)
@@ -49,21 +73,39 @@ function storedNode(node: AtlasNodeRecord) {
   return record
 }
 
-export function saveAtlasGraphCache(userDataDir: string, graph: PersistedAtlasGraph): void {
+function writeSnapshot(userDataDir: string, graph: PersistedAtlasGraph): void {
   const nodes = Object.fromEntries(Object.entries(graph.nodes).map(([key, n]) => [key, storedNode(n)]))
-  writeJsonAtomic(atlasGraphCachePath(userDataDir), { ...graph, nodes })
+  writeJsonAtomic(pendingPath(userDataDir), { ...graph, nodes })
 }
 
 /** 图合并时生成新对象。保存旧快照分批序列化，异步写盘，清空和退出时让未提交的旧写入作废。 */
 export class AtlasCacheWriter {
   private generation = 0
   private saving = false
+  private pending = false
+
+  load(dir: string): PersistedAtlasGraph {
+    const pending = readGraph(pendingPath(dir))
+    this.pending = !!pending
+    this.retryPublish(dir)
+    return restoreGraph(pending ?? readGraph(atlasGraphCachePath(dir)))
+  }
+
+  retryPublish(dir: string): void {
+    if (!this.pending || this.saving) return
+    try {
+      this.pending = !publish(dir)
+    } catch (e) {
+      console.error('[atlas-nav] 发布探索缓存失败', e)
+    }
+  }
 
   get busy(): boolean { return this.saving }
 
   replace(dir: string, graph: PersistedAtlasGraph): void {
     this.generation++
-    saveAtlasGraphCache(dir, graph)
+    writeSnapshot(dir, graph)
+    this.pending = !publish(dir)
   }
 
   async save(dir: string, graph: PersistedAtlasGraph): Promise<void> {
@@ -90,7 +132,10 @@ export class AtlasCacheWriter {
       } finally {
         await out.close()
       }
-      if (id === this.generation) renameSync(temp, file)
+      if (id === this.generation) {
+        renameSync(temp, pendingPath(dir))
+        this.pending = !publish(dir)
+      }
     } finally {
       this.saving = false
       await unlink(temp).catch(() => {})

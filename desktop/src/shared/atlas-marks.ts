@@ -16,7 +16,7 @@ import {
   normalizeExpeditionMarks,
   type ExpeditionMarksConfig
 } from './expedition-marks'
-import { normalizeTroopIds } from './troop-id'
+import { normalizeTroopIds, type TroopTier } from './troop-id'
 import { TIER_STYLE } from './filter/model'
 
 export * from './expedition-marks'
@@ -106,6 +106,7 @@ export interface AtlasMap {
   /** 区域 Id（worldareas.Id，如 MapRiverside）。 */
   areaId: string
   name: TriText
+  alias?: string
   sort: number
 }
 
@@ -164,6 +165,7 @@ export function normalizeAtlasStaticPatch(raw?: Partial<AtlasNavStaticPatchConfi
 }
 
 export interface ConquerorsStaticPatchConfig extends AtlasNavStaticPatchConfig {
+  recruitMinTier?: TroopTier
   beamTroops: string[]
   /** 同步自异界导航的收藏兵种基础 ID 列表 */
   starredTroops: string[]
@@ -187,6 +189,7 @@ export function normalizeConquerorsPatch(
   const r = raw ?? {}
   return {
     ...normalizeAtlasStaticPatch(r),
+    recruitMinTier: r.recruitMinTier === 'elite' || r.recruitMinTier === 'veteran' ? r.recruitMinTier : 'basic',
     beamTroops: r.selectedRecruitBeam && !r.recruitBeam && Array.isArray(r.beamTroops) ? normalizeTroopIds(r.beamTroops) : [],
     starredTroops: Array.isArray(r.starredTroops) ? normalizeTroopIds(r.starredTroops) : [...DEFAULT_CONQUERORS_PATCH.starredTroops],
     watchRewardIds: Array.isArray(r.watchRewardIds) ? [...new Set(r.watchRewardIds)] : [],
@@ -280,8 +283,9 @@ export function resolveMapFilters(
   })).sort((a, b) => b.term.length - a.term.length)
   const matches = new Map<string, MapFilterMatch>()
   if (!terms.length) return matches
-  for (const { areaId, name } of maps) {
+  for (const { areaId, name, alias } of maps) {
     const names = Object.values(name).map(foldKeyword)
+    if (alias) names.push(foldKeyword(alias))
     const rule = terms.find(({ term }) => names.includes(term)) ??
       terms.find(({ term }) => names.some((v) => v.includes(term)))
     if (rule) matches.set(areaId, { name, label: rule.label })
@@ -443,8 +447,8 @@ export function anyAtlasMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfi
   )
 }
 
-/** 旧版无版本号，使用带高底座的城塞图钉。 */
-const ATLAS_BEAM_VERSION = 2
+/** 第 3 版支持自定义地图名牌，并按最低品级构建招募光柱。 */
+const ATLAS_BEAM_VERSION = 3
 
 /** 上次应用时实际写入游戏的内容。预设数据或光柱模型更新后据此判断是否需要重新应用。 */
 export interface AppliedAtlasSnapshot {
@@ -515,6 +519,7 @@ export function countPendingChanges(
   const prevConq = base ? normalizeConquerorsPatch(base.conquerors) : DEFAULT_CONQUERORS_PATCH
   // 招募模式互斥。从全部切到指定兵种只计一项。
   if (curConq.recruitBeam !== prevConq.recruitBeam || curConq.selectedRecruitBeam !== prevConq.selectedRecruitBeam ||
+      (curConq.selectedRecruitBeam && curConq.recruitMinTier !== prevConq.recruitMinTier) ||
       ((curConq.recruitBeam || curConq.selectedRecruitBeam) && curConq.beamColors.recruit !== prevConq.beamColors.recruit) ||
       JSON.stringify([...curConq.beamTroops].sort()) !== JSON.stringify([...prevConq.beamTroops].sort())) n++
   if (curConq.hideoutBeam !== prevConq.hideoutBeam ||

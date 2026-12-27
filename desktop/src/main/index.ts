@@ -106,7 +106,20 @@ function createMainWindow(): BrowserWindow {
   return win
 }
 
-app.whenReady().then(() => {
+// 两个主进程会同时维护浮窗、快捷键与同一个探索缓存。截图进程使用隔离目录，不接管主窗口。
+if (!SHOT_PATH && !app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return
+    if (mainWindow.isMinimized()) mainWindow.restore()
+    mainWindow.show()
+    mainWindow.focus()
+  })
+  void app.whenReady().then(startApp)
+}
+
+function startApp(): void {
   registerIconProtocol()
   registerRegexPresetsIpc()
   registerPatchesIpc()
@@ -159,7 +172,7 @@ app.whenReady().then(() => {
     disposeCraftWorkshop()
     disposeAtlasNav()
   })
-})
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

@@ -16,6 +16,7 @@ import {
   markAreaNames,
   markEndgameMaps
 } from '@main/atlas/maps'
+import { mapNameAssets, namePlateLayout } from '@main/atlas/recruit-beam'
 import { decodeUtf16, encodeUtf16Bom } from '@main/fx/transforms'
 import { parseDat, readCellString, readForeignRowId } from '@main/l10n/datc64'
 import { buildDat } from '../l10n/fixtures/build-dat'
@@ -135,6 +136,30 @@ describe('光柱图钉', () => {
     expect(buildBeaconPins(PINS, MISC, [], READ).additions).toEqual([])
     // 原有行不受影响
     expect(readCellString(pins, 1, { name: 'Id', offset: 0 })).toBe('DefaultTower')
+  })
+
+  it('共用图钉的两张地图分别挂接各自的文字和光柱，未命中地图与完成状态保持原样', () => {
+    const layout = namePlateLayout(['抓原神', '乌雷特', '抓原神'])
+    const { plates, assets } = mapNameAssets({ ...layout, mesh: Buffer.alloc(1), data: new Uint8Array(layout.width * layout.height * 4) })
+    expect(plates.size).toBe(2)
+    const one = buildBeaconPins(PINS, MISC, [0, 2], READ, null, undefined, plates.get('抓原神'))
+    const two = buildBeaconPins(one.pins, one.misc, [0, 2], READ, null, undefined, plates.get('乌雷特'))
+    const first = markEndgameMaps(EGM, WA_EN, new Set(['MapRiverside']), one.rows)!
+    const final = parseDat(markEndgameMaps(first, WA_EN, new Set(['MapRupture']), two.rows)!)
+    expect([0, 1, 2].map((i) => readForeignRowId(final, i, 60))).toEqual([0, 3, 5])
+    expect([0, 1, 2].map((i) => readForeignRowId(final, i, 108))).toEqual([2, 4, 6])
+    expect([0, 1, 2].map((i) => readForeignRowId(final, i, 132))).toEqual([0, 0, 0])
+    for (const [slot, pin] of [one, two].entries()) {
+      const ao = decodeUtf16(pin.additions.find((a) => a.path.endsWith('endgamemap_pin_available_01.ao'))!.data)
+      expect(ao).toContain('pot_map_label_beam.ao')
+      expect(ao).toContain('pot_map_label_' + slot + '.ao')
+      expect(ao).not.toContain('pot_map_label_' + (1 - slot) + '.ao')
+      expect(pin.additions.filter((a) => a.path.endsWith('.mat')).every((a) =>
+        decodeUtf16(a.data).includes('pot_map_label_gap.fxgraph'))).toBe(true)
+      const graph = JSON.parse(decodeUtf16(assets.find((a) => a.path.endsWith('pot_map_label_' + slot + '.fxgraph'))!.data))
+      expect(graph.nodes.find((n: { type: string }) => n.type === 'AddConst').parameters[0].value).toBe(slot / 2)
+      expect(JSON.stringify(graph)).not.toContain('recruit_visibility')
+    }
   })
 
   it('玩法区域与征服者格子的覆盖图钉置空，先驱者城区与空格子不动', () => {

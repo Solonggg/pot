@@ -33,10 +33,11 @@ import {
   type AtlasViewport,
   type PersistedAtlasGraph
 } from '@shared/atlas-nav'
+import { indexAtlasRecords } from '@shared/atlas-nav-search'
 import { resolveMapFilters, type AtlasMap } from '@shared/atlas-marks'
 import { ensureGameData } from '../gamedata'
 import { loadSettings, saveSettings } from '../settings/service'
-import { AtlasCacheWriter, loadAtlasGraphCache } from './cache'
+import { AtlasCacheWriter } from './cache'
 import { buildDivinePriceLookup } from './prices'
 import { AtlasProbeClient } from './probe'
 import { AtlasVisibility } from './visibility'
@@ -53,6 +54,7 @@ let hudEditing = false
 let hideDebounceTimer: ReturnType<typeof setTimeout> | null = null
 let probe: AtlasProbeClient | null = null
 let maps: AtlasMap[] = []
+let mapsById = new Map<string, AtlasMap>()
 let catalog: AtlasNavCatalog = EMPTY_CATALOG
 let catalogIdx: AtlasCatalogIndex = indexAtlasCatalog(EMPTY_CATALOG)
 
@@ -199,8 +201,6 @@ function buildSnapshot(): AtlasNavSnapshot {
   })
 
   const origin = resolveAtlasOrigin(nodes, lang)
-  // 原版 UI 隐藏图钉不代表区块未加载。保留实时格，只有历史前哨需要等待再次确认兵种。
-  if (!useDemo && visibility.open) matches.starredRecruits = matches.starredRecruits.filter((r) => r.loaded)
   const snap: AtlasNavSnapshot = {
     mapNames: Object.fromEntries(maps.map((m) => [m.areaId, m.name])),
     castles: useDemo ? undefined : currentCastles(league).snapshot(nodes, lang),
@@ -350,10 +350,15 @@ function syncHudWindowState(focusJustGained = false): void {
 }
 
 function flushGraphIfDirty(): void {
-  if (!graphDirty || cacheWriter.busy) return
+  if (cacheWriter.busy) return
+  if (!graphDirty) {
+    cacheWriter.retryPublish(app.getPath('userData'))
+    return
+  }
   graphDirty = false
   void cacheWriter.save(app.getPath('userData'), graph).catch((e) => {
     graphDirty = true
+    traceHud(`cache save failed ${String(e)}`)
     console.error('[atlas-nav] 写回图缓存失败：', e)
   })
 }
@@ -411,7 +416,10 @@ function ensureProbeClient(): AtlasProbeClient {
         if (demoMode && !shotActive) demoMode = false
         const merged = mergeAtlasGraph(graph, ev.nodes, ev.edges)
         graph = merged.graph
-        if (merged.changed) graphDirty = true
+        if (merged.changed) {
+          if (catalogIdx.troopByRow.size) indexAtlasRecords(graph, catalogIdx, mapsById, ev.nodes)
+          graphDirty = true
+        }
         syncHudWindowState()
         scheduleBroadcast(50)
       },
@@ -686,23 +694,24 @@ function executeJumpRequest(req: AtlasJumpRequest): void {
     return
   }
   const known = graph.nodes[key]
-  if (known?.kind === 'recruit' && !known.loaded) {
-    setJumpState('error', '该招募前哨仅有历史记录，当前异界未加载')
-    return
-  }
   setJumpState('flying', req.label ? `正在前往 ${req.label}…` : '正在跨区块跳转…', config.jumpMode)
   probe.sendJump(config.jumpMode, gridX, gridY, known)
 }
 
 /** 初始化目录、缓存、IPC 通道与全局热键。 */
 export function registerAtlasNavIpc(): void {
-  graph = loadAtlasGraphCache(app.getPath('userData'))
+  graph = cacheWriter.load(app.getPath('userData'))
   void ensureGameData()
     .then((gd) => {
       maps = gd.atlasMarks.maps
       if (gd.atlasNav) {
         catalog = gd.atlasNav
         catalogIdx = indexAtlasCatalog(catalog)
+        mapsById = new Map(maps.map((m) => [m.areaId, m]))
+        if (catalogIdx.troopByRow.size && indexAtlasRecords(graph, catalogIdx, mapsById)) {
+          graphDirty = true
+          flushGraphIfDirty()
+        }
         if (demoMode) {
           demoNodes = []
           ensureDemoData()
@@ -710,7 +719,10 @@ export function registerAtlasNavIpc(): void {
         scheduleBroadcast(20)
       }
     })
-    .catch(() => {})
+    .catch((e) => {
+      traceHud(`cache index failed ${String(e)}`)
+      console.error('[atlas-nav] 初始化探索索引失败', e)
+    })
 
   // 每 2 秒将增量更新的探索地图落盘保存，下次打开直接复用
   flushTimer = setInterval(flushGraphIfDirty, 2_000)
@@ -719,16 +731,18 @@ export function registerAtlasNavIpc(): void {
   if (process.platform === 'win32' && !process.env['POT_SHOT'] && currentConfig().config.restoreHud) openAtlasHud()
   else reconfigureAtlasNav()
 
-  try {
-    let lastToggle = 0
-    globalShortcut.register('Alt+Shift+M', () => {
-      const now = Date.now()
-      const repeated = now - lastToggle < 600
-      lastToggle = now
-      if (!repeated) toggleAtlasHud()
-    })
-  } catch {
-    /* 忽略受限环境热键占用 */
+  if (!process.env['POT_SHOT']) {
+    try {
+      let lastToggle = 0
+      globalShortcut.register('Alt+Shift+M', () => {
+        const now = Date.now()
+        const repeated = now - lastToggle < 600
+        lastToggle = now
+        if (!repeated) toggleAtlasHud()
+      })
+    } catch {
+      /* 忽略受限环境热键占用 */
+    }
   }
 
   ipcMain.handle(IPC.atlasNavStatus, (): AtlasNavSnapshot => buildSnapshot())

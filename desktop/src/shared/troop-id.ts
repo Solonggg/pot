@@ -5,6 +5,12 @@ const BASIC_WITH_SUFFIX = new Set([
   'Maraketh/SerpentClanElite'
 ])
 
+export type TroopTier = 'basic' | 'veteran' | 'elite'
+
+export function matchesTroopTier(tier: TroopTier | undefined, min: TroopTier): boolean {
+  return min === 'basic' || tier === 'elite' || (min === 'veteran' && tier === 'veteran')
+}
+
 export function baseTroopId(id: string, tier?: 'basic' | 'veteran' | 'elite'): string {
   if (tier === 'basic') return id
   if (tier === undefined && BASIC_WITH_SUFFIX.has(id)) return id

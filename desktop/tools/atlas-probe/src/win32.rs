@@ -154,6 +154,7 @@ extern "system" {
     fn GetForegroundWindow() -> Hwnd;
     fn AttachThreadInput(id_attach: u32, id_attach_to: u32, attach: i32) -> i32;
     fn GetCursorPos(pt: *mut Point) -> i32;
+    fn PostMessageW(hwnd: Hwnd, msg: u32, wp: usize, lp: isize) -> i32;
     fn SetProcessDPIAware() -> i32;
 }
 
@@ -658,6 +659,28 @@ fn send_mouse(sx: i32, sy: i32, flags: u32) {
 
 pub fn move_cursor_abs(sx: i32, sy: i32) {
     send_mouse(sx, sy, MOUSEEVENTF_MOVE);
+}
+
+/// 通过零增量视图事件请求前台异界刷新，不改变光标、相机或按键。
+pub fn refresh_atlas_view(hwnd: Hwnd, rect: ClientRectScreen) {
+    let Some(pos) = screen_point(rect.x + rect.w / 2, rect.y + rect.h / 2) else { return; };
+    const WM_MOUSEWHEEL: u32 = 0x020a;
+    if is_window_foreground(hwnd) && !is_left_mouse_down() && !is_right_mouse_down() {
+        unsafe { PostMessageW(hwnd, WM_MOUSEWHEEL, 0, pos); }
+    }
+}
+
+fn screen_point(x: i32, y: i32) -> Option<isize> {
+    let x = i16::try_from(x).ok()? as u16;
+    let y = i16::try_from(y).ok()? as u16;
+    Some(((y as isize) << 16) | x as isize)
+}
+
+#[test]
+fn refresh_encodes_screen_pixel() {
+    assert_eq!(screen_point(1920, 1080), Some(0x0438_0780));
+    assert_eq!(screen_point(-16, 512), Some(0x0200_fff0));
+    assert_eq!(screen_point(32768, 0), None);
 }
 
 /// 在游戏中央安全区执行单段平滑左键拖拽（从 (x0, y0) 拖到 (x1, y1)）。

@@ -33,7 +33,7 @@ import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from '../qol/minimap-atlas'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
 import { beaconAoSources, beaconSourcePins, buildBeaconPins, clearLeaguePins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
 import type { RecruitCell } from '@shared/recruit-beam'
-import { NAME_TEMPLATE, recruitNameLayout, recruitNameMesh, type RecruitNameAtlas, type RecruitNameLayout } from './recruit-beam'
+import { NAME_TEMPLATE, recruitNameLayout, recruitNameMesh, namePlateLayout, mapNameAssets, type RecruitNameAtlas, type RecruitNameLayout } from './recruit-beam'
 import { BEAM_TEMPLATE, buildFilterBeamMesh, FILTER_BEAM_MESH } from './filter-beam'
 import { injectRumours, rumourTablePaths } from './rumours'
 import { buildExpeditionRelicCsd, EXPEDITION_CSD_PATHS } from './expedition-csd'
@@ -68,7 +68,7 @@ export const CSD_PATHS = {
 } as const
 
 export interface AtlasPlanIO {
-  recruitCells?(troopIds: string[]): Promise<RecruitCell[]>
+  recruitCells?(troopIds: string[], minTier?: import('@shared/troop-id').TroopTier): Promise<RecruitCell[]>
   renderRecruitNames?(layout: RecruitNameLayout, color: string): Promise<Uint8Array>
   /** 把 index 内多路径提取到临时目录，返回 { path → 磁盘绝对路径 }（缺失的路径不在结果里）。 */
   extract(paths: string[]): Promise<Record<string, string>>
@@ -111,7 +111,7 @@ export async function buildAtlasPlan(
   const conq = normalizeConquerorsPatch(config.conquerors)
   const doConq = conquerorsPatchEnabled(conq)
   const recruitCells = conq.selectedRecruitBeam && conq.beamTroops.length
-    ? await io.recruitCells?.(conq.beamTroops) ?? [] : undefined
+    ? await io.recruitCells?.(conq.beamTroops, conq.recruitMinTier) ?? [] : undefined
   if (recruitCells && !recruitCells.length) warnings.push('当前探索缓存中没有符合条件的招募点')
   const recruitBeam = conq.recruitBeam || !!recruitCells?.length
   const doConqBeams = conq.hideoutBeam || recruitBeam
@@ -235,7 +235,6 @@ export async function buildAtlasPlan(
         return io.readFile(extracted[p])
       }
       const waEn = read(mt.waEn)
-      let pinRows = new Map<number, number>()
       const sources = beaconSourcePins(read(mt.egmEn), waEn, read(mt.pins), areas, io.datSchema)
       if (sources.length) {
         // 光柱图钉的模板 .ao 要看关键词地图原来用哪种图钉，第二次提取
@@ -244,26 +243,53 @@ export async function buildAtlasPlan(
           if (!aos[p]) throw new Error(`游戏文件缺失 ${p}`)
           return io.readFile(aos[p])
         }
-        const pin = buildBeaconPins(read(mt.pins), read(mt.misc), sources, readAo, io.datSchema, filterBeamColor('C'))
         await ensureBeamMesh()
-        pinRows = pin.rows
-        pinsOut = pin.pins
-        miscOut = pin.misc
-        for (const x of pin.additions) {
-          additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'pin.ao', x.data) })
+        const color = filterBeamColor('C')
+        const labels = [...new Set([...mapFilters.values()].map((m) => m.label).filter(Boolean))]
+        let plates: ReturnType<typeof mapNameAssets> | undefined
+        if (labels.length) {
+          if (!io.renderRecruitNames) throw new Error('缺少光柱文字渲染器')
+          const layout = namePlateLayout(labels)
+          const template = (await io.extract([NAME_TEMPLATE]))[NAME_TEMPLATE]
+          if (!template) throw new Error('缺少名称模型')
+          const mesh = recruitNameMesh(io.readFile(template))
+          const data = await io.renderRecruitNames(layout, color)
+          plates = mapNameAssets({ ...layout, data, mesh })
         }
+        const groups = new Map<string, Set<string>>()
+        for (const [area, rule] of mapFilters) {
+          const group = groups.get(rule.label) ?? new Set<string>()
+          group.add(area)
+          groups.set(rule.label, group)
+        }
+        const assets = new Map(plates?.assets.map(({ path, data }) => [path.toLowerCase(), data]))
+        let pins = read(mt.pins)
+        let misc = read(mt.misc)
+        let loc = egmLoc ?? read(mt.egmLoc)
+        let en = read(mt.egmEn)
+        for (const [label, group] of groups) {
+          const rows = groups.size === 1 ? sources : beaconSourcePins(en, waEn, pins, group, io.datSchema)
+          if (!rows.length) continue
+          const pin = buildBeaconPins(pins, misc, rows, readAo, io.datSchema, color, plates?.plates.get(label))
+          for (const x of pin.additions) assets.set(x.path, x.data)
+          pins = pin.pins
+          misc = pin.misc
+          loc = markEndgameMaps(loc, waEn, group, pin.rows, io.datSchema) ?? loc
+          if (mt.egmEn !== mt.egmLoc) en = markEndgameMaps(en, waEn, group, pin.rows, io.datSchema) ?? en
+        }
+        for (const [path, data] of assets) {
+          additions.push({ path, srcFile: io.writeTemp(path.split('/').pop() ?? 'pin.ao', data) })
+        }
+        pinsOut = pins
+        miscOut = misc
+        egmLoc = loc
+        if (mt.egmEn !== mt.egmLoc) egmEnBuf = en
         // 玩法区域的格子退回地图自己的图钉，光柱在这些区域也生效
         const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins), io.datSchema)
         if (atlas) {
           replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
           clearedLeagueAtlas = true
         }
-      }
-      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, areas, pinRows, io.datSchema) ?? egmLoc
-      // 非英文客户端：英文基准表也换图钉
-      if (mt.egmEn !== mt.egmLoc && pinRows.size) {
-        const en = markEndgameMaps(read(mt.egmEn), waEn, areas, pinRows, io.datSchema)
-        if (en) egmEnBuf = en
       }
       const names = markAreaNames(read(mt.waLoc), waEn, areas, io.datSchema, mapFilters)
       if (names) replacements.push({ path: mt.waLoc, srcFile: io.writeTemp('worldareas.datc64', names) })
@@ -379,7 +405,7 @@ export async function buildAtlasPlan(
       const next = highlightTroopTypesDat(
         io.readFile(extracted[ct.troopsLoc]),
         io.readFile(extracted[ct.troopsEn]),
-        conq.starredTroops
+        conq.starredTroops, conq.recruitMinTier
       )
       if (next) {
         replacements.push({ path: ct.troopsLoc, srcFile: io.writeTemp('conquerorstrooptypes.datc64', next) })

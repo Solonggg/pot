@@ -30,8 +30,12 @@ export interface RecruitNameAtlas extends RecruitNameLayout {
 }
 
 export function recruitNameLayout(cells: RecruitCell[]): RecruitNameLayout {
-  const names = [...new Set(cells.map((c) => c.name || ''))]
-  if (names.includes('') || names.length > 128 || !names.length) throw new Error('招募名称缺失或数量超限')
+  return namePlateLayout(cells.map((c) => c.name || ''))
+}
+
+export function namePlateLayout(labels: string[]): RecruitNameLayout {
+  const names = [...new Set(labels)]
+  if (names.includes('') || names.length > 128 || !names.length) throw new Error('名牌文字缺失或数量超限')
   const columns = Math.min(8, 2 ** Math.ceil(Math.log2(names.length)))
   const rows = 2 ** Math.ceil(Math.log2(names.length / columns))
   return { names, columns, rows, width: columns * 512, height: rows * 128 }
@@ -42,7 +46,7 @@ export function recruitNameMesh(src: Buffer): Buffer {
   const start = 60 + 32 * 6
   if (src.length !== 1018 || src[0] !== 9 || src.readUInt32LE(1) !== 1 || src.readUInt32LE(44) !== 32 ||
       src.readUInt32LE(48) !== 25 || !src.toString('utf16le', 864).startsWith('fx_decals_squareShape\0')) {
-    throw new Error('招募名称模型格式不匹配')
+    throw new Error('名牌模型格式不匹配')
   }
   const mesh = Buffer.from(src)
   const bounds = [-NAME_SPAN / 2, NAME_SPAN / 2, -NAME_SPAN / 2, NAME_SPAN / 2, -NAME_HEIGHT - HALF_HEIGHT, -NAME_HEIGHT + HALF_HEIGHT]
@@ -52,7 +56,7 @@ export function recruitNameMesh(src: Buffer): Buffer {
     const x = src.readFloatLE(p)
     const y = src.readFloatLE(p + 4)
     if (![x, y].every((v) => Math.abs(v) <= 100 && v % 50 === 0) || src.readFloatLE(p + 8) !== 0) {
-      throw new Error('招募名称模型顶点不匹配')
+      throw new Error('名牌模型顶点不匹配')
     }
     mesh.writeFloatLE(x * NAME_SPAN / 200, p)
     mesh.writeFloatLE(-x * NAME_SPAN / 200, p + 4)
@@ -91,16 +95,7 @@ export function recruitVisibilityMap(cells: RecruitCell[], layout?: RecruitNameL
 
 /** 仅在 Pot 招募模型的发光材质上使用。世界空间坐标来自客户端，与浮窗的等距投影无关。 */
 export function recruitVisibilityGraph(layout?: RecruitNameLayout, leaveNameGap = false): Buffer {
-  const nodes: object[] = []
-  const links: object[] = []
-  const add = (type: string, index = 0, options: object = {}) => {
-    const id = { type, index, ...(/^(InputUV|UV|InputWorldPos|WorldPos|InputAlbedoColor|AlbedoColor|InputEmissiveColor|EmissiveColor)$/.test(type)
-      ? { stage: 'Texturing' } : {}) }
-    nodes.push({ ...id, ...options, ui_position: [nodes.length * 200, 0] })
-    return (variable: string, swizzle?: string) => ({ ...id, variable, ...(swizzle && { swizzle }) })
-  }
-  const link = (src: object, dst: object): void => { links.push({ src, dst }) }
-  const scalar = (type: string, value: number) => add(type, 0, { parameters: [{ value }] })
+  const { add, link, scalar, finish } = materialGraph()
   const world = add('InputWorldPos')
   link(world('output'), add('WorldPos')('input'))
   // 先换算成异界格，再转成 UV。两次缩放合并为极小常数后，实测远端据点会采样到错误位置。
@@ -168,48 +163,23 @@ export function recruitVisibilityGraph(layout?: RecruitNameLayout, leaveNameGap 
   } else {
     let visible = sample('color', 'z')
     if (leaveNameGap) {
-      // 图钉为加色混合，名牌不能靠深度挡住亮芯。沿网格 UV 在文字下方留一段柔和的暗区。
-      const tex = add('InputUV')
-      link(tex('output'), add('UV')('input'))
-      const y = scalar('AddConst', NAME_HEIGHT / FILTER_BEAM_HEIGHT - 1)
-      link(tex('output', 'y'), y('a'))
-      const distance = add('Abs')
-      link(y('output'), distance('input'))
-      const ramp = scalar('MultiplyConst', 48.0)
-      link(distance('output'), ramp('a'))
-      const edge = add('AddConst', 1, { parameters: [{ value: -4.1 }] })
-      link(ramp('output'), edge('a'))
-      const fade = add('Saturate', 2)
-      link(edge('output'), fade('input'))
+      const fade = beamGap({ add, link, scalar })
       const opacity = add('Multiply')
       link(visible, opacity('a'))
       link(fade('output'), opacity('b'))
       visible = opacity('output')
     }
-    const visibility = add('Dummy3')
-    for (const axis of ['x', 'y', 'z']) link(visible, visibility('in_value', axis))
-    for (const [i, channel] of ['AlbedoColor', 'EmissiveColor'].entries()) {
-      const input = add('Input' + channel)
-      const output = add(channel)
-      const multiply = add('Multiply3', i)
-      const rgb = i ? undefined : 'xyz'
-      link(input('output', rgb), multiply('a'))
-      link(visibility('out_value'), multiply('b'))
-      link(multiply('output'), output('input', rgb))
-      if (!i) link(input('output', 'w'), output('input', 'w'))
-    }
+    scaleBeam({ add, link }, visible)
   }
-  const graph = { version: 6, shader_group: ['Material', 'Temporary'], nodes, links, unused_links: [] }
-  return encodeUtf16Bom(JSON.stringify(graph).replace(/"ui_position":\[(\d+),0\]/g, '"ui_position":[$1.0,0.0]')
-    .replace(/"value":(-?\d+)\}/g, '"value":$1.0}'))
+  return finish()
 }
 
-export function addRecruitVisibility(mat: Buffer): Buffer {
+export function addRecruitVisibility(mat: Buffer, graph = GRAPH): Buffer {
   const text = mat.toString('utf16le')
-  if (!/"parent":"[^"]+Channel_LookUpColor\.fxgraph"/i.test(text) || !text.endsWith(']}')) {
+  if (!/"parent":"[^"]*Channel_LookUpColor\.fxgraph"/i.test(text) || !text.endsWith(']}')) {
     throw new Error('招募光柱材质格式不匹配')
   }
-  return Buffer.from(text.slice(0, -2) + ',{"parent":"' + GRAPH + '"}]}', 'utf16le')
+  return Buffer.from(text.slice(0, -2) + ',{"parent":"' + graph + '"}]}', 'utf16le')
 }
 
 export function recruitVisibilityAssets(cells: RecruitCell[], names?: RecruitNameAtlas) {
@@ -221,20 +191,131 @@ export function recruitVisibilityAssets(cells: RecruitCell[], names?: RecruitNam
   ]
   if (names) {
     const texture = encodePoe2WorldMapDds(names, 6)
-    const parents = ['ForceNoZWriteAlphaBlend', 'NoLighting', 'CullModeNone'].map((p) => ({
-      parent: 'Metadata/Effects/Graphs/General/' + p + '.fxgraph'
-    }))
-    parents.push({ parent: NAME_GRAPH })
-    const ao = ['version 3', 'extends "Metadata/FmtParent"', '', 'client', '{', '\tFixedMesh', '\t{',
-      `\t\tfixed_mesh = "${NAME_MESH}"`, `\t\tfx_decals_squareShape = "${NAME_MAT}:0"`, '\t}', '}', '']
     assets.push(
       { path: NAME_TEXTURE, data: texture.dds },
       { path: NAME_TEXTURE + '.header', data: texture.header },
       { path: NAME_MESH, data: names.mesh },
-      { path: NAME_GRAPH, data: recruitVisibilityGraph(names) },
-      { path: NAME_MAT, data: Buffer.from(JSON.stringify({ version: 4, graphinstances: parents }), 'utf16le') },
-      { path: NAME_AO, data: encodeUtf16Bom(ao.join('\r\n')) }
+      ...namePlate(NAME_AO, NAME_MESH, NAME_MAT, NAME_GRAPH, recruitVisibilityGraph(names))
     )
   }
   return assets
+}
+
+// 招募名牌从坐标查找兵种，地图名牌在图钉上绑定固定字形。二者共用版式和光柱留白。
+function materialGraph() {
+  const nodes: object[] = []
+  const links: object[] = []
+  const add = (type: string, index = 0, options: object = {}) => {
+    const id = { type, index, ...(/^(InputUV|UV|InputWorldPos|WorldPos|InputAlbedoColor|AlbedoColor|InputEmissiveColor|EmissiveColor)$/.test(type)
+      ? { stage: 'Texturing' } : {}) }
+    nodes.push({ ...id, ...options, ui_position: [nodes.length * 200, 0] })
+    return (variable: string, swizzle?: string) => ({ ...id, variable, ...(swizzle && { swizzle }) })
+  }
+  const link = (src: object, dst: object): void => { links.push({ src, dst }) }
+  const scalar = (type: string, value: number) => add(type, 0, { parameters: [{ value }] })
+  const finish = (): Buffer => {
+    const graph = { version: 6, shader_group: ['Material', 'Temporary'], nodes, links, unused_links: [] }
+    return encodeUtf16Bom(JSON.stringify(graph).replace(/"ui_position":\[(\d+),0\]/g, '"ui_position":[$1.0,0.0]')
+      .replace(/"value":(-?\d+)\}/g, '"value":$1.0}'))
+  }
+  return { add, link, scalar, finish }
+}
+
+type MaterialGraph = ReturnType<typeof materialGraph>
+
+function beamGap({ add, link, scalar }: Omit<MaterialGraph, 'finish'>) {
+  // 图钉为加色混合，名牌不能靠深度挡住亮芯。沿网格 UV 在文字下方留一段柔和的暗区。
+  const tex = add('InputUV')
+  link(tex('output'), add('UV')('input'))
+  const y = scalar('AddConst', NAME_HEIGHT / FILTER_BEAM_HEIGHT - 1)
+  link(tex('output', 'y'), y('a'))
+  const distance = add('Abs')
+  link(y('output'), distance('input'))
+  const ramp = scalar('MultiplyConst', 48.0)
+  link(distance('output'), ramp('a'))
+  const edge = add('AddConst', 1, { parameters: [{ value: -4.1 }] })
+  link(ramp('output'), edge('a'))
+  const fade = add('Saturate', 2)
+  link(edge('output'), fade('input'))
+  return fade
+}
+
+function scaleBeam({ add, link }: Pick<MaterialGraph, 'add' | 'link'>, visible: object): void {
+  const visibility = add('Dummy3')
+  for (const axis of ['x', 'y', 'z']) link(visible, visibility('in_value', axis))
+  for (const [i, channel] of ['AlbedoColor', 'EmissiveColor'].entries()) {
+    const input = add('Input' + channel)
+    const output = add(channel)
+    const multiply = add('Multiply3', i)
+    const rgb = i ? undefined : 'xyz'
+    link(input('output', rgb), multiply('a'))
+    link(visibility('out_value'), multiply('b'))
+    link(multiply('output'), output('input', rgb))
+    if (!i) link(input('output', 'w'), output('input', 'w'))
+  }
+}
+
+function namePlate(aoPath: string, mesh: string, mat: string, graph: string, source: Buffer) {
+  const parents = ['ForceNoZWriteAlphaBlend', 'NoLighting', 'CullModeNone'].map((p) => ({
+    parent: 'Metadata/Effects/Graphs/General/' + p + '.fxgraph'
+  }))
+  parents.push({ parent: graph })
+  const ao = ['version 3', 'extends "Metadata/FmtParent"', '', 'client', '{', '\tFixedMesh', '\t{',
+    `\t\tfixed_mesh = "${mesh}"`, `\t\tfx_decals_squareShape = "${mat}:0"`, '\t}', '}', '']
+  return [
+    { path: graph, data: source },
+    { path: mat, data: Buffer.from(JSON.stringify({ version: 4, graphinstances: parents }), 'utf16le') },
+    { path: aoPath, data: encodeUtf16Bom(ao.join('\r\n')) }
+  ]
+}
+
+export const MAP_GAP_GRAPH = GRAPH.replace('recruit_visibility', 'map_label_gap')
+const MAP_TEXTURE = NAME_TEXTURE.replace('recruit_names', 'map_labels')
+const MAP_MESH = NAME_MESH.replace('recruit_name', 'map_label')
+
+/** 每种显示文字共用一个图钉变体。材质只采样一次固定图集，不依赖探索缓存或屏幕坐标。 */
+function mapNameGraph(layout: RecruitNameLayout, slot: number): Buffer {
+  const { add, link, finish } = materialGraph()
+  const local = add('InputUV')
+  link(local('output'), add('UV')('input'))
+  const uv = add('Dummy2')
+  for (const [i, axis] of ['x', 'y'].entries()) {
+    const size = i ? layout.rows : layout.columns
+    const offset = i ? Math.floor(slot / layout.columns) : slot % layout.columns
+    const scaled = add('MultiplyConst', i, { parameters: [{ value: 1 / size }] })
+    const translated = add('AddConst', i, { parameters: [{ value: offset / size }] })
+    link(local('output', axis), scaled('a'))
+    link(scaled('output'), translated('a'))
+    link(translated('output'), uv('in_value', axis))
+  }
+  const names = add('InputTexture', 0, { parameters: [{ path: MAP_TEXTURE, srgb: true }] })
+  const ink = add('SampleInputTextureLod', 0, { parameters: [{}] })
+  link(names('out_texture'), ink('in_texture'))
+  link(uv('out_value'), ink('uv'))
+  link(add('One')('output'), ink('lod'))
+  const out = add('AlbedoColor')
+  link(ink('color', 'xyz'), out('input', 'xyz'))
+  link(ink('color', 'w'), out('input', 'w'))
+  link(ink('color', 'xyz'), add('EmissiveColor')('input'))
+  return finish()
+}
+
+export function mapNameAssets(names: RecruitNameAtlas) {
+  const texture = encodePoe2WorldMapDds(names, 6)
+  const graph = materialGraph()
+  scaleBeam(graph, beamGap(graph)('output'))
+  const assets = [
+    { path: MAP_TEXTURE, data: texture.dds },
+    { path: MAP_TEXTURE + '.header', data: texture.header },
+    { path: MAP_MESH, data: names.mesh },
+    { path: MAP_GAP_GRAPH, data: graph.finish() }
+  ]
+  const plates = new Map<string, { slot: number; ao: string }>()
+  for (const [slot, name] of names.names.entries()) {
+    const path = (template: string): string => template.replace('recruit_name', 'map_label_' + slot)
+    const ao = path(NAME_AO)
+    assets.push(...namePlate(ao, MAP_MESH, path(NAME_MAT), path(NAME_GRAPH), mapNameGraph(names, slot)))
+    plates.set(name, { slot, ao })
+  }
+  return { assets, plates }
 }

@@ -17,15 +17,15 @@ const COPY = {
   cn: { drag: '拖动移动，双击复位', other: '其他', hideout: '玩家藏身处', castles: '城堡', recruit: '招募前哨',
     jump: '跳转', abort: '停止', home: '高地神塔庇护所', fullscreen: '放大小地图', shrink: '收起大地图', close: '关闭浮窗',
     expand: '展开列表', fold: '收起列表', empty: '尚未发现可用目标',
-    search: '搜索奖励、兵种、城堡编号或地图', clear: '清空搜索', noMatch: '没有匹配的目标', history: '历史记录 · 未加载', hidden: '原版图钉隐藏', noStars: '暂无已收藏兵种的招募点', noMaps: '暂无匹配自定义过滤的地图', high: '高价值' },
+    search: '搜索奖励、兵种、城堡编号或地图', clear: '清空搜索', noMatch: '没有匹配的目标', hidden: '迷雾外', noStars: '暂无已收藏兵种的招募点', noMaps: '暂无匹配自定义过滤的地图', high: '高价值' },
   tw: { drag: '拖曳移動，按兩下重設', other: '其他', hideout: '玩家藏身處', castles: '城堡', recruit: '招募前哨',
     jump: '跳轉', abort: '停止', home: '高地神塔庇護所', fullscreen: '放大小地圖', shrink: '收起大地圖', close: '關閉浮窗',
     expand: '展開列表', fold: '收起列表', empty: '尚未發現可用目標',
-    search: '搜尋獎勵、兵種、城堡編號或地圖', clear: '清除搜尋', noMatch: '沒有符合的目標', history: '歷史紀錄 · 未載入', hidden: '原版圖釘隱藏', noStars: '尚無已收藏兵種的招募點', noMaps: '尚無符合自訂過濾的地圖', high: '高價值' },
+    search: '搜尋獎勵、兵種、城堡編號或地圖', clear: '清除搜尋', noMatch: '沒有符合的目標', hidden: '迷霧外', noStars: '尚無已收藏兵種的招募點', noMaps: '尚無符合自訂過濾的地圖', high: '高價值' },
   en: { drag: 'Drag to move, double-click to reset', other: 'Other', hideout: 'Player Hideouts', castles: 'Castles', recruit: 'Outposts',
     jump: 'Jump', abort: 'Stop', home: 'Ziggurat Refuge', fullscreen: 'Enlarge map', shrink: 'Shrink map', close: 'Close HUD',
     expand: 'Expand list', fold: 'Collapse list', empty: 'No available targets yet',
-    search: 'Search rewards, troops, castle numbers or maps', clear: 'Clear search', noMatch: 'No matches', history: 'History · Not loaded', hidden: 'Native pin hidden', noStars: 'No outposts for followed troops', noMaps: 'No maps match your filters', high: 'High value' }
+    search: 'Search rewards, troops, castle numbers or maps', clear: 'Clear search', noMatch: 'No matches', hidden: 'Beyond the fog', noStars: 'No outposts for followed troops', noMaps: 'No maps match your filters', high: 'High value' }
 }
 function playT0Chime(): void {
   try {
@@ -228,13 +228,11 @@ export function AtlasHud(): JSX.Element {
     searchInput.current?.blur()
     window.pot?.atlasNav?.setEditing?.(false)
   }
-  const history = useMemo(() => tab === 'recruit' && found && !snap?.demoMode ? rows.filter((row) => !row.loaded) : [], [tab, snap?.demoMode, found, rows])
-  const available = useMemo(() => history.length ? rows.filter((row) => row.loaded) : rows, [history, rows])
   const targets = useMemo<AtlasJumpRequest[]>(() => tab === 'castles'
     ? castleFilter.rows.flatMap((c) => c.target ? [c.target] : [])
-    : available.map(({ nodeKey, gridX, gridY, worldX, worldY, title }) => ({
+    : rows.map(({ nodeKey, gridX, gridY, worldX, worldY, title }) => ({
         nodeKey, gridX, gridY, worldX, worldY, label: title
-      })), [tab, available, castleFilter.rows])
+      })), [tab, rows, castleFilter.rows])
   const index = pinnedTarget ? targets.findIndex((v) => v.nodeKey === pinnedTarget.nodeKey) : 0
   const target = index >= 0 ? targets[index] : pinnedTarget
   const step = (delta: 1 | -1): void => {
@@ -330,11 +328,11 @@ export function AtlasHud(): JSX.Element {
   const showingCastles = tab === 'castles'
   // 探针快照会重复携带上一次结果，切页或选择其他目标后不再显示旧错误。
   const jumpError = selection?.jumped && snap.jumpState === 'error' ? snap.jumpMessage : null
-  const empty = history.length ? copy.empty : found ? copy.noMatch : tab === 'recruit' ? copy.noStars : tab === 'other' ? copy.noMaps : copy.empty
+  const empty = found ? copy.noMatch : tab === 'recruit' ? copy.noStars : tab === 'other' ? copy.noMaps : copy.empty
   const metrics = t('atlasNav.metric.nodes', lang, { n: snap.nodes.length })
   const starKeys = new Set(snap.starredRecruits.map((m) => m.nodeKey))
-  const mapRecruits = tab === 'recruit' ? available : !found && tab === 'hideout' ? groups.recruit : []
-  const mapTargets = tab === 'other' ? available : !found && tab === 'hideout' ? groups.other : []
+  const mapRecruits = tab === 'recruit' ? rows : !found && tab === 'hideout' ? groups.recruit : []
+  const mapTargets = tab === 'other' ? rows : !found && tab === 'hideout' ? groups.other : []
   const mapPanel = (
     <DraggableHudPanel panel={fullscreenMap ? 'full' : `mini-${corner}`}
       className={fullscreenMap ? 'ahud-fs-card' : `ahud-minimap-dock corner-${corner}`} label={copy.drag}>
@@ -350,7 +348,7 @@ export function AtlasHud(): JSX.Element {
         </div>
       </div>
       <AtlasMinimapCanvas nodes={snap.nodes} edges={snap.edges} clusters={snap.clusters}
-        highValueHideouts={tab === 'hideout' ? available : []}
+        highValueHideouts={tab === 'hideout' ? rows : []}
         starredRecruits={mapRecruits}
         mapMatches={mapTargets} castles={showingCastles ? castleFilter.rows : undefined}
         activeMatchKey={null} selectedPoint={pinnedTarget} origin={snap.origin} viewport={snap.viewport}
@@ -424,7 +422,7 @@ export function AtlasHud(): JSX.Element {
             if (el.scrollTop + el.clientHeight + 40 >= el.scrollHeight) setLimit((n) => Math.min(n + 36, rows.length))
           }}>
           {!rows.length && <div className="ahud-empty">{empty}</div>}
-          {available.slice(0, limit).map((m, i) => (
+          {rows.slice(0, limit).map((m, i) => (
             <button className={`ahud-match-row${target?.nodeKey === m.nodeKey ? ' active' : ''}`}
               key={m.nodeKey} disabled={busy || !snap.attached || !snap.atlasOpen} onClick={() => onManualJump(targets[i])}>
               {m.beamTier === 't0' || m.beamTier === 't1' ?
@@ -432,14 +430,7 @@ export function AtlasHud(): JSX.Element {
                 : starKeys.has(m.nodeKey) ? <span className="ahud-frontline">★</span> :
                 <i className={'ahud-dot ' + m.matchKind}/>}
               <span className="ahud-row-title" title={m.title}>{m.title}</span>
-              <span className="ahud-row-sub">{[m.subtitle, !snap.demoMode && (!m.loaded ? copy.history : m.pinVisible === false && copy.hidden)].filter(Boolean).join(' · ')}</span>
-              <span className="ahud-coord">{formatGridCoord(m.gridX, m.gridY)}</span>
-            </button>
-          ))}
-          {history.slice(0, Math.max(0, limit - available.length)).map((m) => (
-            <button key={m.nodeKey} type="button" className="ahud-match-row" disabled>
-              <span className="ahud-row-title">{m.title}</span>
-              <span className="ahud-row-sub">{copy.history}</span>
+              <span className="ahud-row-sub">{[m.subtitle, !snap.demoMode && m.pinVisible === false && copy.hidden].filter(Boolean).join(' · ')}</span>
               <span className="ahud-coord">{formatGridCoord(m.gridX, m.gridY)}</span>
             </button>
           ))}

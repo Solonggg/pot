@@ -491,7 +491,14 @@ export function loadAtlasMarks(db: SqlJsDatabase): AtlasMarksData {
   } catch {
     maps.length = 0
   }
-  return { affixes, rumours, maps }
+  // 探险岛屿有独立的区域 ID，部分首领地图不在普通地图生成池里。
+  const byArea = new Map(maps.map((m) => [m.areaId, m]))
+  for (const { areaId, map, alias } of rumours) {
+    const existing = byArea.get(areaId)
+    if (existing) existing.alias = alias
+    else byArea.set(areaId, { areaId, name: map, alias, sort: byArea.size })
+  }
+  return { affixes, rumours, maps: [...byArea.values()] }
 }
 
 /**

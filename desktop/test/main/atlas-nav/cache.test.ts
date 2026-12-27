@@ -1,9 +1,24 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { AtlasCacheWriter, loadAtlasGraphCache } from '@main/atlas-nav/cache'
-import { emptyAtlasGraph, gridToWorld, mergeAtlasGraph, type AtlasNodeRecord } from '@shared/atlas-nav'
+import { atlasQueryWords, indexAtlasRecords, indexAtlasTargets, indexAtlasMaps, matchesAtlasQuery } from '@shared/atlas-nav-search'
+import { buildAtlasMatches, DEFAULT_ATLAS_NAV_CONFIG, indexAtlasCatalog, emptyAtlasGraph, gridToWorld, mergeAtlasGraph, type AtlasNodeRecord } from '@shared/atlas-nav'
+
+const { locked } = vi.hoisted(() => ({ locked: { value: false } }))
+vi.mock('fs', async (importOriginal) => {
+  const fs = await importOriginal<typeof import('node:fs')>()
+  return {
+    ...fs,
+    renameSync(from: string, to: string) {
+      if (locked.value && to.endsWith('atlas-graph-cache.json')) {
+        throw Object.assign(new Error('file open'), { code: 'EPERM' })
+      }
+      fs.renameSync(from, to)
+    }
+  }
+})
 
 const folders: string[] = []
 function cacheDir(): string {
@@ -11,7 +26,10 @@ function cacheDir(): string {
   folders.push(dir)
   return dir
 }
-afterEach(() => { for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true }) })
+afterEach(() => {
+  locked.value = false
+  for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true })
+})
 
 const node = (x: number): AtlasNodeRecord => ({
   key: x + ',7', gridX: x, gridY: 7, worldX: 0, worldY: 0, loaded: true, pinVisible: true,
@@ -37,6 +55,71 @@ describe('异界缓存', () => {
     expect(loaded.nodes['3,7']).toMatchObject({ completed: true, loaded: false, lastSeenAt: 1234 })
     expect(loaded.nodes['4,7'].failed).toBe(true)
     expect(loaded.nodes['-116,7'].worldX).toBe(gridToWorld(-116, 7).x)
+  })
+
+  it('补齐旧缓存兵种，组合检索前哨与简繁英兵名，品级过滤不抹掉其他记录', async () => {
+    const dir = cacheDir()
+    const post = { ...node(6), areaId: 'Conquerors_Endgame_Recruit', name: '招募前哨', kind: 'recruit' as const, recruitRow: 93 }
+    const name = { cn: '狡猾活尸', tw: '狡猾活屍', en: 'Skulking Ghoul' }
+    const basic = { rowIdx: 0, id: 'Vampire/Ghoul', name, faction: name, factionId: 'Vampire', tier: 'basic' as const,
+      power: 1, tags: [], searchKey: '' }
+    const catalogIndex = indexAtlasCatalog({
+      troops: [basic, { ...basic, id: basic.id + 'Elite', tier: 'elite', rowIdx: 1 }],
+      recruits: [{ rowIdx: 93, troopRow: 1, cost: 25 }, { rowIdx: 15, troopRow: 0, cost: 25 }],
+      hideoutRewards: []
+    })
+    const old = mergeAtlasGraph(emptyAtlasGraph(), [post, { ...post, gridX: 7, key: '7,7', recruitRow: 15 }], [])
+    expect(indexAtlasRecords(old.graph, catalogIndex, new Map())).toBe(true)
+    expect(indexAtlasRecords(old.graph, catalogIndex, new Map())).toBe(false)
+    await new AtlasCacheWriter().save(dir, old.graph)
+    const next = loadAtlasGraphCache(dir)
+    const cached = next.nodes['6,7']
+    expect(cached.recruitTroop).toEqual({ name, id: basic.id + 'Elite', tier: 'elite' })
+    expect(matchesAtlasQuery(cached.searchText!, atlasQueryWords('招募前哨＋狡活 菁英'))).toBe(true)
+    const nodes = Object.values(next.nodes)
+    const matches = buildAtlasMatches({
+      nodes, clusters: [], clusterByNode: new Map(), bfsTree: new Map(), catalogIndex, prices: {}, lang: 'tw',
+      config: { ...DEFAULT_ATLAS_NAV_CONFIG, starredTroops: [basic.id], recruitMinTier: 'elite' }
+    })
+    expect(matches.starredRecruits).toHaveLength(1)
+    expect(matches.recruits).toHaveLength(1)
+    const search = indexAtlasTargets([], matches.recruits, [], [])
+    const maps = indexAtlasMaps({ nodes, keywordMaps: [], lang: 'tw' })
+    for (const query of ['招募前哨+狡活', 'Ghoul 精英', '招募活屍']) {
+      expect(search(query, maps)?.recruit.map((x) => x.nodeKey)).toEqual(['6,7'])
+    }
+    const fresh = mergeAtlasGraph(next, [{ ...post, recruitRow: 15 }], [])
+    expect(indexAtlasRecords(fresh.graph, catalogIndex, new Map(), [post])).toBe(true)
+    expect(fresh.graph.nodes['6,7'].recruitTroop?.tier).toBe('basic')
+    expect(fresh.graph.nodes['6,7'].searchText).not.toContain('菁英')
+  })
+
+  it('补录地图的三语名和别名，过滤掉已移除的旧补丁标题', () => {
+    const old = { ...node(8), name: '<rgb(1,2,3)>{★旧规则 · 静谧陵墓}' }
+    const { graph } = mergeAtlasGraph(emptyAtlasGraph(), [old], [])
+    const idx = indexAtlasCatalog({ troops: [], recruits: [], hideoutRewards: [] })
+    const map = { areaId: old.areaId, name: { cn: '静谧陵墓', tw: '靜謐陵墓', en: 'Crypt' }, alias: '国服名', sort: 1 }
+    indexAtlasRecords(graph, idx, new Map([[map.areaId, map]]))
+    const text = graph.nodes[old.key].searchText!
+    expect(matchesAtlasQuery(text, atlasQueryWords('国服名+Crypt 静陵'))).toBe(true)
+    expect(text).not.toContain('旧规则')
+  })
+
+  it('主文件被占用时保留最新快照供查询和重启，解锁后只重试替换', async () => {
+    const dir = cacheDir()
+    const writer = new AtlasCacheWriter()
+    writer.replace(dir, emptyAtlasGraph())
+    locked.value = true
+    await writer.save(dir, mergeAtlasGraph(emptyAtlasGraph(), [node(3)], []).graph)
+    expect(loadAtlasGraphCache(dir).nodes['3,7']?.completed).toBe(true)
+    writer.replace(dir, mergeAtlasGraph(emptyAtlasGraph(), [node(4)], []).graph)
+    const next = new AtlasCacheWriter()
+    expect(next.load(dir).nodes['4,7']?.failed).toBe(true)
+    expect(readdirSync(dir)).toContain('atlas-graph-cache.pending.json')
+    locked.value = false
+    next.retryPublish(dir)
+    expect(readdirSync(dir)).toEqual(['atlas-graph-cache.json'])
+    expect(Object.keys(loadAtlasGraphCache(dir).nodes)).toEqual(['4,7'])
   })
 
   it('清空或退出时旧的异步写入不会覆盖新快照', async () => {

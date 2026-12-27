@@ -14,7 +14,7 @@ use crate::scanner::{
 };
 use crate::win32::{
     drag_stroke, focus_window, get_cursor_pos, is_escape_down, is_right_mouse_down,
-    is_window_foreground, move_cursor_abs, wait_left_mouse_up, ClientRectScreen,
+    is_window_foreground, move_cursor_abs, refresh_atlas_view, wait_left_mouse_up, ClientRectScreen,
     Hwnd, ProcessMem,
 };
 
@@ -38,7 +38,7 @@ pub enum JumpOutcome {
 fn check_pin(req: &JumpRequest, pins: &[LiveNode]) -> Result<(), &'static str> {
     let Some(area) = req.area.as_deref() else { return Ok(()); };
     let pin = pins.iter().find(|n| (n.grid_x, n.grid_y) == req.grid)
-        .ok_or("已定位，游戏尚未加载目标区块")?;
+        .ok_or("镜头已到，游戏未加载目标地形")?;
     if pin.area_id != area { return Err("该格地图已变化，正在更新记录"); }
     if req.troop_id.is_some() || req.troop_row.is_some() {
         if pin.completed || pin.failed || pin.recruit_units == Some(0) {
@@ -49,7 +49,7 @@ fn check_pin(req: &JumpRequest, pins: &[LiveNode]) -> Result<(), &'static str> {
         match same {
             Some(true) => {}
             Some(false) => return Err("该前哨兵种已变化，正在更新记录"),
-            None => return Err("该前哨兵种尚未加载"),
+            None => return Err("已到达前哨，游戏暂未返回可招募的兵种"),
         }
     }
     Ok(())
@@ -136,6 +136,19 @@ where
             emit("error", "无法定位异界镜头");
             return JumpOutcome::Error;
         }
+        // 游戏在下一帧才更新视口。跨区时给地形和图钉各一次零增量刷新机会。
+        // 不移动指针，不改变缩放。玩家切窗、退出或自行移走镜头即停止。
+        for delay in [32, 80] {
+            thread::sleep(Duration::from_millis(delay));
+            if abort.load(Ordering::Relaxed) || !is_window_foreground(hwnd) || is_escape_down()
+                || is_right_mouse_down() || !scanner.atlas_visible(mem)
+                || !scanner.read_camera_grid(mem).is_some_and(|(gx, gy)| {
+                    gx.round() == target_gx && gy.round() == target_gy
+                }) {
+                break;
+            }
+            refresh_atlas_view(hwnd, rect);
+        }
     } else {
         let (wx, wy) = grid_to_world_f32(target_gx, target_gy);
         let result = execute_safe_drag(hwnd, mem, rect, scanner, abort, target_gx, target_gy, wx, wy,
@@ -146,8 +159,15 @@ where
     // 从此处开始只读，不再调整镜头或触发滚轮。给异步到达的图钉留出有限等待时间。
     emit("centering", "正在核对目标网格…");
     let mut reason = "游戏尚未加载目标区块";
-    for delay in [70, 100, 180, 300] {
-        thread::sleep(Duration::from_millis(delay));
+    for delay in [30, 120, 200, 300, 450, 550, 650] {
+        // 慢区块可能在一秒后才返回。等待时仍然响应取消，不反复扫描。
+        for _ in 0..delay / 10 {
+            if abort.load(Ordering::Relaxed) || !is_window_foreground(hwnd) || is_escape_down() || is_right_mouse_down() {
+                emit("aborted", "已停止跳转");
+                return JumpOutcome::Aborted;
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
         if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed) || is_escape_down()
             || is_right_mouse_down() || !scanner.atlas_visible(mem) {
             emit("aborted", "已停止跳转");
