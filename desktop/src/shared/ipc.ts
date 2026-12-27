@@ -14,6 +14,16 @@ export interface AtlasHudRegion {
   bottom: number
 }
 
+/** 游戏前台时，Windows 在同一 HUD 内收到的左键按下和松开。坐标为 CSS 像素。 */
+export interface AtlasHudClick {
+  down: number
+  up: number
+  x: number
+  y: number
+  endX: number
+  endY: number
+}
+
 /** IPC 通道名（集中定义，禁止散落字符串） */
 export const IPC = {
   windowAction: 'window:action',
@@ -97,6 +107,7 @@ export const IPC = {
   atlasNavAbortJump: 'atlasNav:abortJump',
   atlasNavClearCache: 'atlasNav:clearCache',
   atlasNavSetRegions: 'atlasNav:setRegions',
+  atlasNavHudClick: 'atlasNav:hudClick',
   atlasNavState: 'atlasNav:state'
 } as const
 
@@ -363,6 +374,7 @@ export interface PotApi {
     clearCache(): Promise<AtlasNavSnapshot>
     /** 仅 HUD 调用。上报实际可点击面板，放大模式上报全屏遮罩。 */
     setRegions(regions: AtlasHudRegion[]): void
+    onHudClick(cb: (click: AtlasHudClick) => void): () => void
     onState(cb: (state: AtlasNavSnapshot) => void): () => void
   }
 }

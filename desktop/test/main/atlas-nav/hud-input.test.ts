@@ -10,6 +10,7 @@ const full = [{ left: 0, top: 0, right: 1280, bottom: 720 }]
 function overlay() {
   const win = {
     isDestroyed: () => false,
+    isVisible: vi.fn(() => true),
     getContentBounds: () => ({ x: -1920, y: 50, width: 1280, height: 720 }),
     webContents: { getZoomFactor: () => 1 },
     setShape: vi.fn(), setIgnoreMouseEvents: vi.fn()
@@ -62,18 +63,57 @@ describe('异界浮窗点击区域', () => {
     expect(win.setShape.mock.lastCall?.[0]).toHaveLength(2)
   })
 
-  it('镜头定位保留页签操作，遮住操作区的面板或放大地图临时透传', () => {
+  it('直跳不再操纵系统鼠标，置中面板和大地图都无需临时透传', () => {
     const { win, input } = overlay()
     input.setRegions(panels)
     input.setJump('camera-write')
     expect(win.setIgnoreMouseEvents).toHaveBeenLastCalledWith(false)
     input.setRegions([{ left: 648, top: 400, right: 990, bottom: 690 }])
-    expect(win.setIgnoreMouseEvents).toHaveBeenLastCalledWith(true)
+    expect(win.setIgnoreMouseEvents).toHaveBeenLastCalledWith(false)
     input.setRegions(panels)
     expect(win.setIgnoreMouseEvents).toHaveBeenLastCalledWith(false)
     input.setRegions(full)
-    expect(win.setIgnoreMouseEvents).toHaveBeenLastCalledWith(true)
-    input.setJump(null)
     expect(win.setIgnoreMouseEvents).toHaveBeenLastCalledWith(false)
+    input.setJump(null)
+    expect(win.setIgnoreMouseEvents.mock.calls).toEqual([[true], [false]])
+  })
+
+  it('按窗口 DPI 和网页缩放换算系统按放坐标，两端必须都在同一个面板', () => {
+    const { input, win } = overlay()
+    input.setRegions(panels)
+    input.shown()
+    const down = Date.now(), up = down
+    const raw = { down, up, x: 600, y: 120, endX: 603, endY: 117, dpi: 144 }
+    expect(input.toHudClick(raw)).toEqual({ down, up, x: 400, y: 80, endX: 402, endY: 78 })
+    expect(input.toHudClick({ ...raw, endX: 945 })).toBeNull()
+    expect(input.toHudClick({ ...raw, endX: 1050 })).toBeNull()
+    expect(input.toHudClick({ ...raw, dpi: 0 })).toBeNull()
+    expect(input.toHudClick({ ...raw, x: NaN })).toBeNull()
+    win.webContents.getZoomFactor = () => 1.25
+    expect(input.toHudClick(raw)).toMatchObject({ x: 320, y: 64 })
+  })
+
+  it('未显示、隐藏、过期、重显前按下及拖动透传期间的点击不能补发', () => {
+    vi.useFakeTimers()
+    try {
+      const { input, win } = overlay()
+      const down = Date.now()
+      const raw = { down, up: down, x: 70, y: 50, endX: 71, endY: 50, dpi: 96 }
+      input.setRegions(full)
+      expect(input.toHudClick(raw)).toBeNull()
+      input.shown()
+      win.isVisible.mockReturnValueOnce(false)
+      expect(input.toHudClick(raw)).toBeNull()
+      input.setJump('safe-drag')
+      expect(input.toHudClick(raw)).toBeNull()
+      input.setJump(null)
+      expect(input.toHudClick(raw)).not.toBeNull()
+      vi.advanceTimersByTime(401)
+      expect(input.toHudClick(raw)).toBeNull()
+      input.shown()
+      expect(input.toHudClick({ ...raw, up: Date.now() })).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

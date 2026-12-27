@@ -37,7 +37,9 @@ export function DraggableHudPanel({ panel, className, label, children }: PanelPr
     const el = ref.current
     if (!el) return
     position.current = point
-    if (!point) {
+    // 分辨率缩小时，屏幕外的旧坐标若都夹到右上角，地图会盖住页签。
+    // 暂用默认停靠，恢复原尺寸时仍按原记忆摆放。
+    if (!point || point.left >= window.innerWidth || point.top >= window.innerHeight) {
       el.style.removeProperty('left')
       el.style.removeProperty('top')
       el.removeAttribute('data-moved')

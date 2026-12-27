@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { AtlasHud } from '@/hud/AtlasHud'
+import type { AtlasHudClick } from '@shared/ipc'
 import {
   DEFAULT_ATLAS_NAV_CONFIG, gridKey, gridToWorld, resolveAtlasOrigin,
   type AtlasNavSnapshot, type AtlasNodeRecord, type AtlasSearchMatch
@@ -34,12 +35,20 @@ const snapshot: AtlasNavSnapshot = {
 let progress: (p: Pick<AtlasNavSnapshot, 'jumpState' | 'jumpMessage'>) => void
 let zoom: () => void
 let update: (next: AtlasNavSnapshot) => void
+let mouse: (click: AtlasHudClick) => void
 const api = {
   status: async () => snapshot,
   onState: (fn: typeof update) => { update = fn; return () => {} },
+  onHudClick: (fn: typeof mouse) => { mouse = fn; return () => {} },
   onJumpProgress: (fn: typeof progress) => { progress = fn; return () => {} },
   abortJump: vi.fn(), setRegions: vi.fn(), jump: vi.fn(), closeHud: vi.fn(),
   onZoom: (fn: () => void) => { zoom = fn; return () => {} }
+}
+
+function windowsPress(el: Element, x = 280, y = 194): AtlasHudClick {
+  Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => el })
+  const up = Date.now()
+  return { x, y, endX: x + 1, endY: y, down: up - 90, up }
 }
 
 function map(): HTMLCanvasElement {
@@ -62,6 +71,8 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup()
+  Reflect.deleteProperty(document, 'elementFromPoint')
+  vi.useRealTimers()
   localStorage.clear()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -69,6 +80,62 @@ afterEach(() => {
 })
 
 describe('异界悬浮层', () => {
+  it('浏览器漏掉点击时，系统按放可分别切换页签、跳转列表和定位小地图', () => {
+    vi.useFakeTimers()
+    const recover = (el: Element): void => {
+      act(() => {
+        mouse(windowsPress(el))
+        vi.advanceTimersByTime(150)
+      })
+    }
+    const tab = screen.getByRole('tab', { name: '藏身处 1' })
+    recover(tab)
+    expect(tab.getAttribute('aria-selected')).toBe('true')
+    recover(screen.getByText('魔血', { selector: '.ahud-row-title' }))
+    recover(map())
+    expect(api.jump.mock.calls.map(([v]) => v.nodeKey)).toEqual([mark.key, '0,0'])
+  })
+
+  it.each(['before', 'pending', 'after'])('浏览器点击在系统消息处理 %s 阶段到达，同一次按放只跳一次', (order) => {
+    vi.useFakeTimers()
+    const button = screen.getByRole('button', { name: '跳转' })
+    const press = windowsPress(button)
+    const click = (): void => { fireEvent.click(button, { detail: 1, clientX: 281, clientY: 194 }) }
+    if (order === 'before') click()
+    act(() => mouse(press))
+    if (order === 'pending') click()
+    act(() => vi.advanceTimersByTime(75))
+    if (order === 'after') click()
+    expect(api.jump).toHaveBeenCalledOnce()
+    fireEvent.pointerDown(button, { clientX: 281, clientY: 194 })
+    click()
+    expect(api.jump).toHaveBeenCalledTimes(2)
+  })
+
+  it('松开时换了控件、控件变灰、焦点切换或按到拖动条都不能触发后备点击', () => {
+    vi.useFakeTimers()
+    const btn = screen.getByRole('button', { name: '跳转' })
+    const grip = screen.getAllByRole('button', { name: /拖动移动/ })[0]
+    const cb = vi.spyOn(grip, 'click')
+    const press = windowsPress(btn)
+    Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: (x: number) => x === press.x ? btn : grip })
+    mouse(press)
+    mouse(windowsPress(grip))
+    act(() => vi.advanceTimersByTime(100))
+    expect(cb).not.toHaveBeenCalled()
+    mouse(windowsPress(btn))
+    document.dispatchEvent(new Event('visibilitychange'))
+    act(() => vi.advanceTimersByTime(100))
+    const canvas = map()
+    mouse(windowsPress(canvas))
+    act(() => progress({ jumpState: 'flying', jumpMessage: null }))
+    act(() => vi.advanceTimersByTime(100))
+    mouse(windowsPress(canvas))
+    act(() => progress({ jumpState: 'arrived', jumpMessage: null }))
+    act(() => vi.advanceTimersByTime(100))
+    expect(api.jump).not.toHaveBeenCalled()
+  })
+
   it('面板在首帧定位，移动、展开和放大同步范围，移入移出不再切换穿透', async () => {
     expect(api.setRegions.mock.lastCall?.[0]).toHaveLength(2)
     const [top, mini] = Array.from(document.querySelectorAll<HTMLElement>('.ahud-panel'))
@@ -205,6 +272,28 @@ describe('异界悬浮层', () => {
     expect(api.closeHud).toHaveBeenCalledOnce()
   })
 
+  it('招募小图只突出关注兵种，普通前哨保留在列表和放大图，切回小图仍可按坐标跳转', () => {
+    const chosen = { ...snapshot.recruits[0], ...mark, nodeKey: mark.key, title: '指定兵种' }
+    const other = { ...snapshot.recruits[0], ...nodes[3], title: '其他兵种' }
+    act(() => update({ ...snapshot, recruits: [chosen, other], starredRecruits: [chosen] }))
+    fireEvent.click(screen.getByRole('tab', { name: '招募前哨 2' }))
+    expect(screen.getByText('其他兵种', { selector: '.ahud-row-title' })).toBeTruthy()
+    const select = (grid: number): void => {
+      const c = map()
+      const { width, height, left, top } = c.getBoundingClientRect()
+      const scale = Math.min((width - 54) / 5600, (height - 54) / 4200) / 1.16
+      fireEvent.click(c, { clientX: left + width / 2 + grid * 112 * scale, clientY: top + height / 2 })
+    }
+    select(10)
+    select(12)
+    act(() => zoom())
+    select(12)
+    act(() => zoom())
+    select(12)
+    expect(api.jump.mock.calls.map(([v]) => v.nodeKey)).toEqual([mark.key, '12,-12', '12,-12', '12,-12'])
+    expect(api.jump.mock.calls.map(([v]) => v.label.split(' ')[0])).toEqual(['指定兵种', '地图', '其他兵种', '地图'])
+  })
+
   it('仅组合键开关预览，Esc 不退出', () => {
     act(() => zoom())
     fireEvent.keyDown(window, { key: 'Escape' })
@@ -302,6 +391,20 @@ describe('异界悬浮层', () => {
     act(() => update(snapshot))
     fireEvent.click(canvas, { ...point, detail: 2 })
     expect(api.jump).toHaveBeenCalledOnce()
+  })
+
+  it('窗口缩小后屏外面板恢复默认停靠，不把导航与小地图堆到同一个角落', () => {
+    cleanup()
+    vi.stubGlobal('innerWidth', 1440)
+    localStorage.setItem('pot.atlas.hud.search', JSON.stringify({ left: 1458, top: 0 }))
+    localStorage.setItem('pot.atlas.hud.mini-br', JSON.stringify({ left: 2143, top: 0 }))
+    render(<AtlasHud />)
+    act(() => update(snapshot))
+    const offsets = (): string[] => Array.from(document.querySelectorAll<HTMLElement>('.ahud-panel'), (panel) => panel.style.left)
+    expect(offsets()).toEqual(['', ''])
+    vi.stubGlobal('innerWidth', 2560)
+    fireEvent(window, new Event('resize'))
+    expect(offsets()).toEqual(['1458px', '2143px'])
   })
 
   it('顶部拖动条支持键盘微调、独立记忆和双击复位，不触发跳转', () => {

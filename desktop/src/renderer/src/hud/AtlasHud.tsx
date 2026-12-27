@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { formatOriginCoord, type AtlasJumpRequest, type AtlasNavSnapshot, type AtlasSearchMatch } from '@shared/atlas-nav'
 import { DraggableHudPanel } from './DraggableHudPanel'
+import { listenHudMouse, traceHudInput } from './hud-mouse'
 import { AtlasMinimapCanvas } from '../components/AtlasMinimapCanvas'
 import { AtlasCastles, useCastleFilter } from '../components/AtlasCastles'
 import { t } from '../i18n'
@@ -163,6 +164,11 @@ export function AtlasHud(): JSX.Element {
   const copy = COPY[lang] ?? COPY.cn
 
   const [tab, setTab] = useState<Tab>(SHOT_MODE && tabs.includes(initial) ? initial : 'all')
+  const pickMap = useRef<((x: number, y: number) => void) | null>(null)
+  useEffect(() => {
+    if (!SHOT_MODE) return listenHudMouse((x, y) => pickMap.current?.(x, y))
+  }, [])
+  useEffect(() => traceHudInput('tab ' + tab), [tab])
   const [expanded, expand] = useState(tab !== 'all')
   const [priority, prioritize] = useState(false)
   const [limit, setLimit] = useState(36)
@@ -214,6 +220,7 @@ export function AtlasHud(): JSX.Element {
   }, [tab, priority, castleFilter.front])
   const onManualJump = (req: AtlasJumpRequest): void => {
     if (busy || !snap?.attached || !snap.atlasOpen) return
+    traceHudInput('grid ' + req.gridX + ',' + req.gridY)
     setSelection({ target: req, jumped: true })
     void window.pot?.atlasNav?.jump(req)
   }
@@ -285,6 +292,8 @@ export function AtlasHud(): JSX.Element {
     hideout: snap.hideouts.length, recruit: snap.recruits.length, castles: snap.castles?.marks.length ?? 0 }
   const metrics = t('atlasNav.metric.nodes', lang, { n: snap.nodes.length })
   const starKeys = new Set(snap.starredRecruits.map((m) => m.nodeKey))
+  // 小图突出指定兵种，展开地图时才随招募列表显示全部前哨。
+  const mapRecruits = tab === 'hideout' ? [] : tab === 'recruit' && fullscreenMap ? rows : snap.starredRecruits
   const mapPanel = (
     <DraggableHudPanel panel={fullscreenMap ? 'full' : `mini-${corner}`}
       className={fullscreenMap ? 'ahud-fs-card' : `ahud-minimap-dock corner-${corner}`} label={copy.drag}>
@@ -301,13 +310,13 @@ export function AtlasHud(): JSX.Element {
       </div>
       <AtlasMinimapCanvas nodes={snap.nodes} edges={snap.edges} clusters={snap.clusters}
         highValueHideouts={tab === 'recruit' ? [] : tab === 'hideout' ? rows : snap.highValueHideouts}
-        starredRecruits={tab === 'hideout' ? [] : tab === 'recruit' ? rows : snap.starredRecruits}
+        starredRecruits={mapRecruits}
         mapMatches={tab === 'all' ? snap.keywordMaps : []} castles={showingCastles ? castleFilter.rows : undefined}
         activeMatchKey={null} selectedPoint={pinnedTarget} origin={snap.origin} viewport={snap.viewport}
         showClusterLabels={fullscreenMap || snap.clusters.length <= 6}
         width={fullscreenMap ? Math.min(1040, size.w - 86) : miniW}
         height={fullscreenMap ? Math.min(640, size.h - 140) : miniH}
-        disabled={busy || !snap.attached} onSelect={onManualJump}/>
+        disabled={busy || !snap.attached} onSelect={onManualJump} pickRef={pickMap}/>
     </DraggableHudPanel>
   )
 

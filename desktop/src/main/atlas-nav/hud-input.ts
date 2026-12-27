@@ -4,7 +4,7 @@
  * author: wangjie
  */
 import type { BrowserWindow, Rectangle } from 'electron'
-import type { AtlasHudRegion } from '@shared/ipc'
+import type { AtlasHudClick, AtlasHudRegion } from '@shared/ipc'
 import type { AtlasJumpMode } from '@shared/atlas-nav'
 
 export function hudShape(regions: AtlasHudRegion[], { width, height }: Pick<Rectangle, 'width' | 'height'>, zoom: number): Rectangle[] {
@@ -24,9 +24,28 @@ export class AtlasHudInput {
   private regions: AtlasHudRegion[] = []
   private jumping: AtlasJumpMode | null = null
   private ignoring = true
+  private shownAt = 0
 
   constructor(private readonly win: BrowserWindow) {
     win.setIgnoreMouseEvents(true)
+  }
+
+  shown(): void {
+    this.shownAt = Date.now()
+    this.refresh()
+  }
+
+  toHudClick(raw: AtlasHudClick & { dpi: number }): AtlasHudClick | null {
+    if (this.ignoring || this.win.isDestroyed() || !this.win.isVisible() || !this.shownAt ||
+        raw.down < this.shownAt || raw.up < raw.down || Date.now() - raw.up > 400 ||
+        !Object.values(raw).every(Number.isFinite) || raw.dpi <= 0) return null
+    const scale = 96 / raw.dpi / this.win.webContents.getZoomFactor()
+    const { down, up } = raw
+    const x = raw.x * scale, y = raw.y * scale, endX = raw.endX * scale, endY = raw.endY * scale
+    const inside = this.regions.some(({ left, top, right, bottom }) =>
+      x >= left && x < right && y >= top && y < bottom &&
+      endX >= left && endX < right && endY >= top && endY < bottom)
+    return inside ? { down, up, x, y, endX, endY } : null
   }
 
   setRegions(regions: AtlasHudRegion[]): void {
@@ -46,14 +65,13 @@ export class AtlasHudInput {
     const rects = hudShape(this.regions, bounds, this.win.webContents.getZoomFactor())
     // 空形状在 Electron 中表示整窗，不允许尚未布局的透明窗口拦截游戏。
     if (reshape && rects.length) this.win.setShape(rects)
-    // 对应 jumper.rs 中的短拖和安全拖动范围。面板不遮挡时保留页签和停止按钮。
+    // 直跳不占用系统光标。仅在真实拖动路径与面板重叠时需要临时穿透。
     const { width: w, height: h } = bounds
-    const camera = this.jumping === 'camera-write'
     const cx = w / 2
-    const cy = h * (camera ? 0.56 : 0.5)
-    const dx = camera ? 10 : w * 0.28 + 3
-    const dy = camera ? 3 : h * 0.24 + 3
-    const ignore = !rects.length || (this.jumping !== null &&
+    const cy = h / 2
+    const dx = w * 0.28 + 3
+    const dy = h * 0.24 + 3
+    const ignore = !rects.length || (this.jumping === 'safe-drag' &&
       rects.some(({ x, y, width, height }) =>
         x <= cx + dx && x + width >= cx - dx && y <= cy + dy && y + height >= cy - dy
       ))

@@ -3,6 +3,8 @@
 
 mod json;
 #[cfg(windows)]
+mod hud_mouse;
+#[cfg(windows)]
 mod jumper;
 #[cfg(windows)]
 mod scanner;
@@ -132,6 +134,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
     let mut scanner = AtlasScanner::new();
     let mut last_status_sig = String::new();
     let mut hud = (0usize, 0u32);
+    let mut watch_hud = hud_mouse::watch();
     let mut tried_hud_restore = false;
 
     emit_line(r#"{"type":"ready","version":"1.0.0"}"#);
@@ -173,12 +176,14 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
                 scanner.reset();
                 proc_mem = ProcessMem::open(pid, allow_write);
                 if proc_mem.is_none() {
+                    watch_hud(0, hud);
                     emit_status(&mut last_status_sig, false, pid, false, false, false, None, "无法打开游戏进程（若游戏以管理员运行，请同样以管理员启动 Pot）");
                     thread::sleep(Duration::from_millis(1200));
                     continue;
                 }
             }
             (None, _) => {
+                watch_hud(0, hud);
                 if proc_mem.is_some() {
                     proc_mem = None;
                     scanner.reset();
@@ -193,6 +198,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         let (hwnd, rect) = match find_game_window(mem.pid) {
             Some(v) => v,
             None => {
+                watch_hud(0, hud);
                 emit_status(&mut last_status_sig, true, mem.pid, false, false, false, None, "未找到可见的游戏窗口");
                 thread::sleep(Duration::from_millis(800));
                 continue;
@@ -212,6 +218,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>) {
         }
 
         let frame = scanner.scan(mem, rect);
+        watch_hud(if frame.atlas_open { hwnd as usize } else { 0 }, hud);
         // 非激活窗口也可能被辅助工具显式置前。拖动时保留捕获，松开后只归还一次焦点。
         let hud_active = frame.atlas_open && win32::is_foreground_hud(hud);
         let pressed = hud_active && win32::is_left_mouse_down();

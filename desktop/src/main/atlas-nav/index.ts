@@ -10,6 +10,7 @@
  * author: wangjie
  */
 import { app, BrowserWindow, globalShortcut, ipcMain, net, screen } from 'electron'
+import { appendFile } from 'fs'
 import { join } from 'path'
 import { IPC, type AtlasHudRegion } from '@shared/ipc'
 import {
@@ -100,7 +101,19 @@ let jumpState: AtlasJumpState = 'idle'
 let jumpMessage: string | null = null
 let jumpMode: AtlasJumpMode | null = null
 
+// 仅本地诊断使用，最多记录启动后 15 分钟内的浮窗交互，不记录其他窗口输入。
+const traceUntil = process.env.POT_HUD_TRACE === '1' ? Date.now() + 900_000 : 0
+function traceHud(event: string): void {
+  if (Date.now() >= traceUntil) return
+  appendFile(join(app.getPath('temp'), `pot-atlas-mouse-${process.pid}.log`),
+    `${Date.now()} game=${gameFocused} hud=${hudFocused} ${event}\n`, () => {})
+}
+
 function setJumpState(state: AtlasJumpState, message: string, mode = jumpMode): void {
+  if (Date.now() < traceUntil && gameFocused && hudWin?.isVisible()) {
+    const { x, y } = screen.getCursorScreenPoint()
+    traceHud(`jump ${state} cursor=${x},${y}${state === 'arrived' || state === 'error' ? ' ' + message : ''}`)
+  }
   jumpState = state
   jumpMessage = message
   const moving = state === 'flying' || state === 'centering'
@@ -340,6 +353,12 @@ function flushGraphIfDirty(): void {
 function ensureProbeClient(): AtlasProbeClient {
   if (!probe) {
     probe = new AtlasProbeClient({
+      onHudClick(raw) {
+        if (!hudEnabled || !attached || !visibility.open || !gameFocused || !hudInput || !hudWin) return
+        const click = hudInput.toHudClick(raw)
+        traceHud(`win32 down=${raw.down} up=${raw.up} dpi=${raw.dpi} panel=${!!click}`)
+        if (click) hudWin.webContents.send(IPC.atlasNavHudClick, click)
+      },
       onStatus(ev) {
         const wasFocused = gameFocused
         attached = ev.attached
@@ -479,15 +498,22 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     })
   } else {
     const input = new AtlasHudInput(win)
+    if (traceUntil) {
+      win.webContents.on('console-message', (_e, _level, msg) => {
+        if (msg.startsWith('[atlas-input] ')) traceHud(msg.slice(14, 175))
+      })
+    }
     hudInput = input
     input.setJump(jumpMode)
     const refresh = (): void => input.refresh()
     win.on('show', () => {
       probe?.setHudHandle(win.getNativeWindowHandle())
-      refresh()
+      input.shown()
+      traceHud('show')
     })
     const clearHandle = (): void => {
       if (hudInput !== input) return
+      traceHud('hide')
       hudFocused = false
       probe?.setHudHandle(null)
     }
@@ -542,7 +568,7 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
   })
 
   const shotLang = process.env['POT_SHOT_LANG'] || lang
-  const query = `?mode=atlas-hud&lang=${shotLang}${shotPath ? '&shot=1' + (process.env['POT_SHOT_ARGS'] ?? '') : ''}`
+  const query = `?mode=atlas-hud&lang=${shotLang}${shotPath ? '&shot=1' + (process.env['POT_SHOT_ARGS'] ?? '') : ''}${traceUntil ? '&inputTrace=' + traceUntil : ''}`
   if (process.env['ELECTRON_RENDERER_URL']) {
     void win.loadURL(process.env['ELECTRON_RENDERER_URL'] + query)
   } else {

@@ -5,7 +5,7 @@
  *   - 按实际显示比例反算单击位置，标记附近吸附到节点，空白处以网格定位。
  * author: wangjie
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import type { CastleMark } from '@shared/atlas-castles'
 import {
   formatOriginCoord,
@@ -147,6 +147,7 @@ export interface AtlasMinimapCanvasProps {
   showClusterLabels?: boolean
   disabled?: boolean
   onSelect?(req: AtlasJumpRequest): void
+  pickRef?: MutableRefObject<((x: number, y: number) => void) | null>
   className?: string
 }
 
@@ -167,12 +168,16 @@ export function AtlasMinimapCanvas({
   showClusterLabels = true,
   disabled = false,
   onSelect,
+  pickRef,
   className
 }: AtlasMinimapCanvasProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const press = useRef<{ x: number; y: number; cancelled: boolean } | null>(null)
   const lastClick = useRef<string | null>(null)
   const enabled = !disabled && nodes.length > 0 && !!onSelect
+  // 密集时把蓝点的合计面积控制在画布的 2% 左右，保留最小可见半径。
+  const recruitRadius = Math.max(1.8, Math.min(width > 500 ? 4.8 : 3.4,
+    Math.sqrt(width * height * 0.02 / (Math.PI * Math.max(1, starredRecruits.length)))))
   const staticCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const staticSigRef = useRef<string>('')
   const [hoverInfo, setHoverInfo] = useState<{ x: number; y: number; text: string } | null>(null)
@@ -418,7 +423,7 @@ export function AtlasMinimapCanvas({
         ctx.fillStyle = '#38bdf8'
         ctx.strokeStyle = '#0c4a6e'
         ctx.lineWidth = 1.2
-        ctx.arc(p.x, p.y, big ? 4.8 : 3.4, 0, Math.PI * 2)
+        ctx.arc(p.x, p.y, recruitRadius, 0, Math.PI * 2)
         ctx.fill()
         ctx.stroke()
         ctx.restore()
@@ -501,7 +506,7 @@ export function AtlasMinimapCanvas({
       ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y)
       ctx.restore()
     }
-  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, mapMatches, castles, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
+  }, [staticSig, nodes, edges, clusters, highValueHideouts, starredRecruits, recruitRadius, mapMatches, castles, activeMatchKey, selectedPoint, viewport, width, height, showClusterLabels, fit, nodeMap])
 
   const hitTest = (clientX: number, clientY: number): { target: AtlasJumpRequest; tip: string } | null => {
     const canvas = canvasRef.current
@@ -533,7 +538,8 @@ export function AtlasMinimapCanvas({
     for (const m of matchByKey.values()) {
       const p = toCanvas(m.worldX, m.worldY)
       const d = Math.hypot(p.x - cx, p.y - cy)
-      const radius = m.beamTier === 't0' ? (big ? 10 : 7) : (big ? 5 : 4)
+      const radius = m.beamTier === 't0' ? (big ? 10 : 7)
+        : m.beamTier === 'recruit' ? Math.max(3, recruitRadius + 0.6) : (big ? 5 : 4)
       if (d <= radius && (!bestMatch || d < bestMatch.d)) bestMatch = { m, d }
     }
     if (homeDistance <= (big ? 5 : 4) && (!bestMatch || homeDistance < bestMatch.d)) {
@@ -600,6 +606,16 @@ export function AtlasMinimapCanvas({
       tip: coord
     }
   }
+
+  useLayoutEffect(() => {
+    if (!pickRef) return
+    pickRef.current = (x, y) => {
+      if (!enabled) return
+      const hit = hitTest(x, y)
+      if (hit) onSelect(hit.target)
+    }
+    return () => { pickRef.current = null }
+  })
 
   return (
     <div className={`an-map-wrap${className ? ` ${className}` : ''}`} style={{ width, height }}>

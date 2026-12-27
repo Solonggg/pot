@@ -5,7 +5,7 @@
 //!        平滑插值写入 `CameraPosX = gx * 500.0`、`CameraPosY = gy * 500.0`、`CameraPosZ = 0.0` 并置 `CameraDirty(+0x448) = 0`；
 //!      - 抵达后在游戏视口安全中区发送零点击的滚轮往返微扰（±1 格，复原原始缩放），触发 PoE2 原生
 //!        `SetZoom (0x140D5DB20) -> PanMap (0x140D5DE90) -> UpdateCam (0x140D12A10) -> StreamAroundCam (0x140D2DFF0)`，
-//!        立刻向服务端请求流式加载目标孤岛地形与图钉，随后再次精准锁定 `(dest_x, dest_y)` 并复原鼠标指针位置。
+//!        立刻向服务端请求流式加载目标孤岛地形与图钉，随后再次精准锁定 `(dest_x, dest_y)`。全程不移动鼠标。
 //!   2. `safe-drag`（纯只读闭环拖拽）：
 //!      - 启动前先等待物理左键释放（避免 HUD 点击松手事件渗入游戏），切换前台焦点后稳定 60ms；
 //!      - 全程通过纯只读 3D 相机坐标 `read_camera_grid` 实时闭环追踪镜头精确位置，横跨无节点黑色空洞零漂移；
@@ -24,7 +24,7 @@ use crate::scanner::{
 };
 use crate::win32::{
     drag_stroke, focus_window, get_cursor_pos, is_escape_down, is_right_mouse_down,
-    is_window_foreground, move_cursor_abs, send_mouse_wheel, wait_left_mouse_up, ClientRectScreen,
+    is_window_foreground, move_cursor_abs, send_map_wheel, wait_left_mouse_up, ClientRectScreen,
     Hwnd, ProcessMem,
 };
 
@@ -157,6 +157,7 @@ where
     }
 
     execute_safe_drag(
+        hwnd,
         req,
         mem,
         rect,
@@ -208,7 +209,6 @@ where
         return JumpOutcome::Error;
     };
     let start_z = mem.read_f32(addrs.z_addr).unwrap_or(0.0);
-    let saved_cursor = get_cursor_pos();
 
     let write_cam = |x: f32, y: f32| -> bool {
         if !mem.write_f32_pair(addrs.pos_addr, x, y) {
@@ -259,57 +259,24 @@ where
 
     let safe_x = rect.x + rect.w / 2;
     let safe_y = rect.y + ((rect.h as f32) * 0.56).round() as i32;
-    let mut stream_triggered = false;
 
-    // 方案 A（首选）：零点击滚轮 ±1 格微扰 → 必经 SetZoom(0x140D5DB20) -> PanMap(0x140D5DE90, r8b=1) -> UpdateCam -> StreamAroundCam(0x140D2DFF0)
-    let z0 = mem.read_f32(addrs.zoom_addr);
-    let first_delta: i32 = if z0.map(|z| z > 1.35).unwrap_or(false) {
-        -120
-    } else {
-        120
-    };
-    send_mouse_wheel(safe_x, safe_y, first_delta);
-    thread::sleep(Duration::from_millis(48));
-    let _ = write_cam(dest_x, dest_y);
-    let z1 = mem.read_f32(addrs.zoom_addr);
-    let first_changed = match (z0, z1) {
-        (Some(a), Some(b)) => (a - b).abs() > 1e-4,
-        _ => false,
-    };
-    if first_changed {
-        stream_triggered = true;
-        // 立刻还原玩家原始缩放，并第二次触发 StreamAroundCam，同时复写精确目标坐标消除光标锚点偏移
-        send_mouse_wheel(safe_x, safe_y, -first_delta);
-        thread::sleep(Duration::from_millis(48));
-        let _ = write_cam(dest_x, dest_y);
-    } else {
-        // 若首次方向已贴近缩放边界，尝试反方向 1 格并复原
-        send_mouse_wheel(safe_x, safe_y, -first_delta);
-        thread::sleep(Duration::from_millis(48));
-        let _ = write_cam(dest_x, dest_y);
-        let z2 = mem.read_f32(addrs.zoom_addr);
-        if match (z0, z2) {
-            (Some(a), Some(b)) => (a - b).abs() > 1e-4,
-            _ => false,
-        } {
-            stream_triggered = true;
-            send_mouse_wheel(safe_x, safe_y, first_delta);
+    // 只发送定向滚轮消息，镜头位置和用户的真实鼠标位置彼此独立。
+    // 缩放已到边界时换一个方向，不能响应滚轮时也不在屏幕中央模拟点击。
+    if let Some(before) = mem.read_f32(addrs.zoom_addr) {
+        let delta = if before > 1.35 { -120 } else { 120 };
+        for direction in [delta, -delta] {
+            if !send_map_wheel(hwnd, safe_x, safe_y, direction) {
+                break;
+            }
             thread::sleep(Duration::from_millis(48));
             let _ = write_cam(dest_x, dest_y);
-        }
-    }
-
-    // 方案 B（兜底）：若滚轮未改缩放（例如自定义滚轮键位），用 12px 居中轻拖触发 PanMap -> StreamAroundCam 再精准复位
-    if !stream_triggered {
-        let before = mem.read_f32_pair(addrs.pos_addr);
-        if drag_stroke(safe_x - 6, safe_y, safe_x + 6, safe_y, 10) {
-            let after = mem.read_f32_pair(addrs.pos_addr);
-            if let (Some((bx, by)), Some((ax, ay))) = (before, after) {
-                if (ax - bx).hypot(ay - by) > 2.0 {
-                    stream_triggered = true;
-                }
+            let Some(after) = mem.read_f32(addrs.zoom_addr) else { break };
+            if (before - after).abs() > 1e-4 {
+                let _ = send_map_wheel(hwnd, safe_x, safe_y, -direction);
+                thread::sleep(Duration::from_millis(48));
+                let _ = write_cam(dest_x, dest_y);
+                break;
             }
-            let _ = write_cam(dest_x, dest_y);
         }
     }
 
@@ -339,21 +306,10 @@ where
         }
     }
 
-    // 复原用户鼠标指针，方便继续在浮窗列表中连续点击下一条
-    if let Some((ox, oy)) = saved_cursor {
-        move_cursor_abs(ox, oy);
-    }
-
     if let Some((final_gx, final_gy)) = scanner.read_camera_grid(mem) {
         if (final_gx - target_gx).hypot(final_gy - target_gy) <= 1.2 {
-            if stream_triggered {
-                emit("arrived", "已精准定位到目标坐标");
-            } else {
-                emit(
-                    "arrived",
-                    "镜头已移至目标坐标（手柄模式下轻推右摇杆即可加载地形）",
-                );
-            }
+            // 缩放值没有改变也可能已经载入地形，不能据此推断输入设备。
+            emit("arrived", "镜头已移至目标坐标");
             return JumpOutcome::Arrived;
         }
     }
@@ -363,6 +319,7 @@ where
 
 #[allow(clippy::too_many_arguments)]
 fn execute_safe_drag<F>(
+    hwnd: Hwnd,
     req: &JumpRequest,
     mem: &ProcessMem,
     rect: ClientRectScreen,
@@ -392,8 +349,11 @@ where
     let mut zero_move_streak = 0u32;
     let mut void_steps = 0u32;
 
+    // 拖动模式需要使用真实指针。结束、取消、异常共用退出路径，
+    // 只在指针仍停在最后一次自动拖动的终点时还原，避免抢回用户移动的鼠标。
+    let mut cursor = DragCursor { hwnd, origin: get_cursor_pos(), end: None };
     for _step in 0..120 {
-        if abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
+        if !is_window_foreground(hwnd) || abort.load(Ordering::Relaxed) || is_escape_down() || is_right_mouse_down() {
             emit("aborted", "已停止跳转");
             return JumpOutcome::Aborted;
         }
@@ -479,7 +439,7 @@ where
                     return JumpOutcome::Arrived;
                 }
                 emit("centering", "目标已进入视野，正在居中镜头…");
-                let Some((moved_x, moved_y)) = drag_by_screen_delta(rect, err_x * 0.85, err_y * 0.85) else {
+                let Some((moved_x, moved_y)) = drag_by_screen_delta(&mut cursor, rect, err_x * 0.85, err_y * 0.85) else {
                     emit("aborted", "检测到手动操作，已停止跳转");
                     return JumpOutcome::Aborted;
                 };
@@ -553,7 +513,7 @@ where
             emit("flying", "正在移动镜头前往目标坐标…");
         }
 
-        let Some((moved_x, moved_y)) = drag_by_screen_delta(rect, want_dx, want_dy) else {
+        let Some((moved_x, moved_y)) = drag_by_screen_delta(&mut cursor, rect, want_dx, want_dy) else {
             emit("aborted", "检测到手动操作，已停止跳转");
             return JumpOutcome::Aborted;
         };
@@ -602,9 +562,35 @@ where
     JumpOutcome::Aborted
 }
 
+struct DragCursor {
+    hwnd: Hwnd,
+    origin: Option<(i32, i32)>,
+    end: Option<(i32, i32)>,
+}
+
+fn at_drag_end(end: (i32, i32), current: (i32, i32)) -> bool {
+    end.0.abs_diff(current.0) <= 1 && end.1.abs_diff(current.1) <= 1
+}
+
+impl Drop for DragCursor {
+    fn drop(&mut self) {
+        if let (Some((x, y)), Some(end), Some(pos)) = (self.origin, self.end, get_cursor_pos()) {
+            if is_window_foreground(self.hwnd) && !crate::win32::is_left_mouse_down() && at_drag_end(end, pos) {
+                move_cursor_abs(x, y);
+            }
+        }
+    }
+}
+
+#[test]
+fn leave_user_moves_alone_after_drag() {
+    assert!(at_drag_end((210, 309), (211, 308)));
+    assert!(!at_drag_end((210, 309), (225, 309)));
+}
+
 /// 在游戏中央安全区执行单次限幅拖拽（避开顶部搜索栏、右侧小地图与底部快捷栏）。
 /// 返回实际执行的屏幕像素位移 (dx, dy)；若被用户中断则返回 None。
-fn drag_by_screen_delta(rect: ClientRectScreen, want_dx: f32, want_dy: f32) -> Option<(f32, f32)> {
+fn drag_by_screen_delta(cursor: &mut DragCursor, rect: ClientRectScreen, want_dx: f32, want_dy: f32) -> Option<(f32, f32)> {
     let max_x = (rect.w as f32) * 0.56;
     let max_y = (rect.h as f32) * 0.48;
     let scale = (max_x / want_dx.abs().max(1.0))
@@ -622,7 +608,12 @@ fn drag_by_screen_delta(rect: ClientRectScreen, want_dx: f32, want_dy: f32) -> O
     let x1 = cx + (dx * 0.5).round() as i32;
     let y1 = cy + (dy * 0.5).round() as i32;
     let steps = ((dx.hypot(dy) / 70.0).ceil() as usize).clamp(10, 18);
+    if !is_window_foreground(cursor.hwnd) || cursor.end.is_some_and(|end|
+        !get_cursor_pos().is_some_and(|p| at_drag_end(end, p))) {
+        return None;
+    }
     if drag_stroke(x0, y0, x1, y1, steps) {
+        cursor.end = Some((x1, y1));
         Some((dx, dy))
     } else {
         None

@@ -7,6 +7,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'child_process'
 import { app } from 'electron'
 import { existsSync } from 'fs'
 import { join } from 'path'
+import type { AtlasHudClick } from '@shared/ipc'
 import {
   classifyNodeKind,
   gridKey,
@@ -47,6 +48,7 @@ export interface ProbeJumpEvent {
 }
 
 export interface AtlasProbeCallbacks {
+  onHudClick(ev: AtlasHudClick & { dpi: number }): void
   onStatus(ev: ProbeStatusEvent): void
   onFrame(ev: ProbeFrameEvent): void
   onJump(ev: ProbeJumpEvent): void
@@ -211,6 +213,15 @@ export class AtlasProbeClient {
       return
     }
     const type = obj.type
+    if (type === 'hudClick') {
+      if (this.hudHandle !== '0' && obj.handle === this.hudHandle) {
+        this.cb.onHudClick({
+          down: Number(obj.down), up: Number(obj.up), dpi: Number(obj.dpi),
+          x: Number(obj.x), y: Number(obj.y), endX: Number(obj.endX), endY: Number(obj.endY)
+        })
+      }
+      return
+    }
     if (type === 'status') {
       this.cb.onStatus({
         attached: !!obj.attached,
