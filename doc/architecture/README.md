@@ -42,7 +42,11 @@ IPC 通道与 renderer 可见 API 的唯一类型来源是 `desktop/src/shared/i
 
 ## 通货交换页签图标
 
-`desktop/src/main/qol/cx-tab-icons.ts` 按 `CurrencyExchange` 一级分类匹配 [poe.ninja 征服者经济侧栏](https://poe.ninja/zh-tw/poe2/economy/conquerorsofwraeclast/unique-weapons) 的代表物品。按图片路径查客户端 `ItemVisualIdentity` 的外观 ID，写入分类名的原生 `<<itemvisual:…>>` 前缀。重复应用会替换旧前缀。15 个一级分类中有 14 个对应侧栏，神庙保留策匠石，维里西姆属于探险子分类。
+`desktop/src/main/qol/cx-tab-icons.ts` 为通货交换的 15 个一级分类写入原生 `<<itemvisual:…>>` 图标。默认参考 [poe.ninja 征服者经济侧栏](https://poe.ninja/zh-tw/poe2/economy/conquerorsofwraeclast/unique-weapons)，深渊用光明预兆、碎片用褪色危机碎片、宝石用莱基亚塔的流动，神庙保留策匠石。物品外观按客户端 `BaseItemTypes` 关联的 `ItemVisualIdentity.Id` 核对。未切割的宝石有独立图标，维里西姆属于探险子分类。
+
+应用补丁时，主进程只读游戏文档目录下 `poe2_production_Config.ini` 的 `user_input_mode`。手柄模式在分类名中分别设置图标和文字大小，键鼠模式或配置不可读时沿用普通图标前缀。数量由游戏追加，分组标题与页签共用分类名。切换输入模式后需退出游戏并重新应用，旧格式会被替换。验证见 `desktop/test/main/qol/cx-tab-icons.test.ts`。
+
+繁中手柄实测中，图标用 `<size:24>`，分类名用 `<size:35>`，长分类名与计数仍可单行显示。计数的字号小于分类名。调整时需同时核对「阿茲里的神廟」「未切割的寶石」和三位数计数的「符文」，避免修改全局字体影响其他界面。
 
 ## 异界导航与光柱
 

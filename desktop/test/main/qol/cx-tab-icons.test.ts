@@ -8,7 +8,8 @@ import {
   CX_TAB_ICONS,
   cxCategoriesPath,
   iconToken,
-  injectCxTabIcons
+  injectCxTabIcons,
+  usesGamepad
 } from '@main/qol/cx-tab-icons'
 import { buildQolPlan, type QolPlanIO } from '@main/qol/plan'
 import { parseDat, readCellString } from '@main/l10n/datc64'
@@ -49,6 +50,15 @@ const TW = buildTable([
   ['Conquerors', '征服者']
 ])
 
+describe('通货交换输入模式', () => {
+  it('识别游戏配置中的手柄模式，忽略注释、键鼠记录和缺省值', () => {
+    expect(usesGamepad('\uFEFF[GENERAL]\r\nuser_input_mode=gamepad\r\nlast_selected_KBM_input_mode=mouse_and_keyboard')).toBe(true)
+    expect(usesGamepad('user_input_mode = mouse_and_keyboard\r\n;user_input_mode=gamepad')).toBe(false)
+    expect(usesGamepad('auto_input_method_switching=true\nlast_user_input_mode=gamepad')).toBe(false)
+    expect(usesGamepad('')).toBe(false)
+  })
+})
+
 describe('injectCxTabIcons', () => {
   it('按分类 Id 给繁中名加图标前缀，其余行不变', () => {
     const out = injectCxTabIcons(EN, TW, { Currency: 'CurrencyAddModToRare', Essences: 'CurrencyEssenceLife' })
@@ -82,6 +92,31 @@ describe('injectCxTabIcons', () => {
     expect(nameAt(out, 3)).toBe(nameAt(old, 3))
     expect(nameAt(out, 4)).toBe(nameAt(old, 4))
     expect(injectCxTabIcons(old, out)).toBeNull()
+  })
+
+  it('替换深渊、碎片和宝石的旧图标，保留未切割的宝石', () => {
+    const old = buildTable([
+      ['Abyss', '<<itemvisual:AbyssEyeSocketableTecrod_T_T>>深淵'],
+      ['Fragments', '<<itemvisual:BreachFragment>>碎片'],
+      ['Gems', '<<itemvisual:SupportGemWildshardsLineage>>寶石'],
+      ['UncutGems', '<<itemvisual:UncutSupportGem>>未切割的寶石']
+    ])
+    const out = injectCxTabIcons(old, old)!
+    expect(nameAt(out, 0)).toBe('<<itemvisual:OmenOnAnnulRemoveAbyssMod_>>深淵')
+    expect(nameAt(out, 1)).toBe('<<itemvisual:PinnacleKey2>>碎片')
+    expect(nameAt(out, 2)).toBe('<<itemvisual:SupportGemRakiataLineage>>寶石')
+    expect(nameAt(out, 3)).toBe(nameAt(old, 3))
+    expect(injectCxTabIcons(old, out)).toBeNull()
+  })
+
+  it('手柄分类独立设定图标和字号，重复应用、切回键鼠均保留正文和子分类', () => {
+    const keyboard = injectCxTabIcons(EN, TW)!
+    const pad = injectCxTabIcons(EN, keyboard, undefined, null, true)!
+    expect(nameAt(pad, 0)).toBe('<size:24>{<<itemvisual:CurrencyModValues>>}<size:35>{通貨}')
+    expect(nameAt(pad, 1)).toBe('品質通貨')
+    expect(injectCxTabIcons(EN, pad, undefined, null, true)).toBeNull()
+    const restored = injectCxTabIcons(EN, pad)!
+    for (let i = 0; i < 4; i++) expect(nameAt(restored, i)).toBe(nameAt(keyboard, i))
   })
 
   it('英文客户端直接改基准表', () => {
@@ -147,6 +182,16 @@ describe('buildQolPlan 通货交换页签图标', () => {
     )
     expect(plan.replacements.map((r) => r.path)).toEqual([TW_PATH])
     expect(nameAt(store.get(plan.replacements[0].srcFile)!, 0)).toBe('<<itemvisual:CurrencyModValues>>通貨')
+  })
+
+  it('手柄方案只改客户端分类表，不改全局字体', async () => {
+    const { io: fake, store } = io()
+    const plan = await buildQolPlan(
+      { minimapReveal: false, atlasReveal: false, viewDistance: 1, cxTabIcons: true, cxGamepad: true },
+      fake
+    )
+    expect(plan.replacements.map((r) => r.path)).toEqual([TW_PATH])
+    expect(nameAt(store.get(plan.replacements[0].srcFile)!, 0)).toBe('<size:24>{<<itemvisual:CurrencyModValues>>}<size:35>{通貨}')
   })
 
   it('游戏文件缺失时报错', async () => {

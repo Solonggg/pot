@@ -64,6 +64,17 @@ import { buildFxPlan } from '../fx/plan'
 import { loadFxDimsCache, scanFxDims } from '../fx/dims'
 import type { FxCategory } from '../fx/categories'
 import { buildQolPlan, type QolPlanIO } from '../qol/plan'
+import { usesGamepad } from '../qol/cx-tab-icons'
+
+/** 游戏关闭后读取上次保存的输入模式。配置缺失或不可读时保留原键鼠排版。 */
+function readCxGamepadMode(): boolean {
+  try {
+    const ini = join(app.getPath('documents'), 'My Games', 'Path of Exile 2', 'poe2_production_Config.ini')
+    return usesGamepad(readFileSync(ini, 'utf8'))
+  } catch {
+    return false
+  }
+}
 
 // game.db 读取结果模块级缓存 + 在途单飞去重（避免并发/重复开库）
 let fxSkillsCache: FxSkillEntry[] | null = null
@@ -569,6 +580,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
           atlasReveal: !!toggles.atlasReveal,
           viewDistance: toggles.viewDistance ?? 1,
           cxTabIcons: !!toggles.cxTabIcons,
+          cxGamepad: !!toggles.cxTabIcons && readCxGamepadMode(),
           campaignRewards: !!toggles.campaignRewards,
           minimapIconsBoost: !!toggles.minimapIconsBoost,
           fontReplace: toggles.fontReplace,

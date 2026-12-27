@@ -23,7 +23,7 @@ export function cxCategoriesPath(clientLang: string): string {
 
 /**
  * 一级分类 Id → 物品外观 Id（ItemVisualIdentity.Id，须逐字一致含末尾下划线）。
- * 按 poe.ninja 征服者经济侧栏的图片路径核对 ItemVisualIdentity 偏移 8 的 DDS 路径。
+ * 默认参考 poe.ninja 征服者经济侧栏，深渊、碎片、宝石按指定物品的 BaseItemTypes 关联外观。
  * 同一玩法取对应子类图标，维里西姆归入探险。神庙没有对应侧栏项，保留策匠石。
  */
 export const CX_TAB_ICONS: Readonly<Record<string, string>> = {
@@ -31,16 +31,16 @@ export const CX_TAB_ICONS: Readonly<Record<string, string>> = {
   Essences: 'CurrencyGreaterEssenceAttribute',
   Delirium: 'CurrencyDistilledParanoia',
   Breach: 'CurrencyJewelleryQualityMana',
-  Abyss: 'AbyssEyeSocketableTecrod_T_T',
+  Abyss: 'OmenOnAnnulRemoveAbyssMod_', // 光明预兆
   Incursion: 'CurrencyIncursionDoubleCorrupt',
-  Fragments: 'BreachFragment',
+  Fragments: 'PinnacleKey2', // 褪色危机碎片
   Runes: 'RuneLightning_',
   Ritual: 'CurrencyOmenOnVaalRemoveDoNothingOutcome_',
   SoulCore: 'SoulCoreMaxMana',
   Idol: 'TalismanSpecial7',
   UncutGems: 'UncutSupportGem',
   Expedition: 'CurrencyRefreshBarter',
-  Gems: 'SupportGemWildshardsLineage',
+  Gems: 'SupportGemRakiataLineage', // 莱基亚塔的流动
   Conquerors: 'ConquerorsReforgeWeaponLow'
 }
 
@@ -50,6 +50,20 @@ const COL_NAME: StringColumn = { name: 'Name', offset: 8, localized: true }
 /** 图标占位符。 */
 export function iconToken(visualId: string): string {
   return `<<itemvisual:${visualId}>>`
+}
+
+/** 只认游戏保存的输入模式，自动检测开关、上次键鼠模式和 Pot 做装快捷键均不代表当前布局。 */
+export function usesGamepad(config: string): boolean {
+  return /^\s*user_input_mode\s*=\s*gamepad\s*$/im.test(config)
+}
+
+/** 手柄的分类栏另有数量后缀。分别约束行内图和正文，数量仍由游戏追加。 */
+function tabName(name: string, visual: string, gamepad: boolean): string {
+  // 仅解开 Pot 写入的完整格式，避免误删原文中独立的字号或颜色标记。
+  const sized = /^<size:24>\{<<itemvisual:[^<>]+>>\}<size:35>\{(.*)\}$/s.exec(name)
+  const label = (sized?.[1] ?? name).replace(/^(?:<<itemvisual:[^<>]+>>)+/, '')
+  const icon = iconToken(visual)
+  return gamepad ? `<size:24>{${icon}}<size:35>{${label}}` : icon + label
 }
 
 /**
@@ -62,7 +76,8 @@ export function injectCxTabIcons(
   enBuf: Buffer,
   locBuf: Buffer,
   icons: Readonly<Record<string, string>> = CX_TAB_ICONS,
-  schema?: DatSchemaFile | null
+  schema?: DatSchemaFile | null,
+  gamepad = false
 ): Buffer | null {
   const colId: StringColumn = { name: 'Id', offset: schemaColOffset('CurrencyExchangeCategories', 'Id', COL_ID.offset, schema) }
   const colName: StringColumn = {
@@ -84,8 +99,7 @@ export function injectCxTabIcons(
     const visual = icons[readCellString(en, row, colId)]
     if (!visual) continue
     const name = readCellString(loc, row, colName)
-    // 已应用旧版时替换旧图标，同时修复重复前缀。保留正文及其它富文本。
-    const newValue = iconToken(visual) + name.replace(/^(?:<<itemvisual:[^<>]+>>)+/, '')
+    const newValue = tabName(name, visual, gamepad)
     if (newValue !== name) edits.push({ row, col: colName, newValue })
   }
   return edits.length ? rewriteCells(loc, edits) : null

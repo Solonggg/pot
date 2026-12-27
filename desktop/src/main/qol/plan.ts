@@ -89,6 +89,8 @@ export interface QolPlanInput {
   viewDistance: ViewDistance
   /** 通货交换页签图标（改客户端语言的 currencyexchangecategories 名称列）。缺省视为关。 */
   cxTabIcons?: boolean
+  /** 写入时游戏使用手柄布局，仅作用于通货交换一级分类。 */
+  cxGamepad?: boolean
   /** 战役世界地图永久奖励标记（改客户端语言的 worldareas + mappins）。缺省视为关。 */
   campaignRewards?: boolean
   /** 图内小地图关键导航图标强化（改 minimapicons.datc64）。缺省视为关。 */
@@ -222,7 +224,8 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
       enBuf,
       locPath === CX_CATEGORIES_EN ? enBuf : io.readFile(locDisk),
       undefined,
-      input.datSchema
+      input.datSchema,
+      input.cxGamepad
     )
     if (after) reps.push({ path: locPath, srcFile: io.writeTemp('currencyexchangecategories.datc64', after) })
   }
