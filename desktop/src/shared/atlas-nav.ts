@@ -200,6 +200,8 @@ export interface AtlasNodeRecord {
   kind: AtlasNodeKind
   /** ConquerorsAtlasRecruits 行索引（0..111） */
   recruitRow?: number | null
+  /** 前哨首次收录时间，重复探明不改写。旧缓存未记录时留空。 */
+  recruitAddedAt?: number
   /** 表指针直读到的兵种内部 Id（如 Vampire/ExecratusSpear），跨补丁兜底 */
   recruitTroopId?: string | null
   /** 由实时 ID 或招募表行号解析出的兵种。两个来源分开，换兵时不沿用旧名字。 */
@@ -456,6 +458,9 @@ export function mergeAtlasGraph(
       hideoutRewardName: n.hideoutRewardName ?? (prev && prev.areaId === n.areaId ? prev.hideoutRewardName : null),
       hideoutScarce: n.hideoutScarce ?? (prev && prev.areaId === n.areaId ? prev.hideoutScarce : false),
       lastSeenAt: now
+    }
+    if (n.kind === 'recruit') {
+      merged.recruitAddedAt = prev?.kind === 'recruit' ? prev.recruitAddedAt : now
     }
     if (samePost && prev.name === merged.name && prev.recruitRow === merged.recruitRow &&
       prev.recruitTroopId === merged.recruitTroopId && prev.hideoutRewardId === merged.hideoutRewardId &&

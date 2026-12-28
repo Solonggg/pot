@@ -168,6 +168,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
     let mut last_viewport = String::new();
     let mut sampled_at = std::time::Instant::now();
     let mut last_view = None;
+    let mut last_castles = None;
 
     emit_line(r#"{"type":"ready","version":"1.0.0"}"#);
 
@@ -176,7 +177,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
         while let Ok(cmd) = rx.try_recv() {
             match cmd {
                 ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
-                ProbeCmd::RefreshMap => previous = None,
+                ProbeCmd::RefreshMap => { previous = None; last_castles = None; }
                 ProbeCmd::Hud { handle, pid } => hud = (handle, pid),
                 ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
                     poll_ms = p;
@@ -204,6 +205,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
             (Some(pid), _) => {
                 scanner.reset();
                 previous = None;
+                last_castles = None;
                 proc_mem = ProcessMem::open(pid, allow_write);
                 if proc_mem.is_none() {
                     watch_hud(0, hud);
@@ -285,6 +287,15 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
 
         if frame.atlas_open {
             if !reuse {
+                // 阵营变动可发生在同一张图上，单独发事件，不触发整图序列化。
+                let castles = scanner.castle_header(mem);
+                if let Some((faction, total)) = castles.filter(|_| castles != last_castles) {
+                    emit_line(&format!(
+                        r#"{{"type":"castles","pid":{},"faction":"{}","total":{}}}"#,
+                        mem.pid, faction, total
+                    ));
+                }
+                last_castles = castles;
                 let changed = previous.as_ref().is_none_or(|prev| !same_map(prev, &frame));
                 emit_frame(&frame, [rect.x, rect.y, rect.w, rect.h], changed, &mut last_viewport);
             }
@@ -292,7 +303,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
             if let Ok(cmd) = rx.recv_timeout(Duration::from_millis(poll_ms)) {
                 match cmd {
                     ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
-                    ProbeCmd::RefreshMap => previous = None,
+                    ProbeCmd::RefreshMap => { previous = None; last_castles = None; }
                     ProbeCmd::Hud { handle, pid } => hud = (handle, pid),
                     ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
                         poll_ms = p;
@@ -321,10 +332,11 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
             }
         } else {
             previous = None;
+            last_castles = None;
             let _ = rx.recv_timeout(Duration::from_millis(poll_ms.max(450))).map(|cmd| {
                 match cmd {
                     ProbeCmd::Ping => emit_line(r#"{"type":"pong","version":"1.0.0"}"#),
-                    ProbeCmd::RefreshMap => previous = None,
+                    ProbeCmd::RefreshMap => { previous = None; last_castles = None; }
                     ProbeCmd::Hud { handle, pid } => hud = (handle, pid),
                     ProbeCmd::Config { poll_ms: p, allow_write: aw } => {
                         poll_ms = p;

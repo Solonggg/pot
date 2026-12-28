@@ -270,9 +270,9 @@ describe('异界悬浮层', () => {
   it('可筛选和跳转全部城堡，地图点击也保留编号', () => {
     const target = { nodeKey: mark.key, gridX: mark.gridX, gridY: mark.gridY, worldX: mark.worldX, worldY: mark.worldY, label: '城堡#33' }
     const marks = Array.from({ length: 34 }, (_, index) => ({
-      index, frontline: index === 33, target: index === 33 ? target : null
+      index, faction: 'Ezomyte' as const, frontline: index === 33, target: index === 33 ? target : null
     }))
-    const state: AtlasNavSnapshot = { ...snapshot, castles: { league: 'test', status: 'ready', updatedAt: 1, marks } }
+    const state: AtlasNavSnapshot = { ...snapshot, castles: { league: 'test', faction: 'Ezomyte', gameTotal: 34, status: 'ready', updatedAt: 1, marks, recorded: [marks[33]] } }
     act(() => update(state))
     expect(screen.getByRole('tab', { name: '玩家藏身处 1' })).toBeTruthy()
     const chip = screen.getByRole('tab', { name: '城堡 34' })
@@ -300,6 +300,37 @@ describe('异界悬浮层', () => {
     fireEvent.click(full, pos)
     expect(api.jump).toHaveBeenNthCalledWith(3, target)
     expect(chip.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('切换阵营立即替换编号、清除前线筛选和旧目标，显示官方计数延迟', () => {
+    const directory = { league: 'test', status: 'ready' as const, updatedAt: 1 }
+    const target = { ...mark, nodeKey: mark.key, label: '城堡#91' }
+    const old = { index: 91, faction: 'Ezomyte' as const, frontline: true, target,
+      completedMaps: [{ gridX: 11, gridY: -9, areaId: 'MapCrypt', name: '静谧陵墓' }] }
+    act(() => update({ ...snapshot, castles: { ...directory, faction: 'Ezomyte', gameTotal: 1,
+      marks: [old], recorded: [old] } }))
+    fireEvent.click(screen.getByRole('tab', { name: '城堡 1' }))
+    fireEvent.click(screen.getByRole('button', { name: '前线 1' }))
+    fireEvent.click(screen.getByRole('button', { name: '城堡#91' }))
+    expect(screen.getByText('艾兹麦 · 1')).toBeTruthy()
+    const next = { ...nodes[3], nodeKey: nodes[3].key, label: '城堡#70' }
+    const current = { index: 70, faction: 'Karui' as const, frontline: false, target: next }
+    act(() => update({ ...snapshot, castles: { ...directory, faction: 'Karui', gameTotal: 2,
+      marks: [current], recorded: [current, old] } }))
+    expect(screen.getByText('卡鲁 · 1')).toBeTruthy()
+    expect(screen.getByText('游戏内 2')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '城堡#91' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '跳转' }))
+    expect(api.jump).toHaveBeenLastCalledWith(expect.objectContaining({ nodeKey: next.nodeKey }))
+    fireEvent.click(screen.getByRole('button', { name: '全部收录 2' }))
+    fireEvent.click(screen.getByRole('button', { name: '邻图已完成 1' }))
+    expect(screen.queryByRole('button', { name: '城堡#70' })).toBeNull()
+    expect(screen.getByRole('button', { name: '城堡#91' }).title).toContain('静谧陵墓 (11, -9)')
+    fireEvent.click(screen.getByRole('button', { name: '全部收录 2' }))
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '#91' } })
+    expect(screen.getByRole('tab', { name: '城堡 1' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '城堡#91' }))
+    expect(api.jump).toHaveBeenLastCalledWith(target)
   })
 
   it('实机仅保留面板内的小地图，旧配置也不再绘制屏外箭头与标签', () => {
@@ -352,13 +383,26 @@ describe('异界悬浮层', () => {
     expect(api.jump.mock.calls.map(([v]) => v.label.split(' ')[0])).toEqual(['指定兵种', '地图', '地图', '地图'])
   })
 
+  it('未关注的新前哨可以从全部可用中查看和直跳，默认仍只显示关注', () => {
+    fireEvent.click(screen.getByRole('tab', { name: '招募前哨 1' }))
+    const fresh = { ...snapshot.recruits[0], ...mark, nodeKey: mark.key, title: '新兵种' }
+    act(() => update({ ...snapshot, recruits: [...snapshot.recruits, fresh] }))
+    expect(screen.queryByText('新兵种')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '全部可用 2' }))
+    fireEvent.click(screen.getByText('新兵种', { selector: '.ahud-row-title' }))
+    expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ nodeKey: mark.key }))
+    fireEvent.click(screen.getByRole('button', { name: '关注 1' }))
+    expect(screen.queryByText('新兵种')).toBeNull()
+  })
+
   it('四类全局模糊搜索，支持简繁、全角、原名与别名，空结果不能跳旧坐标', () => {
     const target = { ...mark, nodeKey: mark.key, label: '城堡#33' }
     const area = { ...match, ...nodes[3], nodeKey: nodes[3].key, title: '乌特雷boss战', subtitle: '静谧陵墓',
       matchKind: 'map' as const, searchNames: ['靜謐陵墓', '静谧陵墓', 'Crypt'] }
     const state: AtlasNavSnapshot = {
       ...snapshot, keywordMaps: [area], hideouts: [{ ...match, title: '神聖石', searchNames: ['神圣石', 'Divine Orb'] }],
-      castles: { league: 'test', status: 'ready', updatedAt: 1, marks: [{ index: 33, target, frontline: false }] }
+      castles: { league: 'test', faction: 'Karui', gameTotal: 1, status: 'ready', updatedAt: 1, recorded: [],
+        marks: [{ index: 33, faction: 'Karui', target, frontline: false }] }
     }
     act(() => update(state))
     const input = screen.getByRole('searchbox')

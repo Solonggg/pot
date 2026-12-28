@@ -4,7 +4,7 @@ import { indexAtlasMaps, indexAtlasTargets } from '@shared/atlas-nav-search'
 import { DraggableHudPanel } from './DraggableHudPanel'
 import { listenHudMouse, traceHudInput } from './hud-mouse'
 import { AtlasMinimapCanvas } from '../components/AtlasMinimapCanvas'
-import { AtlasCastles, useCastleFilter } from '../components/AtlasCastles'
+import { AtlasCastles, filterCastleRows, useCastleFilter } from '../components/AtlasCastles'
 import { t } from '../i18n'
 
 const params = new URLSearchParams(window.location.search)
@@ -193,24 +193,25 @@ export function AtlasHud(): JSX.Element {
     if (!SHOT_MODE) return listenHudMouse((x, y) => pickMap.current?.(x, y))
   }, [])
   const [priority, prioritize] = useState(false)
+  const [allPosts, setAllPosts] = useState(false)
   const [limit, setLimit] = useState(36)
   const listRef = useRef<HTMLDivElement>(null)
   const busy = snap?.jumpState === 'flying' || snap?.jumpState === 'centering'
   const nodes = snap?.nodes, mapNames = snap?.mapNames, keywordMaps = snap?.keywordMaps
-  const hideouts = snap?.hideouts, recruits = snap?.recruits, castles = snap?.castles?.marks
+  const hideouts = snap?.hideouts, recruits = snap?.recruits, castles = castleBase.searchable
   const mapIndex = useMemo(() => indexAtlasMaps({ nodes: nodes ?? [], mapNames, keywordMaps: keywordMaps ?? [], lang }),
     [nodes, mapNames, keywordMaps, lang])
   const search = useMemo(() => indexAtlasTargets(hideouts ?? [], recruits ?? [], keywordMaps ?? [], castles ?? []),
     [hideouts, recruits, keywordMaps, castles])
   const found = useMemo(() => search(query, mapIndex), [query, search, mapIndex])
   const groups = found ?? {
-    hideout: hideouts ?? [], recruit: snap?.starredRecruits ?? [], other: keywordMaps ?? [], castles: castles ?? []
+    hideout: hideouts ?? [], recruit: (allPosts ? recruits : snap?.starredRecruits) ?? [], other: keywordMaps ?? [], castles: castleBase.source
   }
   const tab = manualTab ?? (groups[chosenTab].length || !found ? chosenTab : tabs.find((m) => groups[m].length) ?? chosenTab)
   useEffect(() => traceHudInput('tab ' + tab), [tab])
-  const castleRows = useMemo(() => castleBase.front ? groups.castles.filter((c) => c.frontline) : groups.castles,
-    [groups.castles, castleBase.front])
-  const castleFilter = { ...castleBase, rows: castleRows }
+  const castleRows = useMemo(() => filterCastleRows(groups.castles, castleBase.front, castleBase.nearby),
+    [groups.castles, castleBase.front, castleBase.nearby])
+  const castleFilter = { ...castleBase, scope: groups.castles, rows: castleRows, searching: !!found }
   const rows: AtlasSearchMatch[] = tab === 'castles' ? [] : tab === 'hideout' && priority && !found
     ? snap?.highValueHideouts ?? [] : groups[tab]
   const changeSearch = (value: string): void => {
@@ -220,6 +221,7 @@ export function AtlasHud(): JSX.Element {
     setManualTab(null)
     prioritize(false)
     castleBase.setFront(false)
+    castleBase.setNearby(false)
     expand(true)
   }
   const finishSearch = (): void => {
@@ -252,7 +254,7 @@ export function AtlasHud(): JSX.Element {
     setSelection(null)
     setLimit(36)
     if (listRef.current) listRef.current.scrollTop = 0
-  }, [tab, priority, castleFilter.front, query])
+  }, [tab, priority, allPosts, castleFilter.front, castleFilter.all, castleFilter.nearby, query, snap?.castles?.league, snap?.castles?.faction])
   // 收藏、过滤规则或可招募状态变更后，不再保留已从列表移除的旧目标。
   useLayoutEffect(() => {
     if (selection?.fromList && index < 0) setSelection(null)
@@ -331,7 +333,9 @@ export function AtlasHud(): JSX.Element {
   const empty = found ? copy.noMatch : tab === 'recruit' ? copy.noStars : tab === 'other' ? copy.noMaps : copy.empty
   const metrics = t('atlasNav.metric.nodes', lang, { n: snap.nodes.length })
   const starKeys = new Set(snap.starredRecruits.map((m) => m.nodeKey))
-  const mapRecruits = tab === 'recruit' ? rows : !found && tab === 'hideout' ? groups.recruit : []
+  // 浏览全部可用前哨时保留关注标记，避免数千个点盖住小地图。搜索仍按命中结果标记。
+  const mapRecruits = tab === 'recruit' && found ? rows
+    : !found && (tab === 'hideout' || tab === 'recruit') ? snap.starredRecruits : []
   const mapTargets = tab === 'other' ? rows : !found && tab === 'hideout' ? groups.other : []
   const mapPanel = (
     <DraggableHudPanel panel={fullscreenMap ? 'full' : `mini-${corner}`}
@@ -405,6 +409,16 @@ export function AtlasHud(): JSX.Element {
             aria-pressed={priority} onClick={() => prioritize(!priority)}>
             {copy.high} {snap.highValueHideouts.length}
           </button>}
+          {tab === 'recruit' && !found && <>
+            <button type="button" className={allPosts ? 'ahud-qchip' : 'ahud-qchip active'}
+              aria-pressed={!allPosts} onClick={() => setAllPosts(false)}>
+              {t('atlasNav.recruit.favorites', lang, { n: snap.starredRecruits.length })}
+            </button>
+            <button type="button" className={allPosts ? 'ahud-qchip active' : 'ahud-qchip'}
+              aria-pressed={allPosts} onClick={() => setAllPosts(true)}>
+              {t('atlasNav.recruit.available', lang, { n: snap.recruits.length })}
+            </button>
+          </>}
           <span className={`ahud-jump-msg${jumpError ? ' err' : ''}`}>
             {jumpError || target?.label || empty}
           </span>

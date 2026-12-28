@@ -443,7 +443,7 @@ export function AtlasMinimapCanvas({
       ctx.font = 'bold 10px monospace'
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      for (const { target, frontline, index } of castles) {
+      for (const { target, frontline, index, completedMaps } of castles) {
         if (!target) continue
         const p = toCanvas(target.worldX, target.worldY)
         ctx.beginPath()
@@ -453,6 +453,13 @@ export function AtlasMinimapCanvas({
         ctx.strokeStyle = '#0c192d'
         ctx.lineWidth = 1
         ctx.stroke()
+        if (completedMaps?.length) {
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, big ? 11 : 5.5, 0, Math.PI * 2)
+          ctx.strokeStyle = '#34d399'
+          ctx.lineWidth = big ? 2 : 1.5
+          ctx.stroke()
+        }
         if (big) {
           ctx.fillStyle = '#0c192d'
           ctx.fillText(String(index), p.x, p.y)
@@ -549,13 +556,14 @@ export function AtlasMinimapCanvas({
     const big = width > 500
     let castleHit: { target: AtlasJumpRequest; tip: string } | null = null
     let closest = big ? 9.5 : 4
-    for (const { target } of castles ?? []) {
+    for (const { target, completedMaps } of castles ?? []) {
       if (!target) continue
       const p = toCanvas(target.worldX, target.worldY)
       const d = Math.hypot(p.x - cx, p.y - cy)
       if (d <= closest) {
         closest = d
-        castleHit = { target, tip: target.label + ' ' + formatGridCoord(target.gridX, target.gridY) }
+        const nearby = completedMaps?.length ? ' · ✓ ' + completedMaps.map((m) => m.name).join('、') : ''
+        castleHit = { target, tip: target.label + ' ' + formatGridCoord(target.gridX, target.gridY) + nearby }
       }
     }
     if (castleHit) return castleHit

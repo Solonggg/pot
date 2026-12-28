@@ -105,6 +105,37 @@ describe('异界缓存', () => {
     expect(text).not.toContain('旧规则')
   })
 
+  it('转阵营后新增的未关注前哨自动入库可搜索，原阵营的坐标和首次收录时间保留', async () => {
+    const dir = cacheDir()
+    const name = { cn: '卫士', tw: '衛士', en: 'Guard' }
+    const idx = indexAtlasCatalog({
+      troops: [{ rowIdx: 4, id: 'Karui/Guard', name, faction: name, factionId: 'Karui',
+        tier: 'basic', power: 1, tags: [], searchKey: '' }],
+      recruits: [{ rowIdx: 11, troopRow: 4, cost: 15 }], hideoutRewards: []
+    })
+    const post = { ...node(-116), areaId: 'Conquerors_Endgame_Recruit', kind: 'recruit' as const, recruitRow: 11, name: '招募前哨' }
+    const previous = mergeAtlasGraph(emptyAtlasGraph(), [post], [], 100)
+    indexAtlasRecords(previous.graph, idx, new Map())
+    const arrival = { ...post, gridX: -262, key: '-262,7', pinVisible: false }
+    const next = mergeAtlasGraph(previous.graph, [arrival], [], 200)
+    expect(next.changed).toBe(true)
+    expect(indexAtlasRecords(next.graph, idx, new Map(), [arrival])).toBe(true)
+    const same = mergeAtlasGraph(next.graph, [arrival], [], 300)
+    expect(same.changed).toBe(false)
+    await new AtlasCacheWriter().save(dir, same.graph)
+    const stored = loadAtlasGraphCache(dir)
+    expect(stored.nodes[post.key].recruitAddedAt).toBe(100)
+    expect(stored.nodes[arrival.key]).toMatchObject({ recruitAddedAt: 200, recruitTroop: { id: 'Karui/Guard' } })
+    const nodes = Object.values(stored.nodes)
+    const matches = buildAtlasMatches({
+      nodes, clusters: [], clusterByNode: new Map(), bfsTree: new Map(), catalogIndex: idx, prices: {}, lang: 'tw',
+      config: { ...DEFAULT_ATLAS_NAV_CONFIG, starredTroops: [] }
+    })
+    expect(matches.starredRecruits).toHaveLength(0)
+    const results = indexAtlasTargets([], matches.recruits, [], [])('招募前哨+卫士', indexAtlasMaps({ nodes, keywordMaps: [], lang: 'tw' }))
+    expect(results?.recruit.map((m) => m.nodeKey).sort()).toEqual([post.key, arrival.key])
+  })
+
   it('主文件被占用时保留最新快照供查询和重启，解锁后只重试替换', async () => {
     const dir = cacheDir()
     const writer = new AtlasCacheWriter()

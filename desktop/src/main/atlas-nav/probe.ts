@@ -8,6 +8,7 @@ import { app } from 'electron'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import type { AtlasHudClick, AtlasHudDrag } from '@shared/ipc'
+import { isCastleFaction, type CastleFaction } from '@shared/atlas-castles'
 import {
   classifyNodeKind,
   gridKey,
@@ -48,6 +49,7 @@ export interface ProbeJumpEvent {
 }
 
 export interface AtlasProbeCallbacks {
+  onCastles(pid: number, faction: CastleFaction, total: number): void
   onHudPointer(ev: AtlasHudClick & { dpi: number }, drag?: AtlasHudDrag['phase']): void
   onStatus(ev: ProbeStatusEvent): void
   onFrame(ev: ProbeFrameEvent): void
@@ -218,6 +220,12 @@ export class AtlasProbeClient {
       return
     }
     const type = obj.type
+    if (type === 'castles') {
+      if (typeof obj.pid === 'number' && isCastleFaction(obj.faction) && typeof obj.total === 'number') {
+        this.cb.onCastles(obj.pid, obj.faction, obj.total)
+      }
+      return
+    }
     if (type === 'hudClick' || type === 'hudDrag') {
       const phase = type === 'hudDrag' ? obj.phase : undefined
       if (type === 'hudDrag' && phase !== 'start' && phase !== 'move' && phase !== 'end') return

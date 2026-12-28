@@ -385,6 +385,23 @@ impl AtlasScanner {
         self.panel_addr != 0 && is_hierarchically_visible(mem, self.panel_addr)
     }
 
+    /// 原生城堡列表的阵营标题与控制数。只检查根面板及表头，不遍历城主行或异界图钉。
+    pub fn castle_header(&self, mem: &ProcessMem) -> Option<(&'static str, u32)> {
+        for panel in read_children(mem, self.ui_root, 512) {
+            let children = read_children(mem, panel, 6);
+            if children.len() != 6 { continue; }
+            let Some(title) = short_label(mem, children[1]) else { continue };
+            let Some(faction) = castle_faction(&title) else { continue };
+            let counts = read_children(mem, children[4], 2);
+            if let [_, value] = counts.as_slice() {
+                if let Some(total) = short_label(mem, *value).and_then(|s| castle_total(&s)) {
+                    return Some((faction, total));
+                }
+            }
+        }
+        None
+    }
+
     /// 镜头未移动时用这个轻量状态决定是否延后下一次全量读取。
     pub fn view_key(&self, mem: &ProcessMem) -> Option<(f32, f32, f32, f32)> {
         let a = self.camera_addrs?;
@@ -703,6 +720,53 @@ fn read_children(mem: &ProcessMem, elem: u64, max: usize) -> Vec<u64> {
         .map(|c| u64::from_le_bytes(c.try_into().unwrap()))
         .filter(|&p| (0x10000..=0x7FFF_FFFF_0000).contains(&p))
         .collect()
+}
+
+// 游戏 UI 短文本包含内联及外部 UTF-16 两种存储。长度、容量或终止符异常时跳过这一帧。
+fn short_label(mem: &ProcessMem, element: u64) -> Option<String> {
+    let field = element + 0x358;
+    let len = mem.read_u64(field + 16)?;
+    let cap = mem.read_u64(field + 24)?;
+    if !(1..=64).contains(&len) || len > cap || !(7..=256).contains(&cap) { return None; }
+    let ptr = if cap == 7 { field } else { mem.read_ptr(field)? };
+    let label = mem.read_utf16(ptr, len as usize + 1)?;
+    (label.encode_utf16().count() == len as usize).then_some(label)
+}
+
+fn castle_faction(label: &str) -> Option<&'static str> {
+    let name = if let Some(rgb) = label.strip_prefix("<rgb(") {
+        rgb.split_once(")>{")?.1.strip_suffix('}')?
+    } else { label };
+    match name.trim() {
+        "艾茲麥" | "艾兹麦" | "Ezomyte" | "Ezomytes" => Some("Ezomyte"),
+        "卡魯" | "卡鲁" | "Karui" => Some("Karui"),
+        "馬拉克斯" | "马拉克斯" | "Maraketh" => Some("Maraketh"),
+        _ => None,
+    }
+}
+
+fn castle_total(label: &str) -> Option<u32> {
+    let (controlled, total) = label.trim().strip_suffix(')')?.split_once('(')?;
+    let controlled = controlled.trim().parse::<u32>().ok()?;
+    let total = total.trim().parse::<u32>().ok()?;
+    (controlled <= total && total <= 1000).then_some(total)
+}
+
+#[cfg(test)]
+mod castle_tests {
+    use super::{castle_faction, castle_total};
+    #[test]
+    fn reads_only_native_faction_titles_and_valid_counts() {
+        assert_eq!(castle_faction("<rgb(64,180,64)>{卡魯}"), Some("Karui"));
+        assert_eq!(castle_faction("艾兹麦"), Some("Ezomyte"));
+        assert_eq!(castle_faction("Maraketh"), Some("Maraketh"));
+        assert_eq!(castle_faction("卡魯城堡"), None);
+        assert_eq!(castle_faction("確定加入 卡魯 嗎？"), None);
+        assert_eq!(castle_total("0(29)"), Some(29));
+        assert_eq!(castle_total("2 (33)"), Some(33));
+        assert_eq!(castle_total("5(2)"), None);
+        assert_eq!(castle_total("29%"), None);
+    }
 }
 
 fn read_ui_elem(mem: &ProcessMem, addr: u64) -> Option<UiElem> {

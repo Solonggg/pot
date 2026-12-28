@@ -254,6 +254,7 @@ export function AtlasNavPanel({
       const ended = node.completed ? 'completed' : node.failed ? 'failed' : node.recruitUnits === 0 ? 'empty' : null
       return { node, troop, baseId, ended }
     }).sort((a, b) => Number(!!a.ended) - Number(!!b.ended) || Number(b.node.loaded) - Number(a.node.loaded)
+      || (b.node.recruitAddedAt ?? 0) - (a.node.recruitAddedAt ?? 0)
       || Number(!!b.node.pinVisible) - Number(!!a.node.pinVisible) || b.node.lastSeenAt - a.node.lastSeenAt)
   }, [seg, snap.nodes])
   const filteredPosts = useMemo(() => {
@@ -505,6 +506,8 @@ export function AtlasNavPanel({
           ))}
         </div>
         <div className="an-chip-bar">
+          {snap.attached && snap.atlasOpen && !snap.demoMode &&
+            <span className="atlas-tag">{t('atlasNav.recruit.current', { n: posts.filter((r) => r.node.loaded).length })}</span>}
           <span className="atlas-tag">{t('atlasNav.recruit.count', { n: activeCount })}</span>
           <span className="atlas-tag">{t('atlasNav.recruit.known', { n: followedCount })}</span>
           {postsPending && <span className="atlas-tag preset" role="status">{t('atlasNav.recruit.applyPosts')}</span>}
@@ -697,6 +700,7 @@ export function AtlasNavSide({ snap, castles, seg }: {
 }): JSX.Element {
   const t = useT()
   const [selected, setSelected] = useState<AtlasJumpRequest | null>(null)
+  useEffect(() => { setSelected(null) }, [snap.castles?.league, snap.castles?.faction])
   const busy = snap.jumpState === 'flying' || snap.jumpState === 'centering'
   const jump = (req: AtlasJumpRequest): void => {
     setSelected(req)

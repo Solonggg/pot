@@ -59,8 +59,16 @@ let catalog: AtlasNavCatalog = EMPTY_CATALOG
 let catalogIdx: AtlasCatalogIndex = indexAtlasCatalog(EMPTY_CATALOG)
 
 let castleService: CastleService | undefined
+let gamePid = 0
+function setGamePid(pid: number): void {
+  if (gamePid === pid) return
+  gamePid = pid
+  castleService?.setGamePid(pid)
+}
+
 function currentCastles(league: string): CastleService {
   if (castleService?.league !== league) {
+    const switchingLeague = !!castleService
     castleService = new CastleService(league, app.getPath('userData'), async (url) => {
       const response = await net.fetch(url, {
         credentials: 'omit', signal: AbortSignal.timeout(15_000),
@@ -69,6 +77,8 @@ function currentCastles(league: string): CastleService {
       if (!response.ok) throw new Error(`Castle API HTTP ${response.status}`)
       return response.json()
     }, () => scheduleBroadcast())
+    castleService.setGamePid(gamePid)
+    if (switchingLeague && gamePid) probe?.refreshMap()
   }
   return castleService
 }
@@ -203,7 +213,7 @@ function buildSnapshot(): AtlasNavSnapshot {
   const origin = resolveAtlasOrigin(nodes, lang)
   const snap: AtlasNavSnapshot = {
     mapNames: Object.fromEntries(maps.map((m) => [m.areaId, m.name])),
-    castles: useDemo ? undefined : currentCastles(league).snapshot(nodes, lang),
+    castles: useDemo ? undefined : currentCastles(league).snapshot(nodes, lang, edges),
     hudOpen: hudEnabled,
     probeRunning: !!probe?.running,
     attached: useDemo ? true : attached,
@@ -366,6 +376,9 @@ function flushGraphIfDirty(): void {
 function ensureProbeClient(): AtlasProbeClient {
   if (!probe) {
     probe = new AtlasProbeClient({
+      onCastles(pid, faction, total) {
+        currentCastles(currentConfig().league).observe(pid, faction, total)
+      },
       onHudPointer(raw, phase) {
         if (!hudEnabled || !attached || !visibility.open || !hudInput || !hudWin || hudWin.isDestroyed()) return
         if (!gameFocused && !hudFocused) {
@@ -387,7 +400,9 @@ function ensureProbeClient(): AtlasProbeClient {
       },
       onStatus(ev) {
         const wasFocused = gameFocused
-        const changed = attached !== ev.attached || visibility.open !== ev.atlasOpen || probeStatus !== ev.message
+        const pid = ev.attached ? ev.pid : 0
+        const changed = gamePid !== pid || attached !== ev.attached || visibility.open !== ev.atlasOpen || probeStatus !== ev.message
+        setGamePid(pid)
         attached = ev.attached
         if (jumpMode && (!attached || !ev.gameRect)) setJumpState('error', ev.message)
         visibility.update(attached, ev.atlasOpen)
@@ -428,6 +443,7 @@ function ensureProbeClient(): AtlasProbeClient {
         setJumpState(ev.state, ev.message)
       },
       onExit(err) {
+        setGamePid(0)
         attached = false
         visibility.update(false, false)
         if (jumpMode) setJumpState('error', err ?? '探针进程已停止')
@@ -463,6 +479,7 @@ export function reconfigureAtlasNav(): void {
   } else {
     retries = 0
     probe?.stop()
+    setGamePid(0)
     if (jumpMode) setJumpState('aborted', '探针已停止')
     attached = false
     visibility.update(false, false)
@@ -760,6 +777,7 @@ export function registerAtlasNavIpc(): void {
 
   ipcMain.handle(IPC.atlasNavClearCache, (): AtlasNavSnapshot => {
     graph = emptyAtlasGraph()
+    castleService?.clearPositions()
     cacheWriter.replace(app.getPath('userData'), graph)
     probe?.refreshMap()
     graphDirty = false
