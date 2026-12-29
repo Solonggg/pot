@@ -210,9 +210,9 @@ export function AtlasHud(): JSX.Element {
   }
   const tab = manualTab ?? (groups[chosenTab].length || !found ? chosenTab : tabs.find((m) => groups[m].length) ?? chosenTab)
   useEffect(() => traceHudInput('tab ' + tab), [tab])
-  const castleRows = useMemo(() => filterCastleRows(groups.castles, castleBase.front, castleBase.markedOnly),
-    [groups.castles, castleBase.front, castleBase.markedOnly])
-  const castleFilter = { ...castleBase, scope: groups.castles, rows: castleRows, searching: !!found }
+  const castleResults = useMemo(() => found && filterCastleRows(found.castles, castleBase.front, castleBase.markFilter),
+    [found, castleBase.front, castleBase.markFilter])
+  const castleFilter = castleResults ? { ...castleBase, ...castleResults, searching: true } : castleBase
   const rows: AtlasSearchMatch[] = tab === 'castles' ? [] : tab === 'hideout' && priority && !found
     ? snap?.highValueHideouts ?? [] : groups[tab]
   const changeSearch = (value: string): void => {
@@ -222,7 +222,7 @@ export function AtlasHud(): JSX.Element {
     setManualTab(null)
     prioritize(false)
     castleBase.setFront(false)
-    castleBase.setMarkedOnly(false)
+    castleBase.setMarkFilter(null)
     expand(true)
   }
   const finishSearch = (): void => {
@@ -255,7 +255,7 @@ export function AtlasHud(): JSX.Element {
     setSelection(null)
     setLimit(36)
     if (listRef.current) listRef.current.scrollTop = 0
-  }, [tab, priority, allPosts, castleFilter.front, castleFilter.all, castleFilter.markedOnly, query, snap?.castles?.league, snap?.castles?.faction])
+  }, [tab, priority, allPosts, castleFilter.front, castleFilter.all, castleFilter.markFilter, query, snap?.castles?.league, snap?.castles?.faction])
   // 收藏、过滤规则或可招募状态变更后，不再保留已从列表移除的旧目标。
   useLayoutEffect(() => {
     if (selection?.fromList && index < 0) setSelection(null)

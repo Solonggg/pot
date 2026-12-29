@@ -343,6 +343,54 @@ describe('异界悬浮层', () => {
     expect(api.jump).toHaveBeenCalledOnce()
   })
 
+  it('未标记筛选可与前线、全部收录及搜索组合，勾选移出后清除原跳转目标', async () => {
+    const target = { ...mark, nodeKey: mark.key, label: '城堡#10' }
+    const current = { index: 10, faction: 'Karui' as const, frontline: true, target }
+    const marked = { ...current, index: 11, target: null, marked: true }
+    const other = { ...current, index: 12, frontline: false, target: null, marked: false }
+    const previous = { ...current, index: 20, faction: 'Ezomyte' as const,
+      target: { ...nodes[3], nodeKey: nodes[3].key, label: '城堡#20' } }
+    act(() => update({ ...snapshot, castles: { league: 'test', faction: 'Karui', gameTotal: 3,
+      status: 'ready', updatedAt: 1, marks: [current, marked, other], recorded: [current, previous] } }))
+    const button = (name: string) => screen.getByRole('button', { name })
+    fireEvent.click(screen.getByRole('tab', { name: '城堡 3' }))
+    fireEvent.click(button('未标记 2'))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: '城堡#11' })).toBeNull()
+    fireEvent.click(button('前线 2'))
+    expect(button('未标记 1').getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+    const position = { clientX: 40 + 1.5 * 202, clientY: 30 + 1.5 * 109 }
+    fireEvent.mouseMove(map(), position)
+    expect(screen.getByText('城堡#10 (10, -10)')).toBeTruthy()
+    fireEvent.click(button('城堡#10'))
+    expect(api.jump).toHaveBeenCalledExactlyOnceWith(target)
+    await act(async () => { fireEvent.click(screen.getByRole('checkbox', { name: '标记 城堡#10' })) })
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(button('未标记 0').getAttribute('aria-pressed')).toBe('true')
+    expect((button('跳转') as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.mouseMove(map(), position)
+    expect(screen.queryByText(/^城堡#10 \(/)).toBeNull()
+    expect(api.jump).toHaveBeenCalledOnce()
+    fireEvent.click(button('已标记 2'))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2)
+    expect(button('未标记 0').getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(button('全部收录 2'))
+    fireEvent.click(button('未标记 1'))
+    expect(button('城堡#20')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '城堡#10' })).toBeNull()
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '#1' } })
+    fireEvent.click(button('未标记 1'))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+    expect(button('城堡#12')).toBeTruthy()
+    act(() => castleMarked('test', 10, false))
+    expect(button('未标记 2').getAttribute('aria-pressed')).toBe('true')
+    expect(button('城堡#10')).toBeTruthy()
+    fireEvent.click(button('未标记 2'))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3)
+    expect(api.setCastleMarked).toHaveBeenCalledExactlyOnceWith('test', 10, true)
+  })
+
   it('未定位也可标记，保存失败后可重试，系统补点只勾选一次', async () => {
     const row = { index: 55, faction: 'Karui' as const, frontline: false, target: null }
     act(() => update({ ...snapshot, castles: { league: 'test', faction: 'Karui', gameTotal: 1,

@@ -3,6 +3,8 @@ import type { CastleMark } from '@shared/atlas-castles'
 import { formatGridCoord, type AtlasJumpRequest, type AtlasNavSnapshot } from '@shared/atlas-nav'
 import { t } from '../i18n'
 
+type CastleMarkFilter = 'marked' | 'unmarked' | null
+
 /** 只更新两个城堡列表，保持地图、视口和其他搜索数据不变。 */
 export function useCastleMarkUpdates(setSnap: Dispatch<SetStateAction<AtlasNavSnapshot | null>>): void {
   useEffect(() => window.pot?.atlasNav?.onCastleMarked?.((league, index, marked) => {
@@ -29,12 +31,12 @@ export function useCastleFilter(snap?: AtlasNavSnapshot | null) {
   const [query, setQuery] = useState('')
   const [front, setFront] = useState(false)
   const [all, setAll] = useState(false)
-  const [markedOnly, setMarkedOnly] = useState(false)
+  const [markFilter, setMarkFilter] = useState<CastleMarkFilter>(null)
   useEffect(() => {
     setQuery('')
     setFront(false)
     setAll(false)
-    setMarkedOnly(false)
+    setMarkFilter(null)
   }, [league, snap?.castles?.faction])
   const directory = snap?.castles
   const searchable = useMemo(() => {
@@ -47,12 +49,17 @@ export function useCastleFilter(snap?: AtlasNavSnapshot | null) {
   const source = (all ? directory?.recorded : directory?.marks) ?? []
   const scope = needle ? searchable.filter((m) =>
     t('atlasNav.castle.label', snap?.lang ?? 'cn', { n: m.index }).toLowerCase().replace(/[\s#]/g, '').includes(needle)) : source
-  const rows = filterCastleRows(scope, front, markedOnly)
-  return { query, setQuery, front, setFront, all, setAll, markedOnly, setMarkedOnly, source, scope, searchable, rows, searching: !!needle }
+  const results = useMemo(() => filterCastleRows(scope, front, markFilter), [scope, front, markFilter])
+  return { query, setQuery, front, setFront, all, setAll, markFilter, setMarkFilter, source, searchable, ...results, searching: !!needle }
 }
 
-export function filterCastleRows(rows: CastleMark[], front: boolean, markedOnly: boolean): CastleMark[] {
-  return rows.filter((m) => (!front || m.frontline) && (!markedOnly || m.marked))
+export function filterCastleRows(scope: CastleMark[], front: boolean, markFilter: CastleMarkFilter) {
+  const frontline = scope.filter((m) => m.frontline)
+  const candidates = front ? frontline : scope
+  const marked = candidates.filter((m) => m.marked)
+  const rows = markFilter === 'marked' ? marked
+    : markFilter === 'unmarked' ? candidates.filter((m) => !m.marked) : candidates
+  return { rows, frontCount: frontline.length, markedCount: marked.length, unmarkedCount: candidates.length - marked.length }
 }
 
 interface Props {
@@ -63,7 +70,7 @@ interface Props {
 }
 
 export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.Element {
-  const { query, setQuery, front, setFront, all, setAll, markedOnly, setMarkedOnly, scope, rows, searching } = filter
+  const { query, setQuery, front, setFront, all, setAll, markFilter, setMarkFilter, rows, searching } = filter
   const { castles, lang } = snap
   const [saving, setSaving] = useState<Set<number>>(() => new Set())
   const [failed, setFailed] = useState<number | null>(null)
@@ -111,12 +118,14 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
       </button>}
       <button type="button" className={`${chip}${front ? ' active' : ''}`}
         aria-pressed={front} onClick={() => setFront(!front)}>
-        {txt('front')} {scope.filter((m) => m.frontline).length}
+        {txt('front')} {filter.frontCount}
       </button>
-      <button type="button" className={`${chip}${markedOnly ? ' active' : ''}`}
-        aria-pressed={markedOnly} onClick={() => setMarkedOnly(!markedOnly)}>
-        {txt('marked')} {scope.filter((m) => m.marked).length}
-      </button>
+      {(['marked', 'unmarked'] as const).map((key) => (
+        <button key={key} type="button" className={`${chip}${markFilter === key ? ' active' : ''}`}
+          aria-pressed={markFilter === key} onClick={() => setMarkFilter(markFilter === key ? null : key)}>
+          {txt(key)} {key === 'marked' ? filter.markedCount : filter.unmarkedCount}
+        </button>
+      ))}
       {!hud && <input type="search" className="input an-search-inp"
         aria-label={txt('search')} placeholder={txt('search')} value={query} onChange={(e) => setQuery(e.target.value)} />}
       {time && (
@@ -189,7 +198,7 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
   return (
     <section className="regex-panel">
       <div className="atlas-panel-head">
-        <h4>{title}</h4>
+        <h4 className="an-castle-title">{title}</h4>
         <div className="an-head-tools">{tools}</div>
       </div>
       {closed && marks.length > 0 && <div className="an-chip-bar"><span className="atlas-tag">{txt('closed')}</span></div>}

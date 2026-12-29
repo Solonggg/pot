@@ -735,6 +735,7 @@ const en: Record<string, string> = {
   'atlasNav.castle.front': 'Frontline',
   'atlasNav.castle.recorded': 'All recorded',
   'atlasNav.castle.marked': 'Marked',
+  'atlasNav.castle.unmarked': 'Unmarked',
   'atlasNav.castle.mark': 'Mark',
   'atlasNav.castle.unmark': 'Unmark',
   'atlasNav.castle.markError': 'Could not save mark for castle #{n}',

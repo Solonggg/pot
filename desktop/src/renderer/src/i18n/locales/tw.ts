@@ -697,6 +697,7 @@ const tw: Record<string, string> = {
   'atlasNav.castle.front': '前線',
   'atlasNav.castle.recorded': '全部收錄',
   'atlasNav.castle.marked': '已標記',
+  'atlasNav.castle.unmarked': '未標記',
   'atlasNav.castle.mark': '標記',
   'atlasNav.castle.unmark': '取消標記',
   'atlasNav.castle.markError': '城堡#{n} 標記儲存失敗',

@@ -737,6 +737,7 @@ const cn: Record<string, string> = {
   'atlasNav.castle.front': '前线',
   'atlasNav.castle.recorded': '全部收录',
   'atlasNav.castle.marked': '已标记',
+  'atlasNav.castle.unmarked': '未标记',
   'atlasNav.castle.mark': '标记',
   'atlasNav.castle.unmark': '取消标记',
   'atlasNav.castle.markError': '城堡#{n} 标记保存失败',
