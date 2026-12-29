@@ -4,7 +4,7 @@ import { indexAtlasMaps, indexAtlasTargets } from '@shared/atlas-nav-search'
 import { DraggableHudPanel } from './DraggableHudPanel'
 import { listenHudMouse, traceHudInput } from './hud-mouse'
 import { AtlasMinimapCanvas } from '../components/AtlasMinimapCanvas'
-import { AtlasCastles, filterCastleRows, useCastleFilter } from '../components/AtlasCastles'
+import { AtlasCastles, filterCastleRows, useCastleFilter, useCastleMarkUpdates } from '../components/AtlasCastles'
 import { t } from '../i18n'
 
 const params = new URLSearchParams(window.location.search)
@@ -124,6 +124,7 @@ function AtlasDemoBackground({ snap }: { snap: AtlasNavSnapshot }): JSX.Element 
 
 export function AtlasHud(): JSX.Element {
   const [snap, setSnap] = useState<AtlasNavSnapshot | null>(null)
+  useCastleMarkUpdates(setSnap)
   const [fullscreenMap, setFullscreenMap] = useState(false)
   const castleBase = useCastleFilter(snap?.atlasOpen || SHOT_MODE ? snap : null)
   const [selection, setSelection] = useState<{ target: AtlasJumpRequest; jumped: boolean; fromList: boolean } | null>(null)
@@ -209,8 +210,8 @@ export function AtlasHud(): JSX.Element {
   }
   const tab = manualTab ?? (groups[chosenTab].length || !found ? chosenTab : tabs.find((m) => groups[m].length) ?? chosenTab)
   useEffect(() => traceHudInput('tab ' + tab), [tab])
-  const castleRows = useMemo(() => filterCastleRows(groups.castles, castleBase.front, castleBase.nearby),
-    [groups.castles, castleBase.front, castleBase.nearby])
+  const castleRows = useMemo(() => filterCastleRows(groups.castles, castleBase.front, castleBase.markedOnly),
+    [groups.castles, castleBase.front, castleBase.markedOnly])
   const castleFilter = { ...castleBase, scope: groups.castles, rows: castleRows, searching: !!found }
   const rows: AtlasSearchMatch[] = tab === 'castles' ? [] : tab === 'hideout' && priority && !found
     ? snap?.highValueHideouts ?? [] : groups[tab]
@@ -221,7 +222,7 @@ export function AtlasHud(): JSX.Element {
     setManualTab(null)
     prioritize(false)
     castleBase.setFront(false)
-    castleBase.setNearby(false)
+    castleBase.setMarkedOnly(false)
     expand(true)
   }
   const finishSearch = (): void => {
@@ -254,7 +255,7 @@ export function AtlasHud(): JSX.Element {
     setSelection(null)
     setLimit(36)
     if (listRef.current) listRef.current.scrollTop = 0
-  }, [tab, priority, allPosts, castleFilter.front, castleFilter.all, castleFilter.nearby, query, snap?.castles?.league, snap?.castles?.faction])
+  }, [tab, priority, allPosts, castleFilter.front, castleFilter.all, castleFilter.markedOnly, query, snap?.castles?.league, snap?.castles?.faction])
   // 收藏、过滤规则或可招募状态变更后，不再保留已从列表移除的旧目标。
   useLayoutEffect(() => {
     if (selection?.fromList && index < 0) setSelection(null)

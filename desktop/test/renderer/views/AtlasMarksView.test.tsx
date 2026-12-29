@@ -7,7 +7,7 @@
  * author: wangjie
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import initSqlJs from 'sql.js'
@@ -48,9 +48,45 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
 })
 
 describe('AtlasMarksView', () => {
+  it('离线可手动标记尚未定位的城堡，其他窗口取消后同步更新筛选，期间不跳转或修改补丁', async () => {
+    const league = BASE_SETTINGS.defaultLeague
+    const onSave = vi.fn()
+    const jump = vi.fn()
+    let notify: (league: string, index: number, marked: boolean) => void
+    const setCastleMarked = vi.fn(async (name: string, index: number, marked: boolean) => {
+      notify(name, index, marked)
+      return true
+    })
+    vi.stubGlobal('pot', { atlasNav: {
+      status: async () => ({
+        lang: 'cn', attached: false, atlasOpen: false, nodes: [], recruits: [], hideouts: [],
+        castles: { league, faction: 'Karui', status: 'ready', gameTotal: null, recorded: [],
+          marks: [{ index: 0, faction: 'Karui', target: null, frontline: false }] }
+      }),
+      onState: () => () => {}, onJumpProgress: () => () => {},
+      onCastleMarked: (fn: typeof notify) => { notify = fn; return () => {} },
+      setCastleMarked, jump
+    } })
+    render(<AtlasMarksView lang="cn" settings={BASE_SETTINGS} onSaveSettings={onSave} />)
+    fireEvent.click(screen.getByRole('tab', { name: '征服' }))
+    fireEvent.click(screen.getByRole('button', { name: '城堡' }))
+    const box = await screen.findByRole('checkbox', { name: '标记 城堡#0' })
+    expect((screen.getByRole('button', { name: '跳转' }) as HTMLButtonElement).disabled).toBe(true)
+    await act(async () => { fireEvent.click(box) })
+    expect(setCastleMarked).toHaveBeenCalledWith(league, 0, true)
+    expect(box.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: '已标记 1' }))
+    act(() => notify(league, 0, false))
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(screen.getByRole('button', { name: '已标记 0' }).getAttribute('aria-pressed')).toBe('true')
+    expect(jump).not.toHaveBeenCalled()
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
   it('首项默认展示过滤器，切到换界石后支持搜索、切换词缀开关、恢复预设', () => {
     const onSave = vi.fn()
     render(<AtlasMarksView lang="cn" settings={BASE_SETTINGS} onSaveSettings={onSave} />)

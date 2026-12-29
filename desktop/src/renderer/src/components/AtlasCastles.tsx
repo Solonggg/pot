@@ -1,7 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
 import type { CastleMark } from '@shared/atlas-castles'
 import { formatGridCoord, type AtlasJumpRequest, type AtlasNavSnapshot } from '@shared/atlas-nav'
 import { t } from '../i18n'
+
+/** 只更新两个城堡列表，保持地图、视口和其他搜索数据不变。 */
+export function useCastleMarkUpdates(setSnap: Dispatch<SetStateAction<AtlasNavSnapshot | null>>): void {
+  useEffect(() => window.pot?.atlasNav?.onCastleMarked?.((league, index, marked) => {
+    setSnap((snap) => {
+      const castles = snap?.castles
+      if (!snap || !castles || castles.league !== league) return snap
+      const update = (rows: CastleMark[]): CastleMark[] =>
+        rows.map((row) => row.index === index ? { ...row, marked } : row)
+      return { ...snap, castles: { ...castles, marks: update(castles.marks), recorded: update(castles.recorded) } }
+    })
+  }), [setSnap])
+}
 
 /** 只有打开游戏异界 HUD 或城堡页时才同步，切换联盟时立即更新。 */
 export function useCastleFilter(snap?: AtlasNavSnapshot | null) {
@@ -16,12 +29,12 @@ export function useCastleFilter(snap?: AtlasNavSnapshot | null) {
   const [query, setQuery] = useState('')
   const [front, setFront] = useState(false)
   const [all, setAll] = useState(false)
-  const [nearby, setNearby] = useState(false)
+  const [markedOnly, setMarkedOnly] = useState(false)
   useEffect(() => {
     setQuery('')
     setFront(false)
     setAll(false)
-    setNearby(false)
+    setMarkedOnly(false)
   }, [league, snap?.castles?.faction])
   const directory = snap?.castles
   const searchable = useMemo(() => {
@@ -34,12 +47,12 @@ export function useCastleFilter(snap?: AtlasNavSnapshot | null) {
   const source = (all ? directory?.recorded : directory?.marks) ?? []
   const scope = needle ? searchable.filter((m) =>
     t('atlasNav.castle.label', snap?.lang ?? 'cn', { n: m.index }).toLowerCase().replace(/[\s#]/g, '').includes(needle)) : source
-  const rows = filterCastleRows(scope, front, nearby)
-  return { query, setQuery, front, setFront, all, setAll, nearby, setNearby, source, scope, searchable, rows, searching: !!needle }
+  const rows = filterCastleRows(scope, front, markedOnly)
+  return { query, setQuery, front, setFront, all, setAll, markedOnly, setMarkedOnly, source, scope, searchable, rows, searching: !!needle }
 }
 
-export function filterCastleRows(rows: CastleMark[], front: boolean, nearby: boolean): CastleMark[] {
-  return rows.filter((m) => (!front || m.frontline) && (!nearby || !!m.completedMaps?.length))
+export function filterCastleRows(rows: CastleMark[], front: boolean, markedOnly: boolean): CastleMark[] {
+  return rows.filter((m) => (!front || m.frontline) && (!markedOnly || m.marked))
 }
 
 interface Props {
@@ -50,8 +63,27 @@ interface Props {
 }
 
 export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.Element {
-  const { query, setQuery, front, setFront, all, setAll, nearby, setNearby, scope, rows, searching } = filter
+  const { query, setQuery, front, setFront, all, setAll, markedOnly, setMarkedOnly, scope, rows, searching } = filter
   const { castles, lang } = snap
+  const [saving, setSaving] = useState<Set<number>>(() => new Set())
+  const [failed, setFailed] = useState<number | null>(null)
+  useEffect(() => setFailed(null), [castles?.league])
+  const saveMark = async (index: number, marked: boolean): Promise<void> => {
+    if (!castles || saving.has(index)) return
+    setSaving((prev) => new Set(prev).add(index))
+    setFailed(null)
+    try {
+      if (!await window.pot.atlasNav.setCastleMarked(castles.league, index, marked)) setFailed(index)
+    } catch {
+      setFailed(index)
+    } finally {
+      setSaving((prev) => {
+        const next = new Set(prev)
+        next.delete(index)
+        return next
+      })
+    }
+  }
   const txt = (key: string): string => t('atlasNav.castle.' + key, lang)
   const marks = castles?.marks ?? []
   const loading = !castles || castles.status === 'idle' || castles.status === 'loading'
@@ -81,9 +113,9 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
         aria-pressed={front} onClick={() => setFront(!front)}>
         {txt('front')} {scope.filter((m) => m.frontline).length}
       </button>
-      <button type="button" className={`${chip}${nearby ? ' active' : ''}`}
-        aria-pressed={nearby} onClick={() => setNearby(!nearby)}>
-        {txt('nearby')} {scope.filter((m) => m.completedMaps?.length).length}
+      <button type="button" className={`${chip}${markedOnly ? ' active' : ''}`}
+        aria-pressed={markedOnly} onClick={() => setMarkedOnly(!markedOnly)}>
+        {txt('marked')} {scope.filter((m) => m.marked).length}
       </button>
       {!hud && <input type="search" className="input an-search-inp"
         aria-label={txt('search')} placeholder={txt('search')} value={query} onChange={(e) => setQuery(e.target.value)} />}
@@ -93,27 +125,40 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
           {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
         </span>
       )}
+      {failed !== null && <span role="alert" className={hud ? 'ahud-jump-msg err' : 'an-mark-error'}>
+        {t('atlasNav.castle.markError', lang, { n: failed })}
+      </span>}
     </>
   )
-  const entries = rows.map(({ index, target, frontline, archived, faction, completedMaps }) => {
+  const entries = rows.map(({ index, target, frontline, archived, faction, marked = false }) => {
     const label = t('atlasNav.castle.label', lang, { n: index })
     const coord = target ? formatGridCoord(target.gridX, target.gridY) : txt('unknown')
     const owner = archived ? txt(archived) : faction ? txt(faction) : ''
-    const neighbors = completedMaps?.map((m) =>
-      (snap.mapNames?.[m.areaId]?.[lang] || m.name) + ' ' + formatGridCoord(m.gridX, m.gridY))
-    const hint = [label, owner, frontline && txt('front'), coord, closed && txt('closed')].filter(Boolean).join(' · ')
-      + (neighbors?.length ? '\n' + txt('nearby') + ' · ' + neighbors.join(' · ') : '')
+    const hint = [label, owner, frontline && txt('front'), marked && txt('marked'), coord, closed && txt('closed')].filter(Boolean).join(' · ')
     const disabled = closed || busy || !target
     const jump = (): void => { if (target && !disabled) onJump(target) }
+    const toggle = (
+      <button type="button" role="checkbox" aria-checked={marked} disabled={saving.has(index)}
+        aria-label={txt('mark') + ' ' + label} title={txt(marked ? 'unmark' : 'mark') + ' ' + label}
+        className={hud ? 'ahud-mini-btn ahud-castle-mark' : 'icon-btn an-castle-mark'}
+        onClick={() => void saveMark(index, !marked)}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+          <rect x="2" y="2" width="16" height="16" rx="4" strokeWidth="1.5" />
+          {marked && <path d="m5.5 10 3 3 6-6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}
+        </svg>
+      </button>
+    )
     if (hud) {
       return (
-        <button key={index} className="ahud-match-row" type="button" disabled={disabled}
-          aria-label={label} title={hint} onClick={jump}>
-          <strong className={frontline ? 'ahud-frontline' : undefined}>{label}</strong>
-          {showFaction && <span className="ahud-row-sub">{owner}</span>}
-          <span className="ahud-row-sub">{coord}</span>
-          {!!neighbors?.length && <strong className="ahud-nearby">✓{neighbors.length}</strong>}
-        </button>
+        <div key={index} className="ahud-castle">
+          <button className="ahud-match-row" type="button" disabled={disabled}
+            aria-label={label} title={hint} onClick={jump}>
+            <strong className={frontline ? 'ahud-frontline' : undefined}>{label}</strong>
+            {showFaction && <span className="ahud-row-sub">{owner}</span>}
+            <span className="ahud-coord">{coord}</span>
+          </button>
+          {toggle}
+        </div>
       )
     }
     return (
@@ -121,9 +166,9 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
         <td className="affix"><strong>{label}</strong>
           {showFaction && <span className="atlas-tag">{owner}</span>}
           {frontline && <span className="atlas-tag">{txt('front')}</span>}
-          {!!neighbors?.length && <span className="atlas-tag preset">{txt('nearby')} {neighbors.length}</span>}
         </td>
         <td className="num">{coord}</td>
+        <td className="num">{toggle}</td>
         <td className="num">
           <button type="button" className="btn sm" disabled={disabled} title={hint} onClick={jump}>
             {t('atlasNav.side.jumpBtn', lang)}
@@ -152,7 +197,8 @@ export function AtlasCastles({ snap, filter, hud = false, onJump }: Props): JSX.
         <table className="mark-table">
           <thead><tr>
             <th>{t('atlasNav.seg.castles', lang)}</th>
-            <th className="num">{txt('position')}</th><th className="num">{t('atlasNav.side.jumpBtn', lang)}</th>
+            <th className="num">{txt('position')}</th><th className="num">{txt('mark')}</th>
+            <th className="num">{t('atlasNav.side.jumpBtn', lang)}</th>
           </tr></thead>
           <tbody>{entries}</tbody>
         </table>

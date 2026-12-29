@@ -34,6 +34,13 @@
 .atlas-tag { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 4px; padding: 0 7px;
   font-size: 11px; line-height: 19px; color: var(--fg-2); background: var(--surface-2); white-space: nowrap; }
 .mark-table .affix .atlas-tag { margin-left: 6px; }
+.icon-btn.an-castle-mark { padding: 0; border-color: transparent; }
+.icon-btn.an-castle-mark[aria-checked="true"] { color: var(--success); background: color-mix(in srgb, var(--success) 9%, transparent); }
+.icon-btn.an-castle-mark:hover:not(:disabled) { border-color: currentColor; }
+.icon-btn.an-castle-mark:active:not(:disabled) { filter: brightness(.85); }
+.icon-btn.an-castle-mark:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.icon-btn.an-castle-mark:disabled { opacity: .5; cursor: wait; }
+.an-mark-error { color: var(--danger); }
 .atlas-tag.muted { color: var(--faint); }
 .atlas-tag.preset { color: var(--gold-bright); border-color: var(--gold-line); background: var(--gold-soft); }
 .atlas-count { margin-top: 10px; color: var(--faint); font-size: 11px; }

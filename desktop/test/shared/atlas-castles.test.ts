@@ -55,24 +55,16 @@ describe('Pot 阵营城堡', () => {
       .toEqual(['1,32', '17,32', undefined])
   })
 
-  it('只统计有近距离直连的已完成地图，排除自动完成的征服点、失败、跨区和重复边', () => {
+  it('城堡定位不读取周边地图或城堡本身的完成状态', () => {
     const c = castle(-17, 47)
-    const map = (x: number, y: number) => ({ ...castle(x, y, 'MapCrypt'), name: '静谧陵墓', kind: 'normal' as const })
-    const a = map(-16, 48), b = map(-18, 45)
-    const adjacent = [
-      { ...map(-18, 47), areaId: 'Conquerors_Docks_Endgame', kind: 'mission' as const },
-      { ...map(-17, 48), areaId: 'Conquerors_Endgame_Recruit', kind: 'recruit' as const },
-      { ...map(-17, 46), failed: true }, { ...map(-16, 46), completed: false },
-      map(-17, 51), a, b
-    ]
-    const edges: [string, string][] = adjacent.map((m) => [m.key, c.key])
-    edges.push([c.key, b.key])
+    const adjacent = { ...castle(-16, 48, 'MapCrypt'), kind: 'normal' as const }
+    for (const n of [c, adjacent]) {
+      Object.defineProperty(n, 'completed', { get() { throw new Error('读取了地图完成状态') } })
+    }
     const blocks = parseCastles({ data: [row(70, -2, 'Karui')] })
-    const nodes = [c, ...adjacent, map(-18, 48)]
-    const mark = locateCastles(blocks, nodes, 'cn', edges)[0]
-    expect(mark.completedMaps?.map((m) => [m.gridX, m.gridY])).toEqual([[-16, 48], [-18, 45]])
-    a.completed = b.completed = false
-    expect(locateCastles(blocks, nodes, 'cn', edges)[0].completedMaps).toBeUndefined()
+    const mark = locateCastles(blocks, [c, adjacent], 'cn')[0]
+    expect(mark.target?.nodeKey).toBe('-17,47')
+    expect(mark.marked).toBeFalsy()
   })
 
   it('拒绝空响应、重复编号和重复区块', () => {

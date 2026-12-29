@@ -37,6 +37,7 @@ snapshot.starredRecruits = snapshot.recruits
 let progress: (p: Pick<AtlasNavSnapshot, 'jumpState' | 'jumpMessage'>) => void
 let zoom: () => void
 let update: (next: AtlasNavSnapshot) => void
+let castleMarked: (league: string, index: number, marked: boolean) => void
 let mouse: (click: AtlasHudClick) => void
 const dragListeners = new Set<(drag: AtlasHudDrag | null) => void>()
 const notifyDrag = (sample: AtlasHudDrag | null): void => {
@@ -45,6 +46,11 @@ const notifyDrag = (sample: AtlasHudDrag | null): void => {
 const api = {
   status: async () => snapshot,
   onState: (fn: typeof update) => { update = fn; return () => {} },
+  onCastleMarked: (fn: typeof castleMarked) => { castleMarked = fn; return () => {} },
+  setCastleMarked: vi.fn(async (league: string, index: number, marked: boolean) => {
+    castleMarked(league, index, marked)
+    return true
+  }),
   onHudClick: (fn: typeof mouse) => { mouse = fn; return () => {} },
   onHudDrag: (fn: (drag: AtlasHudDrag | null) => void) => {
     dragListeners.add(fn)
@@ -277,11 +283,12 @@ describe('异界悬浮层', () => {
     expect(screen.getByRole('tab', { name: '玩家藏身处 1' })).toBeTruthy()
     const chip = screen.getByRole('tab', { name: '城堡 34' })
     fireEvent.click(chip)
-    expect(document.querySelectorAll('.ahud-castles button')).toHaveLength(34)
+    expect(document.querySelectorAll('.ahud-castles .ahud-match-row')).toHaveLength(34)
+    expect(screen.getAllByRole('checkbox')).toHaveLength(34)
     fireEvent.click(screen.getByRole('button', { name: '城堡#0' }))
     expect(api.jump).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: '前线 1' }))
-    expect(document.querySelectorAll('.ahud-castles button')).toHaveLength(1)
+    expect(document.querySelectorAll('.ahud-castles .ahud-match-row')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: '城堡#33' }))
     expect(api.jump).toHaveBeenCalledWith(target)
     fireEvent.click(map(), { clientX: 40 + 1.5 * 202, clientY: 30 + 1.5 * 109 })
@@ -302,11 +309,65 @@ describe('异界悬浮层', () => {
     expect(chip.getAttribute('aria-selected')).toBe('true')
   })
 
+  it('手动标记独立于跳转，按编号同步搜索、地图提示、全部收录和已标记筛选', async () => {
+    const target = { ...mark, nodeKey: mark.key, label: '城堡#0' }
+    const row = { index: 0, faction: 'Karui' as const, frontline: true, target }
+    const other = { index: 1, faction: 'Karui' as const, frontline: false, target: null }
+    act(() => update({ ...snapshot, castles: { league: 'test', faction: 'Karui', gameTotal: 2,
+      status: 'ready', updatedAt: 1, marks: [row, other], recorded: [row] } }))
+    fireEvent.click(screen.getByRole('tab', { name: '城堡 2' }))
+    const check = () => screen.getByRole('checkbox', { name: '标记 城堡#0' })
+    expect(check().getAttribute('aria-checked')).toBe('false')
+    act(() => castleMarked('HC test', 0, true))
+    expect(check().getAttribute('aria-checked')).toBe('false')
+    await act(async () => { fireEvent.click(check().querySelector('svg')!) })
+    expect(api.setCastleMarked).toHaveBeenCalledExactlyOnceWith('test', 0, true)
+    expect(check().getAttribute('aria-checked')).toBe('true')
+    expect(api.jump).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: '已标记 1' }))
+    expect(screen.queryByRole('button', { name: '城堡#1' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '全部收录 1' }))
+    expect(check().getAttribute('aria-checked')).toBe('true')
+    fireEvent.mouseMove(map(), { clientX: 40 + 1.5 * 202, clientY: 30 + 1.5 * 109 })
+    expect(screen.getByText('城堡#0 (10, -10) · ✓')).toBeTruthy()
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '#0' } })
+    expect(check().getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: '城堡#0' }))
+    expect(api.jump).toHaveBeenCalledExactlyOnceWith(target)
+    fireEvent.click(screen.getByRole('button', { name: '已标记 1' }))
+    await act(async () => { fireEvent.click(check()) })
+    expect(api.setCastleMarked).toHaveBeenLastCalledWith('test', 0, false)
+    expect(screen.queryByRole('button', { name: '城堡#0' })).toBeNull()
+    expect(screen.getByRole('button', { name: '已标记 0' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '跳转' }))
+    expect(api.jump).toHaveBeenCalledOnce()
+  })
+
+  it('未定位也可标记，保存失败后可重试，系统补点只勾选一次', async () => {
+    const row = { index: 55, faction: 'Karui' as const, frontline: false, target: null }
+    act(() => update({ ...snapshot, castles: { league: 'test', faction: 'Karui', gameTotal: 1,
+      status: 'ready', updatedAt: 1, marks: [row], recorded: [] } }))
+    fireEvent.click(screen.getByRole('tab', { name: '城堡 1' }))
+    const check = screen.getByRole('checkbox', { name: '标记 城堡#55' })
+    api.setCastleMarked.mockResolvedValueOnce(false)
+    await act(async () => { fireEvent.click(check) })
+    expect(screen.getByRole('alert').textContent).toContain('城堡#55')
+    expect(check.getAttribute('aria-checked')).toBe('false')
+    vi.useFakeTimers()
+    await act(async () => {
+      mouse(windowsPress(check.querySelector('rect')!))
+      vi.advanceTimersByTime(100)
+    })
+    expect(check.getAttribute('aria-checked')).toBe('true')
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(api.setCastleMarked).toHaveBeenCalledTimes(2)
+    expect(api.jump).not.toHaveBeenCalled()
+  })
+
   it('切换阵营立即替换编号、清除前线筛选和旧目标，显示官方计数延迟', () => {
     const directory = { league: 'test', status: 'ready' as const, updatedAt: 1 }
     const target = { ...mark, nodeKey: mark.key, label: '城堡#91' }
-    const old = { index: 91, faction: 'Ezomyte' as const, frontline: true, target,
-      completedMaps: [{ gridX: 11, gridY: -9, areaId: 'MapCrypt', name: '静谧陵墓' }] }
+    const old = { index: 91, faction: 'Ezomyte' as const, frontline: true, target, marked: true }
     act(() => update({ ...snapshot, castles: { ...directory, faction: 'Ezomyte', gameTotal: 1,
       marks: [old], recorded: [old] } }))
     fireEvent.click(screen.getByRole('tab', { name: '城堡 1' }))
@@ -323,9 +384,9 @@ describe('异界悬浮层', () => {
     fireEvent.click(screen.getByRole('button', { name: '跳转' }))
     expect(api.jump).toHaveBeenLastCalledWith(expect.objectContaining({ nodeKey: next.nodeKey }))
     fireEvent.click(screen.getByRole('button', { name: '全部收录 2' }))
-    fireEvent.click(screen.getByRole('button', { name: '邻图已完成 1' }))
+    fireEvent.click(screen.getByRole('button', { name: '已标记 1' }))
     expect(screen.queryByRole('button', { name: '城堡#70' })).toBeNull()
-    expect(screen.getByRole('button', { name: '城堡#91' }).title).toContain('静谧陵墓 (11, -9)')
+    expect(screen.getByRole('button', { name: '城堡#91' }).title).toContain('已标记')
     fireEvent.click(screen.getByRole('button', { name: '全部收录 2' }))
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '#91' } })
     expect(screen.getByRole('tab', { name: '城堡 1' })).toBeTruthy()

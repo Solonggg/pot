@@ -41,6 +41,7 @@ import { selectRecruitCells } from '@shared/recruit-beam'
 import { useT } from '../../i18n'
 import { Select } from '../../components/Select'
 import { AtlasMinimapCanvas } from '../../components/AtlasMinimapCanvas'
+import { useCastleMarkUpdates } from '../../components/AtlasCastles'
 import type { CastleMark } from '@shared/atlas-castles'
 import { atlasMarksData } from '../../modifier/atlas-marks'
 import { mapLabels } from './shared'
@@ -60,6 +61,7 @@ export function useAtlasNavState(config: AtlasNavConfig, lang: DisplayLang): {
   snap: AtlasNavSnapshot
 } {
   const [liveSnap, setLiveSnap] = useState<AtlasNavSnapshot | null>(null)
+  useCastleMarkUpdates(setLiveSnap)
 
   useEffect(() => {
     const api = window.pot?.atlasNav

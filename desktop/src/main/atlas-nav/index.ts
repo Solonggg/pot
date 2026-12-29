@@ -213,7 +213,7 @@ function buildSnapshot(): AtlasNavSnapshot {
   const origin = resolveAtlasOrigin(nodes, lang)
   const snap: AtlasNavSnapshot = {
     mapNames: Object.fromEntries(maps.map((m) => [m.areaId, m.name])),
-    castles: useDemo ? undefined : currentCastles(league).snapshot(nodes, lang, edges),
+    castles: useDemo ? undefined : currentCastles(league).snapshot(nodes, lang),
     hudOpen: hudEnabled,
     probeRunning: !!probe?.running,
     attached: useDemo ? true : attached,
@@ -764,6 +764,14 @@ export function registerAtlasNavIpc(): void {
 
   ipcMain.handle(IPC.atlasNavStatus, (): AtlasNavSnapshot => buildSnapshot())
   ipcMain.handle(IPC.atlasNavSyncCastles, () => demoMode ? undefined : currentCastles(currentConfig().league).sync())
+  ipcMain.handle(IPC.atlasNavSetCastleMarked, (_e, league: string, index: number, marked: boolean) => {
+    if (demoMode || league !== currentConfig().league || !currentCastles(league).setMarked(index, marked)) return false
+    // 只同步一个编号，避免每次勾选都重算、复制整张异界图。
+    for (const w of BrowserWindow.getAllWindows()) {
+      if (!w.isDestroyed()) w.webContents.send(IPC.atlasNavCastleMarked, league, index, marked)
+    }
+    return true
+  })
   ipcMain.handle(IPC.atlasNavOpenHud, (): AtlasNavSnapshot => openAtlasHud())
   ipcMain.handle(IPC.atlasNavCloseHud, (): AtlasNavSnapshot => closeAtlasHud())
   ipcMain.handle(IPC.atlasNavToggleHud, (): AtlasNavSnapshot => toggleAtlasHud())

@@ -26,6 +26,8 @@ export class CastleService {
   private retryAt = 0
   private status: CastleDirectory['status'] = 'idle'
   private readonly file: string
+  private readonly marksFile: string
+  private marked = new Set<number>()
 
   constructor(
     readonly league: string,
@@ -34,9 +36,15 @@ export class CastleService {
     private readonly notify: () => void
   ) {
     this.file = join(dir, `atlas-castles-${encodeURIComponent(league)}.json`)
+    this.marksFile = join(dir, `atlas-castle-marks-${encodeURIComponent(league)}.json`)
     if (!/\bConquerors of Wraeclast$/i.test(league)) {
       this.status = 'unsupported'
       return
+    }
+    // 手动标记不随战况刷新或探索缓存重建而丢失。
+    const saved = readJson<unknown>(this.marksFile, [])
+    if (Array.isArray(saved)) {
+      for (const index of saved) if (Number.isSafeInteger(index) && index >= 0) this.marked.add(index)
     }
     const cached = readJson<CachedCastles | null>(this.file, null)
     if (cached?.league !== league || !Number.isSafeInteger(cached.updatedAt) ||
@@ -98,10 +106,28 @@ export class CastleService {
     this.persist()
   }
 
-  snapshot(nodes: AtlasNodeRecord[], lang: 'cn' | 'tw' | 'en', edges: [string, string][] = []): CastleDirectory {
-    const located = locateCastles(this.blocks, nodes, lang, edges)
+  setMarked(index: number, marked: boolean): boolean {
+    if (!Number.isSafeInteger(index) || typeof marked !== 'boolean' || !this.blocks.some((b) => b.index === index)) return false
+    if (this.marked.has(index) === marked) return true
+    const next = new Set(this.marked)
+    if (marked) next.add(index)
+    else next.delete(index)
+    try {
+      writeJsonAtomic(this.marksFile, [...next].sort((a, b) => a - b))
+      this.marked = next
+      return true
+    } catch (error) {
+      console.warn('[atlas] Failed to save castle marks', error)
+      return false
+    }
+  }
+
+  snapshot(nodes: AtlasNodeRecord[], lang: 'cn' | 'tw' | 'en'): CastleDirectory {
+    const located = locateCastles(this.blocks, nodes, lang)
     let changed = false
-    for (const [i, { target }] of located.entries()) {
+    for (const [i, mark] of located.entries()) {
+      mark.marked = this.marked.has(mark.index)
+      const { target } = mark
       const block = this.blocks[i]
       if (!target || (block.gridX === target.gridX && block.gridY === target.gridY)) continue
       block.gridX = target.gridX

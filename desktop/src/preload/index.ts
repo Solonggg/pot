@@ -122,6 +122,12 @@ const api: PotApi = {
   },
   atlasNav: {
     syncCastles: () => ipcRenderer.invoke(IPC.atlasNavSyncCastles),
+    setCastleMarked: (league, index, marked) => ipcRenderer.invoke(IPC.atlasNavSetCastleMarked, league, index, marked),
+    onCastleMarked: (cb) => {
+      const handler = (_: Electron.IpcRendererEvent, league: string, index: number, marked: boolean): void => cb(league, index, marked)
+      ipcRenderer.on(IPC.atlasNavCastleMarked, handler)
+      return () => ipcRenderer.removeListener(IPC.atlasNavCastleMarked, handler)
+    },
     status: () => ipcRenderer.invoke(IPC.atlasNavStatus),
     openHud: () => ipcRenderer.invoke(IPC.atlasNavOpenHud),
     closeHud: () => ipcRenderer.invoke(IPC.atlasNavCloseHud),

@@ -99,6 +99,8 @@ export const IPC = {
   workshopHudState: 'workshop:hudState',
   atlasNavStatus: 'atlasNav:status',
   atlasNavSyncCastles: 'atlasNav:syncCastles',
+  atlasNavSetCastleMarked: 'atlasNav:setCastleMarked',
+  atlasNavCastleMarked: 'atlasNav:castleMarked',
   atlasNavOpenHud: 'atlasNav:openHud',
   atlasNavCloseHud: 'atlasNav:closeHud',
   atlasNavToggleHud: 'atlasNav:toggleHud',
@@ -368,6 +370,8 @@ export interface PotApi {
   atlasNav: {
     status(): Promise<AtlasNavSnapshot>
     syncCastles(): Promise<void>
+    setCastleMarked(league: string, index: number, marked: boolean): Promise<boolean>
+    onCastleMarked(cb: (league: string, index: number, marked: boolean) => void): () => void
     openHud(): Promise<AtlasNavSnapshot>
     closeHud(): Promise<AtlasNavSnapshot>
     toggleHud(): Promise<AtlasNavSnapshot>

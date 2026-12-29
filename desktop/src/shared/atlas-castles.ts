@@ -12,7 +12,8 @@ export interface CastleMark {
   faction: CastleFaction | null
   archived?: 'destroyed' | 'missing'
   target: Required<AtlasJumpRequest> | null
-  completedMaps?: Pick<AtlasNodeRecord, 'areaId' | 'name' | 'gridX' | 'gridY'>[]
+  /** 玩家手动标记，与地图进度和城堡归属无关。 */
+  marked?: boolean
 }
 
 export interface CastleDirectory {
@@ -26,7 +27,7 @@ export interface CastleDirectory {
   recorded: CastleMark[]
 }
 
-export interface CastleBlock extends Omit<CastleMark, 'target' | 'completedMaps'> {
+export interface CastleBlock extends Omit<CastleMark, 'target' | 'marked'> {
   block: string
   gridX?: number
   gridY?: number
@@ -81,20 +82,15 @@ export function mergeCastleBlocks(previous: CastleBlock[], incoming: CastleBlock
 }
 
 /** 官方区块是 16×16 有符号网格。缺失或歧义时保留编号，绝不以区块中心代替实际节点。 */
-export function locateCastles(castles: CastleBlock[], nodes: AtlasNodeRecord[], lang: 'cn' | 'tw' | 'en',
-  edges: [string, string][] = []): CastleMark[] {
+export function locateCastles(castles: CastleBlock[], nodes: AtlasNodeRecord[], lang: 'cn' | 'tw' | 'en'): CastleMark[] {
   if (!castles.length) return []
   const byBlock = new Map<string, AtlasNodeRecord | null>()
-  const completed = new Map<string, AtlasNodeRecord>()
   for (const node of nodes) {
-    // 归属城堡周围的三个征服任务也会被标记为完成，不能据此判断玩家刷过邻图。
-    if (node.completed && !node.failed && node.areaId.startsWith('Map') &&
-        (node.kind === 'normal' || node.kind === 'unique' || node.kind === 'boss')) completed.set(node.key, node)
     if (node.kind !== 'castle' || !/^Conquerors_Castle_(Ezomyte|Maraketh|Karui)PvP$/.test(node.areaId)) continue
     const block = gridBlock(node.gridX, node.gridY)
     byBlock.set(block, byBlock.has(block) ? null : node)
   }
-  const marks: CastleMark[] = castles.map((castle) => {
+  return castles.map((castle) => {
     const { block, index, frontline, faction, archived } = castle
     const node = byBlock.get(block)
     const label = `${lang === 'en' ? 'Castle ' : '城堡'}#${index}`
@@ -109,18 +105,4 @@ export function locateCastles(castles: CastleBlock[], nodes: AtlasNodeRecord[], 
     }
     return { index, frontline, faction, archived, target }
   })
-  if (!completed.size || !edges.length) return marks
-  const byKey = new Map(marks.flatMap((m) => m.target ? [[m.target.nodeKey, m] as const] : []))
-  // 只取原生连线的第一圈。用网格距离排除跨区域长连线，按坐标去重并保留同名地图。
-  for (const [a, b] of edges) {
-    const castle = byKey.get(a) ?? byKey.get(b)
-    if (!castle?.target) continue
-    const node = completed.get(castle.target.nodeKey === a ? b : a)
-    if (!node) continue
-    const { gridX, gridY, areaId, name } = node
-    if ((gridX - castle.target.gridX) ** 2 + (gridY - castle.target.gridY) ** 2 > 9) continue
-    const maps = castle.completedMaps ??= []
-    if (!maps.some((m) => m.gridX === gridX && m.gridY === gridY)) maps.push({ gridX, gridY, areaId, name })
-  }
-  return marks
 }

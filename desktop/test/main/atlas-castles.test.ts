@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -20,6 +20,47 @@ afterEach(() => {
 })
 
 describe('城堡同步', () => {
+  it('手动勾选按联盟和官方编号保存，离线重开、未定位、切换阵营和清空坐标均保留，取消也落盘', async () => {
+    const fetchData = vi.fn().mockResolvedValue(payload)
+    const service = (name = league) => new CastleService(name, dir, fetchData, vi.fn())
+    const a = service()
+    await a.sync()
+    a.setGamePid(5)
+    a.observe(5, 'Ezomyte', 1)
+    expect(a.snapshot([], 'cn').marks[0]).toMatchObject({ index: 0, target: null, marked: false })
+    expect(a.setMarked(123, true)).toBe(false)
+    expect(a.setMarked(0, 'false' as unknown as boolean)).toBe(false)
+    expect(a.setMarked(0, true)).toBe(true)
+    expect(a.setMarked(0, true)).toBe(true)
+    const file = join(dir, 'atlas-castle-marks-' + encodeURIComponent(league) + '.json')
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual([0])
+    a.observe(5, 'Karui', 0)
+    a.clearPositions()
+    a.observe(5, 'Ezomyte', 1)
+    const b = service()
+    expect(b.snapshot([], 'tw').marks[0].marked).toBe(true)
+    expect(fetchData).toHaveBeenCalledOnce()
+    const other = service('HC ' + league)
+    await other.sync()
+    other.setGamePid(5)
+    other.observe(5, 'Ezomyte', 1)
+    expect(other.snapshot([], 'tw').marks[0].marked).toBe(false)
+    expect(b.setMarked(0, false)).toBe(true)
+    expect(service().snapshot([], 'cn').marks[0].marked).toBe(false)
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual([])
+  })
+
+  it('写入失败不显示未保存的勾选', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const a = new CastleService(league, dir, async () => payload, vi.fn())
+    await a.sync()
+    a.setGamePid(5)
+    a.observe(5, 'Ezomyte', 1)
+    mkdirSync(join(dir, 'atlas-castle-marks-' + encodeURIComponent(league) + '.json'))
+    expect(a.setMarked(0, true)).toBe(false)
+    expect(a.snapshot([], 'cn').marks[0].marked).toBe(false)
+  })
+
   it('两个窗口合并请求，按联盟隔离，短时间重新打开直接读缓存', async () => {
     const fetchData = vi.fn().mockResolvedValue(payload)
     const service = (name = league): CastleService => new CastleService(name, dir, fetchData, vi.fn())
@@ -138,14 +179,18 @@ describe('城堡同步', () => {
     a.observe(5, 'Ezomyte', 1)
     expect(a.snapshot([castle(-4)], 'cn').recorded[0].target?.nodeKey).toBe('-4,49')
     vi.advanceTimersByTime(300_001)
-    await a.sync()
+    const pending = a.sync()
+    expect(a.setMarked(0, true)).toBe(true)
+    await pending
     a.observe(5, 'Karui', 2)
     expect(a.snapshot([castle(-23)], 'cn').marks.map((m) => m.target?.nodeKey)).toEqual(['-4,49', '-23,49'])
+    expect(a.snapshot([], 'cn').marks.map((m) => m.marked)).toEqual([true, false])
     for (const state of ['missing', 'destroyed']) {
       vi.advanceTimersByTime(300_001)
       await a.sync()
       const snapshot = service().snapshot([], 'cn')
       expect(snapshot.marks.map((m) => m.index)).toEqual([70])
+      expect(snapshot.recorded.map((m) => m.marked)).toEqual([true, false])
       expect(snapshot.recorded.map((m) => [m.index, m.target?.nodeKey, m.archived]))
         .toEqual([[0, '-4,49', state], [70, '-23,49', undefined]])
     }
