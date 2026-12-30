@@ -469,6 +469,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
   let lastBackupDir: string | undefined
   // 本次编排内复用的异界标记数据（anyAtlas / buildAtlasPlan 共用，避免重复开库）
   let recruitKeys: string[] | undefined
+  let remnantIconsBuilt = false
   let atlasData: AtlasMarksData | undefined
 
   const push = (ev: ProgressEvent): void => {
@@ -547,6 +548,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         overlay
       })
       recruitKeys = result.recruitKeys
+      remnantIconsBuilt = !!result.remnantIconsBuilt
       return result
     },
     async buildFxPlan(
@@ -670,7 +672,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         appliedL10n: effective.l10n,
         appliedAtlasMarks: effective.atlas ?? undefined,
         // anyDomain 判定时已读入 atlasData，这里记下本次实际写入的内容
-        appliedAtlasSnapshot: effective.atlas && atlasData ? { ...atlasSnapshot(atlasData, effective.atlas), recruitKeys } : undefined,
+        appliedAtlasSnapshot: effective.atlas && atlasData ? { ...atlasSnapshot(atlasData, effective.atlas, remnantIconsBuilt), recruitKeys } : undefined,
         appliedFx: { categories: effective.fx },
         appliedFxSkills: effective.skillDirs,
         appliedFxSkillDims: effective.skillDims,

@@ -30,6 +30,7 @@ import type { PatchPlan, Replacement } from '../gamefiles/types'
 import { decodeCsd, encodeCsd } from '../l10n/csd'
 import { boostMinimapIconsWithAtlas, EXPEDITION_MINIMAP_ICON_IDS, MINIMAP_ICONS_PATH } from '../qol/minimap-icons'
 import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from '../qol/minimap-atlas'
+import { buildRemnantMarkers, EXPLOSIVE_OT, HIGHLIGHT_OT, localizedMinimapPath, REMNANT_OT } from './expedition-minimap'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
 import { beaconAoSources, beaconSourcePins, buildBeaconPins, clearLeaguePins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
 import type { RecruitCell } from '@shared/recruit-beam'
@@ -84,6 +85,7 @@ export interface AtlasPlanIO {
 
 export interface AtlasPlanResult {
   recruitKeys?: string[]
+  remnantIconsBuilt?: boolean
   plan: PatchPlan
   /** 非致命提示（如传言列偏移校验失败而跳过）。 */
   warnings: string[]
@@ -128,7 +130,7 @@ export async function buildAtlasPlan(
   const doExpMinimap = exp.minimap.boostIcons
   const doExpBeams = exp.minimap.specialBeams
 
-  // overlay 中的 .ao（如 fx 声音剥离产物），供探险特殊遗物光柱复合
+  // 保留上游对探险 .ao、.ot 等文件的修改。
   const overlayByPath = new Map<string, string>()
   for (const r of io.overlay?.replacements ?? []) overlayByPath.set(normPath(r.path), r.srcFile)
 
@@ -557,23 +559,42 @@ export async function buildAtlasPlan(
     try {
       const mmDisk = extracted[MINIMAP_ICONS_PATH]
       if (!mmDisk) throw new Error(`游戏文件缺失 ${MINIMAP_ICONS_PATH}`)
-      const res = boostMinimapIconsWithAtlas(io.readFile(mmDisk), EXPEDITION_MINIMAP_ICON_IDS, io.datSchema)
-      if (res.dat) {
-        replacements.push({
-          path: MINIMAP_ICONS_PATH,
-          srcFile: io.writeTemp('exp_minimapicons.datc64', res.dat)
-        })
-      }
+      const original = io.readFile(mmDisk)
+      const res = boostMinimapIconsWithAtlas(original, EXPEDITION_MINIMAP_ICON_IDS, io.datSchema)
+      let icons = res.dat
       const atlasDisk = extracted[MINIMAP_ATLAS_PATH]
-      if (atlasDisk && res.atlasPatches.length > 0) {
-        const atlasAfter = patchMinimapIconAtlas(io.readFile(atlasDisk), res.atlasPatches)
-        if (atlasAfter) {
-          replacements.push({
-            path: MINIMAP_ATLAS_PATH,
-            srcFile: io.writeTemp('exp_player.dds', atlasAfter)
-          })
+      let atlas = atlasDisk ? patchMinimapIconAtlas(io.readFile(atlasDisk), res.atlasPatches) : null
+      const outputs = new Map<string, Buffer>()
+      try {
+        if (!atlas) throw new Error('缺少小地图图集')
+        const loc = localizedMinimapPath(clientLang)
+        const extra = [REMNANT_OT, HIGHLIGHT_OT, EXPLOSIVE_OT, mt.waEn, loc]
+          .filter(p => !overlayByPath.has(p) && !extracted[p])
+        const scripts = extra.length ? await io.extract(extra) : {}
+        const read = (p: string) => {
+          const file = overlayByPath.get(p) ?? extracted[p] ?? scripts[p]
+          if (!file) throw new Error(`缺少 ${p}`)
+          return io.readFile(file)
         }
+        const out = buildRemnantMarkers({
+          icons: icons ?? original, atlas,
+          localized: loc === MINIMAP_ICONS_PATH ? undefined : read(loc),
+          areas: read(mt.waEn), encounter: read(REMNANT_OT), highlight: read(HIGHLIGHT_OT), explosive: read(EXPLOSIVE_OT)
+        }, io.datSchema)
+        icons = out.icons
+        atlas = out.atlas
+        if (out.localized) outputs.set(loc, out.localized)
+        outputs.set(REMNANT_OT, out.encounter)
+        outputs.set(HIGHLIGHT_OT, out.highlight)
+        outputs.set(EXPLOSIVE_OT, out.explosive)
+      } catch (e) {
+        warnings.push(`符文石沿用普通标记：${e instanceof Error ? e.message : String(e)}`)
       }
+      if (icons) outputs.set(MINIMAP_ICONS_PATH, icons)
+      if (atlas) outputs.set(MINIMAP_ATLAS_PATH, atlas)
+      replacements.push(...Array.from(outputs, ([path, buf]) => ({
+        path, srcFile: io.writeTemp('exp_' + path.replace(/\//g, '_'), buf)
+      })))
     } catch (e) {
       warnings.push(`已跳过探险小地图强化：${e instanceof Error ? e.message : String(e)}`)
     }
@@ -614,5 +635,8 @@ export async function buildAtlasPlan(
     }
   }
 
-  return { plan: { replacements, additions }, warnings, recruitKeys }
+  return {
+    plan: { replacements, additions }, warnings, recruitKeys,
+    remnantIconsBuilt: replacements.some(r => r.path === REMNANT_OT)
+  }
 }

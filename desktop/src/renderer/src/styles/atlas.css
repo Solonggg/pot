@@ -103,6 +103,13 @@
 .exp-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
 .exp-switches { display: grid; gap: 10px; }
+.exp-markers { margin-top: var(--block-gap); }
+.exp-markers table { width: 100%; table-layout: fixed; border-collapse: collapse; color: var(--poe-normal); font-size: 13px; }
+.exp-markers th, .exp-markers td { padding: 3px; text-align: center; font-weight: 400; }
+.exp-markers thead { background: linear-gradient(180deg, #3a2a14, #1e150b); }
+.exp-markers thead tr + tr { font-size: 12px; }
+.exp-markers tbody tr { border-top: 1px solid var(--border-soft); }
+.exp-markers canvas { display: block; margin: auto; }
 
 /* 33 枚符文大白话折叠速查 */
 .exp-rune-ref { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-soft); }

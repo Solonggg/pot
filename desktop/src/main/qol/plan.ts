@@ -120,12 +120,8 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
   const reps: Replacement[] = []
   const additions: Replacement[] = []
 
-  // overlay 中已改写的 .ot/.otc 路径 → 磁盘 srcFile，供 qol 相机改动复合叠加。
-  const overlayOt = new Map<string, string>()
-  for (const r of input.overlay?.replacements ?? []) {
-    const n = norm(r.path)
-    if (n.endsWith('.ot') || n.endsWith('.otc')) overlayOt.set(n, r.srcFile)
-  }
+  // 通用强化最后合并，需在上游的声音、探险脚本和小地图图集上继续处理。
+  const overlay = new Map(input.overlay?.replacements.map(r => [norm(r.path), r.srcFile]))
 
   // ---- A. 小地图去迷雾 + 未探索浅色背景（独立文件，与 fx/l10n 不相交） ----
   if (input.minimapReveal) {
@@ -163,7 +159,7 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     const mult = String(input.viewDistance)
 
     // C1. character.ot 主开关：若 fx 已改过（overlay）则以其产物为输入复合，否则从基线提取。
-    const charOverlay = overlayOt.get(norm(QOL_PATHS.character))
+    const charOverlay = overlay.get(norm(QOL_PATHS.character))
     let charBefore: Buffer
     if (charOverlay) {
       charBefore = io.readFile(charOverlay)
@@ -185,7 +181,7 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
       return (n.endsWith('.ot') || n.endsWith('.otc')) && n !== norm(QOL_PATHS.character)
     })
     // 非 overlay 文件从基线一次性提取；overlay 文件读 fx 产物（复合），不重复提取。
-    const nonOverlay = otPaths.filter((p) => !overlayOt.has(norm(p)))
+    const nonOverlay = otPaths.filter((p) => !overlay.has(norm(p)))
     const extracted = await io.extract(nonOverlay)
 
     const total = otPaths.length
@@ -193,7 +189,7 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     let done = 0
     let idx = 0
     for (const p of otPaths) {
-      const ov = overlayOt.get(norm(p))
+      const ov = overlay.get(norm(p))
       const disk = ov ?? extracted[p]
       if (disk) {
         const before = io.readFile(disk)
@@ -310,12 +306,13 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
 
   // ---- E2. 图内小地图关键导航图标强化（放大附近图标 + 边缘指向 + player.dds 原位重绘，不改动未探索迷雾） ----
   if (input.minimapIconsBoost) {
-    const ex = await io.extract([MINIMAP_ICONS_PATH, MINIMAP_ATLAS_PATH])
-    const disk = ex[MINIMAP_ICONS_PATH]
+    const missing = [MINIMAP_ICONS_PATH, MINIMAP_ATLAS_PATH].filter(p => !overlay.has(p))
+    const ex = missing.length ? await io.extract(missing) : {}
+    const disk = overlay.get(MINIMAP_ICONS_PATH) ?? ex[MINIMAP_ICONS_PATH]
     if (!disk) throw new Error('小地图图标强化：minimapicons.datc64 缺失，可能版本未适配，请关闭该开关或等待更新')
     const res = boostMinimapIconsWithAtlas(io.readFile(disk), undefined, input.datSchema)
     if (res.dat) reps.push({ path: MINIMAP_ICONS_PATH, srcFile: io.writeTemp('minimapicons.datc64', res.dat) })
-    const atlasDisk = ex[MINIMAP_ATLAS_PATH]
+    const atlasDisk = overlay.get(MINIMAP_ATLAS_PATH) ?? ex[MINIMAP_ATLAS_PATH]
     if (atlasDisk && res.atlasPatches.length > 0) {
       const atlasAfter = patchMinimapIconAtlas(io.readFile(atlasDisk), res.atlasPatches)
       if (atlasAfter) reps.push({ path: MINIMAP_ATLAS_PATH, srcFile: io.writeTemp('minimap_player.dds', atlasAfter) })

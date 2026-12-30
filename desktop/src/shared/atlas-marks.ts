@@ -449,10 +449,12 @@ export function anyAtlasMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfi
 
 /** 第 3 版支持自定义地图名牌，并按最低品级构建招募光柱。 */
 const ATLAS_BEAM_VERSION = 3
+const REMNANT_ICON_VERSION = 3
 
 /** 上次应用时实际写入游戏的内容。预设数据或光柱模型更新后据此判断是否需要重新应用。 */
 export interface AppliedAtlasSnapshot {
   beamVersion?: number
+  remnantIconVersion?: number
   /** 实际生成的招募光柱坐标，供导航页提示新发现的招募点。 */
   recruitKeys?: string[]
   marks: ResolvedMark[]
@@ -460,9 +462,10 @@ export interface AppliedAtlasSnapshot {
 }
 
 /** 按当前数据生成应用快照。 */
-export function atlasSnapshot(data: AtlasMarksData, config: AtlasMarksConfig): AppliedAtlasSnapshot {
+export function atlasSnapshot(data: AtlasMarksData, config: AtlasMarksConfig, remnantIconsBuilt = true): AppliedAtlasSnapshot {
   return {
     beamVersion: ATLAS_BEAM_VERSION,
+    remnantIconVersion: remnantIconsBuilt && config.expedition?.minimap.boostIcons ? REMNANT_ICON_VERSION : undefined,
     marks: resolveMarks(data.affixes, config),
     grades: Object.fromEntries(data.rumours.map((r) => [r.areaId, rumourGrade(r, config)]))
   }
@@ -545,5 +548,6 @@ export function countPendingChanges(
   const hadBeam = prevAreas.size > 0 || prevConq.hideoutBeam || prevConq.recruitBeam ||
     (prevConq.selectedRecruitBeam && !!snapshot?.recruitKeys?.length)
   if (base && !n && hadBeam && snapshot?.beamVersion !== ATLAS_BEAM_VERSION) n++
+  if (base && !n && current.expedition?.minimap.boostIcons && snapshot?.remnantIconVersion !== REMNANT_ICON_VERSION) n++
   return n
 }

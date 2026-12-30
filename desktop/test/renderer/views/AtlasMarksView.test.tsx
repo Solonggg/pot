@@ -144,6 +144,31 @@ describe('AtlasMarksView', () => {
     expect(screen.getByPlaceholderText(/搜索传言或地图/)).toBeTruthy()
   })
 
+  it('符文石图例跟随强化小地图图标开关，按孔数、覆盖和配方列出十二种样式', () => {
+    const onSave = vi.fn()
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    try {
+      const view = (settings: AppSettings) => <AtlasMarksView lang="cn" settings={settings} onSaveSettings={onSave} />
+      const { rerender } = render(view(BASE_SETTINGS))
+      fireEvent.click(screen.getByRole('tab', { name: '探险' }))
+      fireEvent.click(screen.getByRole('button', { name: '符文' }))
+      const name = '强化小地图图标'
+      expect(screen.queryByRole('table', { name })).toBeNull()
+      fireEvent.click(screen.getByRole('switch', { name }))
+      rerender(view(onSave.mock.calls[0][0]))
+      const legend = screen.getByRole('table', { name })
+      expect(legend.querySelectorAll('canvas')).toHaveLength(12)
+      expect(Array.from(legend.querySelectorAll('tbody th'), th => th.textContent)).toEqual(['≤ 5', '6–8', '9–10'])
+      expect(legend.textContent).toContain('炸药未覆盖炸药已覆盖')
+      expect(legend.textContent).toContain('未选配方已选配方未选配方已选配方')
+      fireEvent.click(screen.getByRole('switch', { name }))
+      rerender(view(onSave.mock.calls[1][0]))
+      expect(screen.queryByRole('table', { name })).toBeNull()
+    } finally {
+      canvas.mockRestore()
+    }
+  })
+
   it('同一龙蜥只显示一次，可按国服名查找，悬停头像和键盘聚焦显示资料', () => {
     const onSave = vi.fn()
     const atlasNav = normalizeAtlasNavConfig({ starredTroops: ['Vampire/ChimeraElite'], beamTroops: ['Vampire/Chimera'] })

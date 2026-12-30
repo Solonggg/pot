@@ -2,6 +2,8 @@
  * 探险 · 石碑符文全覆盖大字 & 一眼看穿套件 & 小地图/3D光柱设置（零浮层，纯游戏原生补丁）。
  * author: wangjie
  */
+import { useEffect, useRef } from 'react'
+import { REMNANT_ICON_SIZE, REMNANT_MARKERS, renderRemnantMarker } from '@shared/expedition-marker'
 import type { AtlasMarksConfig } from '@shared/atlas-marks'
 import {
   DEFAULT_EXPEDITION_MARKS,
@@ -34,6 +36,48 @@ const TIER_PREFIX: Record<ExpeditionRuneTier, string> = {
   danger: '✕ ',
   tank: '◆ ',
   muted: '○ '
+}
+
+function MarkerSample({ index }: { index: number }): JSX.Element {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d')
+    if (!ctx) return
+    const { width, height, data } = renderRemnantMarker(REMNANT_MARKERS[index])
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0)
+  }, [index])
+  return <canvas ref={ref} width={REMNANT_ICON_SIZE * 2} height={REMNANT_ICON_SIZE * 2}
+    style={{ width: REMNANT_ICON_SIZE, height: REMNANT_ICON_SIZE }} aria-hidden="true" />
+}
+
+function RemnantLegend(): JSX.Element {
+  const t = useT()
+  return (
+    <div className="game-shot exp-markers">
+      <table aria-label={t('atlasMarks.exp.minimap.boostIcons')}>
+        <thead>
+          <tr>
+            <th rowSpan={2} scope="col">{t('atlasMarks.exp.minimap.sockets')}</th>
+            <th colSpan={2} scope="colgroup">{t('atlasMarks.exp.minimap.outside')}</th>
+            <th colSpan={2} scope="colgroup">{t('atlasMarks.exp.minimap.covered')}</th>
+          </tr>
+          <tr>
+            {REMNANT_MARKERS.slice(0, 4).map((m, i) => (
+              <th key={i} scope="col">{t(m.selected ? 'atlasMarks.exp.minimap.selected' : 'atlasMarks.exp.minimap.open')}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {['≤ 5', '6–8', '9–10'].map((label, row) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {[0, 1, 2, 3].map(col => <td key={col}><MarkerSample index={row * 4 + col} /></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
 }
 
 export function ExpeditionStonePanel({
@@ -183,6 +227,7 @@ export function ExpeditionStonePanel({
             onChange={(v) => updateMinimap({ specialBeams: v })}
           />
         </div>
+        {mm.boostIcons && <RemnantLegend />}
       </section>
     </>
   )

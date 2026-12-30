@@ -73,6 +73,16 @@ IPC 通道与 renderer 可见 API 的唯一类型来源是 `desktop/src/shared/i
 
 在 `desktop/` 运行 `npm run typecheck`、`npm test -- atlas` 和 `cargo test --locked --manifest-path tools/atlas-probe/Cargo.toml`，用 `POT_SHOT` 核对过滤器、征服、传言和 HUD。实机在游戏前台用实体鼠标点击页签、列表和小地图，检查模糊搜索、清空、收藏及跨区跳转。对照原生坐标、地图名和同名不同品级兵种，分别覆盖原版图钉可见、隐藏和仅有历史记录的格子。确认高度、缩放和指针位置保持稳定且无二次镜头移动。检查空搜索框下的光柱、地形加载、开关大地图和游戏焦点。切出再切回游戏，分别拖动跳转框、小地图的顶部横条和列表滚动条，松手后检查新位置的点击和原位置的穿透。工具可能先激活浮窗，工具点击需与实体鼠标结果分开记录。诊断时可用 `POT_HUD_TRACE=1` 启动 Pot，前 15 分钟内将浮窗按放、拖动、点击、跳转阶段、光标位置与焦点状态记录到本机 `%TEMP%\pot-atlas-mouse-<PID>.log`，默认关闭。
 
+## 探险日志符文石标记
+
+「异界 → 探险 → 符文 → 强化小地图图标」启用后，`desktop/src/main/atlas/expedition-minimap.ts` 为 `ExpeditionLogBook_*` 区域生成游戏原生小地图和 Tab 地图标记。游戏图集与 Pot 图例共用 `desktop/src/shared/expedition-marker.ts` 的 12 种造型。图案约为原版的 1.2 倍，5 孔及以下用蓝色，6–8 孔用金色，9–10 孔用红色。未选配方为空心，已选为实心。未覆盖显示菱形，已覆盖显示炸弹。
+
+放置预览只短暂记录候选石碑。炸药创建时确认附近的候选，并记下这枚炸药首次覆盖的石碑。退出放置模式保留标记。游戏按放置的逆序撤回，近处撤回只清除该枚新增的覆盖，避免误清重叠区域。远处卸载对象时不清空整图。重连已有炸药的副本后，需进入一次布置模式（键鼠默认 `V`），让游戏重新报告已有覆盖。快速移过边界或高延迟时也可重新进入布置模式复核。
+
+图集、英文及客户端语言的图标表和三个客户端事件脚本成套构建。若资源失配，保留普通图标并报告警告。通用小地图强化在已有产物上叠加，成功应用后才记录 `appliedAtlasSnapshot.remnantIconVersion`。
+
+验证见 `desktop/test/main/atlas/expedition-minimap.test.ts` 和 `desktop/test/renderer/views/AtlasMarksView.test.tsx`。使用 `POT_SHOT` 核对三语图例。实机在同一块石碑上依次试放、确认、退出布置、重叠放置和逐枚撤回，核对颜色与空实心不变、最后一枚覆盖撤回后才恢复菱形。离开布置范围再返回，检查其他已覆盖标记仍在。
+
 ## 专题设计
 
 - [数据与管线](data-pipeline.md)
