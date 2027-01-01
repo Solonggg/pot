@@ -1,8 +1,8 @@
 /**
  * 主窗口「实时物价 → 查价器」工作区页签：
- *   - 顶部紧凑控制条：快捷键查价开关、查价热键、默认挂单态、读取剪贴板、粘贴文本、打开独立浮窗、同步词库；
- *   - 下方承载双列 PriceCheckPanel（左：解析结果与词缀勾选；右：官方实时挂单与历史记录）；
- *   - 支持 Ctrl+V 直接在页内粘贴任意游戏物品文本即时查价。
+ *   - 单行简洁顶部工具条：快捷键开关、热键选择、读取剪贴板、粘贴、独立浮窗、同步词库；
+ *   - 下方双列浅色工坊卡片：左栏物品与扁平词缀勾选，右栏报价摘要与本地化挂单；
+ *   - 支持页内直接 Ctrl+V 粘贴任意游戏物品文本即时查价。
  * author: wangjie
  */
 import { useCallback, useEffect, useState } from 'react'
@@ -12,8 +12,7 @@ import {
   type PriceCheckCatalog,
   type PriceCheckCatalogStatus,
   type PriceCheckHistoryEntry,
-  type PriceCheckSearchResult,
-  type TradeSearchStatus
+  type PriceCheckSearchResult
 } from '@shared/price-check'
 import { PriceCheckPanel } from '../../components/price-check/PriceCheckPanel'
 import { Select } from '../../components/Select'
@@ -185,42 +184,22 @@ export function PriceCheckTab({ league, divinePriceEx }: { league: string; divin
           onChange={(enabled) => updateConfig({ enabled })}
           label={t('pc.hotkeyEnabled')}
         />
-        <div className="pc-view-bar-group">
-          <span className="pc-view-bar-label">{t('pc.hotkeyLabel')}</span>
-          <Select
-            className="pc-hotkey-select"
-            ariaLabel={t('pc.hotkeyLabel')}
-            value={config.hotkey}
-            disabled={!config.enabled}
-            onChange={(hotkey) => updateConfig({ hotkey })}
-            options={HOTKEY_OPTIONS}
-          />
-        </div>
-        <div className="pc-view-bar-group">
-          <span className="pc-view-bar-label">{t('pc.pinHotkeyLabel')}</span>
-          <Select
-            className="pc-hotkey-select"
-            ariaLabel={t('pc.pinHotkeyLabel')}
-            value={config.pinHotkey}
-            disabled={!config.enabled}
-            onChange={(pinHotkey) => updateConfig({ pinHotkey })}
-            options={PIN_HOTKEY_OPTIONS}
-          />
-        </div>
-        <div className="pc-view-bar-group">
-          <span className="pc-view-bar-label">{t('pc.defaultStatus')}</span>
-          <Select
-            className="pc-status-select"
-            ariaLabel={t('pc.defaultStatus')}
-            value={config.defaultStatus}
-            onChange={(v) => updateConfig({ defaultStatus: v as TradeSearchStatus })}
-            options={[
-              { value: 'securable', label: t('pc.status.securable') },
-              { value: 'available', label: t('pc.status.available') },
-              { value: 'any', label: t('pc.status.any') }
-            ]}
-          />
-        </div>
+        <Select
+          className="select pc-hotkey-select"
+          ariaLabel={t('pc.hotkeyLabel')}
+          value={config.hotkey}
+          disabled={!config.enabled}
+          onChange={(hotkey) => updateConfig({ hotkey })}
+          options={HOTKEY_OPTIONS}
+        />
+        <Select
+          className="select pc-pin-hotkey-select"
+          ariaLabel={t('pc.pinHotkeyLabel')}
+          value={config.pinHotkey}
+          disabled={!config.enabled}
+          onChange={(pinHotkey) => updateConfig({ pinHotkey })}
+          options={PIN_HOTKEY_OPTIONS}
+        />
 
         <span className="pc-view-bar-spacer" />
 
@@ -289,7 +268,6 @@ export function PriceCheckTab({ league, divinePriceEx }: { league: string; divin
           setScanSeq((n) => n + 1)
         }}
         onRecordResult={handleRecordResult}
-        onOpenOverlay={(text) => void window.pot?.priceCheck?.openOverlay({ rawText: text, pinned: true })}
       />
     </div>
   )

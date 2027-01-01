@@ -20,27 +20,27 @@ import { getCatalogStatus, getPriceCheckCatalog } from './catalog-store'
 import { getLocalCurrencyRates } from './trade-client'
 import { Win32PriceCheckBridge } from './win32-input'
 
-const DEFAULT_WIDTH = 468
-const DEFAULT_HEIGHT = 600
+const DEFAULT_WIDTH = 396
+const DEFAULT_HEIGHT = 480
 const CLIP_SENTINEL = '__POT_PC_CLIP_WAIT__'
 
-/** `POT_SHOT_PRICE_CHECK=1` 视觉验收样例：3 亲和苍白王谕（Pale Sovereign's Demand）高级描述文本 */
+/** `POT_SHOT_PRICE_CHECK=1` 视觉验收样例：真实 PoE2 1.0 Ctrl+Alt+C 3 亲和苍白王谕（含 `(...) — 無法變動的值` 与物价注入后缀） */
 export const DEMO_PALE_SOVEREIGN_CLIPBOARD = [
   'Item Class: Jewels',
   'Rarity: Unique',
-  '蒼白君主的號令',
+  '蒼白君主的號令 39D',
   '鑽石',
   '--------',
   '僅限: 1',
   '--------',
-  '物品等級: 84',
+  '物品等級: 82',
   '--------',
   '{ Unique Modifier }',
-  '賦予低階閃避親和',
+  '賦予低階衝擊親和(...) — 無法變動的值',
   '{ Unique Modifier }',
-  '賦予中階堡壘親和',
+  '賦予中階傳導親和(...) — 無法變動的值',
   '{ Unique Modifier }',
-  '賦予高階突襲親和',
+  '賦予高階突襲親和(...) — 無法變動的值',
   '--------',
   '她為了阻止甦醒衰敗所做的努力需要鮮血，',
   '而各國爭先恐後地響應她的號召。'
@@ -122,10 +122,10 @@ function ensureOverlayWindow(shotPath?: string): BrowserWindow {
   const win = new BrowserWindow({
     width,
     height,
-    minWidth: 400,
-    minHeight: 420,
-    maxWidth: 720,
-    maxHeight: 920,
+    minWidth: 360,
+    minHeight: 240,
+    maxWidth: 640,
+    maxHeight: 880,
     show: false,
     frame: false,
     transparent: true,
@@ -206,8 +206,8 @@ function ensureOverlayWindow(shotPath?: string): BrowserWindow {
 function showOverlayAtCursor(win: BrowserWindow): void {
   const cfg = currentConfig()
   const b = win.getBounds()
-  const w = Math.max(400, b.width || cfg.size?.width || DEFAULT_WIDTH)
-  const h = Math.max(420, b.height || cfg.size?.height || DEFAULT_HEIGHT)
+  const w = Math.max(360, b.width || cfg.size?.width || DEFAULT_WIDTH)
+  const h = Math.max(240, b.height || cfg.size?.height || DEFAULT_HEIGHT)
   positionNearCursor(win, w, h)
   win.show()
   win.focus()

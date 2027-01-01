@@ -73,7 +73,6 @@ export function buildInitialPriceCheckQuery(
   return {
     league: league || 'Standard',
     status: config.defaultStatus,
-    collapse: config.collapseByAccount,
     rarity: item.rarity,
     nameEn: item.nameEn,
     baseTypeEn: item.baseTypeEn,
@@ -197,15 +196,11 @@ export function buildTrade2PriceCheckPayload(input: PriceCheckQueryInput): {
   if (input.mutated !== 'any') miscFilters.mutated = { option: input.mutated }
   if (input.mirrored !== 'any') miscFilters.mirrored = { option: input.mirrored }
 
-  const tradeFilters: Record<string, unknown> = {}
-  if (input.collapse) tradeFilters.collapse = { option: 'true' }
-
   const filters: Record<string, unknown> = {}
   if (Object.keys(typeFilters).length > 0) filters.type_filters = { filters: typeFilters }
   if (Object.keys(equipFilters).length > 0) filters.equipment_filters = { filters: equipFilters }
   if (Object.keys(mapFilters).length > 0) filters.map_filters = { filters: mapFilters }
   if (Object.keys(miscFilters).length > 0) filters.misc_filters = { filters: miscFilters }
-  if (Object.keys(tradeFilters).length > 0) filters.trade_filters = { filters: tradeFilters }
 
   if (Object.keys(filters).length > 0) query.filters = filters
 

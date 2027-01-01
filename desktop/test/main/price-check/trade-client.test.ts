@@ -17,7 +17,6 @@ function makePaleSovereignQuery(): PriceCheckQueryInput {
   return {
     league: 'Conquerors of Wraeclast',
     status: 'securable',
-    collapse: true,
     rarity: 'unique',
     nameEn: "Pale Sovereign's Demand",
     baseTypeEn: 'Diamond',

@@ -17,6 +17,7 @@ import {
   buildTrade2PriceCheckPayload,
   computePriceDistribution,
   DEFAULT_PRICE_CHECK_CONFIG,
+  localizeTradeModLine,
   parsePriceCheckClipboard,
   type PriceCheckCatalog,
   type PriceCheckMatcherIndex
@@ -392,6 +393,69 @@ describe('查价器剪贴板解析器 · 复杂传奇珠宝', () => {
       'explicit.stat_3850797892|42',
       'explicit.stat_2541588780|15'
     ])
+    // 已移除依账号折叠，构造的 payload 不包含 trade_filters.collapse
+    const filters = payload.query.filters as Record<string, unknown> | undefined
+    expect(filters?.trade_filters).toBeUndefined()
+  })
+
+  it('Ctrl+Alt+C 不可缩放与枚举后缀：剥离 (...) — 無法變動的值 / Unscalable Value / (Small-Massive) 并精准匹配', () => {
+    const advTw = [
+      'Item Class: Jewels',
+      'Rarity: Unique',
+      '蒼白君主的號令 39D',
+      '鑽石',
+      '--------',
+      '物品等級: 82',
+      '--------',
+      '{ Unique Modifier }',
+      '賦予低階閃避親和(...) — 無法變動的值',
+      '{ Unique Modifier }',
+      '賦予中階堡壘親和(...) — 无法变动的值',
+      '{ Unique Modifier }',
+      'Grants Greater Assault Affinity(...) — Unscalable Value'
+    ].join('\n')
+    const p = parsePriceCheckClipboard(advTw, INDEX)
+    expect(p.ok).toBe(true)
+    expect(p.mods.every((m) => m.matched && m.defaultSelected)).toBe(true)
+    expect(p.mods.map((m) => m.statId)).toEqual([
+      'explicit.stat_1867001943|10',
+      'explicit.stat_3850797892|42',
+      'explicit.stat_2541588780|15'
+    ])
+    expect(p.mods[0].displayText).toBe('賦予低階閃避親和')
+    expect(p.mods[2].displayText).toBe('Grants Greater Assault Affinity')
+
+    const advRing = [
+      'Item Class: Jewels',
+      'Rarity: Unique',
+      'Controlled Metamorphosis',
+      'Diamond',
+      '--------',
+      '{ Unique Modifier }',
+      'Only affects Passives in Massive(Very Small-Massive) Ring — Unscalable Value',
+      '{ Unique Modifier }',
+      '-10(-20--5)% to all Elemental Resistances'
+    ].join('\n')
+    const pRing = parsePriceCheckClipboard(advRing, INDEX)
+    expect(pRing.mods[0].matched).toBe(true)
+    expect(pRing.mods[0].statId).toBe('explicit.stat_3642528642|8')
+    expect(pRing.mods[1].rollValue).toBe(-10)
+    expect(pRing.mods[1].rollRange).toEqual([-20, -5])
+  })
+
+  it('localizeTradeModLine：将官方 trade2 英文挂单词缀精准本地化为繁/简中文并保留正负数值', () => {
+    expect(localizeTradeModLine('Grants Greater Assault Affinity', INDEX, 'tw')).toBe('賦予高階突襲親和')
+    expect(localizeTradeModLine('Grants Greater Assault Affinity', INDEX, 'cn')).toBe('赋予高阶突袭亲和')
+    expect(localizeTradeModLine('Grants Greater Assault Affinity', INDEX, 'en')).toBe('Grants Greater Assault Affinity')
+    expect(localizeTradeModLine('+42% to Fire Resistance', INDEX, 'cn')).toBe('+42% 火焰抗性')
+    expect(localizeTradeModLine('-8% to all Elemental Resistances', INDEX, 'tw')).toBe('-8% 全部元素抗性')
+    expect(
+      localizeTradeModLine(
+        'Passives in Radius of Eldritch Battery can be Allocated / without being connected to your tree',
+        INDEX,
+        'cn'
+      )
+    ).toBe('范围异能魔力内的天赋可以在没有连接你的天赋树下被配置')
   })
 
   it('从无到有（From Nothing）：正确合并 EN 两行与 TW 单行词缀到精确基石 statId', () => {
@@ -656,31 +720,34 @@ describe('真实 game.db 离线冷启动端到端验证', () => {
     }
   })
 
-  it('零网络离线词库即可 100% 精准解析繁/简/英苍白王谕 3 亲和、妄想症与泉井之心', () => {
+  it('零网络离线词库即可 100% 精准解析真实游戏内 Ctrl+Alt+C 繁/简/英苍白王谕 3 亲和', () => {
+    // 直接复现用户实机 Ctrl+Alt+C 剪贴板（含物价后缀 39D 与 (...) — 無法變動的值）
     const twPale = [
       'Item Class: Jewels',
       'Rarity: Unique',
-      '蒼白君主的號令',
+      '蒼白君主的號令 39D',
       '鑽石',
       '--------',
-      '物品等級: 84',
+      '物品等級: 82',
       '--------',
       '{ Unique Modifier }',
-      '賦予低階閃避親和',
+      '賦予低階衝擊親和(...) — 無法變動的值',
       '{ Unique Modifier }',
-      '賦予中階堡壘親和',
+      '賦予中階傳導親和(...) — 無法變動的值',
       '{ Unique Modifier }',
-      '賦予高階突襲親和'
+      '賦予高階突襲親和(...) — 無法變動的值'
     ].join('\n')
     const p = parsePriceCheckClipboard(twPale, realIndex)
     expect(p.ok).toBe(true)
     expect(p.nameEn).toBe("Pale Sovereign's Demand")
-    expect(p.mods.map((m) => m.statId)).toEqual([
-      'explicit.stat_1867001943|10',
-      'explicit.stat_3850797892|42',
-      'explicit.stat_2541588780|15'
-    ])
+    expect(p.mods).toHaveLength(3)
     expect(p.mods.every((m) => m.matched && m.defaultSelected)).toBe(true)
+    expect(p.mods.map((m) => m.affinityTier)).toEqual(['lesser', 'moderate', 'greater'])
+    expect(p.mods[2].statId).toBe('explicit.stat_2541588780|15')
+    expect(p.quickPresets.map((pr) => pr.id)).toEqual(['aff-all', 'aff-gm', 'aff-g', 'aff-m'])
+    // 验证挂单词缀本地化（来自用户截图里的真实英文挂单词条）
+    expect(localizeTradeModLine('Grants Lesser Fulmination Affinity', realIndex, 'tw')).toBe('賦予低階雷鳴親和')
+    expect(localizeTradeModLine('Grants Lesser Fulmination Affinity', realIndex, 'cn')).toBe('赋予低阶雷鸣亲和')
 
     const cnPale = [
       '物品类别: 珠宝',

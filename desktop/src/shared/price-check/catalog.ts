@@ -28,11 +28,18 @@ const VALID_DOMAINS = new Set<TradeStatDomain>([
   'pseudo'
 ])
 
-/** 剥离 PoE2 文本内的 `[Key|Label]` / `[Label]` 富文本标记。 */
+/** 剥离 PoE2 文本内的 `[Key|Label]` / `[Label]` 与 `<italic>{...}` / `<rgb(...)>{...}` 富文本标记。 */
 export function stripMarkupTags(text: string): string {
-  return text
+  let s = text
     .replace(/\[[^\]|]+\|([^\]]+)\]/g, '$1')
     .replace(/\[([^\]]+)\]/g, '$1')
+  // 解包 PoE2 客户端内联格式标签如 <italic>{<rgb(170,170,170)>{ — 無法變動的值}}
+  let prev = ''
+  while (prev !== s) {
+    prev = s
+    s = s.replace(/<[a-z]+(?:\([^)]*\))?>\{([^{}]*)\}/gi, '$1')
+  }
+  return s
 }
 
 /**
@@ -66,10 +73,27 @@ export function isLocalStatText(text: string): boolean {
   return /\((?:local|區域|区域|局部|本地)\)\s*$/i.test(text.trim())
 }
 
-/** 剥离末尾 `(Local)` / `(區域)` 与 `(implicit)` 等来源标记。 */
+/**
+ * 剥离 `Ctrl+Alt+C` 高级词缀描述噪声与来源标记：
+ *   - 末尾不可缩放后缀（` — 無法變動的值` / ` — 无法变动的值` / ` — Unscalable Value`）；
+ *   - 枚举型词缀的省略号与枚举区间括号（`(...)` / `(…)` / 紧贴词尾的 `Massive(Small-Massive)`，保留数值区间如 `12(10-15)`）；
+ *   - `(Local)` / `(區域)` / `(augmented)` / `(implicit)` / `(fractured)` 等来源标注。
+ */
 export function stripStatDecorators(text: string): string {
   return stripMarkupTags(text)
-    .replace(/\s*\((?:local|區域|区域|局部|本地|implicit|enchant|rune|augment|fractured|desecrated|crafted|mutated|sanctified|固定|基底|附魔|符文|鑲嵌|镶嵌|分裂|破裂|褻瀆|亵渎|工藝|工艺|變異|变异|聖化|圣化)\)\s*/gi, '')
+    .replace(
+      /[ \t]*[—–-][ \t]*(?:Unscalable Value|Unscalable|無法變動的值|无法变动的值|不可變動的值|不可变动的值)[ \t]*$/gim,
+      ''
+    )
+    .replace(/[ \t]*\((?:\.\.\.|…+)\)/g, '')
+    .replace(
+      /(\S)\((?!\s*[+-]?\d+(?:\.\d+)?\s*[-—–−]\s*[+-]?\d+(?:\.\d+)?\s*\))[^()\n]*[-—–−][^()\n]*\)/g,
+      '$1'
+    )
+    .replace(
+      /\s*\((?:local|區域|区域|局部|本地|augmented|增幅|已增幅|implicit|enchant|rune|augment|fractured|desecrated|crafted|mutated|sanctified|固定|基底|附魔|符文|鑲嵌|镶嵌|分裂|破裂|褻瀆|亵渎|工藝|工艺|變異|变异|聖化|圣化)\)\s*/gi,
+      ''
+    )
     .trim()
 }
 
@@ -277,6 +301,51 @@ export function buildPriceCheckMatcherIndex(catalog: PriceCheckCatalog): PriceCh
     uniqueByName,
     itemByType
   }
+}
+
+/**
+ * 将官方 trade2 `/fetch` 返回的英文挂单词缀行本地化为当前界面语言（保留实滚数值与正负号）。
+ * 找不到译文或当前为英文界面时原样返回。
+ */
+export function localizeTradeModLine(
+  rawEnLine: string,
+  index: PriceCheckMatcherIndex | null,
+  lang: 'cn' | 'tw' | 'en'
+): string {
+  const cleaned = stripStatDecorators(rawEnLine)
+  if (lang === 'en' || !index || !cleaned) return cleaned || rawEnLine
+
+  const multiline = cleaned.replace(/\s+\/\s+/g, '\n')
+  const skel = normalizeStatSkeleton(multiline)
+  const col = normalizeCollapsedSkeleton(multiline)
+  const cands = (skel ? index.bySkeleton.get(skel) : undefined) ?? (col ? index.bySkeleton.get(col) ?? index.byCollapsed.get(col) : undefined)
+  if (!cands?.length) return cleaned
+
+  const pickTpl = (e: PriceCheckStatCatalogEntry): string | null =>
+    lang === 'cn' ? e.textCn || e.textTw || null : e.textTw || e.textCn || null
+
+  const best = cands.find((c) => pickTpl(c.entry) != null)
+  const tplRaw = best ? pickTpl(best.entry) : null
+  if (!tplRaw) return cleaned
+
+  const tpl = tplRaw.replace(/\s*\((?:local|區域|区域|局部|本地)\)\s*$/i, '').replace(/\n+/g, ' / ')
+  if (!tpl.includes('#')) return tpl
+
+  const nums = cleaned.match(/[+-]?\d+(?:\.\d+)?/g) ?? []
+  if (!nums.length) return tpl
+
+  let idx = 0
+  return tpl.replace(/([+-]?)#/g, (_m, sign: string) => {
+    const rawNum = nums[idx++]
+    if (rawNum === undefined) return `${sign}#`
+    if (sign === '+') {
+      return rawNum.startsWith('-') ? rawNum : `+${rawNum.replace(/^\+/, '')}`
+    }
+    if (sign === '-') {
+      return rawNum.startsWith('-') ? rawNum : `-${rawNum.replace(/^\+/, '')}`
+    }
+    return rawNum.replace(/^\+/, '')
+  })
 }
 
 function domainFromStatId(id: string): TradeStatDomain {

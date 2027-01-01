@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /**
  * PriceCheckPanel 交互测试：
- *   - 3 亲和苍白王谕自动全选、自动触发首查、展示去钓鱼中位价与挂单明细；
- *   - 一键点击「仅高阶亲和」快捷预设立即窄化筛选并重新发起 trade2 查询。
+ *   - 真实 Ctrl+Alt+C `(...) — 無法變動的值` 3 亲和苍白王谕自动全选、自动首查、挂单词缀中文化；
+ *   - 点击整行词缀即时取消/勾选并自动重查；点击「仅高阶」快捷预设立即窄化重查；
+ *   - 不再展示「按账号折叠 / 依帳號折疊」按钮。
  * author: wangjie
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -60,14 +61,17 @@ const TEST_CATALOG: PriceCheckCatalog = {
 const SAMPLE_PALE_SOVEREIGN = [
   'Item Class: Jewels',
   'Rarity: Unique',
-  '蒼白君主的號令',
+  '蒼白君主的號令 39D',
   '鑽石',
   '--------',
-  '物品等級: 84',
+  '物品等級: 82',
   '--------',
-  '賦予低階閃避親和',
-  '賦予中階堡壘親和',
-  '賦予高階突襲親和'
+  '{ Unique Modifier }',
+  '賦予低階閃避親和(...) — 無法變動的值',
+  '{ Unique Modifier }',
+  '賦予中階堡壘親和(...) — 無法變動的值',
+  '{ Unique Modifier }',
+  '賦予高階突襲親和(...) — 無法變動的值'
 ].join('\n')
 
 let searchMock: ReturnType<typeof vi.fn>
@@ -75,33 +79,34 @@ let searchMock: ReturnType<typeof vi.fn>
 beforeEach(() => {
   searchMock = vi.fn(async (input: PriceCheckQueryInput): Promise<PriceCheckSearchResult> => {
     const enabledCount = input.stats.filter((s) => s.enabled).length
+    const priceDiv = enabledCount === 3 ? 45 : enabledCount === 2 ? 28 : 18
     return {
       ok: true,
-      total: enabledCount === 1 ? 1036 : 4,
+      total: enabledCount === 1 ? 1036 : enabledCount === 2 ? 18 : 4,
       searchId: `id-${enabledCount}`,
       webUrl: `https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/id-${enabledCount}`,
       listings: [
         {
           id: 'l1',
-          amount: enabledCount === 1 ? 18 : 45,
+          amount: priceDiv,
           currency: 'divine',
-          priceEx: (enabledCount === 1 ? 18 : 45) * 250,
-          priceDiv: enabledCount === 1 ? 18 : 45,
+          priceEx: priceDiv * 250,
+          priceDiv,
           account: 'ExileTrader',
           indexedAt: new Date().toISOString(),
           buyoutType: '~price',
           fee: 1200,
-          ilvl: 84,
+          ilvl: 82,
           corrupted: false,
           sanctified: false,
           mutated: false,
           modLines: ['Grants Greater Assault Affinity']
         }
       ],
-      medianEx: (enabledCount === 1 ? 18 : 45) * 250,
-      medianDiv: enabledCount === 1 ? 18 : 45,
-      minEx: (enabledCount === 1 ? 18 : 45) * 250,
-      minDiv: enabledCount === 1 ? 18 : 45,
+      medianEx: priceDiv * 250,
+      medianDiv: priceDiv,
+      minEx: priceDiv * 250,
+      minDiv: priceDiv,
       p25Ex: null,
       p75Ex: null,
       divinePriceEx: 250,
@@ -119,8 +124,8 @@ beforeEach(() => {
           kind: 'unique',
           matchedName: "Pale Sovereign's Demand",
           baseType: 'Diamond',
-          priceEx: 2500,
-          priceDiv: 10,
+          priceEx: 9750,
+          priceDiv: 39,
           trend7d: 5.2,
           quantity: 320,
           syncedAt: '2027-01-01T00:00:00Z',
@@ -136,8 +141,8 @@ afterEach(() => {
   cleanup()
 })
 
-describe('PriceCheckPanel 查价交互', () => {
-  it('苍白王谕自动全选 3 条亲和并支持点击「仅高阶亲和」一键重查', async () => {
+describe('PriceCheckPanel 简化版查价交互', () => {
+  it('解析 Ctrl+Alt+C 不可缩放亲和、整行点击即时重查、预设切换、挂单中文化且无账号折叠', async () => {
     render(
       <PriceCheckPanel
         mode="overlay"
@@ -152,6 +157,9 @@ describe('PriceCheckPanel 查价交互', () => {
     )
 
     expect(screen.getByText('苍白王谕')).toBeTruthy()
+    // 确认无「按账号折叠」按钮
+    expect(screen.queryByRole('button', { name: /折叠|折疊|Collapse/i })).toBeNull()
+
     await waitFor(() => expect(searchMock).toHaveBeenCalledTimes(1))
     const firstCall = searchMock.mock.calls[0][0] as PriceCheckQueryInput
     expect(firstCall.stats.filter((s) => s.enabled).map((s) => s.statId)).toEqual([
@@ -160,12 +168,27 @@ describe('PriceCheckPanel 查价交互', () => {
       'explicit.stat_2541588780|15'
     ])
     await waitFor(() => expect(screen.getAllByText('45 div').length).toBeGreaterThan(0))
+    // 挂单中的英文亲和已自动中文化（不应残留英文 Grants Greater Assault Affinity）
+    expect(screen.queryByText(/Grants Greater Assault Affinity/)).toBeNull()
+    expect(screen.getByText('· 赋予高阶突袭亲和')).toBeTruthy()
+    // 本地底价轻量化内联展示
+    await waitFor(() => expect(screen.getByText(/底价 39d/)).toBeTruthy())
 
-    // 点击「仅高阶亲和」预设，立即只保留 Greater Affinity 重查
-    fireEvent.click(screen.getByRole('button', { name: '仅高阶亲和' }))
+    // 点击低阶亲和词条行，应立即取消勾选并自动触发第 2 次查询（仅剩中+高）
+    fireEvent.click(screen.getByText('赋予低阶闪避亲和'))
     await waitFor(() => expect(searchMock).toHaveBeenCalledTimes(2))
     const secondCall = searchMock.mock.calls[1][0] as PriceCheckQueryInput
-    expect(secondCall.stats.filter((s) => s.enabled).map((s) => s.statId)).toEqual(['explicit.stat_2541588780|15'])
+    expect(secondCall.stats.filter((s) => s.enabled).map((s) => s.statId)).toEqual([
+      'explicit.stat_3850797892|42',
+      'explicit.stat_2541588780|15'
+    ])
+    await waitFor(() => expect(screen.getAllByText('28 div').length).toBeGreaterThan(0))
+
+    // 点击「仅高阶」预设，立即只保留 Greater Affinity 重查
+    fireEvent.click(screen.getByRole('button', { name: '仅高阶' }))
+    await waitFor(() => expect(searchMock).toHaveBeenCalledTimes(3))
+    const thirdCall = searchMock.mock.calls[2][0] as PriceCheckQueryInput
+    expect(thirdCall.stats.filter((s) => s.enabled).map((s) => s.statId)).toEqual(['explicit.stat_2541588780|15'])
     await waitFor(() => expect(screen.getAllByText('18 div').length).toBeGreaterThan(0))
   })
 })

@@ -396,6 +396,17 @@ function matchStatBlock(
     }
   }
 
+  // 二次枚举区间兜底：剥离含空格的文本型范围括号如 `(Very Small-Massive)` 后再试
+  const noEnumParens = blockText.replace(/\((?!\s*[+-]?\d+(?:\.\d+)?\s*[-—–−]\s*[+-]?\d+(?:\.\d+)?\s*\))[^()\n]*[-—–−][^()\n]*\)/g, '')
+  if (noEnumParens !== blockText) {
+    const s2 = normalizeStatSkeleton(noEnumParens)
+    const c2 = (s2 ? index.bySkeleton.get(s2) : undefined) ?? index.byCollapsed.get(normalizeCollapsedSkeleton(noEnumParens))
+    if (c2?.length) {
+      const picked = pickBestCandidate(c2, preferredDomains, tradeCategory)
+      if (picked) return { hit: picked, negated: false }
+    }
+  }
+
   // 反转词缀兜底：如 `reduced` → `increased`（仅当精确 `reduced` 不存在时才反转并标 negated）
   const inversions: [RegExp, string][] = [
     [/\breduced\b/i, 'increased'],
@@ -1280,35 +1291,35 @@ function applySmartDefaults(
     if (allAff.length >= 2) {
       quickPresets.push({
         id: 'aff-all',
-        label: { cn: `全部亲和 (${allAff.length})`, tw: `全部親和 (${allAff.length})`, en: `All Affinities (${allAff.length})` },
+        label: { cn: `全部 (${allAff.length})`, tw: `全部 (${allAff.length})`, en: `All (${allAff.length})` },
         modUids: allAff.map((m) => m.uid)
       })
     }
     if (greater.length > 0 && moderate.length > 0) {
       quickPresets.push({
         id: 'aff-gm',
-        label: { cn: '高阶 + 中阶', tw: '高階 + 中階', en: 'Greater + Moderate' },
+        label: { cn: '高+中', tw: '高+中', en: 'Greater+Mod' },
         modUids: [...greater, ...moderate].map((m) => m.uid)
       })
     }
     if (greater.length > 0) {
       quickPresets.push({
         id: 'aff-g',
-        label: { cn: '仅高阶亲和', tw: '僅高階親和', en: 'Greater Only' },
+        label: { cn: '仅高阶', tw: '僅高階', en: 'Greater' },
         modUids: greater.map((m) => m.uid)
       })
     }
     if (moderate.length > 0) {
       quickPresets.push({
         id: 'aff-m',
-        label: { cn: '仅中阶亲和', tw: '僅中階親和', en: 'Moderate Only' },
+        label: { cn: '仅中阶', tw: '僅中階', en: 'Moderate' },
         modUids: moderate.map((m) => m.uid)
       })
     }
     if (lesser.length > 0 && greater.length === 0) {
       quickPresets.push({
         id: 'aff-l',
-        label: { cn: '仅低阶亲和', tw: '僅低階親和', en: 'Lesser Only' },
+        label: { cn: '仅低阶', tw: '僅低階', en: 'Lesser' },
         modUids: lesser.map((m) => m.uid)
       })
     }

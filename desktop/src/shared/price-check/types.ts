@@ -47,8 +47,6 @@ export interface PriceCheckConfig {
   pinHotkey: string
   /** 默认市集挂单状态（默认 securable 一口价，去钓鱼最准）。 */
   defaultStatus: TradeSearchStatus
-  /** 默认按卖家账号折叠，防压价钓鱼（默认 true）。 */
-  collapseByAccount: boolean
   /** 非锁定状态下切回游戏/失焦自动隐藏浮窗（默认 true）。 */
   autoHideOnBlur: boolean
   /** 数值型词缀自动下限宽松比例（默认 15，即下限取实滚值的 85%）。 */
@@ -62,7 +60,6 @@ export const DEFAULT_PRICE_CHECK_CONFIG: PriceCheckConfig = {
   hotkey: 'Ctrl+D',
   pinHotkey: 'Ctrl+Alt+D',
   defaultStatus: 'securable',
-  collapseByAccount: true,
   autoHideOnBlur: true,
   relaxPct: 15
 }
@@ -83,7 +80,6 @@ export function normalizePriceCheckConfig(raw?: Partial<PriceCheckConfig> | null
     hotkey: raw?.hotkey?.trim() || DEFAULT_PRICE_CHECK_CONFIG.hotkey,
     pinHotkey: raw?.pinHotkey?.trim() || DEFAULT_PRICE_CHECK_CONFIG.pinHotkey,
     defaultStatus: status,
-    collapseByAccount: raw?.collapseByAccount !== undefined ? !!raw.collapseByAccount : DEFAULT_PRICE_CHECK_CONFIG.collapseByAccount,
     autoHideOnBlur: raw?.autoHideOnBlur !== undefined ? !!raw.autoHideOnBlur : DEFAULT_PRICE_CHECK_CONFIG.autoHideOnBlur,
     relaxPct: relax,
     ...(raw?.size && Number.isFinite(raw.size.width) && Number.isFinite(raw.size.height)
@@ -259,7 +255,6 @@ export interface PriceCheckEquipmentFilter {
 export interface PriceCheckQueryInput {
   league: string
   status: TradeSearchStatus
-  collapse: boolean
   rarity: PriceItemRarity
   nameEn: string | null
   baseTypeEn: string | null
