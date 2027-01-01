@@ -192,8 +192,8 @@
   --font-body: 'Fontin', 'Noto Serif SC Variable', 'Songti SC', Georgia, serif;
 }
 
-/* ===== 游戏内战术覆盖层（做装跟做 HUD / 开荒导航 HUD）：高对比深灰玻璃 + 锐利无衬线 + 醒目状态信号色 ===== */
-:is(.nav-hud, .craft-hud-surface, .hud-root) {
+/* ===== 游戏内战术覆盖层（做装跟做 HUD / 开荒导航 HUD / 快捷键查价浮窗）：高对比深灰玻璃 + 锐利无衬线 + 醒目状态信号色 ===== */
+:is(.nav-hud, .craft-hud-surface, .hud-root, .pc-hud) {
   color-scheme: dark;
   --bg-deep: #0b0e14;
   --bg: #111621;

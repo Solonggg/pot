@@ -115,7 +115,18 @@ export const IPC = {
   atlasNavEditing: 'atlasNav:editing',
   atlasNavViewport: 'atlasNav:viewport',
   atlasNavHudDrag: 'atlasNav:hudDrag',
-  atlasNavState: 'atlasNav:state'
+  atlasNavState: 'atlasNav:state',
+  priceCheckStatus: 'priceCheck:status',
+  priceCheckCatalog: 'priceCheck:catalog',
+  priceCheckSyncCatalog: 'priceCheck:syncCatalog',
+  priceCheckSearch: 'priceCheck:search',
+  priceCheckLocalEstimate: 'priceCheck:localEstimate',
+  priceCheckOpenWeb: 'priceCheck:openWeb',
+  priceCheckOpenOverlay: 'priceCheck:openOverlay',
+  priceCheckCloseOverlay: 'priceCheck:closeOverlay',
+  priceCheckSetPinned: 'priceCheck:setPinned',
+  priceCheckScanClipboard: 'priceCheck:scanClipboard',
+  priceCheckOverlayState: 'priceCheck:overlayState'
 } as const
 
 /** 图内开荒导航 HUD 状态快照（main 推送给主窗口与 HUD 浮窗）。 */
@@ -223,6 +234,14 @@ import type {
   AtlasJumpRequest,
   AtlasNavSnapshot,
 } from './atlas-nav'
+import type {
+  PriceCheckCatalog,
+  PriceCheckCatalogStatus,
+  PriceCheckLocalEstimate,
+  PriceCheckOverlaySnapshot,
+  PriceCheckQueryInput,
+  PriceCheckSearchResult
+} from './price-check/types'
 import type {
   FilterCatalogItem,
   FilterPreviewResult,
@@ -388,5 +407,19 @@ export interface PotApi {
     onHudDrag(cb: (drag: AtlasHudDrag | null) => void): () => void
     onHudClick(cb: (click: AtlasHudClick) => void): () => void
     onState(cb: (state: AtlasNavSnapshot) => void): () => void
+  }
+  /** 快捷键浮窗查价器：实时官方 trade2 精准查价、三语词库同步与游戏前置浮窗 */
+  priceCheck: {
+    status(): Promise<PriceCheckOverlaySnapshot>
+    catalog(): Promise<PriceCheckCatalog>
+    syncCatalog(): Promise<{ ok: boolean; status: PriceCheckCatalogStatus; error?: string }>
+    search(input: PriceCheckQueryInput): Promise<PriceCheckSearchResult>
+    localEstimate(opts: { league: string; nameEn: string | null; baseTypeEn: string | null; rarity: string; gemLevel?: number | null }): Promise<PriceCheckLocalEstimate | null>
+    openWeb(url: string): Promise<{ ok: boolean; error?: string }>
+    openOverlay(opts?: { rawText?: string; pinned?: boolean }): Promise<PriceCheckOverlaySnapshot>
+    closeOverlay(): Promise<PriceCheckOverlaySnapshot>
+    setPinned(pinned: boolean): Promise<PriceCheckOverlaySnapshot>
+    scanClipboard(opts?: { openOverlay?: boolean; pinned?: boolean }): Promise<PriceCheckOverlaySnapshot>
+    onOverlayState(cb: (state: PriceCheckOverlaySnapshot) => void): () => void
   }
 }

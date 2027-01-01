@@ -3,6 +3,7 @@ import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
 import { modifier } from '../modifier'
 import { type AppSettings, type GameClientKind, type GameClientLang, type GamePathCandidate } from '@shared/auth'
+import { normalizePriceCheckConfig } from '@shared/price-check'
 import { useAppStore, SYNC_DOMAIN_ORDER } from '../store'
 import { useT } from '../i18n'
 
@@ -248,6 +249,34 @@ function AppSettingsCard({
             />
           </div>
         </div>
+        {(() => {
+          const pc = normalizePriceCheckConfig(settings.priceCheck)
+          return (
+            <>
+              <Switch
+                checked={pc.enabled}
+                onChange={(enabled) => onSaveSettings({ ...settings, priceCheck: { ...pc, enabled } })}
+                label={t('pc.hotkeyEnabled')}
+              />
+              <div className={`field-row${pc.enabled ? '' : ' disabled'}`}>
+                <label>{t('pc.hotkeyLabel')}</label>
+                <Select
+                  className="select"
+                  ariaLabel={t('pc.hotkeyLabel')}
+                  value={pc.hotkey}
+                  disabled={!pc.enabled}
+                  onChange={(hotkey) => onSaveSettings({ ...settings, priceCheck: { ...pc, hotkey } })}
+                  options={[
+                    { value: 'Ctrl+D', label: 'Ctrl+D' },
+                    { value: 'Alt+D', label: 'Alt+D' },
+                    { value: 'Ctrl+Shift+D', label: 'Ctrl+Shift+D' },
+                    { value: 'Alt+Q', label: 'Alt+Q' }
+                  ]}
+                />
+              </div>
+            </>
+          )
+        })()}
       </div>
     </section>
   )

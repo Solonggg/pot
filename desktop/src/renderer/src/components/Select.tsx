@@ -16,6 +16,7 @@ export function Select({
   className,
   ariaLabel,
   style,
+  disabled,
 }: {
   value: string
   options: SelectOption[]
@@ -23,6 +24,7 @@ export function Select({
   className?: string
   ariaLabel?: string
   style?: React.CSSProperties
+  disabled?: boolean
 }): JSX.Element {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
@@ -82,16 +84,21 @@ export function Select({
         className="ui-select-trigger"
         role="combobox"
         aria-haspopup="listbox"
-        aria-expanded={open}
+        aria-expanded={open && !disabled}
         aria-label={ariaLabel}
-        onClick={() => setOpen((o) => !o)}
-        onKeyDown={onKeyDown}
+        disabled={disabled}
+        onClick={() => {
+          if (!disabled) setOpen((o) => !o)
+        }}
+        onKeyDown={(e) => {
+          if (!disabled) onKeyDown(e)
+        }}
       >
         <span className="ui-select-label">{current?.label ?? ''}</span>
         {/* 明确的下拉视觉：真实 DOM caret（CSS 三角），与文本输入框区分 */}
         <span className="ui-select-caret" aria-hidden="true" data-open={open || undefined} />
       </button>
-      {open && (
+      {open && !disabled && (
         <ul ref={listRef} role="listbox" className="ui-select-pop">
           {options.map((o, i) => (
             <li

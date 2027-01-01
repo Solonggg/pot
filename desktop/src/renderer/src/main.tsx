@@ -25,6 +25,11 @@ async function main(): Promise<void> {
     bootstrapAtlasHud()
     return
   }
+  if (mode === 'price-check') {
+    const { bootstrapPriceCheckHud } = await import('./hud/price-check-bootstrap')
+    bootstrapPriceCheckHud()
+    return
+  }
   try {
     const data = await window.pot.gameData()
     initGameData(data)

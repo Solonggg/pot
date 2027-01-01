@@ -1,0 +1,977 @@
+/* 查价器面板与快捷键悬浮窗样式：
+   - 主窗口内嵌（.pc-mode-view）：严格复用浅色工坊 tokens 与全局 controls.css；
+   - 独立游戏内浮窗（.pc-hud）：落入 tokens.css 战术深灰玻璃作用域，清晰高对比、透明无噪点。
+   author: wangjie */
+
+/* ===== 独立悬浮窗骨架 ===== */
+.pc-hud {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 14, 20, 0.96);
+  color: var(--fg);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  font: 12.5px/1.42 var(--font-body);
+}
+
+.pc-hud[data-pinned='true'] {
+  border-color: rgba(245, 158, 11, 0.52);
+}
+
+.pc-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px 7px 11px;
+  border-bottom: 1px solid var(--border-soft);
+  background: #141925;
+  -webkit-app-region: drag;
+  flex: 0 0 auto;
+}
+
+.pc-hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pc-hud-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: var(--gold);
+}
+
+.pc-hud-title {
+  font: 700 13px var(--font-display);
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.pc-hud-league {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.pc-hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #64748b;
+}
+
+.pc-hud-dot.live {
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+}
+
+.pc-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  -webkit-app-region: no-drag;
+}
+
+.pc-hud-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+
+.pc-hud-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.pc-hud-btn[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #0b0e14;
+}
+
+.pc-hud-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.pc-hud-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pc-hud-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 11px;
+  border-top: 1px solid var(--border-soft);
+  background: #0f131d;
+  color: var(--muted);
+  font: 10.5px var(--font-mono);
+  flex: 0 0 auto;
+}
+
+/* 浮窗内控件深色适配（不污染主窗口浅色 controls.css） */
+.pc-hud .chip {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.13);
+  color: #cbd5e1;
+}
+.pc-hud .chip:hover {
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #ffffff;
+}
+.pc-hud .chip[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+.pc-hud .btn.ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+}
+.pc-hud .btn.ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+.pc-hud .btn.primary {
+  background: #d97706;
+  border-color: #f59e0b;
+  color: #0b0e14;
+  font-weight: 700;
+}
+.pc-hud .btn.primary:hover:not(:disabled) {
+  background: #f59e0b;
+}
+.pc-hud .input {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #f8fafc;
+}
+
+/* ===== 主窗口查价工作区顶部工具条 ===== */
+.pc-view-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+}
+
+.pc-view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  flex: 0 0 auto;
+}
+
+.pc-view-bar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pc-view-bar-label {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.pc-view-bar-spacer {
+  flex: 1 1 auto;
+}
+
+.pc-hotkey-select {
+  width: 112px;
+}
+
+.pc-status-select {
+  width: 130px;
+}
+
+.pc-paste-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  flex: 0 0 auto;
+}
+
+.pc-paste-area {
+  width: 100%;
+  min-height: 92px;
+  max-height: 180px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+  color: var(--fg);
+  font: 12px/1.45 var(--font-mono);
+  resize: vertical;
+}
+
+.pc-paste-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ===== 核心面板布局（浮窗单列 / 主窗口双列） ===== */
+.pc-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: var(--block-gap);
+  overflow: hidden;
+}
+
+.pc-panel.pc-mode-overlay {
+  flex-direction: column;
+  padding: 9px 10px;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.pc-panel.pc-mode-view {
+  display: grid;
+  grid-template-columns: minmax(380px, 1.05fr) minmax(340px, 0.95fr);
+  gap: var(--block-gap);
+}
+
+.pc-col-item,
+.pc-col-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.pc-mode-view .pc-col-item,
+.pc-mode-view .pc-col-results {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+.pc-mode-overlay .pc-col-item {
+  flex: 0 0 auto;
+}
+
+.pc-mode-overlay .pc-col-results {
+  flex: 1 1 auto;
+  min-height: 170px;
+}
+
+/* ===== 空态 / 错误态 ===== */
+.pc-panel.pc-mode-view > .pc-empty-card {
+  grid-column: 1 / -1;
+}
+
+.pc-empty-card {
+  flex: 1 1 auto;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 18px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--muted);
+  text-align: center;
+}
+
+.pc-hud .pc-panel.pc-mode-view > .pc-empty-card {
+  grid-column: 1 / -1;
+}
+
+.pc-empty-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.pc-empty-title {
+  color: var(--fg);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.pc-empty-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.pc-empty-keys kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font: 600 11.5px var(--font-mono);
+}
+
+.pc-error-note {
+  color: var(--danger-text);
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--border));
+}
+
+/* ===== 物品头部卡 ===== */
+.pc-item-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--rarity-normal);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+}
+
+.pc-item-head.rarity-unique {
+  border-left-color: var(--rarity-unique);
+}
+.pc-item-head.rarity-rare {
+  border-left-color: var(--rarity-rare);
+}
+.pc-item-head.rarity-magic {
+  border-left-color: var(--rarity-magic);
+}
+.pc-item-head.rarity-currency,
+.pc-item-head.rarity-gem {
+  border-left-color: var(--gold);
+}
+
+.pc-item-titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.pc-item-name {
+  font: 700 14.5px/1.25 var(--font-display);
+  color: var(--fg);
+}
+.pc-item-head.rarity-unique .pc-item-name {
+  color: var(--rarity-unique);
+}
+.pc-item-head.rarity-rare .pc-item-name {
+  color: var(--rarity-rare);
+}
+.pc-item-head.rarity-magic .pc-item-name {
+  color: var(--rarity-magic);
+}
+.pc-hud .pc-item-head.rarity-unique .pc-item-name {
+  color: #f59e0b;
+}
+.pc-hud .pc-item-head.rarity-rare .pc-item-name {
+  color: #fde047;
+}
+.pc-hud .pc-item-head.rarity-magic .pc-item-name {
+  color: #93c5fd;
+}
+
+.pc-item-base {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pc-item-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pc-meta-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg-2);
+  font: 600 10.5px/1.45 var(--font-mono);
+}
+
+.pc-meta-pill.danger {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger-text);
+}
+
+.pc-meta-pill.gold,
+.pc-meta-pill.warn {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+}
+
+.pc-meta-pill.ok {
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+}
+
+/* ===== 本地 poe.ninja 参考条 ===== */
+.pc-local-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-ctl);
+  background: var(--gold-soft);
+  font-size: 12px;
+}
+
+.pc-local-label {
+  color: var(--fg-2);
+  font-weight: 500;
+}
+
+.pc-local-price {
+  font: 700 12.5px var(--font-mono);
+  color: var(--gold-bright);
+}
+
+.pc-local-qty {
+  margin-left: auto;
+  color: var(--muted);
+  font: 11px var(--font-mono);
+}
+
+.pc-trend {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font: 600 10.5px var(--font-mono);
+}
+.pc-trend.up {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+}
+.pc-trend.down {
+  color: var(--danger-text);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+.pc-trend.flat {
+  color: var(--muted);
+}
+
+/* ===== 特殊珠宝快捷预设 ===== */
+.pc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* ===== 装备属性快筛 ===== */
+.pc-eq-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pc-eq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.pc-eq-chip.active {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.pc-eq-name {
+  color: var(--fg-2);
+  font-weight: 600;
+}
+
+/* ===== 词缀勾选列表 ===== */
+.pc-mods-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+}
+
+.pc-mode-overlay .pc-mods-list {
+  max-height: 215px;
+}
+
+.pc-mod-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+  transition: border-color 0.12s, background-color 0.12s;
+}
+
+.pc-mod-row:hover {
+  border-color: var(--border);
+}
+
+.pc-mod-row.is-on {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.pc-mod-row.is-unmatched {
+  opacity: 0.62;
+}
+
+.pc-mod-row input[type='checkbox'] {
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.pc-tag {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font: 700 10px/1.4 var(--font-mono);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.pc-tag-greater {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+}
+.pc-tag-moderate {
+  border-color: var(--affix-desecrate-line);
+  background: color-mix(in srgb, var(--affix-desecrate) 12%, transparent);
+  color: var(--affix-desecrate);
+}
+.pc-tag-lesser {
+  border-color: var(--craft-suffix-line);
+  background: var(--craft-suffix-bg);
+  color: var(--craft-suffix);
+}
+.pc-tag-frac {
+  border-color: var(--affix-fracture-line);
+  color: var(--affix-fracture);
+}
+.pc-tag-des {
+  border-color: var(--affix-desecrate-line);
+  color: var(--affix-desecrate);
+}
+.pc-tag-ench {
+  border-color: var(--craft-ess-line);
+  color: var(--craft-ess);
+}
+.pc-tag-pseudo {
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  color: var(--success);
+}
+
+.pc-hud .pc-tag-moderate,
+.pc-hud .pc-tag-des {
+  border-color: rgba(192, 132, 252, 0.45);
+  background: rgba(192, 132, 252, 0.16);
+  color: #d8b4fe;
+}
+.pc-hud .pc-tag-lesser {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+.pc-hud .pc-tag-ench {
+  border-color: rgba(45, 212, 191, 0.45);
+  background: rgba(45, 212, 191, 0.16);
+  color: #5eead4;
+}
+
+.pc-tier {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--gold-bright);
+  font: 700 10px/1.5 var(--font-mono);
+}
+
+.pc-mod-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.pc-roll-range {
+  margin-left: 4px;
+  color: var(--faint);
+  font: 10.5px var(--font-mono);
+  font-style: normal;
+}
+
+.pc-unmatched-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.pc-mod-nums {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.input.pc-num-inp {
+  width: 52px;
+  min-height: 24px;
+  height: 24px;
+  padding: 2px 5px;
+  font: 600 11.5px var(--font-mono);
+  text-align: center;
+}
+
+.input.pc-eq-inp {
+  width: 56px;
+}
+
+.input.pc-ilvl-inp {
+  width: 44px;
+  min-height: 20px;
+  height: 20px;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+.pc-pseudo-sep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.pc-pseudo-sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-soft);
+}
+
+/* ===== 筛选与查询动作条 ===== */
+.pc-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+  flex: 0 0 auto;
+}
+
+.pc-controls-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.pc-ilvl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.pc-controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pc-controls-actions .pc-ilvl-chip {
+  margin-left: auto;
+}
+
+/* ===== 结果区 ===== */
+.pc-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+  flex: 0 0 auto;
+}
+
+.pc-summary-main {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pc-summary-label {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.pc-summary-val {
+  font: 700 18px/1.1 var(--font-mono);
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-summary-sub {
+  color: var(--muted);
+  font: 11.5px var(--font-mono);
+}
+
+.pc-summary-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font: 11.5px var(--font-mono);
+}
+
+.pc-cached-tag,
+.pc-rl-tag {
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  font-size: 10px;
+}
+
+.pc-listings-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-ctl);
+  background: var(--surface-2);
+}
+
+.pc-state-msg {
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.pc-state-msg.error {
+  color: var(--danger-text);
+}
+
+.pc-listings {
+  display: flex;
+  flex-direction: column;
+}
+
+.pc-listing-row {
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--border-soft);
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+
+.pc-listing-row:last-child {
+  border-bottom: 0;
+}
+
+.pc-listing-row:hover {
+  background: var(--surface-hover);
+}
+
+.pc-listing-top {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto 46px;
+  align-items: center;
+  gap: 8px;
+}
+
+.pc-listing-price {
+  font: 700 12.5px var(--font-mono);
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-listing-acc {
+  color: var(--fg-2);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-listing-flags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 10.5px var(--font-mono);
+  color: var(--muted);
+}
+
+.pc-listing-flags i {
+  font-style: normal;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.pc-listing-flags i.danger {
+  color: var(--danger-text);
+}
+
+.pc-listing-flags i.gold {
+  color: var(--gold-bright);
+}
+
+.pc-listing-time {
+  text-align: right;
+  color: var(--faint);
+  font: 11px var(--font-mono);
+}
+
+.pc-listing-mods {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+}
+
+.pc-listing-mod-line {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+/* ===== 主窗口查价历史 ===== */
+.pc-history {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.pc-history-head {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pc-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pc-history-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  transition: border-color 0.12s, background-color 0.12s;
+}
+
+.pc-history-item:hover {
+  border-color: var(--gold-line);
+  background: var(--surface-hover);
+}
+
+.pc-history-name {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.pc-history-item.rarity-unique .pc-history-name {
+  color: var(--rarity-unique);
+}
+
+.pc-history-price {
+  font: 600 11px var(--font-mono);
+  color: var(--gold-bright);
+}

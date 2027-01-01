@@ -172,6 +172,23 @@ const api: PotApi = {
       ipcRenderer.on(IPC.atlasNavState, handler)
       return () => ipcRenderer.removeListener(IPC.atlasNavState, handler)
     }
+  },
+  priceCheck: {
+    status: () => ipcRenderer.invoke(IPC.priceCheckStatus),
+    catalog: () => ipcRenderer.invoke(IPC.priceCheckCatalog),
+    syncCatalog: () => ipcRenderer.invoke(IPC.priceCheckSyncCatalog),
+    search: (input) => ipcRenderer.invoke(IPC.priceCheckSearch, input),
+    localEstimate: (opts) => ipcRenderer.invoke(IPC.priceCheckLocalEstimate, opts),
+    openWeb: (url) => ipcRenderer.invoke(IPC.priceCheckOpenWeb, url),
+    openOverlay: (opts) => ipcRenderer.invoke(IPC.priceCheckOpenOverlay, opts),
+    closeOverlay: () => ipcRenderer.invoke(IPC.priceCheckCloseOverlay),
+    setPinned: (pinned) => ipcRenderer.invoke(IPC.priceCheckSetPinned, pinned),
+    scanClipboard: (opts) => ipcRenderer.invoke(IPC.priceCheckScanClipboard, opts),
+    onOverlayState: (cb) => {
+      const handler = (_e: unknown, st: unknown): void => cb(st as never)
+      ipcRenderer.on(IPC.priceCheckOverlayState, handler)
+      return () => ipcRenderer.removeListener(IPC.priceCheckOverlayState, handler)
+    }
   }
 }
 

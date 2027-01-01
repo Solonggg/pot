@@ -83,6 +83,14 @@ IPC 通道与 renderer 可见 API 的唯一类型来源是 `desktop/src/shared/i
 
 验证见 `desktop/test/main/atlas/expedition-minimap.test.ts` 和 `desktop/test/renderer/views/AtlasMarksView.test.tsx`。使用 `POT_SHOT` 核对三语图例。实机在同一块石碑上依次试放、确认、退出布置、重叠放置和逐枚撤回，核对颜色与空实心不变、最后一枚覆盖撤回后才恢复菱形。离开布置范围再返回，检查其他已覆盖标记仍在。
 
+## 快捷键浮窗查价器
+
+- 主窗口入口位于「实时物价 → 查价器」（`desktop/src/renderer/src/views/prices/PriceCheckTab.tsx`），游戏内独立浮窗运行于 `?mode=price-check`（`desktop/src/renderer/src/hud/PriceCheckHud.tsx`），两侧共用 `PriceCheckPanel.tsx` 与 `desktop/src/shared/price-check/` 纯函数解析与查询模块。
+- Windows 通过常驻隐藏 Win32 桥（`desktop/src/main/price-check/win32-input.ts`）轮询前台进程，仅在 `PathOfExile*.exe` 或查价浮窗处于前台时动态注册热键（默认 `Ctrl+D` 快速查价、`Ctrl+Alt+D` 固定查价），切往其他应用自动注销热键。热键触发后向游戏前台发送 `Ctrl+Alt+C`（失败回退 `Ctrl+C`）抓取含 T 阶与实滚区间的物品文本，随后还原原剪贴板并在鼠标旁弹出置顶浮窗。
+- 词库层（`desktop/src/main/price-check/catalog-store.ts`）采用「`game.db` + PoE2 1.0 离线热修词缀表 + 官方 live `/api/trade2/data/stats` & `/items` 6 小时持久化缓存」双轨架构，自动做跨前缀繁简回填、OpenCC 繁→简转换与 `passive_node` 国服译名桥接，并自动剥离 Pot 物价注入后缀。
+- 解析器（`desktop/src/shared/price-check/parser.ts`）覆盖 EN / 繁中 / 简中与 `Ctrl+C` / `Ctrl+Alt+C`，区分 Local/Global 与 `explicit`/`enchant`/`desecrated`/`fractured`/`implicit`/`rune`/`skill` 域，内置 13 类高变体传奇珠宝的精准默认勾选与降级预设（含苍白王谕 97 条低/中/高阶亲和、从无到有、妄想症、信念的棱镜、可控变形、抗衡黑暗、泉井之心、不朽之恨、英雄的悲歌、浮华、聚光之石等）。
+- 查询层（`desktop/src/main/price-check/trade-client.ts`）经 Electron `net.fetch` 直连官方 `/api/trade2/search/poe2/{league}` 与 `/fetch`，默认开启直购一口价（`securable`）与按账号折叠（`collapse`），结合 `prices-cache.json` 实时汇率计算去钓鱼中位价，同时提供 0ms 本地 `poe.ninja` 参考底价与官方无状态市集直链。验证见 `desktop/test/shared/price-check/parser.test.ts`、`desktop/test/main/price-check/trade-client.test.ts`、`desktop/test/renderer/PriceCheckPanel.test.tsx` 与 `POT_SHOT_PRICE_CHECK=1`。
+
 ## 专题设计
 
 - [数据与管线](data-pipeline.md)

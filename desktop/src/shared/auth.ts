@@ -77,6 +77,8 @@ export interface AppSettings {
   l10nOptions?: import('./gamefiles').L10nOptions
   /** 图内开荒导航 HUD 浮窗配置（鼠标穿透 / 透明度 / 窗口位置 / 自定义日志路径） */
   campaignHud?: CampaignHudConfig
+  /** 快捷键浮窗查价器配置（热键 / 市集默认态 / 折叠防钓鱼 / 宽松比例） */
+  priceCheck?: import('./price-check/types').PriceCheckConfig
   /** 特效开关集合持久化（UI 编辑态，视图开关即改即存） */
   fxOptions?: import('./gamefiles').FxOptions
   /** 定向屏蔽技能目录持久化（UI 编辑态） */

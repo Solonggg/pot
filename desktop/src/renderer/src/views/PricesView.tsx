@@ -50,8 +50,9 @@ import {
   computeMovers,
   type ArbitrageCategory
 } from '@shared/prices-arbitrage'
+import { PriceCheckTab } from './prices/PriceCheckTab'
 
-type PricesTab = PriceKind | 'radar'
+type PricesTab = PriceKind | 'radar' | 'checker'
 type RadarMode = 'all' | ArbitrageCategory | 'gainers' | 'losers'
 
 /** 带符号差额格式化（正数冠 '+'，负数冠 '-'，数值按 ex/div 自动换算）。 */
@@ -165,7 +166,7 @@ export function PricesView(): JSX.Element {
   const [itemDetails, setItemDetails] = useState<ItemDetails>(() => peekItemDetails() ?? {})
   const [tab, setTab] = useState<PricesTab>(() => {
     const p = new URLSearchParams(window.location.search).get('ptab')
-    return p === 'radar' || p === 'unique' || p === 'currency' ? p : 'currency'
+    return p === 'radar' || p === 'unique' || p === 'currency' || p === 'checker' ? p : 'currency'
   })
   const [radarMode, setRadarMode] = useState<RadarMode>('all')
   const [onlyProfit, setOnlyProfit] = useState(false)
@@ -248,7 +249,7 @@ export function PricesView(): JSX.Element {
   const reqSeq = useRef(0)
 
   useEffect(() => {
-    if (!league || !meta) return
+    if (!league || !meta || tab === 'checker') return
     // radar 模式始终拉全量通货分类（已在 prices-cache.json 中，零额外网络请求）。
     const effectiveCat = tab === 'radar' ? '' : category
     // 大类刚切换、category 还是旧类目时跳过；等分类重置 effect 落地后再发正确请求
@@ -460,23 +461,32 @@ export function PricesView(): JSX.Element {
         tabs={[
           { key: 'currency', label: t('prices.kindCurrency'), icon: 'item-icons/currencyaddmodtorare.webp' },
           { key: 'unique', label: t('prices.kindUnique'), icon: 'unique-icons/mageblood.webp' },
-          { key: 'radar', label: t('prices.kindRadar'), icon: 'item-icons/currencymodvalues.webp' }
+          { key: 'radar', label: t('prices.kindRadar'), icon: 'item-icons/currencymodvalues.webp' },
+          { key: 'checker', label: t('prices.kindChecker'), icon: 'item-icons/currencyidentification.webp' }
         ]}
       >
-        <input
-          className="input"
-          type="search"
-          aria-label={t('prices.searchPlaceholder')}
-          style={{ width: 240 }}
-          placeholder={t('prices.searchPlaceholder')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <button className="btn ghost" disabled={syncing} onClick={syncNow}>
-          {syncing ? t('prices.sync.syncing') : t('prices.sync.now')}
-        </button>
+        {tab !== 'checker' && (
+          <>
+            <input
+              className="input"
+              type="search"
+              aria-label={t('prices.searchPlaceholder')}
+              style={{ width: 240 }}
+              placeholder={t('prices.searchPlaceholder')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <button className="btn ghost" disabled={syncing} onClick={syncNow}>
+              {syncing ? t('prices.sync.syncing') : t('prices.sync.now')}
+            </button>
+          </>
+        )}
       </PageTabs>
 
+      {tab === 'checker' ? (
+        <PriceCheckTab league={league || globalLeague} divinePriceEx={divinePrice} />
+      ) : (
+        <>
       {tab === 'radar' ? (
         <div className="prices-cats" role="toolbar" aria-label={t('prices.radar.modeAria')}>
           {(
@@ -730,6 +740,8 @@ export function PricesView(): JSX.Element {
           {syncLabel ? t('prices.sync.lastAt', { time: syncLabel }) : ''}
         </span>
       </div>
+        </>
+      )}
 
       {hover &&
         (() => {
