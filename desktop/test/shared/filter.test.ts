@@ -161,16 +161,18 @@ describe('生成 .filter', () => {
     expect(text).not.toContain('# Pot ws-16')
   })
 
-  it('全部通货、玩法通货与换界石在四档默认配置下均不隐藏', () => {
+  it('除速刷档屏蔽品质与打孔通货外，其余通货、玩法通货与换界石在四档默认配置下均不隐藏', () => {
     const mustShowIds = new Set(
       RULES.filter((r) => r.section === 'currency' || r.section === 'league' || r.id.startsWith('ws-')).map((r) => r.id)
     )
     const sampleItems = ['Crimson Iron', 'Scroll of Wisdom', 'Orb of Transmutation', 'Alchemy Shard', 'Greater Essence of Battle', 'Vision Rune']
+    const qualityItems = ["Arcanist's Etcher", "Armourer's Scrap", "Artificer's Orb", "Blacksmith's Whetstone", "Glassblower's Bauble"]
     for (const profile of ['story', 'early', 'late', 'speed'] as const) {
       const bs = blocks(generateFilter(profile, EMPTY, NO_VOICE))
       const hidden = bs.filter((b) => {
         if (!b.startsWith('Hide # Pot ')) return false
         const id = b.split('\r\n')[0].slice('Hide # Pot '.length)
+        if (profile === 'speed' && id === 'cur-quality') return false
         return mustShowIds.has(id)
       })
       expect(hidden, `${profile} hid currency/waystone rules`).toEqual([])
@@ -178,6 +180,16 @@ describe('生成 .filter', () => {
         const hit = bs.find((b) => b.includes(`"${item}"`))
         expect(hit, `${profile} missing ${item}`).toBeDefined()
         expect(hit!.startsWith('Show'), `${profile} hid ${item}`).toBe(true)
+      }
+      const qualBlock = bs.find((b) => b.includes('# Pot cur-quality\r\n'))
+      expect(qualBlock, `${profile} missing cur-quality`).toBeDefined()
+      for (const item of qualityItems) expect(qualBlock).toContain(`"${item}"`)
+      if (profile === 'speed') {
+        expect(qualBlock!.startsWith('Hide')).toBe(true)
+        expect(qualBlock).toContain('DisableDropSound')
+        expect(qualBlock).toContain('SetFontSize 18')
+      } else {
+        expect(qualBlock!.startsWith('Show')).toBe(true)
       }
       if (profile !== 'story') {
         const wsLow = bs.find((b) => b.startsWith('Show # Pot ws-low\r\n'))

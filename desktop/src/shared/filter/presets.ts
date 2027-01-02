@@ -21,12 +21,15 @@ export const P = {
     'Perfect Orb of Transmutation', 'Perfect Regal Orb', 'Preserved Cranium', "Vaal Armourer's Infuser", 'Vaal Orb'
   ],
   curC: [
-    "Arcanist's Etcher", "Armourer's Scrap", "Blacksmith's Whetstone", 'Chance Shard', 'Exalted Orb', 'Exceptional Verisium',
-    "Glassblower's Bauble", 'Gnawed Jawbone', 'Gnawed Rib', 'Greater Exalted Orb', "Greater Jeweller's Orb", 'Greater Regal Orb',
+    'Chance Shard', 'Exalted Orb', 'Exceptional Verisium',
+    'Gnawed Jawbone', 'Gnawed Rib', 'Greater Exalted Orb', "Greater Jeweller's Orb", 'Greater Regal Orb',
     'Preserved Jawbone', 'Preserved Rib', "Uhtred's Crest of the Chalice", "Yaomac's Orb of Sacrifice", "Yugul's Orb of Sacrifice"
   ],
+  curQuality: [
+    "Arcanist's Etcher", "Armourer's Scrap", "Artificer's Orb", "Blacksmith's Whetstone", "Glassblower's Bauble"
+  ],
   curD: [
-    "Artificer's Orb", 'Greater Orb of Augmentation', 'Greater Orb of Transmutation', "Medved's Crest of the Circle",
+    'Greater Orb of Augmentation', 'Greater Orb of Transmutation', "Medved's Crest of the Circle",
     'Orb of Alchemy', 'Regal Orb', "Vaal Arcanist's Infuser", 'Vaal Siphoner', "Vorana's Crest of the Scythe"
   ],
   alloyS: [
