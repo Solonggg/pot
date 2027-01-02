@@ -16,7 +16,14 @@
  * 以区域 Id 为键（worldareas 偏移 0），不写死行号。
  * author: wangjie
  */
-import { addRecruitVisibility, MAP_GAP_GRAPH } from './recruit-beam'
+import {
+  addRecruitVisibility,
+  MAP_GAP_GRAPH,
+  MECHANIC_VISIBILITY_PATHS,
+  recruitVisibilityAssets,
+  type RecruitNameAtlas
+} from './recruit-beam'
+import type { MechanicCell } from '@shared/recruit-beam'
 import { FILTER_BEAM_MESH, beamRgb } from './filter-beam'
 import { filterBeamColor } from '@shared/atlas-marks'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
@@ -175,6 +182,10 @@ export function beamAo(mats: ReturnType<typeof beamMaterials> = BEAM_MATS): Buff
 
 /** 复制出的图钉行 Id 前缀（如 PotMarkedDefaultMap）。 */
 export const MARKED_PIN_PREFIX = 'PotMarked'
+/** 异界玩法坐标掩码光柱图钉前缀与独立模型/材质路径。 */
+export const MECH_PIN_PREFIX = 'PotMech'
+export const MECH_BEAM_AO = 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_mech_beam.ao'
+export const MECH_BEAM_MATS = beamMaterials('pot_mech_lightbeam')
 
 /** 用到的表路径（英文客户端时语言表即基准表）。 */
 export function mapTablePaths(clientLang: string): {
@@ -431,6 +442,95 @@ export function buildBeaconPins(
     p = parseDat(appendRow(p, row))
     p = parseDat(
       rewriteCells(p, [{ row: target, col: o.pinIdCol, newValue: `${idPrefix}${readCellString(p, pin, o.pinIdCol)}` }])
+    )
+    rows.set(pin, target)
+  }
+  return { pins: p.buffer, misc: m.buffer, additions, rows }
+}
+
+/**
+ * 为异界玩法坐标掩码复制图钉：未完成各状态挂接按网格坐标显隐的 C 档光柱与浮动名牌，
+ * 仅命中探索缓存内目标坐标的节点可见，同区域其余节点保持原貌，完成状态不动。
+ */
+export function buildMechanicBeaconPins(
+  pins: Buffer,
+  misc: Buffer,
+  sourcePins: number[],
+  cells: MechanicCell[],
+  readAo: (path: string) => Buffer,
+  schema?: DatSchemaFile | null,
+  color = filterBeamColor('C'),
+  names?: RecruitNameAtlas
+): BeaconPins {
+  const o = mapOffsets(schema)
+  let p = parseDat(pins)
+  let m = parseDat(misc)
+  if (schema) {
+    assertDatTableCanary('EndgameMapPins', p, schema)
+    assertDatTableCanary('MiscAnimated', m, schema)
+  }
+  if (!sourcePins.length || !cells.length) {
+    return { pins: p.buffer, misc: m.buffer, additions: [], rows: new Map() }
+  }
+  const hashes = new Set<number>()
+  for (let r = 0; r < m.rowCount; r++) hashes.add(m.buffer.readUInt32LE(m.fixedStart + r * m.rowLen + o.miscHash))
+
+  const additions: { path: string; data: Buffer }[] = []
+  const addedPaths = new Set<string>()
+  const pushAddition = (path: string, data: Buffer): void => {
+    const k = path.toLowerCase()
+    if (addedPaths.has(k)) return
+    addedPaths.add(k)
+    additions.push({ path: k, data })
+  }
+
+  for (const asset of recruitVisibilityAssets(cells, names, MECHANIC_VISIBILITY_PATHS)) {
+    pushAddition(asset.path, asset.data)
+  }
+  pushAddition(MECH_BEAM_AO, beamAo(MECH_BEAM_MATS))
+  for (const mat of MECH_BEAM_MATS) {
+    const tinted = filterBeamMat(readAo(mat.source.toLowerCase()), color, mat.layer)
+    pushAddition(mat.target, addRecruitVisibility(tinted, MECHANIC_VISIBILITY_PATHS.graph))
+  }
+
+  const newMisc = new Map<number, number>()
+  const rows = new Map<number, number>()
+  const cloneMisc = (src: number): number => {
+    const done = newMisc.get(src)
+    if (done !== undefined) return done
+    const srcAo = readCellString(m, src, o.miscAoCol)
+    const file = srcAo.split('/').pop() ?? ''
+    const newAo = `${srcAo.slice(0, srcAo.length - file.length)}pot_mech_${file}`
+    const built = attachBeacon(readAo(srcAo.toLowerCase()), MECH_BEAM_AO)
+    pushAddition(newAo, names ? attachBeacon(built, MECHANIC_VISIBILITY_PATHS.nameAo) : built)
+    const id = `${MECH_PIN_PREFIX}${readCellString(m, src, o.miscIdCol)}`
+    let hash = fnv1a(id)
+    while (hashes.has(hash)) hash = (hash + 1) >>> 0
+    hashes.add(hash)
+    const row = copyRow(m, src)
+    row.writeUInt32LE(hash, o.miscHash)
+    const target = m.rowCount
+    m = parseDat(appendRow(m, row))
+    m = parseDat(
+      rewriteCells(m, [
+        { row: target, col: o.miscIdCol, newValue: id },
+        { row: target, col: o.miscAoCol, newValue: newAo }
+      ])
+    )
+    newMisc.set(src, target)
+    return target
+  }
+
+  for (const pin of sourcePins) {
+    const row = copyRow(p, pin)
+    for (const col of o.pinStateCols) {
+      const src = readForeignRowId(p, pin, col)
+      if (src !== null) setRowForeignId(row, col, cloneMisc(src))
+    }
+    const target = p.rowCount
+    p = parseDat(appendRow(p, row))
+    p = parseDat(
+      rewriteCells(p, [{ row: target, col: o.pinIdCol, newValue: `${MECH_PIN_PREFIX}${readCellString(p, pin, o.pinIdCol)}` }])
     )
     rows.set(pin, target)
   }

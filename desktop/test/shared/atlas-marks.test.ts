@@ -107,11 +107,17 @@ describe('countPendingChanges', () => {
     expect(cleanMapLabel('长'.repeat(90))).toHaveLength(40)
     expect(resolveMapFilters(maps, ['靜謐']).get('MapCrypt')?.label).toBe('')
 
-    // 玩法关键词支持中繁英与常用别名，仅作用于浮窗与小地图，不触发游戏补丁待应用改动
+    // 玩法关键词支持中繁英与常用别名，参与坐标掩码光柱补丁待应用计数，且旧快照缺 mechanicKeys 时提醒重应用一次
     const mech = resolveMechanicFilters(['宏伟之境', '能量地脉'], { 宏伟之境: '大镜' })
     expect(mech.get('DeliriumGigaMirror')?.label).toBe('大镜')
     expect(mech.get('TabletDoubleEffect')?.name.cn).toBe('能量地脉')
-    expect(countPendingChanges({ ...DATA, maps }, cfg({ mapKeywords: ['宏伟之镜'] }), cfg(), atlasSnapshot(DATA, cfg()))).toBe(0)
+    const mechCfg = cfg({ mapKeywords: ['宏伟之镜'] })
+    const mechLabeled = cfg({ mapKeywords: ['宏伟之镜'], mapKeywordLabels: { 宏伟之镜: '大镜' } })
+    expect(countPendingChanges({ ...DATA, maps }, mechCfg, cfg(), atlasSnapshot(DATA, cfg()))).toBe(1)
+    expect(countPendingChanges({ ...DATA, maps }, mechLabeled, mechCfg, atlasSnapshot(DATA, mechCfg))).toBe(1)
+    expect(countPendingChanges({ ...DATA, maps }, mechCfg, mechCfg, atlasSnapshot(DATA, mechCfg))).toBe(0)
+    // 已有玩法关键词但快照尚未包含 mechanicKeys（旧版本补丁）时提示重新应用
+    expect(countPendingChanges({ ...DATA, maps }, mechCfg, mechCfg, { ...atlasSnapshot(DATA, cfg()) })).toBe(1)
   })
 
   it('从未应用：每条生效标记与开启的传言注释都算改动', () => {
@@ -146,6 +152,9 @@ describe('countPendingChanges', () => {
     const recruitKeys = ['1,2']
     expect(countPendingChanges(DATA, selected, selected, { ...old, recruitKeys })).toBe(1)
     expect(countPendingChanges(DATA, selected, selected, { ...atlasSnapshot(DATA, selected), recruitKeys })).toBe(0)
+    const mechOnly = cfg({ mapKeywords: ['宏伟之镜'] })
+    expect(countPendingChanges(DATA, mechOnly, mechOnly, { ...old, mechanicKeys: ['-37,182'] })).toBe(1)
+    expect(countPendingChanges(DATA, mechOnly, mechOnly, { ...atlasSnapshot(DATA, mechOnly), mechanicKeys: ['-37,182'] })).toBe(0)
   })
 
   it('与上次应用一致时为 0；改下限、关预设各算一项', () => {

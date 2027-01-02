@@ -9,14 +9,20 @@ import {
   beaconAoSources,
   beaconSourcePins,
   buildBeaconPins,
+  buildMechanicBeaconPins,
   clearLeaguePins,
   BEAM_MATS,
+  MECH_BEAM_AO,
+  MECH_BEAM_MATS,
   tintBeamMat,
   EGM_MAP_PIN,
   markAreaNames,
   markEndgameMaps
 } from '@main/atlas/maps'
-import { mapNameAssets, namePlateLayout } from '@main/atlas/recruit-beam'
+import { buildAtlasPlan } from '@main/atlas/plan'
+import { BEAM_TEMPLATE } from '@main/atlas/filter-beam'
+import { mapNameAssets, MECHANIC_VISIBILITY_PATHS, NAME_TEMPLATE, namePlateLayout, recruitNameLayout } from '@main/atlas/recruit-beam'
+import { DEFAULT_ATLAS_MARKS } from '@shared/atlas-marks'
 import { decodeUtf16, encodeUtf16Bom } from '@main/fx/transforms'
 import { parseDat, readCellString, readForeignRowId } from '@main/l10n/datc64'
 import { buildDat } from '../l10n/fixtures/build-dat'
@@ -261,4 +267,174 @@ describe('markAreaNames', () => {
       '<rgb(198,91,57)>{★失落之塔}'
     ])
   })
+})
+
+function fakeNameTemplate(): Buffer {
+  const buf = Buffer.alloc(1018)
+  buf[0] = 9
+  buf.writeUInt32LE(1, 1)
+  buf.writeUInt32LE(32, 44)
+  buf.writeUInt32LE(25, 48)
+  const start = 60 + 32 * 6
+  for (let i = 0; i < 25; i++) {
+    const x = (i % 5 - 2) * 50
+    const y = (Math.floor(i / 5) - 2) * 50
+    buf.writeFloatLE(x, start + 24 * i)
+    buf.writeFloatLE(y, start + 24 * i + 4)
+    buf.writeFloatLE(0, start + 24 * i + 8)
+  }
+  buf.write('fx_decals_squareShape\0', 864, 'utf16le')
+  return buf
+}
+
+function fakeBeamTemplate(): Buffer {
+  const positions = 92 + 15 * 2
+  const names = Buffer.from([
+    'EGM_MapPin01Shape', '', 'MapPinBase07_04Shape',
+    'loftedSurfaceShape7', 'loftedSurfaceShape8', 'loftedSurfaceShape9'
+  ].join('\0'), 'utf16le')
+  const src = Buffer.alloc(positions + 15 * 24 + 52)
+  src[0] = 9
+  src.writeUInt32LE(5, 1)
+  src.write('DOLm', 31)
+  src[37] = 1
+  src.writeUInt16LE(5, 38)
+  src.writeUInt32LE(5, 44)
+  src.writeUInt32LE(15, 48)
+  for (let i = 0; i < 5; i++) {
+    src.writeUInt32LE(i * 3, 52 + 8 * i)
+    src.writeUInt32LE(3, 56 + 8 * i)
+  }
+  for (let i = 0; i < 15; i++) {
+    src.writeUInt16LE(i, 92 + 2 * i)
+    src.writeFloatLE(50, positions + i * 24)
+    src.writeFloatLE(i % 3 ? 0 : -4474, positions + i * 24 + 8)
+  }
+  return Buffer.concat([src, names])
+}
+
+describe('异界玩法坐标掩码光柱', () => {
+  it('只复制玩法所在区域的原图钉，挂载坐标掩码材质与浮动名牌且不污染未命中区域', () => {
+    const cells = [{ gridX: -37, gridY: 182, areaId: 'MapRupture', name: '宏偉之鏡' }]
+    const layout = recruitNameLayout(cells)
+    const out = buildMechanicBeaconPins(
+      PINS,
+      MISC,
+      [0, 2],
+      cells,
+      READ,
+      null,
+      undefined,
+      { ...layout, data: new Uint8Array(layout.width * layout.height * 4), mesh: Buffer.alloc(1) }
+    )
+    const pins = parseDat(out.pins)
+    expect(readCellString(pins, 3, { name: 'Id', offset: 0 })).toBe('PotMechDefaultMap')
+    expect(readCellString(pins, 4, { name: 'Id', offset: 0 })).toBe('PotMechCorruptedMap')
+    expect(readForeignRowId(pins, 3, 72)).toBe(3)
+    const ao = decodeUtf16(out.additions.find((a) => a.path.endsWith('pot_mech_endgamemap_pin_available_01.ao'))!.data)
+    expect(ao).toContain(MECH_BEAM_AO)
+    expect(ao).toContain(MECHANIC_VISIBILITY_PATHS.nameAo)
+    for (const mat of MECH_BEAM_MATS) {
+      const mText = decodeUtf16(out.additions.find((a) => a.path === mat.target.toLowerCase())!.data)
+      expect(mText).toContain(MECHANIC_VISIBILITY_PATHS.graph)
+    }
+    const egm = parseDat(markEndgameMaps(EGM, WA_EN, new Set(['MapRupture']), out.rows)!)
+    expect([0, 1, 2, 3].map((r) => readForeignRowId(egm, r, 60))).toEqual([0, 0, 3, 1])
+    expect([0, 1, 2, 3].map((r) => readForeignRowId(egm, r, 108))).toEqual([2, 2, 4, 1])
+    expect([0, 1, 2, 3].map((r) => readForeignRowId(egm, r, 132))).toEqual([0, 0, 0, 1])
+  }, 15000)
+
+  it('buildAtlasPlan 同时支持地图关键词与异界玩法坐标掩码光柱，不篡改玩法区域 WorldAreas 名称', async () => {
+    const pinsWithLeague = buildDat(
+      4,
+      168,
+      [{ offset: 0, values: ['DefaultMap', 'DefaultTower', 'CorruptedMap', 'Delirium'] }],
+      [
+        { offset: 8, values: [0, 4, 0, 0] },
+        { offset: 24, values: [1, 4, 1, 1] },
+        { offset: 40, values: [2, 4, 2, 2] },
+        { offset: 56, values: [1, 4, 1, 1] },
+        { offset: 72, values: [3, 4, 3, 3] }
+      ]
+    )
+    const atlasBuf = buildDat(1, 120, [], [{ offset: 104, values: [3] }])
+    const files = new Map<string, Buffer>([
+      ['data/balance/endgamemaps.datc64', EGM],
+      ['data/balance/traditional chinese/endgamemaps.datc64', EGM],
+      ['data/balance/worldareas.datc64', WA_EN],
+      ['data/balance/traditional chinese/worldareas.datc64', WA_TW],
+      ['data/balance/endgamemappins.datc64', pinsWithLeague],
+      ['data/balance/miscanimated.datc64', MISC],
+      ['data/balance/endgamemapatlas.datc64', atlasBuf],
+      [BEAM_TEMPLATE, fakeBeamTemplate()],
+      [NAME_TEMPLATE, fakeNameTemplate()]
+    ])
+    const written = new Map<string, Buffer>()
+    const res = await buildAtlasPlan(
+      {
+        ...DEFAULT_ATLAS_MARKS,
+        rumour: { grades: {}, showMap: false, showGrade: false, colorFrom: null, notes: {} },
+        mapKeywords: ['河畔', '宏偉之鏡'],
+        mapKeywordLabels: { 河畔: '乌雷特' }
+      },
+      {
+        affixes: [],
+        rumours: [],
+        maps: [{ areaId: 'MapRiverside', name: { cn: '河畔', tw: '河畔', en: 'Riverside' }, sort: 1 }]
+      },
+      'traditional chinese',
+      {
+        mechanicCells: async (filters, excludeAreas) => {
+          expect(filters.has('DeliriumGigaMirror')).toBe(true)
+          expect(excludeAreas.has('MapRiverside')).toBe(true)
+          return [{ gridX: -37, gridY: 182, areaId: 'MapRupture', name: '宏偉之鏡' }]
+        },
+        renderRecruitNames: async (layout) => new Uint8Array(layout.width * layout.height * 4),
+        extract: async (paths) =>
+          Object.fromEntries(paths.map((p) => [p, p])),
+        readFile: (p) => files.get(p) ?? READ(p),
+        writeTemp: (name, data) => {
+          written.set(name, data)
+          return name
+        }
+      }
+    )
+    expect(res.warnings).toEqual([])
+    expect(res.mechanicKeys).toEqual(['-37,182'])
+    const addPaths = new Set((res.plan.additions ?? []).map((a) => a.path))
+    expect(addPaths.has(MECHANIC_VISIBILITY_PATHS.mask.toLowerCase())).toBe(true)
+    expect(addPaths.has(MECHANIC_VISIBILITY_PATHS.graph.toLowerCase())).toBe(true)
+    expect(addPaths.has(MECHANIC_VISIBILITY_PATHS.nameAo.toLowerCase())).toBe(true)
+    expect(addPaths.has(MECH_BEAM_AO.toLowerCase())).toBe(true)
+    const waOut = parseDat(written.get('worldareas.datc64')!)
+    expect(readCellString(waOut, 0, { name: 'Name', offset: 8 })).toContain('乌雷特')
+    // 玩法节点所在区域 MapRupture 不改写 WorldAreas，避免污染其他同图节点名称
+    expect(readCellString(waOut, 1, { name: 'Name', offset: 8 })).toBe('殘破')
+    const egmOut = parseDat(written.get('endgamemaps.datc64')!)
+    // 行 1（河畔）→ 地图光柱行 4；行 2（残破）→ 玩法坐标光柱行 6；行 0（林地）保持原行 0
+    expect(readForeignRowId(egmOut, 0, 60)).toBe(0)
+    expect(readForeignRowId(egmOut, 1, 60)).not.toBe(0)
+    expect(readForeignRowId(egmOut, 2, 60)).not.toBe(0)
+    expect(readForeignRowId(egmOut, 1, 60)).not.toBe(readForeignRowId(egmOut, 2, 60))
+    expect(written.has('endgamemapatlas.datc64')).toBe(true)
+
+    // 探索缓存无命中玩法点时给出非致命提示并返回空 mechanicKeys
+    const empty = await buildAtlasPlan(
+      {
+        ...DEFAULT_ATLAS_MARKS,
+        rumour: { grades: {}, showMap: false, showGrade: false, colorFrom: null, notes: {} },
+        mapKeywords: ['宏偉之鏡']
+      },
+      { affixes: [], rumours: [], maps: [] },
+      'traditional chinese',
+      {
+        mechanicCells: async () => [],
+        extract: async () => ({}),
+        readFile: () => Buffer.alloc(0),
+        writeTemp: (name) => name
+      }
+    )
+    expect(empty.mechanicKeys).toEqual([])
+    expect(empty.warnings).toContain('当前探索缓存中没有符合条件的异界玩法点')
+  }, 15000)
 })

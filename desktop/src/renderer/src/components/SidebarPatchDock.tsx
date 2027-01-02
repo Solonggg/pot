@@ -11,6 +11,7 @@ import {
   expeditionMarksEnabled,
   normalizeAtlasMarks,
   resolveMarks,
+  resolveMechanicFilters,
   rumourEnabled,
   type AtlasMarksConfig
 } from '@shared/atlas-marks'
@@ -98,7 +99,9 @@ function collectAtlasTags(cfg: AtlasMarksConfig | null): PatchModuleTag[] {
   if (tabletCount > 0) {
     tags.push({ domain: 'atlas', id: 'tablet', i18nKey: 'gamefiles.dock.mod.tablet' })
   }
-  const mapCount = keywordAreas(atlasMarksData.maps, cfg.mapKeywords).size
+  const mapCount =
+    keywordAreas(atlasMarksData.maps, cfg.mapKeywords).size +
+    resolveMechanicFilters(cfg.mapKeywords, cfg.mapKeywordLabels).size
   if (mapCount > 0) {
     tags.push({ domain: 'atlas', id: 'maps', i18nKey: 'gamefiles.dock.mod.maps', vars: { n: mapCount } })
   }

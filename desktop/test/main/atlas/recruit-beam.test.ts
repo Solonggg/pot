@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { decodeUtf16 } from '@main/fx/transforms'
 import { decodeBc7Block } from '@main/qol/dds-bc7'
-import { addRecruitVisibility, recruitNameLayout, recruitNameMesh, recruitVisibilityGraph, recruitVisibilityMap } from '@main/atlas/recruit-beam'
-import { selectRecruitCells } from '@shared/recruit-beam'
+import {
+  addRecruitVisibility,
+  MECHANIC_VISIBILITY_PATHS,
+  RECRUIT_VISIBILITY_PATHS,
+  recruitNameLayout,
+  recruitNameMesh,
+  recruitVisibilityAssets,
+  recruitVisibilityGraph,
+  recruitVisibilityMap
+} from '@main/atlas/recruit-beam'
+import { selectMechanicCells, selectRecruitCells } from '@shared/recruit-beam'
+import { resolveMechanicFilters } from '@shared/atlas-marks'
 import type { AtlasNavCatalog, AtlasNodeRecord } from '@shared/atlas-nav'
 
 const label = { en: 'Scout', cn: '斥候', tw: '斥候' }
@@ -87,5 +97,51 @@ describe('已识别招募光柱', () => {
     for (const [x, y] of [[-40, 191], [-38, 193], [0, 0], [-512, 193], [511.5, -510]]) {
       expect(sample(x, y)).toBe(0)
     }
+  }, 15000)
+
+  it('玩法坐标掩码筛选未完成玩法点，排除已完成/特殊点/已配地图并生成独立 pot_mech_* 资源', () => {
+    const base = {
+      kind: 'normal', areaId: 'MapAridPlains', gridX: -37, gridY: 182,
+      completed: false, failed: false, mechanics: ['DeliriumGigaMirror']
+    } as AtlasNodeRecord
+    const filters = resolveMechanicFilters(['宏伟之境', '能量地脉'], { 宏伟之境: '大镜' })
+    const cells = selectMechanicCells(
+      [
+        base,
+        { ...base, gridX: -16, gridY: 12, completed: true },
+        { ...base, gridX: 1, gridY: 2, failed: true },
+        { ...base, gridX: 3, gridY: 4, kind: 'hideout' },
+        { ...base, gridX: 5, gridY: 6, kind: 'recruit' },
+        { ...base, gridX: 7, gridY: 8, areaId: 'MapRiverside', mechanics: ['TabletDoubleEffect'] },
+        { ...base, gridX: 9, gridY: 10, areaId: 'MapBastille', mechanics: ['TabletDoubleEffect'] },
+        { ...base, gridX: 511, gridY: 0 },
+        { ...base, gridX: 1.5, gridY: 0 }
+      ],
+      filters,
+      'cn',
+      new Set(['MapRiverside'])
+    )
+    expect(cells).toEqual([
+      { gridX: -37, gridY: 182, areaId: 'MapAridPlains', name: '大镜' },
+      { gridX: 9, gridY: 10, areaId: 'MapBastille', name: '能量地脉' }
+    ])
+    const layout = recruitNameLayout(cells)
+    const mechAssets = recruitVisibilityAssets(
+      cells,
+      { ...layout, data: new Uint8Array(layout.width * layout.height * 4), mesh: Buffer.alloc(1) },
+      MECHANIC_VISIBILITY_PATHS
+    )
+    const recruitAssets = recruitVisibilityAssets(
+      [{ gridX: 1, gridY: 2, name: '戟兵' }],
+      { ...recruitNameLayout([{ gridX: 1, gridY: 2, name: '戟兵' }]), data: new Uint8Array(512 * 128 * 4), mesh: Buffer.alloc(1) },
+      RECRUIT_VISIBILITY_PATHS
+    )
+    const mechPaths = new Set(mechAssets.map((a) => a.path.toLowerCase()))
+    for (const a of recruitAssets) expect(mechPaths.has(a.path.toLowerCase())).toBe(false)
+    const beamGraph = decodeUtf16(mechAssets.find((a) => a.path === MECHANIC_VISIBILITY_PATHS.graph)!.data)
+    const nameGraph = decodeUtf16(mechAssets.find((a) => a.path === MECHANIC_VISIBILITY_PATHS.nameGraph)!.data)
+    expect(beamGraph).toContain(MECHANIC_VISIBILITY_PATHS.mask)
+    expect(nameGraph).toContain(MECHANIC_VISIBILITY_PATHS.mask)
+    expect(nameGraph).toContain(MECHANIC_VISIBILITY_PATHS.nameTexture)
   }, 15000)
 })

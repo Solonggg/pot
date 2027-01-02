@@ -833,6 +833,7 @@ const cn: Record<string, string> = {
   'atlasNav.keys.remove': '移除 {word}',
   'atlasNav.keys.matches': '匹配 {n} 张地图',
   'atlasNav.keys.mechMatches': '匹配 {n} 种玩法',
+  'atlasNav.keys.mechCells': '已知 {n} 处',
   'atlasNav.recorded': '已收录 {n}',
   'atlasNav.directory': '返回目录',
   'atlasNav.step.prev': '上一个',

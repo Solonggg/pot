@@ -38,7 +38,7 @@ import { atlasNavCatalog } from '../../modifier/atlas-nav'
 import { atlasQueryWords, matchesAtlasQuery, tierWords } from '@shared/atlas-nav-search'
 import { matchesTroopTier } from '@shared/troop-id'
 import { Pager } from '../../components/Pager'
-import { selectRecruitCells } from '@shared/recruit-beam'
+import { selectMechanicCells, selectRecruitCells } from '@shared/recruit-beam'
 import { useT } from '../../i18n'
 import { Select } from '../../components/Select'
 import { AtlasMinimapCanvas } from '../../components/AtlasMinimapCanvas'
@@ -271,6 +271,14 @@ export function AtlasNavPanel({
   const cells = useMemo(() => seg === 'recruit' && !snap.demoMode
     ? selectRecruitCells(snap.nodes, atlasNavCatalog, config.beamTroops, undefined, config.recruitMinTier)
     : [], [seg, snap.demoMode, snap.nodes, config.beamTroops, config.recruitMinTier])
+  const savedMarks = useMemo(() => normalizeAtlasMarks(settings.atlasMarks), [settings.atlasMarks])
+  const savedMechCells = useMemo(() => {
+    if (seg !== 'filter' || snap.demoMode) return []
+    const mechs = resolveMechanicFilters(savedMarks.mapKeywords, savedMarks.mapKeywordLabels)
+    if (!mechs.size) return []
+    const mapAreas = new Set(resolveMapFilters(atlasMarksData.maps, savedMarks.mapKeywords, savedMarks.mapKeywordLabels).keys())
+    return selectMechanicCells(snap.nodes, mechs, lang, mapAreas)
+  }, [seg, snap.demoMode, snap.nodes, savedMarks, lang])
   useEffect(() => { setPostPage(0) }, [factionFilter, troopQuery, config.recruitMinTier, recorded])
 
   const toggleStarTroop = (baseId: string): void => {
@@ -591,7 +599,7 @@ export function AtlasNavPanel({
   const { beamColors } = config.staticFallback
   const maps = atlasMarksData.maps
   const labels = mapLabels(maps, lang)
-  const marks = normalizeAtlasMarks(settings.atlasMarks)
+  const marks = savedMarks
   const keywords = marks.mapKeywords
   const names = new Map(Object.entries(marks.mapKeywordLabels ?? {}))
   const draft = normalizeMapKeywords([term])
@@ -608,6 +616,19 @@ export function AtlasNavPanel({
   const next = normalizeAtlasMarks({ ...marks, mapKeywords: combined, mapKeywordLabels: Object.fromEntries(changedLabels) })
   const matches = resolveMapFilters(maps, next.mapKeywords, next.mapKeywordLabels)
   const mechMatches = resolveMechanicFilters(next.mapKeywords, next.mapKeywordLabels)
+  const savedMechMatches = resolveMechanicFilters(marks.mapKeywords, marks.mapKeywordLabels)
+  const appliedMarks = settings.appliedAtlasMarks ? normalizeAtlasMarks(settings.appliedAtlasMarks) : null
+  const appliedMechs = resolveMechanicFilters(appliedMarks?.mapKeywords ?? [], appliedMarks?.mapKeywordLabels)
+  const appliedMechKeys = settings.appliedAtlasSnapshot?.mechanicKeys
+  const appliedMechSet = new Set(appliedMechKeys)
+  const mechRuleChanged =
+    appliedMechs.size !== savedMechMatches.size ||
+    [...savedMechMatches].some(([id, rule]) => appliedMechs.get(id)?.label !== rule.label)
+  const mechCellsChanged =
+    !Array.isArray(appliedMechKeys) ||
+    appliedMechSet.size !== savedMechCells.length ||
+    savedMechCells.some(({ gridX, gridY }) => !appliedMechSet.has(`${gridX},${gridY}`))
+  const mechPending = savedMechMatches.size > 0 && (mechRuleChanged || (savedMechCells.length > 0 && mechCellsChanged))
   const changed = draft.length > 0 && (JSON.stringify(next.mapKeywords) !== JSON.stringify(keywords) ||
     JSON.stringify(next.mapKeywordLabels) !== JSON.stringify(marks.mapKeywordLabels))
   const reset = (): void => {
@@ -697,6 +718,8 @@ export function AtlasNavPanel({
           {Array.from(mechMatches, ([id, rule]) => <span key={id} className="atlas-tag">
             {rule.name[lang]}{rule.label && ' · ' + rule.label}
           </span>)}
+          {savedMechCells.length > 0 && <span className="atlas-tag">{t('atlasNav.keys.mechCells', { n: savedMechCells.length })}</span>}
+          {mechPending && <span className="atlas-tag preset" role="status">{t('atlasNav.recruit.applyPosts')}</span>}
         </div>}
       </section>
     </>

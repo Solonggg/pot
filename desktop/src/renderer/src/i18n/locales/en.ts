@@ -831,6 +831,7 @@ const en: Record<string, string> = {
   'atlasNav.keys.remove': 'Remove {word}',
   'atlasNav.keys.matches': 'Matched maps · {n}',
   'atlasNav.keys.mechMatches': 'Matched mechanics · {n}',
+  'atlasNav.keys.mechCells': 'Known · {n}',
   'atlasNav.recorded': 'Discovered {n}',
   'atlasNav.directory': 'Back to catalogue',
   'atlasNav.step.prev': 'Previous',

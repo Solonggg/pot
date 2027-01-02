@@ -17,6 +17,37 @@ const NAME_SPAN = 1024
 const NAME_HEIGHT = 1320
 const HALF_HEIGHT = 242
 
+export interface VisibilityBeamPaths {
+  mask: string
+  graph: string
+  nameAo: string
+  nameMesh: string
+  nameMat: string
+  nameGraph: string
+  nameTexture: string
+}
+
+export const RECRUIT_VISIBILITY_PATHS: VisibilityBeamPaths = {
+  mask: MASK,
+  graph: GRAPH,
+  nameAo: NAME_AO,
+  nameMesh: NAME_MESH,
+  nameMat: NAME_MAT,
+  nameGraph: NAME_GRAPH,
+  nameTexture: NAME_TEXTURE
+}
+
+/** 异界玩法坐标掩码光柱独立资产路径，与招募点坐标掩码互不冲突。 */
+export const MECHANIC_VISIBILITY_PATHS: VisibilityBeamPaths = {
+  mask: 'Art/Models/Terrain/WorldMap/Maps/Textures/pot_mech_visibility_BC7.dds',
+  graph: 'Metadata/Effects/Graphs/General/Channels/pot_mech_visibility.fxgraph',
+  nameAo: 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_mech_name.ao',
+  nameMesh: 'Art/Models/Effects/template_models/normalized_prtcls/pot_mech_name.fmt',
+  nameMat: 'Art/Models/Terrain/WorldMap/Maps/Textures/pot_mech_name.mat',
+  nameGraph: 'Metadata/Effects/Graphs/General/Channels/pot_mech_name.fxgraph',
+  nameTexture: 'Art/Models/Terrain/WorldMap/Maps/Textures/pot_mech_names_BC7.dds'
+}
+
 export interface RecruitNameLayout {
   names: string[]
   columns: number
@@ -93,8 +124,12 @@ export function recruitVisibilityMap(cells: RecruitCell[], layout?: RecruitNameL
   return encodePoe2WorldMapDds({ width, height: width, data }, 6)
 }
 
-/** 仅在 Pot 招募模型的发光材质上使用。世界空间坐标来自客户端，与浮窗的等距投影无关。 */
-export function recruitVisibilityGraph(layout?: RecruitNameLayout, leaveNameGap = false): Buffer {
+/** 仅在 Pot 坐标掩码模型的发光材质上使用。世界空间坐标来自客户端，与浮窗的等距投影无关。 */
+export function recruitVisibilityGraph(
+  layout?: RecruitNameLayout,
+  leaveNameGap = false,
+  paths: Pick<VisibilityBeamPaths, 'mask' | 'nameTexture'> = RECRUIT_VISIBILITY_PATHS
+): Buffer {
   const { add, link, scalar, finish } = materialGraph()
   const world = add('InputWorldPos')
   link(world('output'), add('WorldPos')('input'))
@@ -127,7 +162,7 @@ export function recruitVisibilityGraph(layout?: RecruitNameLayout, leaveNameGap 
     link(center('output', axis), clamp('input'))
     link(clamp('output'), uv('in_value', axis))
   }
-  const texture = add('InputTexture', 0, { parameters: [{ path: MASK, srgb: false }] })
+  const texture = add('InputTexture', 0, { parameters: [{ path: paths.mask, srgb: false }] })
   const sample = add('SampleInputTextureLod', 0, { parameters: [{}] })
   link(texture('out_texture'), sample('in_texture'))
   link(uv('out_value'), sample('uv'))
@@ -148,7 +183,7 @@ export function recruitVisibilityGraph(layout?: RecruitNameLayout, leaveNameGap 
     const nameUV = add('Add2')
     link(slot('output'), nameUV('a'))
     link(within('out_value'), nameUV('b'))
-    const names = add('InputTexture', 1, { parameters: [{ path: NAME_TEXTURE, srgb: true }] })
+    const names = add('InputTexture', 1, { parameters: [{ path: paths.nameTexture, srgb: true }] })
     const ink = add('SampleInputTextureLod', 1, { parameters: [{}] })
     link(names('out_texture'), ink('in_texture'))
     link(nameUV('output'), ink('uv'))
@@ -182,20 +217,24 @@ export function addRecruitVisibility(mat: Buffer, graph = GRAPH): Buffer {
   return Buffer.from(text.slice(0, -2) + ',{"parent":"' + graph + '"}]}', 'utf16le')
 }
 
-export function recruitVisibilityAssets(cells: RecruitCell[], names?: RecruitNameAtlas) {
+export function recruitVisibilityAssets(
+  cells: RecruitCell[],
+  names?: RecruitNameAtlas,
+  paths: VisibilityBeamPaths = RECRUIT_VISIBILITY_PATHS
+) {
   const { dds, header } = recruitVisibilityMap(cells, names)
   const assets = [
-    { path: GRAPH, data: recruitVisibilityGraph(undefined, !!names) },
-    { path: MASK, data: dds },
-    { path: MASK + '.header', data: header }
+    { path: paths.graph, data: recruitVisibilityGraph(undefined, !!names, paths) },
+    { path: paths.mask, data: dds },
+    { path: paths.mask + '.header', data: header }
   ]
   if (names) {
     const texture = encodePoe2WorldMapDds(names, 6)
     assets.push(
-      { path: NAME_TEXTURE, data: texture.dds },
-      { path: NAME_TEXTURE + '.header', data: texture.header },
-      { path: NAME_MESH, data: names.mesh },
-      ...namePlate(NAME_AO, NAME_MESH, NAME_MAT, NAME_GRAPH, recruitVisibilityGraph(names))
+      { path: paths.nameTexture, data: texture.dds },
+      { path: paths.nameTexture + '.header', data: texture.header },
+      { path: paths.nameMesh, data: names.mesh },
+      ...namePlate(paths.nameAo, paths.nameMesh, paths.nameMat, paths.nameGraph, recruitVisibilityGraph(names, false, paths))
     )
   }
   return assets

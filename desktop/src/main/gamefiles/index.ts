@@ -59,7 +59,7 @@ import { buildAtlasPlan } from '../atlas/plan'
 import { renderRecruitNames } from '../atlas/recruit-names'
 import { loadAtlasMarks, loadAtlasNavCatalog } from '@shared/gamedb/load'
 import { loadAtlasGraphCache } from '../atlas-nav/cache'
-import { selectRecruitCells } from '@shared/recruit-beam'
+import { selectMechanicCells, selectRecruitCells } from '@shared/recruit-beam'
 import { anyAtlasMarks, atlasSnapshot, normalizeAtlasMarks, type AtlasMarksConfig, type AtlasMarksData } from '@shared/atlas-marks'
 import { readCache as readPricesCache } from '../prices/sync'
 import { sync as pricesSync } from '../prices'
@@ -469,6 +469,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
   let lastBackupDir: string | undefined
   // 本次编排内复用的异界标记数据（anyAtlas / buildAtlasPlan 共用，避免重复开库）
   let recruitKeys: string[] | undefined
+  let mechanicKeys: string[] | undefined
   let remnantIconsBuilt = false
   let atlasData: AtlasMarksData | undefined
 
@@ -537,6 +538,10 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
           const nodes = Object.values(loadAtlasGraphCache(userDataDir).nodes)
           return selectRecruitCells(nodes, await withGameDb(loadAtlasNavCatalog), ids, settings.displayLang, minTier)
         },
+        mechanicCells: async (filters, excludeAreas) => {
+          const nodes = Object.values(loadAtlasGraphCache(userDataDir).nodes)
+          return selectMechanicCells(nodes, filters, settings.displayLang, excludeAreas)
+        },
         extract: (paths) => extractMapped(root, join(workDir, 'atlas-raw'), paths, indexFile ?? undefined),
         readFile: (f) => readFileSync(f),
         writeTemp: (name, data) => {
@@ -548,6 +553,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         overlay
       })
       recruitKeys = result.recruitKeys
+      mechanicKeys = result.mechanicKeys
       remnantIconsBuilt = !!result.remnantIconsBuilt
       return result
     },
@@ -672,7 +678,13 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         appliedL10n: effective.l10n,
         appliedAtlasMarks: effective.atlas ?? undefined,
         // anyDomain 判定时已读入 atlasData，这里记下本次实际写入的内容
-        appliedAtlasSnapshot: effective.atlas && atlasData ? { ...atlasSnapshot(atlasData, effective.atlas, remnantIconsBuilt), recruitKeys } : undefined,
+        appliedAtlasSnapshot: effective.atlas && atlasData
+          ? {
+              ...atlasSnapshot(atlasData, effective.atlas, remnantIconsBuilt),
+              recruitKeys,
+              ...(mechanicKeys !== undefined ? { mechanicKeys } : {})
+            }
+          : undefined,
         appliedFx: { categories: effective.fx },
         appliedFxSkills: effective.skillDirs,
         appliedFxSkillDims: effective.skillDims,

@@ -90,6 +90,13 @@ describe('summarizePatchModules', () => {
     const queued = summarizePatchModules(s, false)
     expect(queued.mode).toBe('queued')
     expect(queued.byDomain.l10n.map((x) => x.id)).toEqual(['minimapReveal'])
+
+    // 仅含异界玩法关键词（如宏偉之鏡）时，侧栏补丁摘要也应计入自定义过滤模块
+    const mechOnly = summarizePatchModules(
+      { ...BASE_SETTINGS, atlasMarks: { mapKeywords: ['宏偉之鏡'] } as AppSettings['atlasMarks'] },
+      false
+    )
+    expect(mechOnly.byDomain.atlas.find((x) => x.id === 'maps')?.vars?.n).toBe(1)
   })
 })
 

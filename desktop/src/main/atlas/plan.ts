@@ -13,12 +13,13 @@
  *       7. 探险日志小地图全量图标（minimapicons.datc64 + player.dds）+ 特殊遗物锻金 3D 光柱（.ao）
  * author: wangjie
  */
-import type { AtlasMarksConfig, AtlasMarksData } from '@shared/atlas-marks'
+import type { AtlasMarksConfig, AtlasMarksData, MapFilterMatch } from '@shared/atlas-marks'
 import {
   conquerorsPatchEnabled,
   expeditionMarksEnabled,
   expeditionRemnantEnabled,
   resolveMapFilters,
+  resolveMechanicFilters,
   filterBeamColor,
   normalizeConquerorsPatch,
   normalizeExpeditionMarks,
@@ -32,8 +33,8 @@ import { boostMinimapIconsWithAtlas, EXPEDITION_MINIMAP_ICON_IDS, MINIMAP_ICONS_
 import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from '../qol/minimap-atlas'
 import { buildRemnantMarkers, EXPLOSIVE_OT, HIGHLIGHT_OT, localizedMinimapPath, REMNANT_OT } from './expedition-minimap'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
-import { beaconAoSources, beaconSourcePins, buildBeaconPins, clearLeaguePins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
-import type { RecruitCell } from '@shared/recruit-beam'
+import { beaconAoSources, beaconSourcePins, buildBeaconPins, buildMechanicBeaconPins, clearLeaguePins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
+import type { MechanicCell, RecruitCell } from '@shared/recruit-beam'
 import { NAME_TEMPLATE, recruitNameLayout, recruitNameMesh, namePlateLayout, mapNameAssets, type RecruitNameAtlas, type RecruitNameLayout } from './recruit-beam'
 import { BEAM_TEMPLATE, buildFilterBeamMesh, FILTER_BEAM_MESH } from './filter-beam'
 import { injectRumours, rumourTablePaths } from './rumours'
@@ -70,6 +71,10 @@ export const CSD_PATHS = {
 
 export interface AtlasPlanIO {
   recruitCells?(troopIds: string[], minTier?: import('@shared/troop-id').TroopTier): Promise<RecruitCell[]>
+  mechanicCells?(
+    filters: ReadonlyMap<string, MapFilterMatch>,
+    excludeAreas: ReadonlySet<string>
+  ): Promise<MechanicCell[]>
   renderRecruitNames?(layout: RecruitNameLayout, color: string): Promise<Uint8Array>
   /** 把 index 内多路径提取到临时目录，返回 { path → 磁盘绝对路径 }（缺失的路径不在结果里）。 */
   extract(paths: string[]): Promise<Record<string, string>>
@@ -85,6 +90,7 @@ export interface AtlasPlanIO {
 
 export interface AtlasPlanResult {
   recruitKeys?: string[]
+  mechanicKeys?: string[]
   remnantIconsBuilt?: boolean
   plan: PatchPlan
   /** 非致命提示（如传言列偏移校验失败而跳过）。 */
@@ -108,6 +114,13 @@ export async function buildAtlasPlan(
   const mapFilters = resolveMapFilters(data.maps, config.mapKeywords, config.mapKeywordLabels)
   const areas = new Set(mapFilters.keys())
   const doMaps = areas.size > 0
+  const mechanicFilters = resolveMechanicFilters(config.mapKeywords, config.mapKeywordLabels)
+  const mechanicCells = mechanicFilters.size
+    ? await io.mechanicCells?.(mechanicFilters, areas) ?? []
+    : undefined
+  let mechanicKeys: string[] | undefined = mechanicFilters.size ? [] : undefined
+  if (mechanicCells && !mechanicCells.length) warnings.push('当前探索缓存中没有符合条件的异界玩法点')
+  const doMechBeams = !!mechanicCells?.length
   const exp = normalizeExpeditionMarks(config.expedition)
   const doExp = expeditionMarksEnabled(exp)
   const conq = normalizeConquerorsPatch(config.conquerors)
@@ -118,8 +131,8 @@ export async function buildAtlasPlan(
   const recruitBeam = conq.recruitBeam || !!recruitCells?.length
   const doConqBeams = conq.hideoutBeam || recruitBeam
 
-  if (marks.length === 0 && !doRumours && !doMaps && !doExp && !doConq) {
-    return { plan: { replacements, additions }, warnings }
+  if (marks.length === 0 && !doRumours && !doMaps && !doMechBeams && !doExp && !doConq) {
+    return { plan: { replacements, additions }, warnings, mechanicKeys }
   }
 
   const doExpCsd = expeditionRemnantEnabled(exp) || exp.stone.inlineRuneEffects
@@ -142,7 +155,7 @@ export async function buildAtlasPlan(
   const paths: string[] = []
   if (marks.length) paths.push(CSD_PATHS.tablet, CSD_PATHS.map, CSD_PATHS.global)
   if (doRumours) paths.push(rt.egmLoc, rt.waEn, rt.waLoc)
-  if (doMaps || doConqBeams) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
+  if (doMaps || doMechBeams || doConqBeams) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
   if (conq.highlightRewards) paths.push(ct.rewardsEn, ct.rewardsLoc)
   if (conq.highlightTroops) paths.push(ct.troopsEn, ct.troopsLoc)
   if (doExpCsd) paths.push(EXPEDITION_CSD_PATHS.main, EXPEDITION_CSD_PATHS.special)
@@ -221,13 +234,21 @@ export async function buildAtlasPlan(
     }
   }
 
-  // 关键词地图与征服者图钉共用一个细光柱模型，按需只写入一次。
+  // 关键词地图、玩法坐标掩码与征服者图钉共用细光柱模型与名牌模板，按需只提取一次。
   const ensureBeamMesh = async (): Promise<void> => {
     const path = FILTER_BEAM_MESH.toLowerCase()
     if (additions.some((a) => a.path === path)) return
     const mesh = (await io.extract([BEAM_TEMPLATE]))[BEAM_TEMPLATE]
     if (!mesh) throw new Error('缺少异界光柱模型')
     additions.push({ path, srcFile: io.writeTemp('pot_filter_beam.fmt', buildFilterBeamMesh(io.readFile(mesh))) })
+  }
+  let cachedNameMesh: Buffer | null = null
+  const ensureNameMesh = async (): Promise<Buffer> => {
+    if (cachedNameMesh) return cachedNameMesh
+    const template = (await io.extract([NAME_TEMPLATE]))[NAME_TEMPLATE]
+    if (!template) throw new Error('缺少名称模型')
+    cachedNameMesh = recruitNameMesh(io.readFile(template))
+    return cachedNameMesh
   }
 
   if (doMaps) {
@@ -252,9 +273,7 @@ export async function buildAtlasPlan(
         if (labels.length) {
           if (!io.renderRecruitNames) throw new Error('缺少光柱文字渲染器')
           const layout = namePlateLayout(labels)
-          const template = (await io.extract([NAME_TEMPLATE]))[NAME_TEMPLATE]
-          if (!template) throw new Error('缺少名称模型')
-          const mesh = recruitNameMesh(io.readFile(template))
+          const mesh = await ensureNameMesh()
           const data = await io.renderRecruitNames(layout, color)
           plates = mapNameAssets({ ...layout, data, mesh })
         }
@@ -300,6 +319,68 @@ export async function buildAtlasPlan(
     }
   }
 
+  // ---- 异界玩法坐标掩码 3D 光柱与浮动名牌（如宏伟之镜、能量地脉、谵妄迷雾等） ----
+  if (doMechBeams && mechanicCells) {
+    try {
+      const read = (p: string): Buffer => {
+        if (!extracted[p]) throw new Error(`游戏文件缺失 ${p}`)
+        return io.readFile(extracted[p])
+      }
+      const curPins = pinsOut ?? read(mt.pins)
+      const curMisc = miscOut ?? read(mt.misc)
+      const curEgmEn = egmEnBuf ?? read(mt.egmEn)
+      const waEn = read(mt.waEn)
+      const mechAreas = new Set(mechanicCells.map((c) => c.areaId))
+      const sources = beaconSourcePins(curEgmEn, waEn, curPins, mechAreas, io.datSchema)
+      if (sources.length) {
+        const aos = await io.extract(beaconAoSources(curPins, curMisc, sources, io.datSchema))
+        const readAo = (p: string): Buffer => {
+          if (!aos[p]) throw new Error(`游戏文件缺失 ${p}`)
+          return io.readFile(aos[p])
+        }
+        await ensureBeamMesh()
+        const color = filterBeamColor('C')
+        let names: RecruitNameAtlas | undefined
+        if (io.renderRecruitNames && mechanicCells.every((c) => !!c.name)) {
+          try {
+            const layout = recruitNameLayout(mechanicCells)
+            const mesh = await ensureNameMesh()
+            const data = await io.renderRecruitNames(layout, color)
+            names = { ...layout, data, mesh }
+          } catch (e) {
+            warnings.push(`已跳过异界玩法名牌：${e instanceof Error ? e.message : String(e)}`)
+          }
+        }
+        const pin = buildMechanicBeaconPins(curPins, curMisc, sources, mechanicCells, readAo, io.datSchema, color, names)
+        if (pin.additions.length > 0) {
+          const baseEgmLoc = egmLoc ?? read(mt.egmLoc)
+          const nextLoc = markEndgameMaps(baseEgmLoc, waEn, mechAreas, pin.rows, io.datSchema)
+          if (nextLoc) {
+            pinsOut = pin.pins
+            miscOut = pin.misc
+            egmLoc = nextLoc
+            if (mt.egmEn !== mt.egmLoc) {
+              egmEnBuf = markEndgameMaps(curEgmEn, waEn, mechAreas, pin.rows, io.datSchema) ?? curEgmEn
+            }
+            for (const x of pin.additions) {
+              additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'mech.ao', x.data) })
+            }
+            mechanicKeys = [...new Set(mechanicCells.map(({ gridX, gridY }) => `${gridX},${gridY}`))]
+          }
+        }
+        if (!clearedLeagueAtlas && extracted[mt.atlas]) {
+          const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins), io.datSchema)
+          if (atlas) {
+            replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
+            clearedLeagueAtlas = true
+          }
+        }
+      }
+    } catch (e) {
+      warnings.push(`已跳过异界玩法坐标光柱：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
   // ---- 招募点、藏身处与游戏搜索高亮 ----
   if (doConqBeams) {
     try {
@@ -319,9 +400,7 @@ export async function buildAtlasPlan(
       if (recruitCells?.length && io.renderRecruitNames && 'recruit' in src.byKind) {
         try {
           const layout = recruitNameLayout(recruitCells)
-          const template = (await io.extract([NAME_TEMPLATE]))[NAME_TEMPLATE]
-          if (!template) throw new Error('缺少名称模型')
-          const mesh = recruitNameMesh(io.readFile(template))
+          const mesh = await ensureNameMesh()
           const data = await io.renderRecruitNames(layout, conq.beamColors.recruit)
           names = { ...layout, data, mesh }
         } catch (e) {
@@ -636,7 +715,7 @@ export async function buildAtlasPlan(
   }
 
   return {
-    plan: { replacements, additions }, warnings, recruitKeys,
+    plan: { replacements, additions }, warnings, recruitKeys, mechanicKeys,
     remnantIconsBuilt: replacements.some(r => r.path === REMNANT_OT)
   }
 }

@@ -294,7 +294,7 @@ export function resolveMapFilters(
   return matches
 }
 
-/** 异界玩法三语名与别名按或匹配（供自定义过滤实时高亮浮窗与小地图，不写入游戏地图补丁）。 */
+/** 异界玩法三语名与别名按或匹配（供自定义过滤实时高亮浮窗与小地图，并按探索缓存生成坐标掩码 3D 光柱与名牌）。 */
 export function resolveMechanicFilters(
   keywords: string[], rawLabels?: Record<string, string>
 ): Map<string, MapFilterMatch> {
@@ -478,15 +478,19 @@ export interface AppliedAtlasSnapshot {
   remnantIconVersion?: number
   /** 实际生成的招募光柱坐标，供导航页提示新发现的招募点。 */
   recruitKeys?: string[]
+  /** 实际生成的异界玩法坐标掩码光柱坐标，供过滤器页提示新发现的玩法点。 */
+  mechanicKeys?: string[]
   marks: ResolvedMark[]
   grades: Record<string, RumourGrade>
 }
 
 /** 按当前数据生成应用快照。 */
 export function atlasSnapshot(data: AtlasMarksData, config: AtlasMarksConfig, remnantIconsBuilt = true): AppliedAtlasSnapshot {
+  const hasMechs = resolveMechanicFilters(config.mapKeywords, config.mapKeywordLabels).size > 0
   return {
     beamVersion: ATLAS_BEAM_VERSION,
     remnantIconVersion: remnantIconsBuilt && config.expedition?.minimap.boostIcons ? REMNANT_ICON_VERSION : undefined,
+    ...(hasMechs ? { mechanicKeys: [] } : {}),
     marks: resolveMarks(data.affixes, config),
     grades: Object.fromEntries(data.rumours.map((r) => [r.areaId, rumourGrade(r, config)]))
   }
@@ -531,12 +535,19 @@ export function countPendingChanges(
     normalizeExpeditionMarks(current.expedition),
     base ? normalizeExpeditionMarks(base.expedition) : null
   )
-  // 同一张地图由多个关键词命中时只计算一次。
+  // 同一张地图或同一玩法由多个关键词命中时各只计算一次。
   const prevAreas = resolveMapFilters(data.maps, base?.mapKeywords ?? [], base?.mapKeywordLabels)
   const nextAreas = resolveMapFilters(data.maps, current.mapKeywords, current.mapKeywordLabels)
   for (const id of new Set([...prevAreas.keys(), ...nextAreas.keys()])) {
     if (prevAreas.get(id)?.label !== nextAreas.get(id)?.label) n++
   }
+  const prevMechs = resolveMechanicFilters(base?.mapKeywords ?? [], base?.mapKeywordLabels)
+  const nextMechs = resolveMechanicFilters(current.mapKeywords, current.mapKeywordLabels)
+  for (const id of new Set([...prevMechs.keys(), ...nextMechs.keys()])) {
+    if (prevMechs.get(id)?.label !== nextMechs.get(id)?.label) n++
+  }
+  // 已有玩法关键词但上次补丁尚未构建玩法坐标掩码光柱（旧快照缺 mechanicKeys）时提醒重新应用一次。
+  if (base && !n && nextMechs.size > 0 && !Array.isArray(snapshot?.mechanicKeys)) n++
   // 旧补丁含有已移除的资源，下一次应用应从基线清掉它们。
   if (applied && !Array.isArray(applied.mapKeywords)) n++
   const curConq = normalizeConquerorsPatch(current.conquerors)
@@ -566,7 +577,8 @@ export function countPendingChanges(
     n++
   }
   // 全量应用会一起重建光柱。已有待应用项时无需再为旧模型加一项。
-  const hadBeam = prevAreas.size > 0 || prevConq.hideoutBeam || prevConq.recruitBeam ||
+  const hadBeam = prevAreas.size > 0 || (prevMechs.size > 0 && !!snapshot?.mechanicKeys?.length) ||
+    prevConq.hideoutBeam || prevConq.recruitBeam ||
     (prevConq.selectedRecruitBeam && !!snapshot?.recruitKeys?.length)
   if (base && !n && hadBeam && snapshot?.beamVersion !== ATLAS_BEAM_VERSION) n++
   if (base && !n && current.expedition?.minimap.boostIcons && snapshot?.remnantIconVersion !== REMNANT_ICON_VERSION) n++

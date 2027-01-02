@@ -793,6 +793,7 @@ const tw: Record<string, string> = {
   'atlasNav.keys.remove': '移除 {word}',
   'atlasNav.keys.matches': '符合 {n} 張地圖',
   'atlasNav.keys.mechMatches': '符合 {n} 種玩法',
+  'atlasNav.keys.mechCells': '已知 {n} 處',
   'atlasNav.recorded': '已收錄 {n}',
   'atlasNav.directory': '返回目錄',
   'atlasNav.step.prev': '上一個',
