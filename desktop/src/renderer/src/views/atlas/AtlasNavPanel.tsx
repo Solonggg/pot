@@ -720,7 +720,7 @@ export function AtlasNavSide({ snap, castles, seg }: {
           starredRecruits={seg === 'hideout' ? [] : snap.starredRecruits}
           mapMatches={seg ? [] : snap.keywordMaps}
           castles={castles} activeMatchKey={null} selectedPoint={selected} origin={snap.origin}
-          viewport={snap.viewport} width={332} height={230} onSelect={jump} disabled={busy} />
+          viewport={snap.viewport} lang={snap.lang} width={332} height={230} onSelect={jump} disabled={busy} />
         <div className="an-side-metrics">
           {selected ? <span>{selected.label}</span> : <>
             <span>{t('atlasNav.metric.hideouts', { n: snap.hideouts.length })}</span>

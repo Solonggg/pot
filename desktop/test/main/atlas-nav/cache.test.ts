@@ -169,4 +169,42 @@ describe('异界缓存', () => {
     const fresh = mergeAtlasGraph(old.graph, [{ ...post, recruitRow: 95 }], [])
     expect(fresh.graph.nodes[post.key]).toMatchObject({ recruitTroopId: null, recruitUnits: null, recruitRow: 95 })
   })
+
+  it('持久化异界玩法（宏伟之镜、谵妄迷雾等），同名地图按玩法区分检索并随变动重建索引', async () => {
+    const dir = cacheDir()
+    const idx = indexAtlasCatalog({ troops: [], recruits: [], hideoutRewards: [] })
+    const plain = { ...node(10), areaId: 'MapAridPlains', name: '旱原' }
+    const mirror = { ...node(-37), areaId: 'MapAridPlains', name: '旱原', mechanics: ['DeliriumGigaMirror'] }
+    const doneMirror = { ...node(-16), areaId: 'MapBastille', name: '堡壘', completed: true, mechanics: ['DeliriumGigaMirror', 'Delirium'] }
+    const fog = { ...node(-22), areaId: 'MapRazedFields', name: '殘破原野', accessible: true, mechanics: ['DeliriumFog', 'PowerfulMapBoss'] }
+
+    const first = mergeAtlasGraph(emptyAtlasGraph(), [plain, mirror, doneMirror, fog], [], 500)
+    expect(indexAtlasRecords(first.graph, idx, new Map())).toBe(true)
+    await new AtlasCacheWriter().save(dir, first.graph)
+
+    const raw = JSON.parse(readFileSync(join(dir, 'atlas-graph-cache.json'), 'utf8'))
+    expect(raw.nodes['-37,7'].mechanics).toEqual(['DeliriumGigaMirror'])
+    expect(raw.nodes['10,7']).not.toHaveProperty('mechanics')
+
+    const loaded = loadAtlasGraphCache(dir)
+    const nodes = Object.values(loaded.nodes)
+    const search = indexAtlasTargets([], [], [], [])
+    const maps = indexAtlasMaps({ nodes, keywordMaps: [], lang: 'cn' })
+    for (const q of ['宏伟之镜', '宏伟之境', '宏偉之鏡', '大镜子', 'Grand Mirror']) {
+      const hits = search(q, maps)!.other
+      expect(hits.map((m) => m.nodeKey)).toEqual(['-37,7', '-16,7'])
+      expect(hits[0].subtitle).toBe('宏伟之镜')
+      expect(hits[1].subtitle).toContain('已完成')
+    }
+    expect(search('旱原 宏伟之镜', maps)!.other.map((m) => m.nodeKey)).toEqual(['-37,7'])
+    expect(search('谵妄迷雾', maps)!.other[0].nodeKey).toBe('-22,7')
+    expect(search('强力地图首领', maps)!.other.map((m) => m.nodeKey)).toEqual(['-22,7'])
+
+    // 玩法更新（普通图获得能量地脉）触发变更并重建搜索索引
+    const updated = mergeAtlasGraph(loaded, [{ ...plain, mechanics: ['TabletDoubleEffect'] }], [], 600)
+    expect(updated.changed).toBe(true)
+    expect(updated.graph.nodes['10,7'].searchText).toBeUndefined()
+    expect(indexAtlasRecords(updated.graph, idx, new Map(), [plain])).toBe(true)
+    expect(matchesAtlasQuery(updated.graph.nodes['10,7'].searchText!, atlasQueryWords('能量地脉'))).toBe(true)
+  })
 })

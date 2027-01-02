@@ -5,6 +5,7 @@
  */
 import { normalizeAtlasMarks, normalizeAtlasStaticPatch, type AtlasNavStaticPatchConfig, type MapFilterMatch, type TriText } from './atlas-marks'
 export type { AtlasNavStaticPatchConfig } from './atlas-marks'
+import { atlasMechanicSearchTerms, formatAtlasMechanics } from './atlas-mechanics'
 import { baseTroopId, normalizeTroopIds, matchesTroopTier, type TroopTier } from './troop-id'
 export { baseTroopId } from './troop-id'
 
@@ -215,6 +216,8 @@ export interface AtlasNodeRecord {
   /** 运行时读到的原始奖励显示名（当 Id 未命中词典时兜底） */
   hideoutRewardName?: string | null
   hideoutScarce?: boolean
+  /** 节点附带的异界玩法标识（如 DeliriumGigaMirror、DeliriumFog、Breach、PowerfulMapBoss 等） */
+  mechanics?: string[]
   lastSeenAt: number
 }
 
@@ -447,6 +450,7 @@ export function mergeAtlasGraph(
     const samePost = prev && prev.areaId === n.areaId && prev.kind === n.kind &&
       (n.recruitRow == null || prev.recruitRow == null || n.recruitRow === prev.recruitRow) &&
       (!n.recruitTroopId || !prev.recruitTroopId || n.recruitTroopId === prev.recruitTroopId)
+    const mechanics = n.mechanics?.length ? [...new Set(n.mechanics)] : undefined
     const merged: AtlasNodeRecord = {
       ...n,
       loaded: true,
@@ -459,10 +463,13 @@ export function mergeAtlasGraph(
       hideoutScarce: n.hideoutScarce ?? (prev && prev.areaId === n.areaId ? prev.hideoutScarce : false),
       lastSeenAt: now
     }
+    if (mechanics) merged.mechanics = mechanics
+    else delete merged.mechanics
     if (n.kind === 'recruit') {
       merged.recruitAddedAt = prev?.kind === 'recruit' ? prev.recruitAddedAt : now
     }
-    if (samePost && prev.name === merged.name && prev.recruitRow === merged.recruitRow &&
+    const sameMechanics = sameStringList(prev?.mechanics, merged.mechanics)
+    if (samePost && sameMechanics && prev.name === merged.name && prev.recruitRow === merged.recruitRow &&
       prev.recruitTroopId === merged.recruitTroopId && prev.hideoutRewardId === merged.hideoutRewardId &&
       prev.hideoutRewardName === merged.hideoutRewardName) {
       merged.searchText = prev.searchText
@@ -482,7 +489,8 @@ export function mergeAtlasGraph(
       prev.recruitUnits !== merged.recruitUnits ||
       prev.hideoutRewardId !== merged.hideoutRewardId ||
       prev.hideoutRewardName !== merged.hideoutRewardName ||
-      prev.hideoutScarce !== merged.hideoutScarce
+      prev.hideoutScarce !== merged.hideoutScarce ||
+      !sameMechanics
     ) {
       changed = true
     }
@@ -814,6 +822,13 @@ function tierLabel(tier: TroopTier, lang: 'cn' | 'tw' | 'en'): string {
   return tier === 'elite' ? '精英' : tier === 'veteran' ? '老兵' : '普通'
 }
 
+function sameStringList(a?: readonly string[], b?: readonly string[]): boolean {
+  if (!a?.length && !b?.length) return true
+  if (!a || !b || a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
+  return true
+}
+
 /** 构造目录查找索引，避免搜索热路径重复 O(N) 扫描 */
 export interface AtlasCatalogIndex {
   troopByRow: Map<number, ConquerorsTroop>
@@ -926,11 +941,12 @@ export function buildAtlasMatches(params: {
     const rule = params.mapFilters?.get(n.areaId)
     if (rule && !['hideout', 'recruit', 'castle'].includes(n.kind)) {
       const original = rule.name[lang] || n.name
+      const mechLabel = formatAtlasMechanics(n.mechanics, lang)
       keywordMaps.push({
         ...n, screenX: n.screenX ?? null, screenY: n.screenY ?? null, nodeKey: n.key, clusterId, clusterLabel,
         matchKind: 'map', title: rule.label || original, customLabel: rule.label || undefined,
-        searchNames: Object.values(rule.name),
-        subtitle: [rule.label && original, clusterLabel].filter(Boolean).join(' · '),
+        searchNames: [...Object.values(rule.name), ...atlasMechanicSearchTerms(n.mechanics)],
+        subtitle: [rule.label && original, mechLabel, clusterLabel].filter(Boolean).join(' · '),
         beamTier: 'map', divineValue: null, steps
       })
     }

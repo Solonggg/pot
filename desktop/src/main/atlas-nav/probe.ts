@@ -17,6 +17,7 @@ import {
   type AtlasNodeRecord,
   type AtlasViewport,
 } from '@shared/atlas-nav'
+import { resolveAtlasMechanics } from '@shared/atlas-mechanics'
 
 const PROBE_BIN = process.platform === 'win32' ? 'pot-atlas-probe.exe' : 'pot-atlas-probe'
 
@@ -77,6 +78,8 @@ interface RawNode {
   hrId: string | null
   hrName: string | null
   hrSc: boolean
+  cr?: number[]
+  ms?: string[]
 }
 
 function parseRect(raw: unknown): { x: number; y: number; w: number; h: number } | null {
@@ -175,11 +178,11 @@ export class AtlasProbeClient {
     }, 300).unref()
   }
 
-  setHudHandle(handle: Buffer | null, editing = false): void {
+  setHudHandle(handle: Buffer | null, editing = false, focus = false): void {
     this.editing = !!handle && editing
     this.hudHandle = !handle ? '0' : handle.length === 8
       ? handle.readBigUInt64LE().toString() : handle.readUInt32LE().toString()
-    this.send({ cmd: 'hud', handle: this.hudHandle, pid: process.pid, editing: this.editing })
+    this.send({ cmd: 'hud', handle: this.hudHandle, pid: process.pid, editing: this.editing, focus })
   }
 
   sendConfig(pollMs: number, allowWrite: boolean): void {
@@ -264,31 +267,35 @@ export class AtlasProbeClient {
     if (type === 'frame') {
       const now = Date.now()
       const rawNodes = Array.isArray(obj.nodes) ? (obj.nodes as RawNode[]) : []
-      const nodes: AtlasNodeRecord[] = rawNodes.map((r) => ({
-        key: gridKey(r.gx, r.gy),
-        gridX: r.gx,
-        gridY: r.gy,
-        worldX: r.wx,
-        worldY: r.wy,
-        screenX: r.sx,
-        screenY: r.sy,
-        loaded: true,
-        pinVisible: r.visible === true,
-        areaId: r.id,
-        name: r.name,
-        biome: r.b ?? 0,
-        accessible: !!r.acc,
-        completed: !!r.done,
-        failed: !!r.fail,
-        kind: classifyNodeKind(r.id),
-        recruitRow: r.rr,
-        recruitTroopId: r.rtId ?? null,
-        recruitUnits: r.ru,
-        hideoutRewardId: r.hrId,
-        hideoutRewardName: r.hrName,
-        hideoutScarce: !!r.hrSc,
-        lastSeenAt: now
-      }))
+      const nodes: AtlasNodeRecord[] = rawNodes.map((r) => {
+        const mechanics = resolveAtlasMechanics(r.cr, r.ms)
+        return {
+          key: gridKey(r.gx, r.gy),
+          gridX: r.gx,
+          gridY: r.gy,
+          worldX: r.wx,
+          worldY: r.wy,
+          screenX: r.sx,
+          screenY: r.sy,
+          loaded: true,
+          pinVisible: r.visible === true,
+          areaId: r.id,
+          name: r.name,
+          biome: r.b ?? 0,
+          accessible: !!r.acc,
+          completed: !!r.done,
+          failed: !!r.fail,
+          kind: classifyNodeKind(r.id),
+          recruitRow: r.rr,
+          recruitTroopId: r.rtId ?? null,
+          recruitUnits: r.ru,
+          hideoutRewardId: r.hrId,
+          hideoutRewardName: r.hrName,
+          hideoutScarce: !!r.hrSc,
+          ...(mechanics ? { mechanics } : {}),
+          lastSeenAt: now
+        }
+      })
       const rawEdges = Array.isArray(obj.edges) ? (obj.edges as number[][]) : []
       const edges: [string, string][] = []
       for (const e of rawEdges) {

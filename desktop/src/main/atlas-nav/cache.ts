@@ -62,6 +62,13 @@ function restoreGraph(raw: PersistedAtlasGraph | null): PersistedAtlasGraph {
     n.loaded = false
     n.screenX = null
     n.screenY = null
+    if (Array.isArray(n.mechanics)) {
+      const clean = [...new Set(n.mechanics.filter((m): m is string => typeof m === 'string' && m.length > 0))]
+      if (clean.length) n.mechanics = clean
+      else delete n.mechanics
+    } else if (n.mechanics !== undefined) {
+      delete n.mechanics
+    }
     if (allZeroRecruits && n.kind === 'recruit') n.recruitRow = null
   }
   return raw

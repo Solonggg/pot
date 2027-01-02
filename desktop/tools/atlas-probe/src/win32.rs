@@ -542,6 +542,56 @@ pub fn return_hud_focus(game: Hwnd, hud: (usize, u32)) {
     focus_if_current(game, Some(hud));
 }
 
+/// 仅在当前游戏或经过校验的 HUD 处于前台时激活 HUD（供搜索框启用中文输入法，不抢占其他应用）。
+pub fn focus_hud(game: usize, hud: (usize, u32)) -> bool {
+    let target = hud.0 as Hwnd;
+    if game == 0 || target.is_null() || hud.1 == 0 {
+        return false;
+    }
+    let mut pid = 0;
+    unsafe {
+        if GetWindowThreadProcessId(target, &mut pid) == 0 || pid != hud.1 || IsWindowVisible(target) == 0 {
+            return false;
+        }
+        if GetForegroundWindow() == target {
+            return true;
+        }
+        if !hud_input_active(game, hud) {
+            return false;
+        }
+    }
+    wait_left_mouse_up(80);
+    unsafe {
+        if !hud_input_active(game, hud) {
+            return false;
+        }
+        let fg = GetForegroundWindow();
+        if fg == target {
+            return true;
+        }
+        let cur_tid = GetCurrentThreadId();
+        let fg_tid = if !fg.is_null() {
+            GetWindowThreadProcessId(fg, null_mut())
+        } else {
+            0
+        };
+        let target_tid = GetWindowThreadProcessId(target, null_mut());
+        let attached_fg = fg_tid != 0 && fg_tid != cur_tid && AttachThreadInput(cur_tid, fg_tid, 1) != 0;
+        let attached_tgt = target_tid != 0 && target_tid != cur_tid && AttachThreadInput(cur_tid, target_tid, 1) != 0;
+        if hud_input_active(game, hud) {
+            BringWindowToTop(target);
+            SetForegroundWindow(target);
+        }
+        if attached_tgt {
+            AttachThreadInput(cur_tid, target_tid, 0);
+        }
+        if attached_fg {
+            AttachThreadInput(cur_tid, fg_tid, 0);
+        }
+        GetForegroundWindow() == target
+    }
+}
+
 pub fn focus_window(hwnd: Hwnd) {
     focus_if_current(hwnd, None);
 }

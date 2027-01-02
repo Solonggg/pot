@@ -7,6 +7,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import type { CastleMark } from '@shared/atlas-castles'
+import { formatAtlasMechanics } from '@shared/atlas-mechanics'
 import {
   formatGridCoord,
   gridKey,
@@ -144,6 +145,7 @@ export interface AtlasMinimapCanvasProps {
   viewport: AtlasViewport | null
   width: number
   height: number
+  lang?: 'cn' | 'tw' | 'en'
   showClusterLabels?: boolean
   disabled?: boolean
   onSelect?(req: AtlasJumpRequest): void
@@ -165,6 +167,7 @@ export function AtlasMinimapCanvas({
   viewport,
   width,
   height,
+  lang = 'cn',
   showClusterLabels = true,
   disabled = false,
   onSelect,
@@ -589,6 +592,7 @@ export function AtlasMinimapCanvas({
     if (bestMatch) {
       const m = bestMatch.m
       const coord = formatGridCoord(m.gridX, m.gridY)
+      const detail = m.customLabel ? m.subtitle : (m.clusterLabel || m.subtitle)
       return {
         target: {
           worldX: m.worldX,
@@ -598,7 +602,7 @@ export function AtlasMinimapCanvas({
           nodeKey: m.nodeKey,
           label: `${m.title} ${coord}`
         },
-        tip: `${m.title} ${coord} · ${m.customLabel ? m.subtitle : m.clusterLabel}`
+        tip: detail ? `${m.title} ${coord} · ${detail}` : `${m.title} ${coord}`
       }
     }
 
@@ -615,6 +619,7 @@ export function AtlasMinimapCanvas({
       const n = bestNode.n
       const coord = formatGridCoord(n.gridX, n.gridY)
       const title = n.name || n.areaId
+      const mech = formatAtlasMechanics(n.mechanics, lang)
       return {
         target: {
           worldX: n.worldX,
@@ -624,7 +629,7 @@ export function AtlasMinimapCanvas({
           nodeKey: n.key,
           label: `${title} ${coord}`
         },
-        tip: `${title} ${coord}`
+        tip: mech ? `${title} ${coord} · ${mech}` : `${title} ${coord}`
       }
     }
 

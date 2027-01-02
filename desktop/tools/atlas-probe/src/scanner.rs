@@ -32,6 +32,9 @@ const NODE_STATUS_OFF: u64 = 0x357;
 const NODE_RECRUIT_IDX_OFF: u64 = 0x367;
 const NODE_RECRUIT_IDX_ALT_OFF: u64 = 0x369;
 const NODE_STATS_VEC_OFF: u64 = 0x388;
+const NODE_LIVE_STATS_VEC_OFF: u64 = 0x390;
+const NODE_CONTENT_VEC_OFF: u64 = 0x3A8;
+const NODE_CONTENT_MIRROR_VEC_OFF: u64 = 0x3C0;
 
 /// PoE2 1.0 异界 3D WorldMap 相机指针链（逆向自 镜头平移函数 0x140D3A280 / 0x140DC2320 / 0x140D3FF00）：
 ///   AtlasPanel(+0x318) -> WorldMapScene(+0x1988) -> CameraObj(+0x98) -> CameraState:
@@ -120,6 +123,10 @@ pub struct LiveNode {
     pub hideout_reward_id: Option<String>,
     pub hideout_reward_name: Option<String>,
     pub hideout_scarce: bool,
+    /// EndgameMapContent.dat 行索引列表（+0x3A8 字节向量，已剔除内部占位项）
+    pub content_rows: Vec<u8>,
+    /// 节点状态向量（+0x390）派生的异界玩法标识（如 DeliriumGigaMirror、DeliriumFog、Breach 等）
+    pub stat_mechanics: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1089,7 +1096,7 @@ fn read_nodes(
 ) -> Vec<LiveNode> {
     let mut out = Vec::new();
     let children = read_children(mem, panel, 60_000);
-    let mut block = [0u8; 0x360];
+    let mut block = [0u8; 0x3D0];
     let mut projection = UiProjection::default();
     for el in children {
         if !mem.read_bytes(el, &mut block) {
@@ -1135,6 +1142,9 @@ fn read_nodes(
         }
 
 
+        let content_rows = read_node_content_rows(mem, &block);
+        let stat_mechanics = read_node_stat_mechanics(mem, &block);
+
         let (world_x, world_y) = grid_to_world(gx, gy);
         out.push(LiveNode {
             element: el,
@@ -1157,6 +1167,8 @@ fn read_nodes(
             hideout_reward_id,
             hideout_reward_name,
             hideout_scarce,
+            content_rows,
+            stat_mechanics,
         });
     }
     out
@@ -1287,6 +1299,107 @@ fn is_dat_table(mem: &ProcessMem, element: u64, off: u64, suffix: &str) -> bool 
         Some(s) => s.ends_with(suffix),
         None => false,
     }
+}
+
+fn parse_vec_bounds_from_block(block: &[u8], off: usize) -> Option<(u64, u64)> {
+    if off + 16 > block.len() {
+        return None;
+    }
+    let first = u64::from_le_bytes(block[off..off + 8].try_into().ok()?);
+    let last = u64::from_le_bytes(block[off + 8..off + 16].try_into().ok()?);
+    if first > 0x10000 && last > first && last < 0x7FFF_FFFF_0000 && (last - first) <= 4_000_000 {
+        Some((first, last))
+    } else {
+        None
+    }
+}
+
+/// 过滤 EndgameMapContent 行索引（剔除 [DNT] BreachCity=10 与内部标记 MapChanged=34）并去重。
+fn filter_content_rows(raw: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(raw.len());
+    for &b in raw {
+        if b >= 160 || b == 10 || b == 34 || out.contains(&b) {
+            continue;
+        }
+        out.push(b);
+    }
+    out
+}
+
+/// PoE2 1.0 Stats.dat（1-based 编号）到规范异界玩法标识的映射（含宏伟之镜与谵妄迷雾）。
+fn stat_mechanic_id(stat_id: u32, val: i32) -> Option<&'static str> {
+    if val == 0 {
+        return None;
+    }
+    match stat_id {
+        // map_delirium_has_giga_mirror / map_is_deli_quest_giga_mirror
+        24717 | 26441 if val > 0 => Some("DeliriumGigaMirror"),
+        // jank_custom_bits_are_map_endgame_fog_depth_and_fog_bank_id
+        26594 => Some("DeliriumFog"),
+        // map_atlas_node_has_delirium / abyss / ritual / incursion / breach
+        26616 if val > 0 => Some("Delirium"),
+        26617 if val > 0 => Some("Abyss"),
+        26618 if val > 0 => Some("Ritual"),
+        26619 if val > 0 => Some("Incursion"),
+        26620 if val > 0 => Some("Breach"),
+        // map_expedition_league / map_contains_powerful_map_boss / map_is_irradiated / map_contains_abyss_boss
+        13093 if val > 0 => Some("Expedition"),
+        19259 if val > 0 => Some("PowerfulMapBoss"),
+        23840 if val > 0 => Some("Irradiated"),
+        23279 if val > 0 => Some("AbyssBoss"),
+        _ => None,
+    }
+}
+
+fn read_node_content_rows(mem: &ProcessMem, block: &[u8]) -> Vec<u8> {
+    let Some((first, last)) = parse_vec_bounds_from_block(block, NODE_CONTENT_VEC_OFF as usize) else {
+        return Vec::new();
+    };
+    let len = (last - first) as usize;
+    if len == 0 || len > 32 {
+        return Vec::new();
+    }
+    // 金丝雀自检：+0x3A8 与镜像 +0x3C0 长度一致且全部字节落在有效行号范围内
+    if let Some((mf, ml)) = parse_vec_bounds_from_block(block, NODE_CONTENT_MIRROR_VEC_OFF as usize) {
+        if (ml - mf) as usize != len {
+            return Vec::new();
+        }
+    }
+    let mut raw = vec![0u8; len];
+    if !mem.read_bytes(first, &mut raw) || raw.iter().any(|&b| b >= 160) {
+        return Vec::new();
+    }
+    filter_content_rows(&raw)
+}
+
+fn read_node_stat_mechanics(mem: &ProcessMem, block: &[u8]) -> Vec<String> {
+    let bounds = parse_vec_bounds_from_block(block, NODE_LIVE_STATS_VEC_OFF as usize)
+        .or_else(|| parse_vec_bounds_from_block(block, NODE_STATS_VEC_OFF as usize));
+    let Some((first, last)) = bounds else {
+        return Vec::new();
+    };
+    let bytes = (last - first) as usize;
+    if bytes == 0 || bytes % 8 != 0 || bytes / 8 > 64 {
+        return Vec::new();
+    }
+    let mut buf = vec![0u8; bytes];
+    if !mem.read_bytes(first, &mut buf) {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for chunk in buf.chunks_exact(8) {
+        let sid = u32::from_le_bytes(chunk[0..4].try_into().unwrap());
+        if sid == 0 || sid > 65_535 {
+            return Vec::new();
+        }
+        let val = i32::from_le_bytes(chunk[4..8].try_into().unwrap());
+        if let Some(id) = stat_mechanic_id(sid, val) {
+            if !out.iter().any(|x: &String| x == id) {
+                out.push(id.to_string());
+            }
+        }
+    }
+    out
 }
 
 fn read_recruit_units(mem: &ProcessMem, element: u64) -> Option<i32> {
@@ -1500,5 +1613,16 @@ mod tests {
             assert!((rx - gx).abs() < 1e-4, "gx mismatch: {gx} vs {rx}");
             assert!((ry - gy).abs() < 1e-4, "gy mismatch: {gy} vs {ry}");
         }
+    }
+
+    #[test]
+    fn maps_giga_mirror_fog_and_filters_internal_content_rows() {
+        assert_eq!(stat_mechanic_id(24717, 1), Some("DeliriumGigaMirror"));
+        assert_eq!(stat_mechanic_id(24717, 0), None);
+        assert_eq!(stat_mechanic_id(26594, 200), Some("DeliriumFog"));
+        assert_eq!(stat_mechanic_id(26616, 1), Some("Delirium"));
+        assert_eq!(stat_mechanic_id(26620, 1), Some("Breach"));
+        assert_eq!(stat_mechanic_id(13093, 1), Some("Expedition"));
+        assert_eq!(filter_content_rows(&[0, 10, 68, 34, 0, 51, 200]), vec![0, 68, 51]);
     }
 }

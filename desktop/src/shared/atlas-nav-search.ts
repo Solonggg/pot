@@ -1,4 +1,5 @@
 import { resolveRecruitTroop, type AtlasCatalogIndex, type AtlasNavSnapshot, type AtlasNodeRecord, type AtlasSearchMatch, type PersistedAtlasGraph } from './atlas-nav'
+import { atlasMechanicSearchTerms, formatAtlasMechanics } from './atlas-mechanics'
 import type { AtlasMap } from './atlas-marks'
 import type { CastleMark } from './atlas-castles'
 
@@ -49,6 +50,7 @@ export function indexAtlasRecords(graph: PersistedAtlasGraph, catalog: AtlasCata
       for (const word of Object.values(map.name)) names.add(word)
       if (map.alias) names.add(map.alias)
     }
+    for (const term of atlasMechanicSearchTerms(n.mechanics)) names.add(term)
     let recruitTroop: AtlasNodeRecord['recruitTroop']
     if (n.kind === 'recruit') {
       names.add('招募前哨')
@@ -95,32 +97,46 @@ function indexRows<T>(rows: T[], names: (item: T) => string[]) {
 
 type MapIndex = Pick<AtlasNavSnapshot, 'nodes' | 'mapNames' | 'keywordMaps' | 'lang'>
 
-/** 只在图数据变化时按区域归组。输入时匹配几百个名称，不重复归一化全图节点。 */
+/** 只在图数据变化时按区域与玩法组合归组。输入时匹配名称与玩法，不重复归一化全图节点。 */
 export function indexAtlasMaps({ nodes, mapNames, keywordMaps, lang }: MapIndex) {
-  const grouped = new Map<string, { names: string[]; title: string; nodes: AtlasNodeRecord[] }>()
+  const grouped = new Map<string, { names: string[]; title: string; mechLabel: string; nodes: AtlasNodeRecord[] }>()
   const marked = new Set(keywordMaps.map((m) => m.nodeKey))
   for (const n of nodes) {
     if (marked.has(n.key) || n.kind === 'recruit' || n.kind === 'castle' || n.kind === 'hideout') continue
-    let group = grouped.get(n.areaId)
+    const mechKey = n.mechanics?.length ? n.mechanics.join(',') : ''
+    const groupKey = mechKey ? `${n.areaId}\0${mechKey}` : n.areaId
+    let group = grouped.get(groupKey)
     if (!group) {
       const names = mapNames?.[n.areaId]
       const title = names?.[lang] || n.name
-      group = { names: [...(names ? Object.values(names) : [title]), n.searchText || title], title, nodes: [] }
-      grouped.set(n.areaId, group)
+      const mechLabel = formatAtlasMechanics(n.mechanics, lang)
+      const mechTerms = atlasMechanicSearchTerms(n.mechanics)
+      group = {
+        names: [...(names ? Object.values(names) : [title]), ...mechTerms, n.searchText || title],
+        title,
+        mechLabel,
+        nodes: []
+      }
+      grouped.set(groupKey, group)
     }
     group.nodes.push(n)
   }
   const search = indexRows([...grouped.values()], (item) => item.names)
   const states = lang === 'cn' ? ['已完成', '失败'] : lang === 'tw' ? ['已完成', '失敗'] : ['Completed', 'Failed']
+  const stateRank = (n: AtlasNodeRecord): number => (n.completed || n.failed ? 2 : n.accessible ? 0 : 1)
   return (words: string[]): AtlasSearchMatch[] => {
     const rows: AtlasSearchMatch[] = []
     for (const group of search(words)) {
-      for (const n of group.nodes) {
+      const ordered = group.nodes.length > 1
+        ? [...group.nodes].sort((a, b) => stateRank(a) - stateRank(b))
+        : group.nodes
+      for (const n of ordered) {
+        const state = n.completed ? states[0] : n.failed ? states[1] : ''
         rows.push({
           nodeKey: n.key, gridX: n.gridX, gridY: n.gridY, worldX: n.worldX, worldY: n.worldY,
           screenX: null, screenY: null, loaded: n.loaded, pinVisible: n.pinVisible, accessible: n.accessible,
           clusterId: '', clusterLabel: '', matchKind: 'map', title: group.title,
-          subtitle: n.completed ? states[0] : n.failed ? states[1] : '',
+          subtitle: [group.mechLabel, state].filter(Boolean).join(' · '),
           beamTier: 'map', divineValue: null, steps: null
         })
       }

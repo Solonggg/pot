@@ -17,15 +17,15 @@ const COPY = {
   cn: { drag: '拖动移动，双击复位', other: '其他', hideout: '玩家藏身处', castles: '城堡', recruit: '招募前哨',
     jump: '跳转', abort: '停止', home: '高地神塔庇护所', fullscreen: '放大小地图', shrink: '收起大地图', close: '关闭浮窗',
     expand: '展开列表', fold: '收起列表', empty: '尚未发现可用目标',
-    search: '搜索奖励、兵种、城堡编号或地图', clear: '清空搜索', noMatch: '没有匹配的目标', hidden: '迷雾外', noStars: '暂无已收藏兵种的招募点', noMaps: '暂无匹配自定义过滤的地图', high: '高价值' },
+    search: '搜索奖励、兵种、城堡编号、玩法或地图', clear: '清空搜索', noMatch: '没有匹配的目标', hidden: '迷雾外', noStars: '暂无已收藏兵种的招募点', noMaps: '暂无匹配自定义过滤的地图', high: '高价值' },
   tw: { drag: '拖曳移動，按兩下重設', other: '其他', hideout: '玩家藏身處', castles: '城堡', recruit: '招募前哨',
     jump: '跳轉', abort: '停止', home: '高地神塔庇護所', fullscreen: '放大小地圖', shrink: '收起大地圖', close: '關閉浮窗',
     expand: '展開列表', fold: '收起列表', empty: '尚未發現可用目標',
-    search: '搜尋獎勵、兵種、城堡編號或地圖', clear: '清除搜尋', noMatch: '沒有符合的目標', hidden: '迷霧外', noStars: '尚無已收藏兵種的招募點', noMaps: '尚無符合自訂過濾的地圖', high: '高價值' },
+    search: '搜尋獎勵、兵種、城堡編號、玩法或地圖', clear: '清除搜尋', noMatch: '沒有符合的目標', hidden: '迷霧外', noStars: '尚無已收藏兵種的招募點', noMaps: '尚無符合自訂過濾的地圖', high: '高價值' },
   en: { drag: 'Drag to move, double-click to reset', other: 'Other', hideout: 'Player Hideouts', castles: 'Castles', recruit: 'Outposts',
     jump: 'Jump', abort: 'Stop', home: 'Ziggurat Refuge', fullscreen: 'Enlarge map', shrink: 'Shrink map', close: 'Close HUD',
     expand: 'Expand list', fold: 'Collapse list', empty: 'No available targets yet',
-    search: 'Search rewards, troops, castle numbers or maps', clear: 'Clear search', noMatch: 'No matches', hidden: 'Beyond the fog', noStars: 'No outposts for followed troops', noMaps: 'No maps match your filters', high: 'High value' }
+    search: 'Search rewards, troops, castles, mechanics or maps', clear: 'Clear search', noMatch: 'No matches', hidden: 'Beyond the fog', noStars: 'No outposts for followed troops', noMaps: 'No maps match your filters', high: 'High value' }
 }
 function playT0Chime(): void {
   try {
@@ -179,13 +179,41 @@ export function AtlasHud(): JSX.Element {
   const searchInput = useRef<HTMLInputElement>(null)
   const editing = useRef(false)
   useEffect(() => {
+    let blurTimer: number | undefined
+    const clearBlurTimer = (): void => {
+      if (blurTimer !== undefined) {
+        window.clearTimeout(blurTimer)
+        blurTimer = undefined
+      }
+    }
+    // 窗口真正成为 Windows 前台激活窗口后重新聚焦输入框，确保 Chromium TSF 中文输入法正确挂接。
+    const activateInput = (): void => {
+      clearBlurTimer()
+      const input = searchInput.current
+      if (!editing.current || !input || composing.current) return
+      if (document.activeElement === input) input.blur()
+      input.focus()
+      const end = input.value.length
+      try { input.setSelectionRange(end, end) } catch { /* ignore */ }
+    }
     const resetFocus = (): void => {
       composing.current = false
-      editing.current = false
-      searchInput.current?.blur()
+      clearBlurTimer()
+      // 切输入法（Win+Space 等）会短暂失焦，宽限期内回到焦点则保留编辑态。
+      blurTimer = window.setTimeout(() => {
+        blurTimer = undefined
+        if (document.hasFocus()) return
+        editing.current = false
+        searchInput.current?.blur()
+      }, 750)
     }
+    window.addEventListener('focus', activateInput)
     window.addEventListener('blur', resetFocus)
-    return () => window.removeEventListener('blur', resetFocus)
+    return () => {
+      clearBlurTimer()
+      window.removeEventListener('focus', activateInput)
+      window.removeEventListener('blur', resetFocus)
+    }
   }, [])
   const [manualTab, setManualTab] = useState<Tab | null>(null)
   const [expanded, expand] = useState(true)
@@ -358,6 +386,7 @@ export function AtlasHud(): JSX.Element {
         mapMatches={mapTargets} castles={showingCastles ? castleFilter.rows : undefined}
         activeMatchKey={null} selectedPoint={pinnedTarget} origin={snap.origin} viewport={snap.viewport}
         showClusterLabels={fullscreenMap || snap.clusters.length <= 6}
+        lang={lang}
         width={fullscreenMap ? Math.min(1040, size.w - 86) : miniW}
         height={fullscreenMap ? Math.min(640, size.h - 140) : miniH}
         disabled={busy || !snap.attached} onSelect={onManualJump} pickRef={pickMap}/>
@@ -397,6 +426,12 @@ export function AtlasHud(): JSX.Element {
               window.pot?.atlasNav?.setEditing?.(true)
               e.currentTarget.focus()
               expand(true)
+            }}
+            onFocus={() => {
+              if (!editing.current) {
+                editing.current = true
+                window.pot?.atlasNav?.setEditing?.(true)
+              }
             }}
             onChange={(e) => changeSearch(e.target.value)}
             onKeyDown={(e) => {

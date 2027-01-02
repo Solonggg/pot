@@ -12,7 +12,7 @@ mod scanner;
 mod win32;
 
 use std::io::{self, BufRead, Write};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc};
 use std::thread;
 use std::time::Duration;
@@ -61,9 +61,11 @@ fn main() {
     let (tx, rx) = mpsc::channel::<ProbeCmd>();
     let abort_jump = Arc::new(AtomicBool::new(false));
     let abort_for_reader = Arc::clone(&abort_jump);
-    // 搜索输入时不将键盘焦点还给游戏。读取线程立即更新，避免与正在采样的那一帧竞态。
+    // 搜索输入时不将键盘焦点还给游戏。读取线程立即更新并按需切焦，避免与正在采样的那一帧竞态。
     let editing = Arc::new(AtomicBool::new(false));
     let editing_for_reader = Arc::clone(&editing);
+    let game_hwnd = Arc::new(AtomicUsize::new(0));
+    let game_hwnd_for_reader = Arc::clone(&game_hwnd);
 
     // 独立 stdin 读取线程，保证跳转或轮询期间可即时响应 abort_jump / quit
     thread::spawn(move || {
@@ -81,7 +83,18 @@ fn main() {
                 Some("hud") => {
                     let handle = parse_str_field(trimmed, "handle").and_then(|s| s.parse().ok()).unwrap_or(0);
                     let pid = parse_f64_field(trimmed, "pid").unwrap_or(0.0) as u32;
-                    editing_for_reader.store(handle != 0 && parse_bool_field(trimmed, "editing").unwrap_or(false), Ordering::Release);
+                    let is_editing = handle != 0 && parse_bool_field(trimmed, "editing").unwrap_or(false);
+                    let want_focus = parse_bool_field(trimmed, "focus").unwrap_or(false);
+                    editing_for_reader.store(is_editing, Ordering::Release);
+                    #[cfg(windows)]
+                    if want_focus && handle != 0 && pid != 0 {
+                        let game = game_hwnd_for_reader.load(Ordering::Acquire);
+                        if is_editing {
+                            win32::focus_hud(game, (handle, pid));
+                        } else if game != 0 {
+                            win32::return_hud_focus(game as win32::Hwnd, (handle, pid));
+                        }
+                    }
                     let _ = tx.send(ProbeCmd::Hud { handle, pid });
                 }
                 Some("config") => {
@@ -130,7 +143,7 @@ fn main() {
     }
 
     #[cfg(windows)]
-    run_windows_loop(rx, abort_jump, editing);
+    run_windows_loop(rx, abort_jump, editing, game_hwnd);
 }
 
 // 只在实际拿到前台且已经松手时尝试一次，不在后台持续请求焦点。
@@ -149,7 +162,12 @@ fn hud_restores_only_after_release_and_never_from_other_apps() {
 }
 
 #[cfg(windows)]
-fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, editing: Arc<AtomicBool>) {
+fn run_windows_loop(
+    rx: mpsc::Receiver<ProbeCmd>,
+    abort_jump: Arc<AtomicBool>,
+    editing: Arc<AtomicBool>,
+    game_hwnd: Arc<AtomicUsize>,
+) {
     use jumper::{execute_jump, JumpRequest};
     use scanner::AtlasScanner;
     use win32::{enable_dpi_awareness, find_game_window, find_poe2_pid, is_window_foreground, ProcessMem};
@@ -208,6 +226,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
                 last_castles = None;
                 proc_mem = ProcessMem::open(pid, allow_write);
                 if proc_mem.is_none() {
+                    game_hwnd.store(0, Ordering::Release);
                     watch_hud(0, hud);
                     emit_status(&mut last_status_sig, false, pid, false, false, false, None, "无法打开游戏进程（若游戏以管理员运行，请同样以管理员启动 Pot）");
                     thread::sleep(Duration::from_millis(1200));
@@ -215,6 +234,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
                 }
             }
             (None, _) => {
+                game_hwnd.store(0, Ordering::Release);
                 watch_hud(0, hud);
                 if proc_mem.is_some() {
                     proc_mem = None;
@@ -230,6 +250,7 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
         let (hwnd, rect) = match find_game_window(mem.pid) {
             Some(v) => v,
             None => {
+                game_hwnd.store(0, Ordering::Release);
                 watch_hud(0, hud);
                 previous = None;
                 emit_status(&mut last_status_sig, true, mem.pid, false, false, false, None, "未找到可见的游戏窗口");
@@ -263,7 +284,9 @@ fn run_windows_loop(rx: mpsc::Receiver<ProbeCmd>, abort_jump: Arc<AtomicBool>, e
             last_view = Some((view, rect.w, rect.h));
             frame
         };
-        watch_hud(if frame.atlas_open { hwnd as usize } else { 0 }, hud);
+        let active_game = if frame.atlas_open { hwnd as usize } else { 0 };
+        game_hwnd.store(active_game, Ordering::Release);
+        watch_hud(active_game, hud);
         // 非激活窗口也可能被辅助工具显式置前。拖动时保留捕获，松开后只归还一次焦点。
         let hud_active = frame.atlas_open && win32::is_foreground_hud(hud);
         let pressed = hud_active && win32::is_left_mouse_down();
@@ -397,6 +420,7 @@ fn same_map(a: &scanner::AtlasFrame, b: &scanner::AtlasFrame) -> bool {
                 && x.recruit_row == y.recruit_row && x.recruit_troop_id == y.recruit_troop_id
                 && x.recruit_units == y.recruit_units && x.hideout_reward_id == y.hideout_reward_id
                 && x.hideout_reward_name == y.hideout_reward_name && x.hideout_scarce == y.hideout_scarce
+                && x.content_rows == y.content_rows && x.stat_mechanics == y.stat_mechanics
         })
 }
 
@@ -426,7 +450,7 @@ fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4], changed: bool, last_v
             nodes_json.push(',');
         }
         nodes_json.push_str(&format!(
-            r#"{{"gx":{},"gy":{},"wx":{:.1},"wy":{:.1},"sx":{},"sy":{},"id":{},"name":{},"b":{},"visible":{},"acc":{},"done":{},"fail":{},"rr":{},"rtId":{},"ru":{},"hrId":{},"hrName":{},"hrSc":{}}}"#,
+            r#"{{"gx":{},"gy":{},"wx":{:.1},"wy":{:.1},"sx":{},"sy":{},"id":{},"name":{},"b":{},"visible":{},"acc":{},"done":{},"fail":{},"rr":{},"rtId":{},"ru":{},"hrId":{},"hrName":{},"hrSc":{}"#,
             n.grid_x,
             n.grid_y,
             n.world_x,
@@ -447,6 +471,27 @@ fn emit_frame(frame: &scanner::AtlasFrame, rect: [i32; 4], changed: bool, last_v
             json_opt_str(n.hideout_reward_name.as_deref()),
             n.hideout_scarce,
         ));
+        if !n.content_rows.is_empty() {
+            nodes_json.push_str(r#","cr":["#);
+            for (j, row) in n.content_rows.iter().enumerate() {
+                if j > 0 {
+                    nodes_json.push(',');
+                }
+                nodes_json.push_str(&row.to_string());
+            }
+            nodes_json.push(']');
+        }
+        if !n.stat_mechanics.is_empty() {
+            nodes_json.push_str(r#","ms":["#);
+            for (j, mech) in n.stat_mechanics.iter().enumerate() {
+                if j > 0 {
+                    nodes_json.push(',');
+                }
+                nodes_json.push_str(&json_str(mech));
+            }
+            nodes_json.push(']');
+        }
+        nodes_json.push('}');
     }
     nodes_json.push(']');
 

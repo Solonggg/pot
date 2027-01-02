@@ -568,6 +568,47 @@ describe('异界悬浮层', () => {
     expect(api.jump).toHaveBeenCalledOnce()
   })
 
+  it('窗口置前激活后重绑输入框焦点以挂接中文输入法，切输入法短暂失焦不退出编辑态', () => {
+    vi.useFakeTimers()
+    const input = screen.getByRole('searchbox')
+    const hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+    fireEvent.click(input)
+    expect(api.setEditing).toHaveBeenCalledWith(true)
+    expect(document.activeElement).toBe(input)
+    // Windows 置前完成后 window.focus 触发 blur -> focus 重绑，确保 TSF 中文输入法生效
+    const blurSpy = vi.spyOn(input, 'blur')
+    const focusSpy = vi.spyOn(input, 'focus')
+    hasFocus.mockReturnValue(true)
+    act(() => { window.dispatchEvent(new Event('focus')) })
+    expect(blurSpy).toHaveBeenCalledOnce()
+    expect(focusSpy).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(input)
+    // 模拟 Win+Space 切换输入法产生短暂 blur 后回到 focus，不退出编辑态
+    hasFocus.mockReturnValue(false)
+    act(() => { window.dispatchEvent(new Event('blur')) })
+    act(() => { vi.advanceTimersByTime(300) })
+    hasFocus.mockReturnValue(true)
+    act(() => { window.dispatchEvent(new Event('focus')) })
+    expect(document.activeElement).toBe(input)
+    // 真正切走超过宽限期后才退出编辑态
+    hasFocus.mockReturnValue(false)
+    act(() => { window.dispatchEvent(new Event('blur')) })
+    act(() => { vi.advanceTimersByTime(800) })
+    expect(document.activeElement).not.toBe(input)
+  })
+
+  it('浮窗可直接搜索宏伟之镜等异界玩法并精准定位，不包含同名普通图', () => {
+    const mirror = { ...node(-37, 182), areaId: 'MapAridPlains', name: '旱原', mechanics: ['DeliriumGigaMirror'] }
+    const plain = { ...node(20, 20), areaId: 'MapAridPlains', name: '旱原' }
+    act(() => update({ ...snapshot, nodes: [...snapshot.nodes, plain, mirror] }))
+    const input = screen.getByRole('searchbox')
+    fireEvent.change(input, { target: { value: '宏伟之境' } })
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('其他 1')
+    expect(screen.getByText('宏伟之镜')).toBeTruthy()
+    fireEvent.click(screen.getByText('旱原', { selector: '.ahud-row-title' }))
+    expect(api.jump).toHaveBeenCalledWith(expect.objectContaining({ gridX: -37, gridY: 182, nodeKey: '-37,182' }))
+  })
+
   it('庇护所位置不偏移前哨原始坐标，离线收录的前哨也可以直跳', () => {
     const home = { ...node(8, 7), areaId: 'G_Endgame_Town', name: '高地神塔庇护所' }
     const post = (x: number, y: number, loaded: boolean): AtlasSearchMatch => ({

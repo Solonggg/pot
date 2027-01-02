@@ -51,6 +51,8 @@ let hudInput: AtlasHudInput | null = null
 let hudEnabled = false
 let hudReady = false
 let hudEditing = false
+let editBlurTimer: ReturnType<typeof setTimeout> | null = null
+let editBlurredAt = 0
 let hideDebounceTimer: ReturnType<typeof setTimeout> | null = null
 let probe: AtlasProbeClient | null = null
 let maps: AtlasMap[] = []
@@ -307,7 +309,9 @@ function syncHudWindowState(focusJustGained = false): void {
   }
 
   // 真实游戏叠加模式：仅当 PoE2 异界打开且游戏或本悬浮层处于前台时浮现，其余时刻完全隐藏
-  const focusedNow = gameFocused || hudFocused || (hudEditing && hudWin.isFocused())
+  // 切输入法（如 Win+Space）会短暂失焦，保留缓冲避免浮窗闪烁隐藏并打断中文输入。
+  const editGrace = hudEditing && editBlurredAt > 0 && Date.now() - editBlurredAt < 800
+  const focusedNow = gameFocused || hudFocused || (hudEditing && (hudWin.isFocused() || editGrace))
   if (!attached || !visibility.open) {
     if (hideDebounceTimer) {
       clearTimeout(hideDebounceTimer)
@@ -322,7 +326,8 @@ function syncHudWindowState(focusJustGained = false): void {
       hideDebounceTimer = setTimeout(() => {
         hideDebounceTimer = null
         if (!hudWin || hudWin.isDestroyed() || demoMode) return
-        if (!gameFocused && !hudFocused && !(hudEditing && hudWin.isFocused()) && hudWin.isVisible()) {
+        const stillGrace = hudEditing && editBlurredAt > 0 && Date.now() - editBlurredAt < 800
+        if (!gameFocused && !hudFocused && !(hudEditing && (hudWin.isFocused() || stillGrace)) && hudWin.isVisible()) {
           hudWin.hide()
         }
       }, 300)
@@ -353,7 +358,7 @@ function syncHudWindowState(focusJustGained = false): void {
   if (!hudWin.isVisible()) {
     hudWin.setAlwaysOnTop(true, 'screen-saver', 1)
     hudWin.showInactive()
-  } else if (focusJustGained) {
+  } else if (focusJustGained && !hudEditing) {
     // 切回全屏/无边框 PoE2 时重申置顶层级，防止游戏窗口抢占 Z 序压住透明悬浮层
     hudWin.setAlwaysOnTop(true, 'screen-saver', 1)
   }
@@ -408,6 +413,10 @@ function ensureProbeClient(): AtlasProbeClient {
         visibility.update(attached, ev.atlasOpen)
         gameFocused = ev.gameFocused
         hudFocused = ev.hudFocused
+        // 玩家切回游戏时立刻结束失焦宽限，归还非激活态避免后续点击误抢焦点
+        if (gameFocused && hudEditing && editBlurredAt > 0 && hudWin && !hudWin.isDestroyed() && !hudWin.isFocused()) {
+          setHudEditing(hudWin, false)
+        }
         probeStatus = ev.message
         if (ev.gameRect) lastGameRect = ev.gameRect
         if (ev.attached) probeError = null
@@ -492,18 +501,41 @@ export function reconfigureAtlasNav(): void {
   scheduleBroadcast(20)
 }
 
-function setHudEditing(win: BrowserWindow, editing: boolean): void {
-  if (win.isDestroyed() || hudEditing === editing) return
-  if (editing && (!win.isVisible() || !hudEnabled || !visibility.open || !attached ||
-    (!gameFocused && !hudFocused && !win.isFocused()))) return
-  hudEditing = editing
-  probe?.setHudHandle(win.getNativeWindowHandle(), editing)
-  win.setFocusable(editing)
+function clearEditBlurTimer(): void {
+  if (editBlurTimer) {
+    clearTimeout(editBlurTimer)
+    editBlurTimer = null
+  }
+}
+
+function setHudEditing(win: BrowserWindow, editing: boolean, returnFocus = false): void {
+  clearEditBlurTimer()
+  if (win.isDestroyed()) return
   if (editing) {
+    if (!win.isVisible() || !hudEnabled || !visibility.open || !attached ||
+      (!gameFocused && !hudFocused && !win.isFocused())) return
+    editBlurredAt = 0
+    if (hudEditing && win.isFocused()) {
+      win.webContents.focus()
+      return
+    }
+    hudEditing = true
+    win.setFocusable(true)
+    win.setSkipTaskbar(true)
+    // 由探针经 AttachThreadInput 置前，突破 Windows 前台锁并消除与归还焦点的异步竞态
+    probe?.setHudHandle(win.getNativeWindowHandle(), true, true)
     win.focus()
     win.webContents.focus()
+    traceHud('search focus=true active=' + win.isFocused())
+    return
   }
-  traceHud('search focus=' + editing + ' active=' + win.isFocused())
+  if (!hudEditing) return
+  hudEditing = false
+  editBlurredAt = 0
+  win.setFocusable(false)
+  win.setSkipTaskbar(true)
+  probe?.setHudHandle(win.getNativeWindowHandle(), false, returnFocus)
+  traceHud('search focus=false active=' + win.isFocused())
 }
 
 function createAtlasHudWindow(shotPath?: string): BrowserWindow {
@@ -572,7 +604,23 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     hudInput = input
     input.setJump(jumpMode)
     const refresh = (): void => input.refresh()
-    win.on('blur', () => { if (hudWin === win && hudEditing) setHudEditing(win, false) })
+    win.on('focus', () => {
+      clearEditBlurTimer()
+      editBlurredAt = 0
+      if (hudWin === win && hudEditing) win.webContents.focus()
+    })
+    win.on('blur', () => {
+      if (hudWin !== win || !hudEditing) return
+      // 切输入法（如 Win+Space）会短暂失焦；若随后焦点回到浮窗则取消退出，切回游戏或其他应用则释放焦点。
+      editBlurredAt = Date.now()
+      clearEditBlurTimer()
+      editBlurTimer = setTimeout(() => {
+        editBlurTimer = null
+        if (hudWin === win && !win.isDestroyed() && hudEditing && !win.isFocused()) {
+          setHudEditing(win, false)
+        }
+      }, 750)
+    })
     win.on('show', () => {
       probe?.setHudHandle(win.getNativeWindowHandle())
       input.shown()
@@ -581,7 +629,12 @@ function createAtlasHudWindow(shotPath?: string): BrowserWindow {
     const clearHandle = (): void => {
       if (hudInput !== input) return
       traceHud('hide')
-      if (hudEditing && !win.isDestroyed()) win.setFocusable(false)
+      clearEditBlurTimer()
+      editBlurredAt = 0
+      if (hudEditing && !win.isDestroyed()) {
+        win.setFocusable(false)
+        win.setSkipTaskbar(true)
+      }
       hudEditing = false
       if (!win.isDestroyed()) win.webContents.send(IPC.atlasNavHudDrag, null)
       hudFocused = false
@@ -794,7 +847,7 @@ export function registerAtlasNavIpc(): void {
 
   ipcMain.on(IPC.atlasNavEditing, (event, editing: boolean) => {
     if (!hudWin || hudWin.isDestroyed() || event.sender !== hudWin.webContents || typeof editing !== 'boolean') return
-    setHudEditing(hudWin, editing)
+    setHudEditing(hudWin, editing, !editing)
   })
   ipcMain.on(IPC.atlasNavSetRegions, (event, regions: AtlasHudRegion[]) => {
     if (!hudWin || hudWin.isDestroyed() || event.sender !== hudWin.webContents || !Array.isArray(regions)) return
@@ -810,6 +863,8 @@ export function disposeAtlasNav(): void {
     clearInterval(flushTimer)
     flushTimer = null
   }
+  clearEditBlurTimer()
+  editBlurredAt = 0
   if (hideDebounceTimer) {
     clearTimeout(hideDebounceTimer)
     hideDebounceTimer = null
