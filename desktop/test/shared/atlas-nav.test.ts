@@ -186,13 +186,24 @@ describe('atlas-nav 领域算法', () => {
     const prices = { mageblood: 185, headhunter: 78, 'mirror of kalandra': 920 }
 
     const area = demo.nodes.find((n) => !n.completed && !n.failed && n.kind === 'normal')!
+    const otherNormal = demo.nodes.find((n) => !n.completed && !n.failed && n.kind === 'normal' && n.key !== area.key)!
+    const nodesWithMech = demo.nodes.map((n) => (n.key === otherNormal.key ? { ...n, mechanics: ['DeliriumGigaMirror'] } : n))
     const res = buildAtlasMatches({
-      nodes: demo.nodes, clusters, clusterByNode, bfsTree, catalogIndex: idx, prices,
-      config: DEFAULT_ATLAS_NAV_CONFIG, mapFilters: new Map([[area.areaId, { name: { cn: '静谧陵墓', tw: '靜謐陵墓', en: 'Crypt' }, label: '乌特雷boss战' }]]), lang: 'cn'
+      nodes: nodesWithMech, clusters, clusterByNode, bfsTree, catalogIndex: idx, prices,
+      config: DEFAULT_ATLAS_NAV_CONFIG,
+      mapFilters: new Map([[area.areaId, { name: { cn: '静谧陵墓', tw: '靜謐陵墓', en: 'Crypt' }, label: '乌特雷boss战' }]]),
+      mechanicFilters: new Map([['DeliriumGigaMirror', { name: { cn: '宏伟之镜', tw: '宏偉之鏡', en: 'Grand Mirror' }, label: '大镜' }]]),
+      lang: 'cn'
     })
     expect(res.keywordMaps.map((m) => m.nodeKey)).toContain(area.key)
-    expect(res.keywordMaps[0]).toMatchObject({ title: '乌特雷boss战', searchNames: ['静谧陵墓', '靜謐陵墓', 'Crypt'] })
-    expect(res.keywordMaps[0].subtitle).toContain('静谧陵墓')
+    expect(res.keywordMaps.map((m) => m.nodeKey)).toContain(otherNormal.key)
+    const mapHit = res.keywordMaps.find((m) => m.nodeKey === area.key)!
+    expect(mapHit).toMatchObject({ title: '乌特雷boss战', searchNames: ['静谧陵墓', '靜謐陵墓', 'Crypt'] })
+    expect(mapHit.subtitle).toContain('静谧陵墓')
+    const mechHit = res.keywordMaps.find((m) => m.nodeKey === otherNormal.key)!
+    expect(mechHit).toMatchObject({ title: '大镜', customLabel: '大镜' })
+    expect(mechHit.subtitle).toContain('宏伟之镜')
+    expect(mechHit.searchNames).toContain('宏伟之境')
     expect(res.hideouts.length).toBeGreaterThanOrEqual(res.highValueHideouts.length)
     expect(res.highValueHideouts.length).toBeGreaterThan(0)
     expect(res.recruits.length).toBeGreaterThan(res.starredRecruits.length)

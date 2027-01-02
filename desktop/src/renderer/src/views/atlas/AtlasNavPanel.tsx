@@ -8,6 +8,7 @@ import type { AppSettings } from '@shared/auth'
 import {
   BEAM_TIERS,
   resolveMapFilters,
+  resolveMechanicFilters,
   cleanMapLabel,
   MAP_LABEL_LIMIT,
   normalizeMapKeywords,
@@ -606,6 +607,7 @@ export function AtlasNavPanel({
   }
   const next = normalizeAtlasMarks({ ...marks, mapKeywords: combined, mapKeywordLabels: Object.fromEntries(changedLabels) })
   const matches = resolveMapFilters(maps, next.mapKeywords, next.mapKeywordLabels)
+  const mechMatches = resolveMechanicFilters(next.mapKeywords, next.mapKeywordLabels)
   const changed = draft.length > 0 && (JSON.stringify(next.mapKeywords) !== JSON.stringify(keywords) ||
     JSON.stringify(next.mapKeywordLabels) !== JSON.stringify(marks.mapKeywordLabels))
   const reset = (): void => {
@@ -690,6 +692,12 @@ export function AtlasNavPanel({
             {labels.get(id)}{rule.label && ' · ' + rule.label}
           </span>)}
         </div>
+        {mechMatches.size > 0 && <div className="an-term-list" aria-live="polite">
+          <strong>{t('atlasNav.keys.mechMatches', { n: mechMatches.size })}</strong>
+          {Array.from(mechMatches, ([id, rule]) => <span key={id} className="atlas-tag">
+            {rule.name[lang]}{rule.label && ' · ' + rule.label}
+          </span>)}
+        </div>}
       </section>
     </>
   )

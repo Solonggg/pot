@@ -17,6 +17,7 @@ import {
   type ExpeditionMarksConfig
 } from './expedition-marks'
 import { normalizeTroopIds, type TroopTier } from './troop-id'
+import { ATLAS_MECHANICS } from './atlas-mechanics'
 import { TIER_STYLE } from './filter/model'
 
 export * from './expedition-marks'
@@ -289,6 +290,26 @@ export function resolveMapFilters(
     const rule = terms.find(({ term }) => names.includes(term)) ??
       terms.find(({ term }) => names.some((v) => v.includes(term)))
     if (rule) matches.set(areaId, { name, label: rule.label })
+  }
+  return matches
+}
+
+/** 异界玩法三语名与别名按或匹配（供自定义过滤实时高亮浮窗与小地图，不写入游戏地图补丁）。 */
+export function resolveMechanicFilters(
+  keywords: string[], rawLabels?: Record<string, string>
+): Map<string, MapFilterMatch> {
+  const keys = normalizeMapKeywords(keywords)
+  const labels = normalizeLabels(keys, rawLabels)
+  const terms = keys.map((key) => ({
+    term: foldKeyword(key), label: Object.hasOwn(labels, key) ? labels[key] : ''
+  })).sort((a, b) => b.term.length - a.term.length)
+  const matches = new Map<string, MapFilterMatch>()
+  if (!terms.length) return matches
+  for (const { id, name, aliases } of ATLAS_MECHANICS) {
+    const names = [name.cn, name.tw, name.en, id, ...(aliases ?? [])].map(foldKeyword)
+    const rule = terms.find(({ term }) => names.includes(term)) ??
+      terms.find(({ term }) => names.some((v) => v.includes(term)))
+    if (rule) matches.set(id, { name, label: rule.label })
   }
   return matches
 }

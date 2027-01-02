@@ -907,6 +907,8 @@ export function buildAtlasMatches(params: {
   prices: DivinePriceLookup
   config: AtlasNavConfig
   mapFilters?: ReadonlyMap<string, MapFilterMatch>
+  mechanicFilters?: ReadonlyMap<string, MapFilterMatch>
+  mapNames?: Readonly<Record<string, TriText>>
   lang: 'cn' | 'tw' | 'en'
 }): {
   highValueHideouts: AtlasSearchMatch[]
@@ -939,16 +941,40 @@ export function buildAtlasMatches(params: {
     const steps = route.length > 0 ? route.length - 1 : null
 
     const rule = params.mapFilters?.get(n.areaId)
-    if (rule && !['hideout', 'recruit', 'castle'].includes(n.kind)) {
-      const original = rule.name[lang] || n.name
-      const mechLabel = formatAtlasMechanics(n.mechanics, lang)
-      keywordMaps.push({
-        ...n, screenX: n.screenX ?? null, screenY: n.screenY ?? null, nodeKey: n.key, clusterId, clusterLabel,
-        matchKind: 'map', title: rule.label || original, customLabel: rule.label || undefined,
-        searchNames: [...Object.values(rule.name), ...atlasMechanicSearchTerms(n.mechanics)],
-        subtitle: [rule.label && original, mechLabel, clusterLabel].filter(Boolean).join(' · '),
-        beamTier: 'map', divineValue: null, steps
-      })
+    const mechHits = params.mechanicFilters?.size && n.mechanics?.length
+      ? n.mechanics.flatMap((id) => {
+          const hit = params.mechanicFilters?.get(id)
+          return hit ? [{ id, rule: hit }] : []
+        })
+      : []
+    if ((rule || mechHits.length > 0) && !['hideout', 'recruit', 'castle'].includes(n.kind)) {
+      if (rule) {
+        const original = rule.name[lang] || n.name
+        const mechLabel = formatAtlasMechanics(n.mechanics, lang)
+        keywordMaps.push({
+          ...n, screenX: n.screenX ?? null, screenY: n.screenY ?? null, nodeKey: n.key, clusterId, clusterLabel,
+          matchKind: 'map', title: rule.label || original, customLabel: rule.label || undefined,
+          searchNames: [...Object.values(rule.name), ...atlasMechanicSearchTerms(n.mechanics)],
+          subtitle: [rule.label && original, mechLabel, clusterLabel].filter(Boolean).join(' · '),
+          beamTier: 'map', divineValue: null, steps
+        })
+      } else {
+        const primary = mechHits.find((h) => h.rule.label) ?? mechHits[0]
+        const areaNames = params.mapNames?.[n.areaId]
+        const mapName = areaNames?.[lang] || n.name
+        const mechLabel = formatAtlasMechanics(n.mechanics, lang)
+        const extraMechs = primary.rule.label
+          ? mechLabel
+          : formatAtlasMechanics(n.mechanics?.filter((id) => id !== primary.id), lang)
+        keywordMaps.push({
+          ...n, screenX: n.screenX ?? null, screenY: n.screenY ?? null, nodeKey: n.key, clusterId, clusterLabel,
+          matchKind: 'map', title: primary.rule.label || primary.rule.name[lang],
+          customLabel: primary.rule.label || undefined,
+          searchNames: [...(areaNames ? Object.values(areaNames) : [n.name]), ...atlasMechanicSearchTerms(n.mechanics)],
+          subtitle: [mapName, extraMechs, clusterLabel].filter(Boolean).join(' · '),
+          beamTier: 'map', divineValue: null, steps
+        })
+      }
     }
 
     // 1. 招募据点

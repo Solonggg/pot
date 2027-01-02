@@ -11,7 +11,7 @@ import {
   DEFAULT_BEAM_COLORS,
   normalizeConquerorsPatch,
   gradeReaches,
-  keywordAreas, normalizeMapKeywords, filterBeamColor, resolveMapFilters, cleanMapLabel,
+  keywordAreas, normalizeMapKeywords, filterBeamColor, resolveMapFilters, resolveMechanicFilters, cleanMapLabel,
   normalizeAtlasMarks,
   resolveMarks,
   type AtlasMarkAffix,
@@ -106,6 +106,12 @@ describe('countPendingChanges', () => {
     expect(cleanMapLabel('  <字>{符}\r\n\0控制  ')).toBe('字符 控制')
     expect(cleanMapLabel('长'.repeat(90))).toHaveLength(40)
     expect(resolveMapFilters(maps, ['靜謐']).get('MapCrypt')?.label).toBe('')
+
+    // 玩法关键词支持中繁英与常用别名，仅作用于浮窗与小地图，不触发游戏补丁待应用改动
+    const mech = resolveMechanicFilters(['宏伟之境', '能量地脉'], { 宏伟之境: '大镜' })
+    expect(mech.get('DeliriumGigaMirror')?.label).toBe('大镜')
+    expect(mech.get('TabletDoubleEffect')?.name.cn).toBe('能量地脉')
+    expect(countPendingChanges({ ...DATA, maps }, cfg({ mapKeywords: ['宏伟之镜'] }), cfg(), atlasSnapshot(DATA, cfg()))).toBe(0)
   })
 
   it('从未应用：每条生效标记与开启的传言注释都算改动', () => {

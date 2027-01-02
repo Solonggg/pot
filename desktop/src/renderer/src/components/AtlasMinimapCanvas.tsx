@@ -592,7 +592,7 @@ export function AtlasMinimapCanvas({
     if (bestMatch) {
       const m = bestMatch.m
       const coord = formatGridCoord(m.gridX, m.gridY)
-      const detail = m.customLabel ? m.subtitle : (m.clusterLabel || m.subtitle)
+      const detail = m.matchKind === 'map' ? (m.subtitle || m.clusterLabel) : (m.clusterLabel || m.subtitle)
       return {
         target: {
           worldX: m.worldX,

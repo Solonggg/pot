@@ -268,6 +268,11 @@ describe('AtlasMarksView', () => {
     fireEvent.click(screen.getByRole('button', { name: '移除 河' }))
     expect(onSave.mock.calls.at(-1)![0].atlasMarks.mapKeywordLabels).toEqual({ 丛林: '奖励地图' })
     expect(onSave.mock.calls.at(-1)![0].atlasMarks.mapKeywords).toEqual(['丛林'])
+    // 自定义过滤同时支持匹配异界玩法（如宏伟之镜/宏伟之境）
+    fireEvent.change(screen.getByLabelText('显示文字'), { target: { value: '大镜' } })
+    fireEvent.change(screen.getByLabelText('匹配关键词'), { target: { value: '宏伟之境' } })
+    expect(screen.getByText('匹配 1 种玩法')).toBeTruthy()
+    expect(screen.getByText('宏伟之镜 · 大镜')).toBeTruthy()
   })
 
   it('关注和取消关注同步更新招募光柱和兵种配色', () => {

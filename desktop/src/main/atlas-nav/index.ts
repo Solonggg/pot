@@ -34,7 +34,7 @@ import {
   type PersistedAtlasGraph
 } from '@shared/atlas-nav'
 import { indexAtlasRecords } from '@shared/atlas-nav-search'
-import { resolveMapFilters, type AtlasMap } from '@shared/atlas-marks'
+import { resolveMapFilters, resolveMechanicFilters, type AtlasMap } from '@shared/atlas-marks'
 import { ensureGameData } from '../gamedata'
 import { loadSettings, saveSettings } from '../settings/service'
 import { AtlasCacheWriter } from './cache'
@@ -200,8 +200,11 @@ function buildSnapshot(): AtlasNavSnapshot {
   const { clusters, clusterByNode } = computeAtlasClusters(nodes, edges, lang)
   // 不自动计算与绘制路径（尊重用户设置并大幅降低大图 CPU 占用）
   const emptyBfs = new Map<string, string>()
+  const mapNames = Object.fromEntries(maps.map((m) => [m.areaId, m.name]))
   const matches = buildAtlasMatches({
     mapFilters: resolveMapFilters(maps, keywords, labels),
+    mechanicFilters: resolveMechanicFilters(keywords, labels),
+    mapNames,
     nodes,
     clusters,
     clusterByNode,
@@ -214,7 +217,7 @@ function buildSnapshot(): AtlasNavSnapshot {
 
   const origin = resolveAtlasOrigin(nodes, lang)
   const snap: AtlasNavSnapshot = {
-    mapNames: Object.fromEntries(maps.map((m) => [m.areaId, m.name])),
+    mapNames,
     castles: useDemo ? undefined : currentCastles(league).snapshot(nodes, lang),
     hudOpen: hudEnabled,
     probeRunning: !!probe?.running,
